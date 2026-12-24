@@ -169,12 +169,16 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
     return () => window.clearTimeout(id)
   }, [query])
 
+  /** oturumu yalnız çerezde duran yolcu ilk listeden sonra anlaşılır: liste onun için bir kez yenilenir */
+  const cookieOnly = signedIn === true && !localPlayer()
   const load = useCallback(async (s: Tab, p: number, text: string) => {
     setLoading(true)
     try {
       const params = new URLSearchParams({ sort: s === 'benim' ? 'yeni' : s, page: String(p) })
       if (s === 'benim') params.set('mine', '1')
       if (text) params.set('q', text)
+      // kişiye özel yanıt (beğeni, sahiplik) ayrı adresten: uçtaki önbellek anonim listeyi vermesin
+      if (cookieOnly || localPlayer()) params.set('kisi', '1')
       const r = await fetch(`/api/maps?${params}`, { cache: 'no-store', headers: sessionHeader(localPlayer()) })
       const j = (await r.json()) as { maps?: CommunityMap[]; hasMore?: boolean }
       setMaps((old) => (p === 0 ? (j.maps ?? []) : [...old, ...(j.maps ?? []).filter((m) => !old.some((o) => o.id === m.id))]))
@@ -185,7 +189,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       setHasMore(false)
     }
     setLoading(false)
-  }, [])
+  }, [cookieOnly])
 
   useEffect(() => {
     void load(sort, 0, q)

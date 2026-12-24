@@ -133,7 +133,7 @@ describe('Yeni Harita Sihirbazı', () => {
       expect(solve(customLevel(m, 'istanbul'), { exitOnly: true, budget: 60000 }).won, tpl.name).toBe(true)
     }
   })
-  it('boss arenası eklenince kapı, boss ve yeni çıkış var; şablonlar biter', () => {
+  it('boss arenası eklenince kapı, boss ve yeni çıkış var; şablonlar çözücüyle biter', () => {
     for (const tpl of TEMPLATES.filter((x) => !['bossCastle', 'sample'].includes(x.id))) {
       const m = wizardMap({ template: tpl.id, width: 0, boss: true })
       expect(validateMap(m), tpl.name).toBeNull()

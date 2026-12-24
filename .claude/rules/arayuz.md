@@ -38,6 +38,8 @@ Sütunların eşit bitmesi yetmez: kısa sütunun altında büyük boş alan kal
   (`intro-page-finds`, alınan dolu), rota cümlesi ve plaka damgası (`.intro-page-stamp`). Kart en çok 800 px boyunda.
 - **Görevler:** Bugün sütununun dibinde üç dilimli halka (`DayRing`) + bonus kartı (`day-prize`), Sezon Yolu basamakları kalan boyu
   eşit satırlarla doldurur (5 sütun, basamak no köşede, sıradaki altın).
+- **Profilde yurt dışı** (24 Aralık 2026): toplamlar, unvan ve yol halkası yalnız Türkiye'yi sayar (`ProfileData.cities`); yurt dışı şehirleri `ProfileData.world`dadır ve
+  şehir tablosunun başlığındaki defter seçiminden (`.pf-book`, yalnız o defterde bitmiş şehir varsa) açılır.
 - **Profil** (Defter → Profil, `fit`): toplamlar ile Vitrin arasında **Madalyalar** dolabı (`MedalShelf`: madalya başına yatay çubuk,
   bitirilen şehre oran; 760 px'ten alçakta ve telefonda gizli).
 - **Mağaza → Vitrin:** kartlar kalan boyu doldurur, resim alanı büyür (`Shop.module.css` `.dealPage`).

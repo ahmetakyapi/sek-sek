@@ -6,7 +6,7 @@ import Portrait from '@/components/Portrait'
 import { MEDAL, MedalBadge } from '@/components/ui'
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import { SCARVES, scarfFor } from '@/lib/extras'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { bestCity, type ProfileCity, type ProfileData } from '@/lib/profile'
 import { formatTime } from '@/lib/storage'
@@ -120,7 +120,7 @@ const medals = ['altin', 'gumus', 'bronz'] as const
 function CityRow({ c }: { c: ProfileCity }) {
   const t = useT()
   const lang = useLang()
-  const l = LEVELS.find((x) => x.id === c.id)!
+  const l = ALL_LEVELS.find((x) => x.id === c.id)!
   const [expanded, setExpanded] = useState(false)
   const details = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -131,8 +131,8 @@ function CityRow({ c }: { c: ProfileCity }) {
   return (
     <li className={styles.entry}>
       <button type="button" className={`pf-row ${styles.city}`} data-full={c.full ? '1' : undefined} aria-expanded={expanded} title={t('Madalya Süreleri')} onClick={() => setExpanded((v) => !v)}>
-        <span className="plate shrink-0 justify-self-start text-[11px]">
-          <span>{String(l.plate).padStart(2, '0')}</span>
+        <span className="plate shrink-0 justify-self-start text-[11px]" data-code={plateOf(l).strip} data-book={plateOf(l).book}>
+          <span>{plateOf(l).text}</span>
         </span>
         <span className="min-w-0">
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
@@ -226,16 +226,21 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
   const pins = useMemo(() => data.pins.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a), [data.pins])
   const mins = Math.round(data.playMs / 60000)
   const Heading = `h${headingLevel}` as 'h1' | 'h2'
-  const fresh = done === 0
   const featured = useMemo(() => bestCity(data)?.id ?? LEVELS[0].id, [data])
   const podiumChips = ([1, 2, 3] as const).filter((r) => data.podium[r])
   const [filter, setFilter] = useState<Filter>('hepsi')
-  const ranked = Object.values(data.cities).some((c) => c.rank)
+  /** tablodaki defter: Türkiye ya da oyuncunun şehir bitirdiği bir yurt dışı defteri */
+  const books = WORLD_BOOKS.filter((b) => b.levels.some((l) => data.world[l.id]))
+  const [bookId, setBookId] = useState('')
+  const book = books.find((b) => b.id === bookId)
+  const levels = book?.levels ?? LEVELS
+  const cities = book ? data.world : data.cities
+  const played = useMemo(() => levels.flatMap((l) => (cities[l.id] ? [cities[l.id]] : [])), [levels, cities])
+  const ranked = played.some((c) => c.rank)
   const [sortBy, setSortBy] = useState<Sort>('plaka')
   const sort: Sort = sortBy === 'sira' && !ranked ? 'plaka' : sortBy
 
-  const played = useMemo(() => LEVELS.flatMap((l) => (data.cities[l.id] ? [data.cities[l.id]] : [])), [data.cities])
-  const plate = (id: string) => LEVELS.find((l) => l.id === id)?.plate ?? 99
+  const plate = (id: string) => levels.find((l) => l.id === id)?.plate ?? 99
   const counts: Record<Filter, number> = {
     hepsi: played.length,
     altin: played.filter((c) => c.medal === 'altin').length,
@@ -245,7 +250,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
   const rows = played
     .filter((c) => (filter === 'altin' ? c.medal === 'altin' : filter === 'tam' ? c.full : filter === 'eksik' ? lacking(c) : true))
     .sort((a, b) => (sort === 'sure' ? a.timeMs - b.timeMs : sort === 'sira' ? (a.rank ?? 1e9) - (b.rank ?? 1e9) || a.timeMs - b.timeMs : plate(a.id) - plate(b.id)))
-  const unplayed = LEVELS.filter((l) => !data.cities[l.id]).sort((a, b) => a.plate - b.plate)
+  const unplayed = levels.filter((l) => !cities[l.id]).sort((a, b) => a.plate - b.plate)
   const filters: [Filter, string][] = [
     ['hepsi', t('Hepsi')],
     ['altin', t('Altın')],
@@ -348,9 +353,20 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
       <section className="pf-main" aria-label={t('Şehirler')}>
         <div className={`pf-head ${styles.cityHead}`}>
           <h3 className="pf-h">
-            {t('Şehirler')} <span className="text-[13px] font-normal tabular-nums text-muted">{done}/{n}</span>
+            {/* yatay telefonda seçim kutusu varken sözcük gizlenir: süzgece yer kalsın */}
+            <span className={books.length ? 'short:sr-only' : ''}>{t('Şehirler')}</span> <span className="text-[13px] font-normal tabular-nums text-muted">{played.length}/{levels.length}</span>
+            {books.length > 0 && (
+              <select className="pf-book" value={book?.id ?? ''} aria-label={t('Defter')} onChange={(e) => setBookId(e.target.value)}>
+                <option value="">{t('Türkiye')}</option>
+                {books.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {t(b.region)}
+                  </option>
+                ))}
+              </select>
+            )}
           </h3>
-          {!fresh && (
+          {played.length > 0 && (
             <div className="pf-tools">
               <div className="seg pf-seg" role="group" aria-label={t('Süz')}>
                 {filters.map(([k, label]) => (
@@ -370,7 +386,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
           )}
         </div>
         <div className="pf-table">
-          {fresh ? (
+          {played.length === 0 ? (
             <div className="pf-empty">
               {t('İlk şehir bitince süre, madalya ve hatıralar burada sıralanır.')}
             </div>
@@ -401,7 +417,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
                     {unplayed.map((l) => (
                       <li key={l.id} className="pf-ghost-plate" title={localize(l, lang).name}>
                         <span className="sr-only">{localize(l, lang).name} </span>
-                        {String(l.plate).padStart(2, '0')}
+                        {plateOf(l).text}
                       </li>
                     ))}
                   </ul>
@@ -415,7 +431,7 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
             <h3 className="pf-h">{t('Son Rekorlar')}</h3>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
               {data.recent.map((r) => {
-                const l = LEVELS.find((x) => x.id === r.id)
+                const l = ALL_LEVELS.find((x) => x.id === r.id)
                 return l ? (
                   <li key={`${r.id}-${r.at}`} className="rounded-sm border border-line bg-ink/40 px-2 py-1 text-[13px] text-cream">
                     {localize(l, lang).name} <b className="tabular-nums">{formatTime(r.timeMs)}</b>

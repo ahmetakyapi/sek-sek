@@ -1,13 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import MapGallery from '@/components/MapGallery'
+import { pageMeta } from '@/lib/pageMeta'
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Topluluk Haritaları · Sek-Sek',
   description: 'Sek-Sek yolcularının Bölüm Düzenleyici’de çizip yayınladığı haritalar: en yeniler, en beğenilenler, en çok oynananlar.',
-  alternates: { canonical: '/haritalar' },
-}
+  path: '/haritalar',
+})
 
 /** Topluluk Haritaları: düzenleyicide çözücüyle sınanıp yayınlanan haritaların galerisi */
 export default function Haritalar() {

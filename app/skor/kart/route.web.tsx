@@ -6,7 +6,7 @@ import { medalFor } from '@/components/medal'
 import { BOSSES } from '@/game/boss'
 import { CHARACTERS } from '@/game/characters'
 import { CHARACTERS_EN, LEVELS_EN } from '@/game/content.en'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, bookPlace, plateOf } from '@/game/levels'
 import { UI_EN } from '@/lib/ui.en'
 import { SCARVES } from '@/lib/extras'
 import { parseShare } from '@/lib/share'
@@ -27,8 +27,10 @@ const RED = '#8a3a24'
 
 export async function GET(req: NextRequest) {
   const d = parseShare(Object.fromEntries(req.nextUrl.searchParams))
-  const level = LEVELS.find((l) => l.id === d?.level) ?? LEVELS[0]
-  const idx = LEVELS.indexOf(level)
+  const level = ALL_LEVELS.find((l) => l.id === d?.level) ?? LEVELS[0]
+  // sayfa numarası şehrin kendi defterinden: Türkiye rotası ya da yurt dışı defteri
+  const place = bookPlace(level.id)
+  const [page, pages] = place ? [place.index + 1, place.book.levels.length] : [LEVELS.indexOf(level) + 1, LEVELS.length]
   const ch = CHARACTERS[d?.character ?? 'uktun']
   // atkı: dosya adı bağlantıdaki değerden değil, SCARVES içinde bulunan kimlikten kurulur; ilk atkı adsız dosyadır
   const scarf = SCARVES.find((s) => s.id === d?.scarf) ?? SCARVES[0]
@@ -52,10 +54,13 @@ export async function GET(req: NextRequest) {
   ])
   const medal = d ? medalFor(level, d.timeMs) : null
   const seal = medal ? SEAL[medal] : null
-  const plate = String(level.plate).padStart(2, '0')
+  const plate = plateOf(level).text
   const en = d?.lang === 'en'
   const T = (s: string) => (en ? (UI_EN[s] ?? s) : s)
   const lv = en && LEVELS_EN[level.id] ? { ...level, ...LEVELS_EN[level.id] } : level
+  const upper = (s: string) => s.toLocaleUpperCase(en ? 'en' : 'tr')
+  /** uzun şehir adı (Rio de Janeiro) kutusuna sığsın: `fit` harften uzunsa yazı orantılı küçülür */
+  const nameSize = (size: number, fit: number) => Math.round(size * Math.min(1, fit / lv.name.length))
   const role = en ? CHARACTERS_EN[ch.id].role : ch.role
   const sceneUrl = dataUrl(scene, packed ? 'image/jpeg' : 'image/png')
   const who = d?.name || ch.short
@@ -93,19 +98,19 @@ export async function GET(req: NextRequest) {
           <img src={sceneUrl} width={720} height={590} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
           <div style={{ position: 'absolute', left: 0, top: 0, width: 720, height: 590, display: 'flex', background: 'linear-gradient(180deg, rgba(14,13,34,0.55) 0%, rgba(14,13,34,0) 28%, rgba(14,13,34,0) 48%, rgba(14,13,34,0.92) 100%)' }} />
           <div style={{ position: 'absolute', left: 36, top: 30, display: 'flex', color: '#c1dcff', fontSize: 20, letterSpacing: 5, fontWeight: 700 }}>
-            {`${en ? 'THE ROAD NOTEBOOK · PAGE' : 'YOL DEFTERİ · SAYFA'} ${String(idx + 1).padStart(2, '0')} / ${String(LEVELS.length).padStart(2, '0')}`}
+            {`${place ? upper(T(place.book.name)) : en ? 'THE ROAD NOTEBOOK' : 'YOL DEFTERİ'} · ${en ? 'PAGE' : 'SAYFA'} ${String(page).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`}
           </div>
           {/* posta damgası */}
           <div style={{ position: 'absolute', left: 520, top: 70, width: 150, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 75, border: '4px solid rgba(244,234,216,0.55)', transform: 'rotate(-14deg)' }}>
             <div style={{ width: 124, height: 124, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: 62, border: '2px solid rgba(244,234,216,0.55)', color: 'rgba(244,234,216,0.8)' }}>
               <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 22 }}>SEK-SEK</div>
               <div style={{ display: 'flex', width: 96, height: 2, background: 'rgba(244,234,216,0.55)', margin: '6px 0' }} />
-              <div style={{ display: 'flex', fontSize: 15, letterSpacing: 2 }}>{`${plate} · ${level.name.toLocaleUpperCase('tr')}`}</div>
+              <div style={{ display: 'flex', fontSize: nameSize(15, 6), letterSpacing: 2, whiteSpace: 'nowrap' }}>{`${plate} · ${upper(lv.name)}`}</div>
             </div>
           </div>
           <div style={{ position: 'absolute', left: 36, bottom: 34, display: 'flex', flexDirection: 'column' }}>
-            {level.nickname ? <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 34, color: '#c1dcff', textShadow: '0 4px 0 #0c142b', marginBottom: 4 }}>{`(${level.nickname})`}</div> : null}
-            <div style={{ display: 'flex', color: '#fff9ee', fontFamily: 'Pixel', fontSize: 104, lineHeight: 1, textShadow: '0 6px 0 #0c142b', whiteSpace: 'nowrap' }}>{level.name}</div>
+            {lv.nickname ? <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 34, color: '#c1dcff', textShadow: '0 4px 0 #0c142b', marginBottom: 4 }}>{`(${lv.nickname})`}</div> : null}
+            <div style={{ display: 'flex', color: '#fff9ee', fontFamily: 'Pixel', fontSize: nameSize(104, 9), lineHeight: 1, textShadow: '0 6px 0 #0c142b', whiteSpace: 'nowrap' }}>{lv.name}</div>
             <div style={{ display: 'flex', marginTop: 10, color: '#becfe5', fontSize: 24, fontWeight: 600 }}>{`${lv.subtitle} · ${T(level.difficulty)}`}</div>
           </div>
         </div>
@@ -133,7 +138,7 @@ export async function GET(req: NextRequest) {
             </div>
             <div style={{ position: 'absolute', left: 20, top: 116, width: 128, display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#0c142b' }}>
               <div style={{ display: 'flex', fontFamily: 'Pixel', fontSize: 42, lineHeight: 1 }}>{plate}</div>
-              <div style={{ display: 'flex', fontSize: 13, letterSpacing: 2, fontWeight: 700 }}>{level.name.toLocaleUpperCase('tr')}</div>
+              <div style={{ display: 'flex', fontSize: nameSize(13, 10), letterSpacing: 2, fontWeight: 700, whiteSpace: 'nowrap' }}>{upper(lv.name)}</div>
             </div>
           </div>
 
@@ -208,7 +213,7 @@ export async function GET(req: NextRequest) {
         { name: 'Plex', data: bold, weight: 700, style: 'normal' },
         { name: 'Plex', data: semi, weight: 600, style: 'normal' },
       ],
-      headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+      headers: { 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Robots-Tag': 'noindex' },
     },
   )
 }

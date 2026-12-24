@@ -1,4 +1,5 @@
 import { isCharacterId, type CharacterId } from '@/game/characters'
+import { freshMark } from './listRanks'
 /**
  * Şehir kartının skor paneli: bir şehrin ilk sıraları (`GET /api/scores?level=<şehir>`), oyuncunun kendi satırı ve
  * liderle fark. Saf işlevler testli (`tests/cityScores.test.ts`); istemci önbelleği kısa ömürlüdür ve aynı anda gelen
@@ -32,10 +33,12 @@ export const TOP_N = 10
 /** Önbellek ömrü: kart her açılışta sunucuya gitmesin, ama yeni rekor çabuk görünsün */
 export const CACHE_MS = 20_000
 
-export const cityScoresUrl = (level: string, me: string, bust = 0) => {
+/** `r`: skorunu yeni yazan oyuncu uçtaki önbelleği atlar (`freshMark`); sayaç konmaz, herkeste aynı olurdu */
+export const cityScoresUrl = (level: string, me: string) => {
   const q = new URLSearchParams({ level })
   if (me) q.set('me', me.slice(0, 32))
-  if (bust) q.set('r', String(bust))
+  const mark = freshMark()
+  if (mark) q.set('r', mark)
   return `/api/scores?${q}`
 }
 
@@ -82,35 +85,38 @@ const cache = new Map<string, { at: number; data: CityScores }>()
 const pending = new Map<string, Promise<CityScores>>()
 const keyOf = (level: string, me: string) => `${level}|${me.toLocaleLowerCase('tr')}`
 
-/** Taze önbellek varsa onu verir */
+/** Taze önbellek varsa onu verir; skor yazılmadan önce istenmiş yanıt taze değildir */
 export const cachedCityScores = (level: string, me: string, now = Date.now()) => {
   const hit = cache.get(keyOf(level, me))
-  return hit && now - hit.at < CACHE_MS ? hit.data : null
+  return hit && now - hit.at < CACHE_MS && hit.at >= Number(freshMark(now) ?? 0) ? hit.data : null
 }
 
 /**
  * Şehrin skorlarını getirir. Aynı şehir için uçuştaki istek paylaşılır; `signal` yalnız bu çağıranı bırakır
- * (paylaşılan istek bitince önbelleğe yine yazılır). `bust` verilirse önbellek atlanır (Tekrar Dene).
+ * (paylaşılan istek bitince önbelleğe yine yazılır). `again` verilirse cihazdaki önbellek atlanır (Tekrar Dene).
+ * Skor yazılınca istek yenilenir: yazımdan önce uçuşa kalkan istek eski tabloyu getirir.
  */
-export function loadCityScores(level: string, me: string, signal?: AbortSignal, bust = 0, doFetch: typeof fetch = fetch): Promise<CityScores> {
+export function loadCityScores(level: string, me: string, signal?: AbortSignal, again = false, doFetch: typeof fetch = fetch): Promise<CityScores> {
   const key = keyOf(level, me)
-  if (!bust) {
+  if (!again) {
     const hit = cachedCityScores(level, me)
     if (hit) return Promise.resolve(hit)
   }
-  let p = bust ? undefined : pending.get(key)
+  const flight = `${key}|${freshMark() ?? ''}`
+  let p = again ? undefined : pending.get(flight)
   if (!p) {
-    p = doFetch(cityScoresUrl(level, me, bust))
+    const at = Date.now()
+    p = doFetch(cityScoresUrl(level, me))
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((j) => {
         const data = parseCityScores(j)
-        cache.set(key, { at: Date.now(), data })
+        if ((cache.get(key)?.at ?? 0) <= at) cache.set(key, { at, data })
         return data
       })
       .finally(() => {
-        if (pending.get(key) === p) pending.delete(key)
+        if (pending.get(flight) === p) pending.delete(flight)
       })
-    pending.set(key, p)
+    pending.set(flight, p)
   }
   if (!signal) return p
   const shared = p

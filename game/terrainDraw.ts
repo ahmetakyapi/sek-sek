@@ -1937,9 +1937,9 @@ export class TerrainHD {
       }
     c.fillStyle = 'rgba(24,12,30,0.1)'
     c.fill(shade)
-    c.fillStyle = 'rgba(24,12,30,0.38)'
+    c.fillStyle = 'rgba(24,12,30,0.24)'
     c.fill(dark)
-    c.fillStyle = 'rgba(255,238,204,0.2)'
+    c.fillStyle = 'rgba(255,238,204,0.1)'
     c.fill(lit)
   }
 

@@ -4,6 +4,7 @@ import { isRude } from '@/lib/communityMaps'
 import { db } from '@/lib/db'
 import { NAME_ERR, PASS_ERR, cleanName, clearSessionCookie, closeSession, cookieSession, hashPassword, nameKey, nameTaken, openSession, setSessionCookie, validName, validPassword, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
+import { BODY_MAX, readJson } from '@/lib/readJson'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
 import { players } from '@/lib/schema'
 
@@ -12,7 +13,6 @@ export const dynamic = 'force-dynamic'
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 /** kaba söz süzgeci (haritalarınkiyle aynı; App Store kuralı 1.2): skor tablolarında herkes görür */
 const RUDE_ERR = 'Bu kullanıcı adı kullanılamaz, başka bir ad dene'
-type Body = Record<string, unknown> | null
 
 /** GET ?name=  → kullanıcı adı boşta mı (I/ı/İ/i ve büyük/küçük harf farkı da çakışma sayılır) */
 export async function GET(req: NextRequest) {
@@ -29,7 +29,8 @@ export async function GET(req: NextRequest) {
 /** POST {name, password} → üye ol: { id, name, token } */
 export async function POST(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as Body
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   const name = cleanName(body?.name)
   const password = body?.password
   if (!validName(name)) return bad(NAME_ERR)
@@ -51,7 +52,8 @@ export async function POST(req: NextRequest) {
 /** PATCH {id, token, name} → kullanıcı adını değiştir (oyuncu başına saatte 10) */
 export async function PATCH(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as Body
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   const name = cleanName(body?.name)
   if (!validName(name)) return bad(NAME_ERR)
   if (isRude(name)) return bad(RUDE_ERR)
@@ -71,7 +73,8 @@ export async function PATCH(req: NextRequest) {
 /** DELETE {id, token} → bu cihazın oturumunu kapat (çerez de silinir) */
 export async function DELETE(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as Body
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   const c = cookieSession(req)
   try {
     await closeSession(body?.id ?? c?.id, body?.token ?? c?.token)

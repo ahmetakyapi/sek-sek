@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { CHALLENGES } from '../game/challenges'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
-import { BOSS_FLOOR_MS, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
+import { BOSS_FLOOR_MS, cityFloorMs, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { DAILY_PLUS_FROM, TWIST_MULT, dailyTwist, harvestCity, harvestScore, twistScore } from '../lib/dailyPlus'
 import { dailyBoss, dailyRun, dailyScore, istanbulDay, netTime, shiftDay, tournamentFor, tournamentIds, tournamentWeek } from '../lib/extras'
 import { cityOfWeek, eventFor, mondayOf, monthCityKey, seasonBoardKeys, seasonBoardPoints, weekCityKey, weekMonth } from '../lib/gorevler'
@@ -31,6 +31,10 @@ const playersApi = await import('../app/api/players/route.web')
 const meApi = await import('../app/api/players/me/route.web')
 const saveApi = await import('../app/api/players/save/route.web')
 const profileApi = await import('../app/api/players/profile/route.web')
+const reportsApi = await import('../app/api/reports/route.web')
+const mapsApi = await import('../app/api/maps/route.web')
+const mapApi = await import('../app/api/maps/[id]/route.web')
+const { LIMITS, ipKey } = await import('../lib/rateLimit')
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex')
 const P = [
@@ -59,7 +63,7 @@ const post = async (body: Record<string, unknown>, ip = nextIp()) => {
 const run = (p: (typeof P)[number], level: string, timeMs: number, deaths: number, items: number, extra = {}) => post({ level, playerId: p.id, token: p.token, timeMs, deaths, items, ...extra })
 /** Başlangıçtan çıkışa düz çizgide, fizik hızının altında yürüyen hayalet (n örnek); `edit` örnekleri bozar */
 function walk(levelId: string, n: number, edit?: (data: number[]) => void) {
-  const w = new World(LEVELS.find((l) => l.id === levelId)!)
+  const w = new World(ALL_LEVELS.find((l) => l.id === levelId)!)
   const a = { x: w.player.x, y: w.player.y }
   const b = { x: w.exit.x, y: w.exit.y + 8 }
   const data = Array.from({ length: n }, (_, k) => [Math.round(a.x + ((b.x - a.x) * k) / (n - 1)), Math.round(a.y + ((b.y - a.y) * k) / (n - 1)), 1]).flat()
@@ -381,7 +385,7 @@ describe('skor tablosu', () => {
     const today = istanbulDay(new Date())
     const week = tournamentWeek(today)
     const city = cityOfWeek(mondayOf(today))
-    const floor = minTimeMs(LEVELS.find((l) => l.id === city)!)
+    const floor = cityFloorMs(LEVELS.find((l) => l.id === city)!)
     expect(minScoreMs(weekCityKey(week, city))).toBe(floor)
     expect(minScoreMs(monthCityKey(today.slice(0, 7), city))).toBe(floor)
     // istemci dönem tablolarına doğrudan yazamaz (bilinmeyen tablo 400)
@@ -398,7 +402,7 @@ describe('skor tablosu', () => {
     expect(typeof b.scores[0].points).toBe('number')
     // haftanın şehri olmayan şehir koşusu Haftanın Şehri'ne yazılmaz ama Ayın Gezgini'ne sayılır
     const other = LEVELS.slice(0, 61).find((l) => l.id !== city)!
-    await run(P[2], other.id, minTimeMs(other) + 30000, 0, 0)
+    await run(P[2], other.id, cityFloorMs(other) + 30000, 0, 0)
     expect((await get(`level=haftasehir&week=${week}`)).scores.some((r) => r.name === 'Cemre')).toBe(false)
     expect((await get('level=haftasehir&week=2026-H99')).total ?? 0).toBe(0)
     // Ayın Gezgini: oyuncu başına ayın farklı şehirleri; sayılar tablodaki satırlarla aynı, çok şehir önde
@@ -623,7 +627,7 @@ describe('Günün Çeşitleri kapısı (20 Aralık 2026: henüz kapalı)', () =>
 
 describe('hile önleme ve hız sınırı', () => {
   it('haritanın fiziksel en kısa süresinden hızlı koşu 422 ile reddedilir; toplu aktarımda sessizce atlanır', async () => {
-    const floor = minTimeMs(LEVELS.find((l) => l.id === 'sivas')!)
+    const floor = cityFloorMs(LEVELS.find((l) => l.id === 'sivas')!)
     expect(floor).toBeGreaterThan(5000)
     const r = await run(P[0], 'sivas', floor - 1, 0, 3)
     expect(r.status).toBe(422)
@@ -672,12 +676,12 @@ describe('hile önleme ve hız sınırı', () => {
     expect((await post({ level: 'yok', playerId: '00000000-0000-4000-8000-0000000000ff' }, '5.5.6.6')).status).toBe(429)
   })
 
-  it('giriş: IP başına ve ad başına 15 dakikada 10 deneme', async () => {
+  it('giriş: 15 dakikada IP başına 10, ad başına 30 deneme', async () => {
     const login = (name: string, ip: string) => loginApi.POST(new NextRequest('http://x/api/players/login', { method: 'POST', body: JSON.stringify({ name, password: 'yanlış-şifre' }), headers: { 'x-forwarded-for': ip } }))
     for (let i = 0; i < 10; i++) expect((await login(`kimse${i}`, '7.7.7.7')).status).toBe(401)
     expect((await login('kimse-son', '7.7.7.7')).status).toBe(429)
     // aynı ada farklı IP'lerden deneme de sayılır
-    for (let i = 0; i < 10; i++) expect((await login('Hedef', `8.8.8.${i}`)).status).toBe(401)
+    for (let i = 0; i < 30; i++) expect((await login('Hedef', `8.8.8.${i}`)).status).toBe(401)
     const r = await login('HEDEF', '8.8.9.9')
     expect(r.status).toBe(429)
     expect(r.headers.get('retry-after')).toBeTruthy()
@@ -882,5 +886,97 @@ describe('puan (en sonda: öteki testlerin şehir sayılarına dokunmaz)', () =>
     expect(mardin).toMatchObject({ total: 2, leader: 'Ayşe', leaderMs: 65000, myRank: 2, myMs: 90000 })
     const m = await GET(new NextRequest('http://x/api/scores?level=ozet&kind=mucadele'))
     expect(((await m.json()) as { rows: unknown[] }).rows.every((x) => !String((x as { id: string }).id).includes(':'))).toBe(true)
+  })
+})
+
+describe('sunucu dayanıklılığı (24 Aralık 2026)', () => {
+  const D = { id: '00000000-0000-4000-8000-0000000000b1', name: 'Dünya', token: '7'.repeat(40) }
+  const req = (url: string, method: string, body: unknown, headers: Record<string, string> = {}) =>
+    new NextRequest(`http://x${url}`, { method, body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'x-forwarded-for': nextIp(), ...headers } })
+  beforeAll(async () => {
+    await pg.query(`insert into seksek_players (id, name, name_key, password_hash) values ($1, $2, $3, 'x')`, [D.id, D.name, D.name.toLocaleLowerCase('tr')])
+    await pg.query(`insert into seksek_sessions (player_id, token_hash) values ($1, $2)`, [D.id, sha(D.token)])
+  })
+
+  it('toplu aktarım bütün defterlerin şehirlerini yazar; yanıt yazılanları söyler, genel sıralama yalnız Türkiye illerini sayar', async () => {
+    const batch = ALL_LEVELS.map((l) => ({ level: l.id, timeMs: 900000, deaths: 1, items: 1 }))
+    const last = ALL_LEVELS.at(-1)!.id
+    batch[batch.length - 1].timeMs = 5001 // fiziğe sığmayan son şehir atlanır
+    const r = await post({ playerId: D.id, token: D.token, batch })
+    expect(r.status).toBe(200)
+    expect(r.j.written).toEqual(ALL_LEVELS.slice(0, -1).map((l) => l.id))
+    expect((await get('level=paris&me=Dünya')).scores.find((x) => x.name === 'Dünya')).toMatchObject({ timeMs: 900000 })
+    expect((await get(`level=${last}`)).scores.some((x) => x.name === 'Dünya')).toBe(false)
+    expect((await get('level=genel&me=Dünya')).scores.find((x) => x.name === 'Dünya')).toMatchObject({ cities: LEVELS.length })
+  })
+
+  it('yolcu profili yurt dışı şehirlerini ayrı taşır; Türkiye toplamlarına karışmaz', async () => {
+    const r = await profileApi.GET(new NextRequest(`http://x/api/players/profile?name=${encodeURIComponent('Dünya')}`, { headers: { 'x-forwarded-for': '4.4.5.1' } }))
+    const { profile } = (await r.json()) as { profile: { cities: Record<string, unknown>; world: Record<string, { rank: number; timeMs: number }> } }
+    expect(profile.world.paris).toMatchObject({ rank: 1 })
+    expect(Object.keys(profile.cities)).toHaveLength(LEVELS.length)
+    expect(profile.cities).not.toHaveProperty('paris')
+  })
+
+  it('hayalet yurt dışı şehrinde de yüklenir ve adla indirilir', async () => {
+    const body = { level: 'paris', timeMs: 900000, hero: 'memo', data: walk('paris', 900 * 15) }
+    expect((await ghostApi.POST(req('/api/ghosts', 'POST', body, { cookie: `seksek_oturum=${D.id}.${D.token}` }))).status).toBe(200)
+    const g = await ghostApi.GET(new NextRequest(`http://x/api/ghosts?level=paris&name=${encodeURIComponent('Dünya')}`))
+    expect(await g.json()).toMatchObject({ name: 'Dünya', hero: 'memo', timeMs: 900000 })
+    expect((await ghostApi.GET(new NextRequest('http://x/api/ghosts?level=yok&name=Bora'))).status).toBe(400)
+  })
+
+  it('giriş: IP hakkı dolmuş istek ad sayacına yazılmaz, tek bağlantı bir hesabı sahibine kilitleyemez', async () => {
+    const login = (name: string, ip: string) => loginApi.POST(req('/api/players/login', 'POST', { name, password: 'yanlış-şifre' }, { 'x-forwarded-for': ip }))
+    for (let i = 0; i < 40; i++) expect((await login('Kurban', '4.4.4.4')).status).toBe(i < 10 ? 401 : 429)
+    expect((await login('Kurban', '4.4.4.5')).status).toBe(401)
+  })
+
+  it('bulut kaydı: aynı anda yazan cihazların ilerlemesi birleşir, hiçbiri kaybolmaz', async () => {
+    const cookie = { cookie: `seksek_oturum=${D.id}.${D.token}` }
+    const put = (data: object) => saveApi.PUT(req('/api/players/save', 'PUT', { data }, cookie))
+    const stamps = async () => ((await (await saveApi.GET(new NextRequest('http://x/api/players/save', { headers: cookie }))).json()) as { data: { stamps: object } }).data.stamps
+    // satır henüz yokken (ikisi de eklemeye çalışır) ve varken
+    for (const [a, b] of [['istanbul', 'izmir'], ['ankara', 'konya']]) {
+      const r = await Promise.all([put({ stamps: { [a]: true } }), put({ stamps: { [b]: true } })])
+      expect(r.map((x) => x.status)).toEqual([200, 200])
+      expect(await stamps()).toMatchObject({ [a]: true, [b]: true })
+    }
+  })
+
+  it('büyük gövde 413: skor 64 KB, öteki uçlar 4 KB; sınırın altı geçer', async () => {
+    const small = JSON.stringify({ x: 'ş'.repeat(2100) }) // 4096 karakterin altında, baytta üstünde
+    const id = { params: Promise.resolve({ id: '1' }) }
+    const calls = [
+      () => playersApi.POST(req('/api/players', 'POST', small)),
+      () => playersApi.PATCH(req('/api/players', 'PATCH', small)),
+      () => playersApi.DELETE(req('/api/players', 'DELETE', small)),
+      () => loginApi.POST(req('/api/players/login', 'POST', small)),
+      () => meApi.POST(req('/api/players/me', 'POST', small)),
+      () => meApi.DELETE(req('/api/players/me', 'DELETE', small)),
+      () => reportsApi.POST(req('/api/reports', 'POST', small)),
+      () => mapApi.POST(req('/api/maps/1', 'POST', small), id),
+      () => POST(req('/api/scores', 'POST', { x: 'a'.repeat(65536) })),
+      () => meApi.POST(req('/api/players/me', 'POST', '{}', { 'content-length': '5000' })),
+    ]
+    for (const [k, c] of calls.entries()) expect((await c()).status, String(k)).toBe(413)
+    expect((await POST(req('/api/scores', 'POST', { x: 'a'.repeat(60000) }))).status).toBe(400)
+  })
+
+  it('skor okuma: IP başına saatte 6000, sonra 429; başka IP etkilenmez', async () => {
+    const read = (ip: string) => GET(new NextRequest('http://x/api/scores?level=konya', { headers: { 'x-forwarded-for': ip } }))
+    expect((await read('3.3.3.3')).status).toBe(200)
+    const key = ipKey({ headers: new Headers({ 'x-forwarded-for': '3.3.3.3' }) })
+    await pg.query(`update seksek_rate set count = $1 where key like $2`, [LIMITS.scoreRead.max, `skor-oku:${key}:%`])
+    const r = await read('3.3.3.3')
+    expect(r.status).toBe(429)
+    expect(r.headers.get('retry-after')).toBeTruthy()
+    expect((await read('3.3.3.4')).status).toBe(200)
+  })
+
+  it('harita galerisi: `kisi=1` yanıtı önbelleğe girmez, anonim liste girer', async () => {
+    const cc = async (q: string) => (await mapsApi.GET(new NextRequest(`http://x/api/maps?${q}`))).headers.get('cache-control')
+    expect(await cc('sort=yeni')).toMatch(/s-maxage/)
+    expect(await cc('sort=yeni&kisi=1')).toBe('private, no-store')
   })
 })

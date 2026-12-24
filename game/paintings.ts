@@ -73,7 +73,9 @@ export function backdropHaze(avg: readonly [number, number, number], tile: reado
   const warmTile = tile[0] + tile[1] * 0.3 > tile[2] * 1.45
   // renk yetmez, ışık da ayrılır (24 Aralık 2026: Denizli'de beyaz taş beyaz travertene karışıyordu): pus koyulur ya da açılır,
   // hangisi manzarayı taştan daha uzağa düşürüyorsa o
-  const fade = 0.36 + 0.16 * near, air = 0.2 + 0.12 * near
+  // gri taşın karşısında ayıran şey manzaranın rengidir: orada renk korunur (24 Aralık 2026: Edinburgh ve Taipei griye boğuluyordu)
+  const hue = Math.min(1, (Math.max(...tile) - Math.min(...tile)) / 60)
+  const fade = 0.18 + 0.18 * hue + 0.16 * near * hue, air = 0.2 + 0.12 * near
   const gray = avg[0] * 0.3 + avg[1] * 0.59 + avg[2] * 0.11
   const base = warmTile ? [184, 198, 228] : [236, 222, 196]
   // pusun üstüne zemin hizasında koyu örtü de biner (GROUND_VEIL): ayrım onunla birlikte ölçülür
@@ -127,12 +129,16 @@ export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting, tile = '
     for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) avg[j] += px[i + j] / 288
     const { fade, air, tint } = backdropHaze(avg, hexRgb(tile))
     c.globalCompositeOperation = 'saturation'
-    c.fillStyle = `rgba(128,128,128,${fade})`
+    // renk gökte kalır, oynanan alt yarıda geri çekilir (24 Aralık 2026: bütün kare aynı ölçüde solunca gök griye kaçıyordu)
+    const pale = c.createLinearGradient(0, 0, 0, height)
+    pale.addColorStop(0, `rgba(128,128,128,${fade * 0.3})`)
+    pale.addColorStop(0.62, `rgba(128,128,128,${fade})`)
+    c.fillStyle = pale
     c.fillRect(0, 0, width, height)
     c.globalCompositeOperation = 'source-over'
     const [r, g, b] = tint
     const veil = c.createLinearGradient(0, 0, 0, height)
-    veil.addColorStop(0, `rgba(${r},${g},${b},${air * 0.6})`)
+    veil.addColorStop(0, `rgba(${r},${g},${b},${air * 0.35})`)
     veil.addColorStop(0.62, `rgba(${r},${g},${b},${air})`)
     veil.addColorStop(1, `rgba(${r - 30},${g - 30},${b - 20},${air * 0.7})`)
     c.fillStyle = veil

@@ -4,6 +4,7 @@ import { MAP_HIDE_REPORTS, REPORT_REASONS, type ReportReason } from '@/lib/commu
 import { db } from '@/lib/db'
 import { cleanName, findByName, validName } from '@/lib/players'
 import { LIMITS, hit, playerKey, tooMany } from '@/lib/rateLimit'
+import { BODY_MAX, readJson } from '@/lib/readJson'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
 import { mapViewer } from '../maps/who'
 
@@ -19,7 +20,8 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
  */
 export async function POST(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as { kind?: unknown; target?: unknown; reason?: unknown } | null
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   const reason = REPORT_REASONS.includes(body?.reason as ReportReason) ? (body!.reason as ReportReason) : null
   if (!reason || (body?.kind !== 'map' && body?.kind !== 'player')) return bad('Şikâyet anlaşılamadı')
   try {

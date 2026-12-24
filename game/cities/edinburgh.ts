@@ -7,8 +7,8 @@ import type { CityRoad } from './types'
  *  1. Waverley ve Princes Street: bantlar dikenli aralıkların önünde (biri banda karşı), çatlak kaldırım, Çiçek Saati'nin ritim taşları,
  *     Scott Anıtı'nın oklu bacası (tepede hatıra) ve 20 karoluk dikenli vadiyi geçiren tramvay (parçanın kapısı).
  *  2. Royal Mile: Advocate's Close (öğretici baca), yukarı çıkan çatlak basamaklar, Mary King's Close'un yeraltı sokağı
- *     (alçak tavanlı tünelde hayalet köprüler { } ve X, dikenli aralıklar) ve Anchor Close'un oklu bacası (tepede anahtar, kapı D
- *     parçanın sonunda).
+ *     (alçak tavanlı tünelde hayalet köprüler { } ve X, dikenli aralıklar) ve Anchor Close'un oklu bacası (inişinde, bayrağın
+ *     yanında anahtar: tepedeyken üstünden atlanıp geri dönülemiyordu; kapı D parçanın sonunda).
  *  3. Camera Obscura: iki dikenli çukur, önce gölge sonra gün köprüsü (mercek 0 evreni çevirir). Outlook Tower: kapıdan girilen
  *     kulede gün basamakları, ortadaki sahanlıkta (hatıra) mercek, gölge basamakları, tepedeki sahanlıkta ikinci mercek ve gün köprüsü;
  *     basamakların hizasından ok tarar. Kule tepeye dek kapalı, çıkış yalnız üst koridorda;
@@ -52,7 +52,7 @@ export const road: CityRoad = {
       '                                                                                      #######################################################                                                 D         ',
       '                                                                                      #######################################################                                                 D         ',
       '                                                                                      #######################################################                                                 D         ',
-      '                                                                                      #######################################################                       K  ^                      D         ',
+      '                                                                                      #######################################################                          ^                      D         ',
       '                                                                                      #######################################################           ####   #########                      D         ',
       '                                  ^                                                   #######################################################           ####   #########                      D         ',
       '                      ####   #########                                                #######################################################           ####   #########                      D         ',
@@ -68,7 +68,7 @@ export const road: CityRoad = {
       '                             #########                                                                                                                         #########                      D         ',
       '                             #########              XX                                                                                                         #########                      D         ',
       '                             #########           XX    XX                                                                                                      #########                      D         ',
-      '   ^ ?   n   ^^   ^          #########   ^    XX          XX   F  ^     ^     ^     ^    F           {{  }}                                     ^ F  ^         #########    F   ^      ^      D   ^^  ^ ',
+      '   ^ ?   n   ^^   ^          #########   ^    XX          XX   F  ^     ^     ^     ^    F           {{  }}                                     ^ F  ^         #########    F K ^      ^      D   ^^  ^ ',
       '#############################################                ###############################  #####          #####XXX  XXX#####  #### ##################################################################',
       '#############################################^^^^^^^^^^^^^^^^###############################^^#####^^^^^^^^^^##################^^####^##################################################################',
       '##################################################################################################################^^^^^^^^##############################################################################',

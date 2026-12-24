@@ -2567,6 +2567,23 @@ html[data-lang-wait] body { visibility: hidden; }
   flex-wrap: wrap;
   gap: 6px;
 }
+/* tablonun defteri: Türkiye ya da şehir bitirilen yurt dışı defteri */
+.pf-book {
+  margin-left: 8px;
+  min-height: 36px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+@media (pointer: coarse) {
+  .pf-book {
+    min-height: 44px;
+  }
+}
 .pf-seg > button {
   min-height: 36px;
   padding-inline: 10px;

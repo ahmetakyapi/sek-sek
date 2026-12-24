@@ -8,6 +8,7 @@
  *
  * New city: add one entry to `SCENES`; parts without their own object fall back to `z[0]` / `t[0]`. The square road uses the last entry of `z` and `t`.
  */
+import { leafCrown } from './marketArt'
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
@@ -35,7 +36,7 @@ const cool = (hex: string) => mixHex(hex, [44, 30, 70], 0.26)
 const warm = (hex: string) => mixHex(hex, [255, 244, 214], 0.42)
 
 /** closed polygon: fill plus thin own-dark outline */
-function poly(c: Ctx, p: readonly number[], fill: string, w = 0.7) {
+export function poly(c: Ctx, p: readonly number[], fill: string, w = 0.7) {
   c.beginPath()
   c.moveTo(p[0], p[1])
   for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1])
@@ -50,7 +51,7 @@ function poly(c: Ctx, p: readonly number[], fill: string, w = 0.7) {
 }
 
 /** box with a lit left edge and top, a cool right side */
-function box(c: Ctx, x: number, y: number, w: number, h: number, fill: string, ink = 0.7) {
+export function box(c: Ctx, x: number, y: number, w: number, h: number, fill: string, ink = 0.7) {
   poly(c, [x, y, x + w, y, x + w, y + h, x, y + h], fill, ink)
   c.fillStyle = cool(fill)
   c.fillRect(x + w * 0.72, y, w * 0.28, h)
@@ -60,7 +61,7 @@ function box(c: Ctx, x: number, y: number, w: number, h: number, fill: string, i
 }
 
 /** ellipse with the same three-step volume */
-function orb(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, ink = 0.7) {
+export function orb(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, ink = 0.7) {
   const e = (dx: number, dy: number, k: number, col: string) => {
     c.beginPath()
     c.ellipse(x + dx, y + dy, rx * k, ry * k, 0, 0, Math.PI * 2)
@@ -79,12 +80,12 @@ function orb(c: Ctx, x: number, y: number, rx: number, ry: number, fill: string,
   if (rx > 1.6) e(-rx * 0.36, -ry * 0.42, 0.34, warm(fill))
 }
 
-function flat(c: Ctx, x: number, y: number, w: number, h: number, col: string) {
+export function flat(c: Ctx, x: number, y: number, w: number, h: number, col: string) {
   c.fillStyle = col
   c.fillRect(x, y, w, h)
 }
 
-function dot(c: Ctx, x: number, y: number, r: number, col: string) {
+export function dot(c: Ctx, x: number, y: number, r: number, col: string) {
   c.beginPath()
   c.arc(x, y, r, 0, Math.PI * 2)
   c.fillStyle = col
@@ -92,7 +93,7 @@ function dot(c: Ctx, x: number, y: number, r: number, col: string) {
 }
 
 /** polyline with its own-dark edge (posts, cables, stems) */
-function rod(c: Ctx, p: readonly number[], w: number, col: string, ink = true) {
+export function rod(c: Ctx, p: readonly number[], w: number, col: string, ink = true) {
   c.lineCap = 'round'
   c.lineJoin = 'round'
   for (const [lw, s] of ink ? [[w + 1.2, deep(col)], [w, col]] as const : [[w, col]] as const) {
@@ -153,21 +154,11 @@ function flowers(c: Ctx, x: number, y: number, w: number, cols: readonly string[
   }
 }
 
-/** broadleaf crown of overlapping puffs */
-function crown(c: Ctx, puffs: readonly (readonly [number, number, number])[], col: string) {
-  for (const [x, y, r] of puffs) {
-    c.beginPath()
-    c.arc(x, y, r + 0.8, 0, Math.PI * 2)
-    c.fillStyle = deep(col)
-    c.fill()
-  }
-  for (const [x, y, r] of puffs) dot(c, x, y, r, cool(col))
-  for (const [x, y, r] of puffs) dot(c, x - r * 0.14, y - r * 0.18, r * 0.84, col)
-  for (const [x, y, r] of puffs) dot(c, x - r * 0.38, y - r * 0.44, r * 0.32, warm(col))
-}
+/** broadleaf crown of overlapping puffs (`marketArt.ts` brushwork) */
+export const crown = leafCrown
 
 /** four-sided glazed lantern head around the flame at y = -35 */
-function lanternHead(c: Ctx, iron: string, glass = '#ffd98a') {
+export function lanternHead(c: Ctx, iron: string, glass = '#ffd98a') {
   poly(c, [-3, -39.6, 3, -39.6, 2.2, -31, -2.2, -31], glass)
   flat(c, -1.8, -39, 1.4, 7.4, '#fff4c8')
   rod(c, [-3, -39.6, -2.2, -31], 0.6, iron, false)
@@ -178,7 +169,7 @@ function lanternHead(c: Ctx, iron: string, glass = '#ffd98a') {
   box(c, -2.6, -31.4, 5.2, 1.4, iron, 0.3)
 }
 
-function ironPost(c: Ctx, iron: string) {
+export function ironPost(c: Ctx, iron: string) {
   box(c, -3, -2.4, 6, 2.4, iron, 0.4)
   box(c, -2, -5, 4, 2.8, iron, 0.3)
   rod(c, [0, -5, 0, -30], 1.5, iron, false)
@@ -598,7 +589,7 @@ const neon = (c: Ctx, p: readonly number[], col: string, w = 1.5) => {
   rod(c, p, w * 0.36, '#fff6f0', false)
 }
 
-const pine = (c: Ctx) => {
+export const pine = (c: Ctx) => {
   rod(c, [2, 0, -2, -10, 4, -20, -1, -32], 3, '#5a4038')
   rod(c, [0, -14, -10, -19], 1.6, '#5a4038')
   rod(c, [3, -22, 11, -26], 1.5, '#5a4038')
@@ -890,7 +881,7 @@ const snowTop = (c: Ctx, x: number, y: number, w: number) => {
   c.fill()
 }
 
-const spruce = (c: Ctx) => {
+export const spruce = (c: Ctx) => {
   rod(c, [0, 0, 0, -8], 2.4, '#5a4238')
   for (let k = 0; k < 5; k++) {
     const y = -6 - k * 8
@@ -901,7 +892,7 @@ const spruce = (c: Ctx) => {
   }
 }
 
-const birch = (c: Ctx) => {
+export const birch = (c: Ctx) => {
   for (const [x, h, l] of [[-3, 42, -5], [5, 34, 5]] as const) {
     rod(c, [x, 0, x + l * 0.3, -h * 0.5, x + l, -h], 2.6, '#eeeae4')
     for (let k = 1; k < 8; k++) flat(c, x + (l * k) / 9 - 1.2, (-h * k) / 8, k % 2 ? 1.8 : 1.2, 0.9, '#3a3440')
@@ -2182,7 +2173,7 @@ const ulanbator: CityScenes = {
 }
 
 /** coconut palm: leaning ringed trunk, drooping fronds; (x, y) foot, h height */
-function cocoPalm(c: Ctx, x: number, y: number, h: number, k = 1) {
+export function cocoPalm(c: Ctx, x: number, y: number, h: number, k = 1) {
   const [tx, ty] = [x + h * 0.16, y - h]
   rod(c, [x, y, x + h * 0.03, y - h * 0.5, tx, ty], 2.6 * k, '#a08468')
   for (let q = 1; q < 6; q++) rod(c, [x - 1 + (h * 0.12 * q * q) / 25, y - (h * q) / 6, x + 1.2 + (h * 0.12 * q * q) / 25, y - (h * q) / 6 - 0.6], 0.6, '#6e5648', false)
@@ -2469,7 +2460,7 @@ const manila: CityScenes = {
 }
 
 /** sugar palm: straight ringed trunk and a ball of stiff fan leaves */
-function fanPalm(c: Ctx, x: number, y: number, h: number, k = 1) {
+export function fanPalm(c: Ctx, x: number, y: number, h: number, k = 1) {
   rod(c, [x, y, x, y - h], 2.8 * k, '#8a7462')
   for (let q = 4; q < h - 4; q += 5) rod(c, [x - 1.2 * k, y - q, x + 1.2 * k, y - q - 0.6], 0.6, '#5e4a44', false)
   for (let i = 0; i < 15; i++) {
@@ -2781,7 +2772,7 @@ const lemons = (c: Ctx, x: number, h: number) => {
   crown(c, [[x - 5, -h + 4, 5.4], [x + 5, -h + 4, 5.4], [x, -h - 3, 6]], '#4f8648')
   for (const [dx, dy] of [[-6, 6], [-1, 2], [5, 7], [2, -5], [-5, -2]] as const) orb(c, x + dx, -h + dy, 1.7, 2, '#ffd84a', 0.4)
 }
-const stonePine = (c: Ctx) => {
+export const stonePine = (c: Ctx) => {
   rod(c, [0, 0, 1.6, -20, 0.4, -42], 3.6, '#96654c')
   for (const [x, y] of [[-14, -54], [-5, -57], [8, -57], [17, -53]] as const) rod(c, [0.8, -38, x, y], 1.7, '#96654c')
   crown(c, [[-19, -56, 7], [19, -56, 7], [-9, -60, 8.4], [9, -60, 8.4], [0, -63, 8.6]], '#5e8a4c')
@@ -7939,5 +7930,5 @@ export function scenePaint(city: CityKey, ch: string, part: number, square: bool
   if (ch === 'l') return s.l
   if (ch !== 't' && ch !== 'z') return undefined
   const list = s[ch]
-  return (square ? list[list.length - 1] : list[part]) ?? list[0]
+  return (square ? list[list.length - 1] : list[part]) ?? list.find(Boolean)
 }

@@ -255,7 +255,7 @@ export default function TitleMenu(props: {
             <Chip icon="info" label={t('Hakkında')} aria={t('Oyun Hakkında')} onClick={() => props.onScreen('about')} />
           </div>
 
-          <footer className="mt-auto pt-3 text-[13px] text-muted short:pt-2 tight:pt-2.5">
+          <footer className="mt-auto pt-3 text-[13px] text-muted short:pt-2 tight:pt-1">
             {props.player ? (
               <button className="account-row flex w-full items-center gap-2.5 px-2.5 py-2 text-left" onClick={() => props.onScreen('name')}>
                 <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-panel-2 shadow-[0_0_0_2px_#d9a441]">
@@ -279,7 +279,7 @@ export default function TitleMenu(props: {
               </button>
             )}
             {/* yer yetmezse (uzun dil, büyük sayılar) dil düğmesi alt satıra iner: hiçbir şey üst üste binmez */}
-            <div className="mt-2 flex items-center justify-between gap-x-1">
+            <div className="mt-2 flex items-center justify-between gap-x-1 max-sm:mt-1">
               <button type="button" className="traveller-link" aria-label={t('Karakterini Seç')} onClick={() => props.onScreen('character')}>
                 <span className="block h-7 w-7 shrink-0 rounded-full"><PortraitTile id={props.hero.id} /></span>
                 {props.character ? props.hero.name : t('Karakter')}

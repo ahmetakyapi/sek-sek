@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { cookieSession, verifyPlayer } from '@/lib/players'
@@ -12,6 +12,8 @@ export const dynamic = 'force-dynamic'
 /** bulut kaydı en çok bu kadar (bayt): 25 şehrin süreleri, pul, nazar ve rozetleri birkaç KB tutar */
 // dolu bir kayıt (40 şehir × 25 kural rekoru, istatistik, başarım) ~35 KB; sınır geniş tutulur ki kayıt reddedilmesin
 const MAX = 256_000
+/** eşzamanlı yazımda en çok bu kadar kez yeniden birleştirilir */
+const TRIES = 3
 
 /** Oturum: çerezden, yoksa başlıktan (x-seksek-oyuncu: <id>.<anahtar>) */
 async function who(req: NextRequest) {
@@ -56,15 +58,20 @@ export async function PUT(req: NextRequest) {
     const wait = await hit(LIMITS.save, playerKey(me.id))
     if (wait) return tooMany(wait, 'Kayıt çok sık gönderildi, biraz sonra yeniden denenecek')
     // sunucu da birleştirir: eski kaydı taşıyan bir cihaz (açık kalmış sekme, başka telefon) buluttaki ilerlemeyi geri alamaz
-    const row = (await db().select().from(saves).where(eq(saves.playerId, me.id)).limit(1))[0]
     const incoming = normalizeSave({ ...cleanIncoming(body.data as Record<string, unknown>), accountVersion: 2 })
-    const data = row ? cloudPart(mergeSaves(incoming, normalizeSave({ ...(row.data as Partial<Save>), accountVersion: 2 }))) : cloudPart(incoming)
-    const now = new Date()
-    await db()
-      .insert(saves)
-      .values({ playerId: me.id, data, updatedAt: now })
-      .onConflictDoUpdate({ target: saves.playerId, set: { data, updatedAt: now } })
-    return NextResponse.json({ ok: true })
+    // iyimser kilit: satır okunduğundan beri değişmişse yazılmaz, yeniden okunup birleştirilir (iki cihaz aynı anda yazınca biri kaybolmasın).
+    // Sürüm `xmin`dir (satırı yazan işlem): `updated_at` mikrosaniye tutar, Date milisaniyeye yuvarlar ve iki yazım aynı ana düşebilir
+    for (let k = 0; k < TRIES; k++) {
+      const row = (await db().select({ data: saves.data, version: sql<string>`${saves}.xmin::text` }).from(saves).where(eq(saves.playerId, me.id)).limit(1))[0]
+      const data = row ? cloudPart(mergeSaves(incoming, normalizeSave({ ...(row.data as Partial<Save>), accountVersion: 2 }))) : cloudPart(incoming)
+      const updatedAt = new Date()
+      const done = row
+        ? await db().update(saves).set({ data, updatedAt }).where(and(eq(saves.playerId, me.id), sql`${saves}.xmin::text = ${row.version}`)).returning({ id: saves.playerId })
+        : await db().insert(saves).values({ playerId: me.id, data, updatedAt }).onConflictDoNothing().returning({ id: saves.playerId })
+      if (done.length) return NextResponse.json({ ok: true })
+    }
+    // istemci (lib/cloud.ts) 503'te bekleyip yeniden dener
+    return NextResponse.json({ error: 'Kayıt yazılamadı' }, { status: 503 })
   } catch {
     return NextResponse.json({ error: 'Kayıt yazılamadı' }, { status: 503 })
   }

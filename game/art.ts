@@ -17,7 +17,64 @@ export function rng(seed: number) {
 /** Katman kurulurken çözünürlük katı (`buildLayers(city, k)`): tam piksel yerine 1/k piksele oturur, daire gerçek yay olur */
 let LK = 1
 
+let volCtx: Ctx | null = null
+let volSheer = false
+/**
+ * Eski sokak süsleri (`propPaint.ts`): bu bağlama çizilen dikdörtgen ve daire köşesi yumuşak, ışıklı bir hacim olur.
+ * `sheer` false iken yalnız dolu renkler, true iken yalnız yarı saydamlar (ışık halesi, buğu, parıltı) çizilir: dış hat haleyi izlemez.
+ */
+export function setVolCtx(c: Ctx | null, sheer = false) {
+  volCtx = c
+  volSheer = sheer
+}
+const isSheer = (color: string) => color.startsWith('rgba') || color.length === 9
+
+const LIT = 'rgba(255,240,206,0.3)'
+const COOL = 'rgba(44,28,72,0.24)'
+
+/** ince şerit düz kalır (çizgi, yazı, parıltı); kalınlaşan yüz sol üstten ışık, sağdan serin gölge alır */
+function volRect(c: Ctx, x: number, y: number, w: number, h: number, color: string) {
+  if (isSheer(color) !== volSheer) return
+  c.fillStyle = color
+  const m = Math.min(w, h)
+  c.beginPath()
+  c.roundRect(x, y, w, h, Math.min(m * 0.3, 0.9))
+  c.fill()
+  if (m < 3 || volSheer) return
+  c.save()
+  c.clip()
+  c.fillStyle = COOL
+  c.fillRect(x + w * 0.74, y, w * 0.26, h)
+  c.fillRect(x, y + h - Math.min(1, h * 0.16), w, h)
+  c.fillStyle = LIT
+  c.fillRect(x, y, Math.min(1.1, w * 0.18), h)
+  c.fillRect(x, y, w, 0.7)
+  c.restore()
+}
+
+function volDisc(c: Ctx, x: number, y: number, r: number, color: string, top: boolean) {
+  if (isSheer(color) !== volSheer) return
+  c.fillStyle = color
+  c.beginPath()
+  c.arc(x, y, r, top ? Math.PI : 0, Math.PI * 2)
+  c.fill()
+  if (r < 2 || volSheer) return
+  c.save()
+  c.clip()
+  c.beginPath()
+  c.arc(x, y, r * 1.02, 0, Math.PI * 2)
+  c.arc(x - r * 0.24, y - r * 0.26, r * 0.96, 0, Math.PI * 2, true)
+  c.fillStyle = COOL
+  c.fill()
+  c.beginPath()
+  c.ellipse(x - r * 0.38, y - r * 0.44, r * 0.36, r * 0.28, -0.6, 0, Math.PI * 2)
+  c.fillStyle = LIT
+  c.fill()
+  c.restore()
+}
+
 export function rect(c: Ctx, x: number, y: number, w: number, h: number, color: string) {
+  if (c === volCtx) return volRect(c, x, y, w, h, color)
   c.fillStyle = color
   if (LK > 1) {
     // kesirli hesaplanan şekiller (tepe, eğim, tel) k kat ince basamakla çizilir; tam sayılı piksel çizim aynı kalır
@@ -51,6 +108,7 @@ export function setHiCtx(c: Ctx | null) {
 }
 
 export function disc(c: Ctx, cx: number, cy: number, r: number, color: string, top = false) {
+  if (c === volCtx) return volDisc(c, Math.round(cx) + 0.5, Math.round(cy) + 0.5, r + 0.5, color, top)
   c.fillStyle = color
   if (c === hiCtx || LK > 1) {
     c.beginPath()

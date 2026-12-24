@@ -5,12 +5,12 @@
  */
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { medalFor } from '@/components/medal'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { db } from '@/lib/db'
 import { emptyStats, istanbulDay, tournamentWeek, travellerTitle } from '@/lib/extras'
 import { findByName } from '@/lib/players'
 import { profileFromSave, showcase, type ProfileCity, type ProfileData } from '@/lib/profile'
-import { currentKeys, scoreCity } from '@/lib/scoreKey'
+import { allCityKeys, scoreCity } from '@/lib/scoreKey'
 import { saves, scores } from '@/lib/schema'
 import { defaultSave, normalizeSave, type Save } from '@/lib/storage'
 
@@ -38,7 +38,7 @@ export async function loadProfile(name: string): Promise<ProfileData | null> {
       rank: sql<number>`(select count(*)::int + 1 from seksek_scores o where o.level = ${scores.level} and o.time_ms < ${scores.timeMs})`,
     })
     .from(scores)
-    .where(and(eq(scores.playerId, player.id), inArray(scores.level, currentKeys())))
+    .where(and(eq(scores.playerId, player.id), inArray(scores.level, allCityKeys())))
   // hesaba kayıtlı defter: yolcu, kombin, atkı, pul, nazar, boss, başarım, vitrin (yoksa yalnız skorlardan çıkarılır)
   const raw = await db()
     .select({ data: saves.data })
@@ -68,11 +68,12 @@ export async function loadProfile(name: string): Promise<ProfileData | null> {
   const base = profileFromSave(save, istanbulDay(new Date()), { name: player.name, since: player.createdAt.toISOString() })
   // şehir satırları herkese açık skor tablosundan (süre, sıra, oynanma); toplananlar kayıttan
   const cities: Record<string, ProfileCity> = {}
+  const world: Record<string, ProfileCity> = {}
   for (const r of rows) {
-    const l = LEVELS.find((x) => x.id === scoreCity(r.level))
+    const l = ALL_LEVELS.find((x) => x.id === scoreCity(r.level))
     if (!l) continue
-    const flags = base.cities[l.id]
-    cities[l.id] = {
+    const flags = base.cities[l.id] ?? base.world[l.id]
+    ;(l.book ? world : cities)[l.id] = {
       id: l.id,
       timeMs: r.timeMs,
       deaths: Number(r.deaths),
@@ -93,6 +94,6 @@ export async function loadProfile(name: string): Promise<ProfileData | null> {
   const recent = [...rows]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 5)
-    .flatMap((r) => (LEVELS.some((l) => l.id === scoreCity(r.level)) ? [{ id: scoreCity(r.level), timeMs: r.timeMs, at: r.createdAt.toISOString() }] : []))
-  return { ...base, cities, totals, title, podium, recent, pins: showcase(base.earned, save.pins) }
+    .flatMap((r) => (ALL_LEVELS.some((l) => l.id === scoreCity(r.level)) ? [{ id: scoreCity(r.level), timeMs: r.timeMs, at: r.createdAt.toISOString() }] : []))
+  return { ...base, cities, world, totals, title, podium, recent, pins: showcase(base.earned, save.pins) }
 }

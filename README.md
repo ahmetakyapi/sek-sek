@@ -16,7 +16,7 @@ Her sayfada Gezgin’in elinden kısa bir not ve altında üç boş kutu var.
 
 **Sek-Sek**, Türkiye’nin 81 ilinden Avrupa, Amerika ve Asya’ya uzanan bir platform oyunu.
 Telefonda ve bilgisayarda, Türkçe veya İngilizce oynayabilirsin.
-Her şehir elle boyanmış bir manzaranın önünde geçer. Karakterler, düşmanlar ve zemin vektör çizimdir.
+Her şehir boyalı bir manzaranın önünde geçer. Karakterler, düşmanlar ve zemin vektör çizimdir.
 
 <img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Nevşehir’in balonu, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları, Ankara’nın boss’u, Floransa’nın ışık huzmesi, Bergen’in tahterevallisi ve Vancouver’ın sarkaç halatı" width="100%">
 

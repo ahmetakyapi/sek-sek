@@ -1,4 +1,4 @@
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS } from '@/game/levels'
 import { isCharacterId, type CharacterId } from '@/game/characters'
 import { isRude } from '@/lib/communityMaps'
 import { SCARVES } from '@/lib/extras'
@@ -28,7 +28,7 @@ export function shareQuery(d: ShareData) {
 export function parseShare(p: Record<string, string | string[] | undefined>): ShareData | null {
   const g = (k: string) => (Array.isArray(p[k]) ? p[k]![0] : p[k]) ?? ''
   const level = g('s')
-  if (!LEVELS.some((l) => l.id === level)) return null
+  if (!ALL_LEVELS.some((l) => l.id === level)) return null
   const timeMs = Number(g('t'))
   const deaths = Number(g('d'))
   const items = Number(g('i'))

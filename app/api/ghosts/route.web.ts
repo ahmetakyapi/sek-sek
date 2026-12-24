@@ -2,7 +2,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { isCharacterId } from '@/game/characters'
 import { NextResponse, type NextRequest } from 'next/server'
 import { GHOST_HZ } from '@/game/ghost'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS } from '@/game/levels'
 import { ghostProblem } from '@/lib/antiCheat'
 import { db } from '@/lib/db'
 import { cityVersion } from '@/lib/mapVersion'
@@ -14,7 +14,7 @@ import { scoreKey } from '@/lib/scoreKey'
 
 export const dynamic = 'force-dynamic'
 
-const LEVEL_IDS = new Set(LEVELS.map((l) => l.id))
+const BY_ID = new Map(ALL_LEVELS.map((l) => [l.id, l]))
 /** en çok bu kadar sayı (örnek başına üç): ~22 dakikalık koşu */
 const MAX_NUMS = 60_000
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
@@ -26,7 +26,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 export async function GET(req: NextRequest) {
   const level = req.nextUrl.searchParams.get('level') ?? ''
   const name = (req.nextUrl.searchParams.get('name') ?? '').slice(0, 32)
-  if (!LEVEL_IDS.has(level) || !name) return bad('Geçersiz istek')
+  if (!BY_ID.has(level) || !name) return bad('Geçersiz istek')
   try {
     const p = await findByName(name)
     if (!p) return bad('Yolcu bulunamadı', 404)
@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
   const timeMs = Number(b.timeMs)
   const hero = isCharacterId(b.hero) ? b.hero : 'uktun'
   const data = b.data
-  if (!LEVEL_IDS.has(level) || !Number.isInteger(timeMs) || timeMs < 5000) return bad('Geçersiz istek')
+  const city = BY_ID.get(level)
+  if (!city || !Number.isInteger(timeMs) || timeMs < 5000) return bad('Geçersiz istek')
   if (!Array.isArray(data) || data.length > MAX_NUMS || data.length % 3 !== 0 || !data.every((n) => Number.isInteger(n) && Math.abs(n) < 100_000)) return bad('Geçersiz hayalet')
   // örnek sayısı süreyle uyuşmalı (saniyede GHOST_HZ örnek, bir saniye pay)
   if (Math.abs(data.length / 3 - (timeMs / 1000) * GHOST_HZ) > GHOST_HZ + 2) return bad('Hayalet süreyle uyuşmuyor')
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
     const best = (await d.execute(sql`select time_ms as "timeMs", deaths from seksek_scores where level = ${scoreKey(level)} and player_id = ${me.id} limit 1`)).rows[0] as { timeMs: number; deaths: number } | undefined
     if (!best || Math.abs(best.timeMs - timeMs) > 50) return bad('Bu süre tabloda yok', 409)
     // hayalet fiziğe sığmalı: örnekler arası hız, ışınlanmalar (yalnız doğuş yerine, düşüş sayısı kadar), başlangıç ve çıkış
-    const problem = ghostProblem(LEVELS.find((l) => l.id === level)!, data as number[], best.deaths)
+    const problem = ghostProblem(city, data as number[], best.deaths)
     if (problem) return bad(problem, 422)
     const v = cityVersion(level)
     await d.execute(sql`

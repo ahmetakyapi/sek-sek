@@ -689,6 +689,9 @@ export const PHYS = {
   cornerAssist: 4,
   wallJumpVX: 150,
   wallJumpVY: 292,
+  /** duvardan ayrıldıktan sonra sekmenin geçerli kaldığı süre (sn) ve duvara en çok uzaklık (px) */
+  wallCoyote: 0.1,
+  wallCoyoteReach: 5,
   wallLock: 0.14,
   /** rüzgârın hedef hıza katkısı (sn): havada ve yerde yürürken; Bayburt'un tam esintisi (-210) havada -21 px/sn */
   windAir: 0.1,
@@ -752,6 +755,8 @@ export interface Player extends Box {
   powerX: number
   powerY: number
   wallDir: -1 | 0 | 1
+  /** az önce ayrıldığı duvarın yönü × kalan sekme payı (sn); 0 yok */
+  wallCo: number
   wallLock: number
   /** bacadaki sekmelerin sayacı (yalnız artar): çizim her artışta parkur hamlesini oynatır */
   hop: number
@@ -1993,8 +1998,7 @@ export class World {
   /** Funicular step (FUNI): waits at home, leaves `board` s after someone boards (the count resets if they step off), rests at the end, returns when empty. */
   private updateFuni(pl: Platform, dt: number) {
     const p = this.player
-    const q = this.partner
-    const ridden = (!p.dead && p.onPlatform === pl) || (!!q && !q.dead && q.onPlatform === pl)
+    const ridden = this.ridden(pl)
     pl.vl = ridden ? 0 : Math.min(FUNI.lonely, pl.vl! + dt)
     const run = pl.run!
     let s = Math.abs(pl.x - pl.home!)
@@ -2505,8 +2509,7 @@ export class World {
   }
 
   private guardBodies(): Box[] {
-    const alive = [this.player, this.lead, this.partner].filter((b): b is Player => !!b && !b.dead)
-    return [...alive, ...this.crates]
+    return [...this.bodies(), ...this.crates]
   }
 
   private updateGuardHold() {
@@ -2608,9 +2611,9 @@ export class World {
    * oyuncunun adımında (updateHang): o, tutamağın altına asılır.
    */
   private updateKites(dt: number) {
-    const bodies = [this.player, ...(this.partner ? [this.partner] : [])]
+    const bodies = this.bodies()
     this.kites.forEach((k, i) => {
-      const ridden = bodies.some((b) => !b.dead && b.hang === 3 && b.kite === i)
+      const ridden = bodies.some((b) => b.hang === 3 && b.kite === i)
       k.lonely = ridden ? 0 : Math.min(KITE.lonely, k.lonely + dt)
       const along = (k.x - k.home) * k.dir
       const span = Math.abs(k.end - k.home)
@@ -2635,11 +2638,34 @@ export class World {
     })
   }
 
+  /** Ayaktaki yolcular: 1. oyuncu ve co-op'ta eş; eşin adımında da ikisi. "Biri içinde mi, basıyor mu" soruları buradan sorulur. */
+  private bodies(): Player[] {
+    const q = this.partner
+    if (!q) return this.player.dead ? [] : [this.player]
+    return [this.lead ?? this.player, q].filter((b) => !b.dead)
+  }
+
+  /** gövde taşın içinde mi; fare deliği bakılan yolcunun kendi boyuna göre (`isSolid` this.player'a bakar) */
+  private inSolid(b: Player): boolean {
+    const self = this as { player: Player }
+    const me = self.player
+    self.player = b
+    const hit = this.boxHitsSolid(b.x, b.y, b.w, b.h)
+    self.player = me
+    return hit
+  }
+
+  /** platformun üstünde biri (oyuncu ya da eş) var mı */
+  private ridden(pl: Platform): boolean {
+    const p = this.player
+    const q = this.partner
+    return (!p.dead && p.onPlatform === pl) || (!!q && !q.dead && q.onPlatform === pl)
+  }
+
   /** binilen aracın bir adımı (VEHICLE): durakta bekler, binilince kalkar, hattın sonunda durur, kimse kalmayınca döner */
   private updateVehicle(pl: Platform, dt: number) {
     const p = this.player
-    const q = this.partner
-    const ridden = (!p.dead && p.onPlatform === pl) || (!!q && !q.dead && q.onPlatform === pl)
+    const ridden = this.ridden(pl)
     pl.vl = ridden ? 0 : Math.min(VEHICLE.lonely, pl.vl! + dt)
     const end = pl.dir > 0 ? pl.max : pl.min
     const toward = (to: number, v: number) => (pl.x < to ? Math.min(to, pl.x + v * dt) : Math.max(to, pl.x - v * dt))
@@ -2716,7 +2742,7 @@ export class World {
    */
   private updateLadders(dt: number) {
     const p = this.player
-    const bodies = [p, ...(this.partner ? [this.partner] : [])].filter((q) => !q.dead)
+    const bodies = this.bodies()
     const F = FIRE_ESCAPE
     for (const l of this.ladders) {
       const fold = Math.min(F.fold, l.bottom - l.top + 1) * T
@@ -2773,7 +2799,7 @@ export class World {
       return cx > s.x0 - n && cx < s.x1 + 1 + n && Math.abs(p.y / T - s.ty) < 10
     }
     if (b.warn && !a.warn && this.drawSpans.some((s) => near(s, 14))) this.events.push({ type: 'bridgeBell' })
-    const bodies = [p, ...(this.partner ? [this.partner] : [])].filter((q) => !q.dead)
+    const bodies = this.bodies()
     let moved = false
     for (const s of this.drawSpans) {
       const top = s.ty * T
@@ -2819,6 +2845,7 @@ export class World {
       powerX: 0,
       powerY: 0,
       wallDir: 0,
+      wallCo: 0,
       wallLock: 0,
       hop: 0,
       dropTimer: 0,
@@ -3149,6 +3176,15 @@ export class World {
       p.deadTimer -= dt
       // co-op dahil: düşünce bölüm son bayraktan kurulur, eş de oraya gelir (kural ikisine aynı)
       if (p.deadTimer <= 0) this.respawn()
+      // eş ayaktaysa (kurtarma balonu) halkalar dolmayı, plakalar ona uymayı sürdürür
+      else if (this.partner && !this.partner.dead) {
+        this.updateObjects(dt)
+        if (this.spor) stepSpor(this, this.spor, dt, wdt)
+        if (this.hasBeam) this.settleGates()
+        this.fadeTurns(dt)
+        if (this.hasSeesaw) this.updateSeesaws(dt)
+      }
+      for (const e of this.enemies) e.py = e.y
       if (wdt > 0) this.updateEnemies(dt)
       if (this.boss) updateBoss(this.boss, this, dt, this.boss2)
       if (this.boss2) updateBoss(this.boss2, this, dt, this.boss)
@@ -3170,18 +3206,21 @@ export class World {
     if (this.hasMemory) this.memoryBody(p)
     if (this.hasBeam) {
       this.beamBody(p)
-      for (const m of this.mirrors) if (m.turn > 0) m.turn = Math.max(0, m.turn - dt * 5)
       this.settleGates()
     }
-    if (this.hasChime) {
-      this.chimeBody(p)
-      for (const b of this.chimeBells) if (b.ring > 0) b.ring = Math.max(0, b.ring - dt * 1.4)
-    }
+    if (this.hasChime) this.chimeBody(p)
+    this.fadeTurns(dt)
     if (this.hasSeesaw) {
       this.seeBody(p)
       this.updateSeesaws(dt)
     }
     if (this.chaser) this.updateChaser(dt)
+  }
+
+  /** yalnız görünüm: dönen aynanın ve çalan çanın hareketi söner (1. oyuncu balondayken de) */
+  private fadeTurns(dt: number) {
+    for (const m of this.mirrors) if (m.turn > 0) m.turn = Math.max(0, m.turn - dt * 5)
+    for (const b of this.chimeBells) if (b.ring > 0) b.ring = Math.max(0, b.ring - dt * 1.4)
   }
 
   /**
@@ -3408,7 +3447,7 @@ export class World {
       }
       if (pl.axis === 'f') {
         // yüzen ada: basılıyken batar, gömülünce bir süre suyun altında kalır, sonra çıkar
-        const ridden = !p.dead && p.onPlatform === pl
+        const ridden = this.ridden(pl)
         let ny = pl.y
         if (pl.under! > 0) {
           pl.under = Math.max(0, pl.under! - dt)
@@ -3417,15 +3456,14 @@ export class World {
           ny = Math.min(pl.max, pl.y + SINK.rate * dt)
           if (ny >= pl.max) {
             pl.under = SINK.under
-            p.onPlatform = null
-            p.grounded = false
+            for (const b of this.bodies()) if (b.onPlatform === pl) Object.assign(b, { onPlatform: null, grounded: false })
             this.events.push({ type: 'sink', x: pl.x + pl.w / 2, y: pl.y })
           }
         } else ny = Math.max(pl.min, pl.y - SINK.rise * dt)
         pl.dx = 0
         pl.dy = ny - pl.y
         pl.y = ny
-        if (ridden && p.onPlatform === pl) p.y = pl.y - p.h
+        if (!p.dead && p.onPlatform === pl) p.y = pl.y - p.h
         continue
       }
       if (pl.axis === 'k') {
@@ -3461,8 +3499,7 @@ export class World {
           nx = pl.cx! + Math.cos(a) * pl.r! - pl.w / 2
           ny = pl.cy! + Math.sin(a) * pl.r!
         } else {
-          const ridden = !p.dead && p.onPlatform === pl
-          ny = ridden ? Math.max(pl.min, pl.y - pl.speed * dt) : Math.min(pl.max, pl.y + 22 * dt)
+          ny = this.ridden(pl) ? Math.max(pl.min, pl.y - pl.speed * dt) : Math.min(pl.max, pl.y + 22 * dt)
         }
         pl.dx = nx - pl.x
         pl.dy = ny - pl.y
@@ -3505,7 +3542,7 @@ export class World {
    * Kimse yokken `back` sn'de doğrulur. Salın yeri eğilmeden: eğildiği yana kayar, iner; üstündekini taşır.
    */
   private updateBamboo(pl: Platform, dt: number) {
-    const riders = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead && b.grounded && b.onPlatform === pl)
+    const riders = this.bodies().filter((b) => b.grounded && b.onPlatform === pl)
     pl.vt = Math.min(9, pl.vt! + dt)
     if (riders.length) {
       const before = pl.bend!
@@ -3568,7 +3605,7 @@ export class World {
   private updateRhythm() {
     if (!this.hasRhythm) return
     const phase = Math.floor(this.clock / RHYTHM.half) % 2
-    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    const bodies = this.bodies()
     const covered = new Set<number>()
     for (const b of bodies)
       for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
@@ -3587,7 +3624,7 @@ export class World {
   /** donma anında oyuncunun (ve eşin) içindeki donan su karoları beklemeye alınır; çıkılan karo hemen donar */
   private updateFrost() {
     const phase = this.frozen ? 1 : 0
-    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    const bodies = this.bodies()
     const covered = new Set<number>()
     for (const b of bodies)
       for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
@@ -3609,7 +3646,6 @@ export class World {
   }
 
     private updateCrumbles(dt: number) {
-    const p = this.player
     for (const [idx, c] of this.crumbles) {
       if (!c.broken) {
         c.t += dt
@@ -3621,10 +3657,9 @@ export class World {
       } else {
         c.respawn -= dt
         if (c.respawn <= 0) {
-          const tx = idx % this.cols
-          const ty = Math.floor(idx / this.cols)
-          const overlap = !p.dead && p.x < (tx + 1) * T && p.x + p.w > tx * T && p.y < (ty + 1) * T && p.y + p.h > ty * T
-          if (!overlap) this.crumbles.delete(idx)
+          // taş birinin (oyuncu ya da eş) içinde katılaşmaz: o çıkınca geri gelir
+          const cell = { x: (idx % this.cols) * T, y: Math.floor(idx / this.cols) * T, w: T, h: T }
+          if (!this.bodies().some((b) => overlap(b, cell))) this.crumbles.delete(idx)
         }
       }
     }
@@ -3657,6 +3692,57 @@ export class World {
     p.powerPulse = POWER_PULSE
     p.powerX = p.x + p.w / 2
     p.powerY = p.y + p.h
+  }
+
+  /**
+   * Duvar coyote'si: duvardan az önce ayrılan yolcu bastığında duvar hâlâ yanındaysa gövde duvara döner ve oradan seker. Duvardan
+   * sekiyormuş gibi başladığı için menzil ve tırmanış uzamaz; duvarın tepesi geçildiyse sekme yoktur.
+   */
+  private backToWall(p: Player) {
+    const dir = p.wallCo > 0 ? 1 : -1
+    p.wallCo = 0
+    if (this.level.noMercy) return
+    for (let d = 1; d <= PHYS.wallCoyoteReach; d++) {
+      if (!this.boxHitsWall(dir > 0 ? p.x + p.w + d - 1 : p.x - d, p.y + 2, 1, p.h - 4)) continue
+      const x = dir > 0 ? Math.floor((p.x + p.w + d) / T) * T - p.w : Math.ceil((p.x - d) / T) * T
+      if (Math.abs(x - p.x) > PHYS.wallCoyoteReach || this.boxHitsSolid(x, p.y, p.w, p.h)) return
+      p.x = x
+      p.wallDir = dir
+      return
+    }
+  }
+
+  /** dash bitince kalan yatay hız: koşunun biraz üstü */
+  private afterDash(p: Player, vx: number) {
+    return Math.sign(vx) * Math.min(Math.abs(vx), this.dashExit(p))
+  }
+
+  private dashExit(p: Player) {
+    return PHYS.run * Math.max(this.runMul(p), 1.15)
+  }
+
+  /**
+   * Yer dash'i sürerken basılan zıplama dash'i keser ve hemen zıplatır (dash'in sonunu bekleyince 142 ms gecikiyor, kenarda kayboluyordu).
+   * Yalnız yatay dash'te, ayak altı zeminken ya da kenar koşanın coyote'de aldığı yoldan (~14 px) fazla geçilmemişken: atlayış uzamaz.
+   * Dash hakkı yenilenmez, yere inmeden ikinci dash yoktur. Dash ile aynı anda basılan (`fresh` değil) zıplama dash'in sonunu bekler,
+   * zemin biterse kenarda keser.
+   */
+  private cutDash(p: Player, fresh: boolean, dt: number) {
+    if (p.dashDir[1] !== 0 || this.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) === SWIM) return
+    const feet = p.y + p.h
+    const floor = this.landingAt(p.x, p.y + 1, feet)
+    if (floor) {
+      if (!fresh) return
+      p.grounded = true
+      p.onPlatform = floor.plat
+    } else {
+      const past = (this.level.noMercy ? NO_MERCY.coyote : PHYS.coyote) * this.dashExit(p)
+      if (!this.landingAt(p.x - p.dashDir[0] * past, p.y + 1, feet)) return
+      p.coyote = dt
+    }
+    p.dashTime = 0
+    p.vx = this.afterDash(p, p.dashDir[0] * PHYS.dashSpeed)
+    p.vy = 0
   }
 
   /** İlk adımda ayaklar yerde olabilir. İniş ve yay sekmesi hareketten sonra çözülür, basışı onlara bırak. */
@@ -3778,7 +3864,7 @@ export class World {
 
   /** Yankı: plaka kaydı ve kapılar. Kapı, yankı plakadayken açılır; içinde biri (ya da sandık) varken kapanmaz. */
   private updateEcho(dt: number) {
-    const bodies = [this.player, this.partner].filter((b): b is Player => !!b && !b.dead)
+    const bodies = this.bodies()
     for (const q of this.echoPlates) {
       const on = bodies.some((b) => b.grounded && !b.inv && !b.small && overlap({ x: b.x, y: b.y + 2, w: b.w, h: b.h }, q))
       const last = q.log[q.log.length - 1]
@@ -3889,6 +3975,7 @@ export class World {
 
     // dash: art arda basışta kısa bekleme; beklemenin sonuna doğru basılan dash sırada bekler
     p.dashCool = Math.max(0, p.dashCool - dt)
+    const dashing = p.dashTime > 0
     const echo = (input.dashPressed || p.dashQueued > 0) && this.hasEcho(p)
     // yalnız dash hakkı varken ya da bekleme sırasında basılan sıraya girer (hakkı yokken basılan yere inince patlamaz)
     p.dashQueued = input.dashPressed && (p.canDash || echo || p.dashCool > 0) ? PHYS.dashBuffer : Math.max(0, p.dashQueued - dt)
@@ -3908,6 +3995,7 @@ export class World {
       p.canDash = false
       p.gliding = false
       p.fling = 0
+      p.wallCo = 0
       p.grounded = false
       p.onPlatform = null
       this.flowMove('dash')
@@ -3917,12 +4005,13 @@ export class World {
     const wind = this.windAt()
     this.windNow = wind
 
+    if (dashing && p.buffer > 0) this.cutDash(p, input.jumpPressed, dt)
     if (p.dashTime > 0) {
       p.dashTime -= dt
       p.vx = p.dashDir[0] * PHYS.dashSpeed
       p.vy = p.dashDir[1] * PHYS.dashSpeed
       if (p.dashTime <= 0) {
-        p.vx = Math.sign(p.vx) * Math.min(Math.abs(p.vx), PHYS.run * Math.max(this.runMul(p), 1.15))
+        p.vx = this.afterDash(p, p.vx)
         if (p.vy < 0) p.vy *= 0.45
       }
     } else {
@@ -4016,9 +4105,13 @@ export class World {
         else if (this.boxHitsWall(p.x + p.w, p.y + 2, 1, p.h - 4)) p.wallDir = 1
         if (p.wallDir !== 0 && ix === p.wallDir && p.vy > PHYS.wallSlideMax) p.vy = PHYS.wallSlideMax
       }
+      if (p.wallDir !== 0) p.wallCo = p.wallDir * PHYS.wallCoyote
+      else if (p.wallCo !== 0) p.wallCo = p.grounded || p.falls ? 0 : Math.sign(p.wallCo) * Math.max(0, Math.abs(p.wallCo) - dt)
 
       // baca: havada, duvara değmeden, iki yakın duvarın arasında (yalnız basılı tuş varken bakılır)
       const chim = p.buffer > 0 && !p.swim && !flying && !p.lift && !p.falls && !p.grounded && p.coyote <= 0 && p.wallDir === 0 && p.wallLock <= 0 && !p.onPlatform ? this.chimneySide(p) : 0
+
+      if (p.buffer > 0 && p.wallCo !== 0 && p.wallDir === 0 && chim === 0 && !p.swim && !p.grounded && p.coyote <= 0 && p.wallLock <= 0) this.backToWall(p)
 
       // zıplama
       if (p.buffer > 0 && !p.swim) {
@@ -4053,6 +4146,7 @@ export class World {
           // sırayla değişiyor, ritim bir duvarda kısa bir duvarda uzun kalıyordu
           p.vy = (inChimney ? -CHIMNEY.vy : -PHYS.wallJumpVY * (climb ? 1.04 : 1)) * jumpMul
           p.facing = p.wallDir > 0 ? -1 : 1
+          p.wallCo = 0
           p.wallLock = climb ? PHYS.wallLock * 0.7 : PHYS.wallLock
           p.buffer = 0
           if (this.level.wingAlways) p.airJump = true
@@ -4080,8 +4174,9 @@ export class World {
           this.guardFlip()
           this.flowMove('wing')
           this.events.push({ type: 'wingJump', x: p.x + p.w / 2, y: p.y + p.h, partner: p === this.partner })
-        } else if (this.level.wingAlways && p.airJump) {
-          // Kanatlı kuralı: kanat halkasının havadaki zıplaması her havada bir kez (yerdekiyle aynı hız)
+        } else if (this.level.wingAlways && p.airJump && !(p.vy >= 0 && this.landingAt(p.x, p.y + p.vy * dt, p.y + p.h))) {
+          // Kanatlı kuralı: kanat halkasının havadaki zıplaması her havada bir kez (yerdekiyle aynı hız). Bu adımda yere
+          // değecekse (yer dash'inin sonu) hak harcanmaz: basış yerdeki zıplamayı bekler
           p.airJump = false
           p.vy = -PHYS.jumpV * jumpMul
           p.buffer = 0
@@ -4169,9 +4264,9 @@ export class World {
     if (i < 0) return
     p.realmLock = i
     this.realm = this.realm === 0 ? 1 : 0
-    const bodies = [this.player, this.player === this.partner ? null : this.partner].filter((b): b is Player => !!b && !b.dead)
+    const bodies = this.bodies()
     // geçişte birinin içine taş gelecekse evren dönmez (kimse sıkışmaz)
-    const stuck = bodies.some((b) => this.boxHitsSolid(b.x, b.y, b.w, b.h))
+    const stuck = bodies.some((b) => this.inSolid(b))
     if (stuck) this.realm = this.realm === 0 ? 1 : 0
     this.events.push({ type: 'realm', x: cx, y: cy, realm: this.realm, blocked: stuck })
   }
@@ -4284,7 +4379,7 @@ export class World {
       p.vy = 0
       p.canDash = true
       p.dashQueued = 0
-      p.wallDir = 0
+      p.wallDir = p.wallCo = 0
       this.events.push({ type: 'grab' })
     }
   }
@@ -4951,7 +5046,7 @@ export class World {
             if (this.isSolid(ftx, midTy) || !this.groundAhead(frontX, e.y, e.h)) {
               e.state = 'stun'
               e.timer = 0.9
-              this.events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 })
+              this.events.push({ type: 'thud', x: e.x + e.w / 2 + (e.dir * e.w) / 2, y: e.y + e.h })
             } else e.x = nx
           } else if (e.state === 'stun') {
             e.timer -= dt
@@ -4968,7 +5063,7 @@ export class World {
 
   /** sandık açıldığında oyuncunun içinde kalan köprü taşı, kimse içinde kalmayınca katılaşır */
   private updateBridgeHold() {
-    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    const bodies = this.bodies()
     for (const k of this.bridgeHold) {
       const tx = k % this.cols
       const ty = Math.floor(k / this.cols)
@@ -4993,7 +5088,7 @@ export class World {
         if (f.timer <= 0) f.active = true
       }
     }
-    const bodies = [this.player, ...(this.partner ? [this.partner] : [])].filter((b) => !b.dead)
+    const bodies = this.bodies()
     for (const b of bodies) {
       for (const r of this.wings) {
         if (!r.active || b.wing || b.hang || !overlap(b, r)) continue
@@ -5044,6 +5139,7 @@ export class World {
     return false
   }
 
+  /** Dünyanın nesneleri: dolum sayaçları ve plakalar adım başına bir kez akar; toplayan `take*` eşin adımında da çağrılır. */
   private updateObjects(dt: number) {
     const p = this.player
     if (this.hasFeather || this.hasWing || this.chestBox) this.updateKeepers(dt)
@@ -5051,58 +5147,79 @@ export class World {
       if (!c.active) {
         c.timer -= dt
         if (c.timer <= 0) c.active = true
-      } else if (!p.dead && !p.canDash && overlap(reach(p), c)) {
-        c.active = false
-        c.timer = CRYSTAL_RECHARGE
-        p.canDash = true
-        // halka dash zincirinin parçası: bekletmez
-        p.dashCool = 0
-        this.events.push({ type: 'crystal' })
-      }
+      } else this.takeCrystal(p, c)
     }
     for (const n of this.nitros) {
       if (!n.active) {
         n.timer -= dt
         if (n.timer <= 0) n.active = true
-      } else if (!p.dead && overlap(reach(p), n)) {
-        n.active = false
-        n.timer = NITRO.recharge
-        p.nitro = NITRO.time
-        this.events.push({ type: 'nitro' })
-      }
+      } else this.takeNitro(p, n)
     }
     for (const h of this.hourglasses) {
       if (!h.active) {
         h.timer -= dt
         if (h.timer <= 0) h.active = true
-      } else if (this.freeze <= 0 && [p, this.partner].some((b) => b && !b.dead && overlap(reach(b), h))) {
+      } else if (this.freeze <= 0 && this.bodies().some((b) => overlap(reach(b), h))) {
         h.active = false
         h.timer = FREEZE.time + FREEZE.recharge
         this.freeze = FREEZE.time
         this.events.push({ type: 'timeStop', x: h.x + h.w / 2, y: h.y + h.h / 2 })
       }
     }
-    if (this.keyBox && !this.hasKey && !this.keySpent && !p.dead && overlap(reach(p), this.keyBox)) {
+    this.takeBoxes(p)
+    if (this.plates.length) this.updatePlates()
+  }
+
+  /** dash halkası: hakkı biten gövdenin dash'ini yeniler */
+  private takeCrystal(p: Player, c: Crystal) {
+    if (p.dead || p.canDash || !overlap(reach(p), c)) return
+    c.active = false
+    c.timer = CRYSTAL_RECHARGE
+    p.canDash = true
+    // halka dash zincirinin parçası: bekletmez
+    p.dashCool = 0
+    this.events.push({ type: 'crystal' })
+  }
+
+  private takeNitro(p: Player, n: Crystal) {
+    if (p.dead || !overlap(reach(p), n)) return
+    n.active = false
+    n.timer = NITRO.recharge
+    p.nitro = NITRO.time
+    this.events.push({ type: 'nitro' })
+  }
+
+  /** anahtar, gizli pul ve nazar boncuğu */
+  private takeBoxes(p: Player) {
+    if (p.dead) return
+    if (this.keyBox && !this.hasKey && !this.keySpent && overlap(reach(p), this.keyBox)) {
       this.hasKey = true
       this.events.push({ type: 'key' })
     }
-    if (this.stampBox && !this.stampTaken && !p.dead && overlap(reach(p), this.stampBox)) {
+    if (this.stampBox && !this.stampTaken && overlap(reach(p), this.stampBox)) {
       this.stampTaken = true
       this.events.push({ type: 'stamp' })
     }
-    if (this.charmBox && !this.charmTaken && !p.dead && overlap(reach(p), this.charmBox)) {
+    if (this.charmBox && !this.charmTaken && overlap(reach(p), this.charmBox)) {
       this.charmTaken = true
       this.events.push({ type: 'charm' })
     }
+  }
+
+  /** Düğme plakaları: iki yolcudan biri basınca döner. Birinin içine katı blok gelecekse dönmez; eş çekilince basılı plaka döner. */
+  private updatePlates() {
+    const bodies = this.bodies()
     for (const pl of this.plates) {
-      const on = !p.dead && p.grounded && !p.inv && !p.small && overlap({ x: p.x, y: p.y + 2, w: p.w, h: p.h }, pl)
+      const on = bodies.some((b) => b.grounded && !b.inv && !b.small && overlap({ x: b.x, y: b.y + 2, w: b.w, h: b.h }, pl))
+      let waits = false
       if (on && !pl.pressed) {
-        // blokları değiştir: oyuncunun içine katı blok gelmesin
         this.switchOn = !this.switchOn
-        if (this.boxHitsSolid(p.x, p.y, p.w, p.h)) this.switchOn = !this.switchOn
-        else this.events.push({ type: 'switch' })
+        if (bodies.some((b) => this.inSolid(b))) {
+          this.switchOn = !this.switchOn
+          waits = !!this.partner
+        } else this.events.push({ type: 'switch' })
       }
-      pl.pressed = on
+      pl.pressed = on && !waits
     }
   }
 
@@ -5139,6 +5256,8 @@ export class World {
   private interactions() {
     const p = this.player
     if (p.dead) return
+    // ortak sayaçlar adım başına bir kez akar; eşin adımı 1. oyuncunun bulduğu tabelayı ve kişiyi silmez
+    const own = !this.lead || this.lead.dead
 
     // dikenler + su (küçültülmüş kutu)
     const hx = p.x + 2
@@ -5170,7 +5289,7 @@ export class World {
 
     // dost hayvanlar: dokununca sevinir
     for (const f of this.friends) {
-      f.cool = Math.max(0, f.cool - 1 / 120)
+      if (own) f.cool = Math.max(0, f.cool - 1 / 120)
       if (f.cool === 0 && overlap(p, f)) {
         f.cool = 2.5
         this.events.push({ type: 'pet', x: f.x + 10, y: f.y })
@@ -5179,7 +5298,7 @@ export class World {
 
     // yaylar
     for (const s of this.springs) {
-      s.squash = Math.max(0, s.squash - 1 / 60)
+      if (own) s.squash = Math.max(0, s.squash - 1 / 60)
       if (p.vy >= 0 && !p.inv && overlap(p, s) && p.y + p.h - p.vy / 60 <= s.y + 4) {
         // tam zamanında: inerken zıplama basılıysa (tampon) daha güçlü seker
         const perfect = p.buffer > 0
@@ -5199,20 +5318,22 @@ export class World {
       }
     }
 
-    // düşmanlar
+    // düşmanlar. Aynı adımda ikisine birden değen ikisini de ezer: ilk basışın sekmesi ikincinin koşulunu bozmaz
+    const vy0 = p.vy
+    const dash0 = p.dashTime > 0
     for (const e of this.enemies) {
       if (!e.alive || !overlap(shrink(p, 1), e)) continue
       // basma: oyuncu üstten geldiyse (önceki adımda ayaklar düşmanın tepesinin üstündeydi) sayılır. Uçan düşman
       // inip kalkarken ya da zıplamanın tepesinde (hız ~0) de geçerli; alttan zıplayıp çarpan ölür
-      const fromAbove = this.prevFeet <= (e.py ?? e.y) + 4 && p.vy > -150
-      const stomp = fromAbove || (p.vy > 0 && p.y + p.h - e.y < 10)
+      const fromAbove = this.prevFeet <= (e.py ?? e.y) + 4 && vy0 > -150
+      const stomp = fromAbove || (vy0 > 0 && p.y + p.h - e.y < 10)
       // havuz teyzesine değen yakalanır (ezilmez)
       if (e.kind === 'aunt') {
         this.shriek(e)
         return
       }
       // Esoli ezilmez (kaçılır); diken sırtlı da öyle
-      if (e.kind !== 'spiky' && e.kind !== 'shark' && (stomp || p.dashTime > 0)) {
+      if (e.kind !== 'spiky' && e.kind !== 'shark' && (stomp || dash0)) {
         e.alive = false
         p.vy = -PHYS.stompV
         p.canDash = true
@@ -5225,7 +5346,7 @@ export class World {
     for (const pr of this.projectiles) {
       if (!overlap(shrink(p, 2), pr)) continue
       // boss yardımcısı: üstten basılır ya da dash ile ezilir; yandan değmek yakar
-      if (pr.kind === 'minion' && (this.prevFeet <= pr.y + 4 && p.vy > -150 ? true : p.dashTime > 0)) {
+      if (pr.kind === 'minion' && (dash0 || (this.prevFeet <= pr.y + 4 && vy0 > -150))) {
         pr.life = 0
         p.vy = -PHYS.stompV
         p.canDash = true
@@ -5236,7 +5357,7 @@ export class World {
       }
       // boss topu (`rally`): dash onu geri sektirir; dönen top oyuncuyu yakmaz
       if (pr.kind === 'back') continue
-      if (pr.kind === 'orb' && p.dashTime > 0) {
+      if (pr.kind === 'orb' && dash0) {
         bounceOrb(pr, this)
         this.flowMove('bounce')
         continue
@@ -5312,12 +5433,11 @@ export class World {
       }
     }
 
-    this.nearSign = -1
+    if (own) this.nearSign = this.nearNpc = -1
     for (const s of this.signs) {
       if (Math.abs(p.x + p.w / 2 - (s.x + T / 2)) < 22 && Math.abs(p.y + p.h - (s.y + T)) < 24) this.nearSign = s.index
     }
 
-    this.nearNpc = -1
     for (const n of this.npcs) {
       if (Math.abs(p.x + p.w / 2 - (n.x + T / 2)) < 28 && Math.abs(p.y + p.h - (n.y + T)) < 28) this.nearNpc = n.index
     }
@@ -5529,6 +5649,9 @@ export class World {
     this.prevFeet = q.y + q.h
     try {
       this.updatePlayer(dt, input)
+      for (const c of this.crystals) if (c.active) this.takeCrystal(q, c)
+      for (const n of this.nitros) if (n.active) this.takeNitro(q, n)
+      this.takeBoxes(q)
       if (!q.dead) this.interactions()
       if (this.hasBeam) this.beamBody(q)
       if (this.hasChime) this.chimeBody(q)

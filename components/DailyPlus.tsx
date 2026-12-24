@@ -181,7 +181,7 @@ export interface PlusResult {
   relaxed?: boolean
 }
 
-export function PlusEnd({ result, player, status, rank, onRetry, onHub, onNext, nextName, onModes, onLogin }: { result: PlusResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; onRetry: () => void; onHub: () => void; onNext?: () => void; nextName?: string; onModes: () => void; onLogin: () => void }) {
+export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, onNext, nextName, onModes, onLogin }: { result: PlusResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; onRetry: () => void; onHub: () => void; onNext?: () => void; nextName?: string; onModes: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const { mode, day } = result
@@ -255,8 +255,8 @@ export function PlusEnd({ result, player, status, rank, onRetry, onHub, onNext, 
               </button>
             ) : status === 'sending' ? (
               <span className="text-muted">{t('Skorun kaydediliyor…')}</span>
-            ) : status === 'error' ? (
-              <span className="text-accent-2">{t('Skor kaydedilemedi. Bağlantını kontrol et ya da yeniden giriş yap.')}</span>
+            ) : hata ? (
+              hata
             ) : status === 'sent' && rank ? (
               <strong className="text-gold">{t('Bugünün sıralamasında {rank}. sıradasın.', { rank })}</strong>
             ) : null}

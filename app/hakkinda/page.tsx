@@ -1,5 +1,4 @@
 import { cityImage, cityThumb } from '@/game/paintings'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
@@ -10,6 +9,7 @@ import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
 import { LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
+import { pageMeta } from '@/lib/pageMeta'
 import { TRAVELLER_LINES } from '@/lib/travellerLines'
 
 const FEATURES = Object.fromEntries(Object.entries(FEATURE_TEXT).map(([k, v]) => [k, v.tr]))
@@ -18,11 +18,11 @@ const DIFF_COLOR: Record<string, string> = { Kolay: '#7fc97a', Orta: '#ffcc66', 
 
 const plate = (n: number) => String(n).padStart(2, '0')
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Oyun Hakkında · Sek-Sek',
   description: gameDescription,
-  alternates: { canonical: '/hakkinda' },
-}
+  path: '/hakkinda',
+})
 
 export default function Hakkinda() {
   return (

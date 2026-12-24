@@ -89,7 +89,7 @@ const SCREENS = {
   sehirler: [SAVE, ['Türkiye Defteri']],
   defter: [SAVE, ['^Defter']],
   'defter-profil-yeni': [null, ['^Defter']],
-  'defter-profil-tam': [ALL, ['^Defter']],
+  'defter-profil-tam': [{ ...ALL, best: { ...ALL.best, ...EU_DONE.best } }, ['^Defter']],
   'defter-sehirler': [SAVE, ['^Defter', 'tab:Şehirler']],
   'avrupa-defteri': [SAVE, ['Avrupa Defteri']],
   'amerika-defteri': [SAVE, ['Amerika Defteri']],

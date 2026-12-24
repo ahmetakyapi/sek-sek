@@ -19,6 +19,7 @@ const ORDER: Record<MapSort, SQL> = {
 
 /**
  * GET ?sort=yeni|begeni|oynanan&page=0[&q=başlık ya da yazar][&mine=1] → { maps, page, hasMore }. Giriş yapan oyuncu için her kartta `liked`.
+ * Girişli istemci `&kisi=1` ekler: adres ayrılmazsa uçtaki önbellek ona anonim yanıtı (beğenisiz, sahipsiz) verirdi. `kisi` yanıtı hiç önbelleğe girmez.
  * `MAP_HIDE_REPORTS` ayrı şikâyet alan harita listede yalnız sahibine görünür.
  * Tablo yoksa (göç henüz uygulanmamış) ya da veritabanı yanıt vermezse boş liste döner: galeri sessizce boş görünür.
  */
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   const page = Math.max(0, Math.min(MAX_PAGE, Math.floor(Number(req.nextUrl.searchParams.get('page')) || 0)))
   const q = (req.nextUrl.searchParams.get('q') ?? '').trim().replace(/\s+/g, ' ').slice(0, QUERY_MAX)
   const mineOnly = req.nextUrl.searchParams.get('mine') === '1'
-  const personal = hasSession(req)
+  const personal = hasSession(req) || req.nextUrl.searchParams.get('kisi') === '1'
   const headers = { 'Cache-Control': personal ? 'private, no-store' : 'public, max-age=0, s-maxage=20, stale-while-revalidate=120' }
   try {
     const me = personal ? await mapViewer(req) : null

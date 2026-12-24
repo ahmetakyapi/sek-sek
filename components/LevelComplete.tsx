@@ -148,7 +148,8 @@ export function LevelComplete({
       const mine = best && !best.stale && !best.relaxed ? best : null
       if (mine && mine.timeMs < bestMs) {
         const up = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId: p.id, token: p.token, batch: [{ level: level.id, timeMs: mine.timeMs, deaths: mine.deaths, items: mine.items.filter(Boolean).length }] }) }).catch(() => null)
-        if (up?.ok) {
+        // sunucu satırı atladıysa (`synced: 0`) tabloda hâlâ eski süre durur
+        if (up?.ok && ((await up.json().catch(() => ({}))) as { synced?: number }).synced) {
           invalidateRanks()
           bestMs = mine.timeMs
         }

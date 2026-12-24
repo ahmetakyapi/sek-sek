@@ -1,4 +1,4 @@
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 
 /**
  * Skor satırının bölüm anahtarı: şehir kimliği + kalıcı ek ("istanbul@s"). Sıralama hiçbir güncellemede silinmez:
@@ -8,6 +8,8 @@ import { LEVELS } from '@/game/levels'
 export const scoreKey = (levelId: string) => `${levelId}@s`
 /** bütün şehirlerin bugünkü anahtarları (genel sıralama yalnız bunları sayar) */
 export const currentKeys = () => LEVELS.map((l) => scoreKey(l.id))
+/** Türkiye'nin ve yurt dışı defterlerinin bütün şehir anahtarları (yolcu profili) */
+export const allCityKeys = () => ALL_LEVELS.map((l) => scoreKey(l.id))
 /** anahtardan şehir kimliği; sürümsüz eski satırlar olduğu gibi döner */
 export const scoreCity = (key: string) => key.split('@')[0]
 

@@ -2,12 +2,12 @@ import { SOLVER_TIME } from '../game/medals'
 import { describe, expect, it } from 'vitest'
 import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { record } from '../game/ghost'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '../game/levels'
 import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
+import { T } from '../game/types'
 import { mirrorLevel } from '../game/mirror'
-import { BOSS_FLOOR_MS, VMAX_X, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
+import { BOSS_FLOOR_MS, VMAX_X, cityFloorMs, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { dailyRun, tournamentIds } from '../lib/extras'
-import { ALL_LEVELS } from '../game/levels'
 import { GAUNTLET_SIZE, harvestCity, mirrorDaily } from '../lib/dailyPlus'
 import { holdPlates, runMacro, solve } from '../scripts/solver'
 
@@ -28,6 +28,22 @@ describe('hile önleme: alt süre sınırı', () => {
     }
   })
 
+  it('kuralsız tam şehirde sınır çözücü süresinin yarısı: şehir, %100, haftanın ve ayın şehri, Turnuva 2.0, tam tur', () => {
+    for (const l of ALL_LEVELS) {
+      const floor = minScoreMs(`${l.id}@s`)
+      expect(floor, l.id).toBe(Math.max(minTimeMs(l), Math.floor(SOLVER[l.id] * 500)))
+      expect(floor, l.id).toBeLessThan(SOLVER[l.id] * 1000 * 0.6)
+      for (const key of [`yuzde:${l.id}`, `haftasehir:2026-H52:${l.id}`, `ayin:2026-12:${l.id}`, `turnuva:2026-H52:${l.id}`]) expect(minScoreMs(key), key).toBe(floor)
+    }
+    expect(minScoreMs('tur')).toBe(LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minScoreMs(`${l.id}@s`), 0))
+  })
+
+  it('kural fiziği yolu kısaltabilir: kurallı, günlük ve aynalı tablolar dash sınırında kalır', () => {
+    for (const l of LEVELS) expect(minScoreMs(`etkinlik:2026-H52:${l.id}`), l.id).toBe(minTimeMs(l))
+    expect(minScoreMs('aynatur')).toBe(LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minTimeMs(l), 0))
+    expect(minScoreMs('aynatur')).toBeLessThan(minScoreMs('tur'))
+  })
+
   it('mücadele ve turnuva kesitleri: çözücünün en hızlı süresi (par) sınırın üstünde', () => {
     for (const c of CHALLENGES) {
       const floor = minTimeMs(challengeLevel(c))
@@ -40,17 +56,17 @@ describe('hile önleme: alt süre sınırı', () => {
 
   it('anahtardan sınır: şehir, günlük (o günün şehri), bilinmeyen anahtar', () => {
     const ist = LEVELS.find((l) => l.id === 'istanbul')!
-    expect(minScoreMs('istanbul@s')).toBe(minTimeMs(ist))
+    expect(minScoreMs('istanbul@s')).toBe(cityFloorMs(ist))
     const day = '2026-11-15'
     expect(minScoreMs(`gunluk:${day}`)).toBe(minTimeMs(LEVELS.find((l) => l.id === dailyRun(day, LEVELS).levelId)!))
     expect(minScoreMs('yok@s')).toBe(0)
     expect(minScoreMs('mucadele:yok')).toBe(0)
   })
 
-  it('Turnuva 2.0: aşama tam şehirdir, sınır şehrin kendi yolu; eski hafta kesit kimliğiyle kalır', () => {
+  it('Turnuva 2.0: aşama tam şehirdir, sınır şehir tablosununki; eski hafta kesit kimliğiyle kalır', () => {
     const week = '2026-H52'
     for (const id of tournamentIds(week)) {
-      expect(minScoreMs(`turnuva:${week}:${id}`), id).toBe(minTimeMs(ALL_LEVELS.find((l) => l.id === id)!))
+      expect(minScoreMs(`turnuva:${week}:${id}`), id).toBe(cityFloorMs(ALL_LEVELS.find((l) => l.id === id)!))
     }
     expect(minScoreMs(`turnuva:${week}:${CHALLENGES[0].id}`)).toBe(0)
   })
@@ -129,6 +145,59 @@ describe('hile önleme: hayalet', () => {
     const twice = [...half, ...real]
     expect(ghostProblem(level, twice, 1)).toBeNull()
     expect(ghostProblem(level, twice, 0)).toMatch(/düşüş/)
+  })
+})
+
+/** Bütün defterlerde hayalet yarışı (24 Aralık 2026): yurt dışının ve ışınlanma kapılı illerin gerçek koşusu reddedilmez */
+describe('hile önleme: hayalet, bütün şehirler', () => {
+  const lv = (id: string) => ALL_LEVELS.find((l) => l.id === id)!
+
+  it('Paris: çözücünün başlangıçtan çıkışa gerçek yolu geçer', () => {
+    // uzun şehir bayrak bayrak çözülür; dünya hiç yeniden kurulmaz, kayıt tek koşudur
+    const level = lv('paris')
+    const w = new World(level)
+    w.enemies.length = 0
+    w.turrets.length = 0
+    w.boss = null
+    const rec: number[] = []
+    for (let leg = 0; leg < 40 && !w.complete; leg++) {
+      const from = w.spawn.x
+      const last = !w.checkpoints.some((c) => c.x > from + T)
+      holdPlates(w)
+      const r = solve(level, { exitOnly: true, trace: true, budget: 6000, start: snapshot(w), ...(last ? {} : { goal: { x: 0, y: 0, aim: false, reached: (q: World) => q.spawn.x > from + T } }) })
+      expect(r.won, `${leg}. bayraktan sonra`).toBe(true)
+      for (const m of r.path) {
+        restore(w, snapshot(w))
+        holdPlates(w)
+        runMacro(w, m, () => {
+          w.events.length = 0
+          if (w.started && !w.complete) record(rec, w)
+        })
+      }
+    }
+    expect(w.complete).toBe(true)
+    expect(ghostProblem(level, rec, 0)).toBeNull()
+  }, 60_000)
+
+  it('ışınlanma kapısı: çiftinden çiftine geçiş serbest, kapıdan başka yere sıçrama değil', () => {
+    for (const id of ['tunceli', 'londra']) {
+      const level = lv(id)
+      const w = new World(level)
+      const a = w.portals.find((q) => q.to >= 0)!
+      const b = w.portals[a.to]
+      type P = { x: number; y: number }
+      /** noktalar arası saniyede 150 px'lik düz yol; dizinin her öğesi bir ayak, ayaklar arası sıçramadır */
+      const path = (...legs: P[][]) =>
+        legs.flatMap((ps) => ps.slice(1).flatMap((q, i) => {
+          const n = Math.ceil(Math.max(Math.abs(q.x - ps[i].x), Math.abs(q.y - ps[i].y)) / 10)
+          return Array.from({ length: n + 1 }, (_, k) => [Math.round(ps[i].x + ((q.x - ps[i].x) * k) / n), Math.round(ps[i].y + ((q.y - ps[i].y) * k) / n), 1]).flat()
+        }))
+      const start = { x: w.player.x, y: w.player.y }
+      const end = [w.arrival!, w.exit]
+      expect(ghostProblem(level, path([start, a], [b, w.warp!], end), 0), id).toBeNull()
+      expect(ghostProblem(level, path([start, a], [b, a], [b, w.warp!], end), 0), `${id} iki kez`).toBeNull()
+      expect(ghostProblem(level, path([start, a], [{ x: b.x + 200, y: b.y }, w.warp!], end), 0), `${id} başka yere`).toMatch(/hızlı|düşüş/)
+    }
   })
 })
 

@@ -217,28 +217,34 @@ export async function signOutPlayer(player: Player) {
  */
 export async function syncBests(s: Save) {
   if (!s.player) return
+  const { player } = s
+  // şehir başına iz: aynı rekor bu cihazdan bir kez gider. Sunucunun yazmadığı satır (`written`da yok) izlenmez, sonraki açılışta yeniden
+  // denenir. Eski `seksek:tablo:` izi bütün listeyi gönderildi sayıyordu ama sunucu yurt dışı şehirlerini atıyordu: ad bu yüzden değişti
+  const mark = `seksek:tablo2:${player.id}`
+  let sent: Record<string, string> = {}
+  try {
+    localStorage.removeItem(`seksek:tablo:${player.id}`)
+    sent = (JSON.parse(localStorage.getItem(mark) ?? 'null') as Record<string, string> | null) ?? {}
+  } catch {
+    /* depo yoksa ya da iz bozuksa her açılışta gönderilir */
+  }
+  const sign = (b: { level: string; timeMs: number; deaths: number; items: number }) => [cityVersion(b.level), b.timeMs, b.deaths, b.items].join('|')
   const batch = Object.entries(s.best)
     .filter(([, b]) => !b.stale && !b.relaxed)
     .map(([level, b]) => ({ level, timeMs: b.timeMs, deaths: b.deaths, items: b.items.filter(Boolean).length }))
+    .filter((b) => sent[b.level] !== sign(b))
   if (!batch.length) return
-  // aynı rekorlar bu cihazdan bir kez gider: her açılışta 28 satır yeniden yazılmasın (rekor değişince imza da değişir)
-  const mark = `seksek:tablo:${s.player.id}`
-  const sign = JSON.stringify(batch.map((b) => [b.level, cityVersion(b.level), b.timeMs, b.deaths, b.items]))
   try {
-    if (localStorage.getItem(mark) === sign) return
-  } catch {
-    /* depo yoksa her açılışta gönderilir */
-  }
-  try {
-    const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId: s.player.id, token: s.player.token, batch }) })
-    if (r.ok) invalidateRanks()
-    if (r.ok) {
-      localStorage.setItem(mark, sign)
-      // cihazdaki rekor hayaletleri de (rekorla birlikte kaydedilmişti): skor tablosundan onlarla yarışılabilsin
-      for (const b of batch) {
-        const g = loadGhost(b.level)
-        if (g && (g.step ?? 1) === 1) await uploadGhost(s.player, b.level, b.timeMs, g)
-      }
+    const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId: player.id, token: player.token, batch }) })
+    if (!r.ok) return
+    invalidateRanks()
+    const written = new Set(((await r.json()) as { written?: string[] }).written)
+    const done = batch.filter((b) => written.has(b.level))
+    localStorage.setItem(mark, JSON.stringify({ ...sent, ...Object.fromEntries(done.map((b) => [b.level, sign(b)])) }))
+    // cihazdaki rekor hayaletleri de (rekorla birlikte kaydedilmişti): skor tablosundan onlarla yarışılabilsin
+    for (const b of done) {
+      const g = loadGhost(b.level)
+      if (g && (g.step ?? 1) === 1) await uploadGhost(player, b.level, b.timeMs, g)
     }
   } catch {
     /* bir sonraki açılışta yeniden denenir */

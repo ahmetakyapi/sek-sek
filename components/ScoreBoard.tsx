@@ -12,6 +12,7 @@ import { CHALLENGES } from '@/game/challenges'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import { cityThumb, scenePosition } from '@/game/paintings'
+import { freshMark } from '@/lib/listRanks'
 import { nameFold } from '@/lib/playerName'
 import { DAILY_RULES, LEAGUES, PICKUP_SECONDS, RAGE_RULES, FREE_RULES, dailyNet, extraMissing, leagueOf, tournamentV2, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
 import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
@@ -185,7 +186,9 @@ function BoardResults({
     const request = new AbortController()
     setFailed(false)
     setRaceMsg(null)
-    const q = new URLSearchParams({ level: kind === 'city' ? level : kind, ...(kind === 'yuzde' ? { city: level } : {}), ...(sort ? { sort } : {}), ...(day ? { day } : {}), ...(week ? { week } : {}), ...(extra ?? {}), ...(nameList ? { names: nameList } : {}), ...(me ? { me } : {}), ...(search ? { q: search } : {}), ...(limit ? { lim: String(limit) } : {}), ...(refresh || retry ? { r: `${refresh}.${retry}` } : {}) })
+    // skorunu yeni yazan oyuncu tabloyu uçtaki önbellekten değil taze okur
+    const mark = freshMark()
+    const q = new URLSearchParams({ level: kind === 'city' ? level : kind, ...(kind === 'yuzde' ? { city: level } : {}), ...(sort ? { sort } : {}), ...(day ? { day } : {}), ...(week ? { week } : {}), ...(extra ?? {}), ...(nameList ? { names: nameList } : {}), ...(me ? { me } : {}), ...(search ? { q: search } : {}), ...(limit ? { lim: String(limit) } : {}), ...(mark ? { r: mark } : {}) })
     setMore(!!limit)
     fetch(`/api/scores?${q}`, { signal: request.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('x'))))
@@ -1054,7 +1057,7 @@ export default function ScoreBoard({
             title={boardTitle}
             friends={friends}
             onFriend={onFriend}
-            onRace={tab === 'city' && !lv.book && onRace && canRace?.(idx) ? (name) => onRace(idx, name) : undefined}
+            onRace={tab === 'city' && onRace && canRace?.(idx) ? (name) => onRace(idx, name) : undefined}
           />
         )}
         {!noFriends && boardKind === 'gunluk' && <Board kind="gunluk-y" day={day} me={me} names={names} search={search} compact title={t('Yarıda Bırakanlar')} friends={friends} onFriend={onFriend} />}

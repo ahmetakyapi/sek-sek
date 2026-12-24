@@ -1,11 +1,11 @@
 import { HEROES, kitFor, type Hero } from '@/game/accessories'
 import { isCharacterId, type CharacterId } from '@/game/characters'
 import type { BookId, Vakit } from '@/game/types'
-import { normalizeLook, type LookPrefs } from '@/game/looks'
+import { AXES, axisDef, normalizeLook, type LookPrefs } from '@/game/looks'
 import { cleanOutfits, mergeOutfits, type Outfits } from '@/game/sets'
 import { isTipId } from '@/game/tips'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen } from '@/game/levels'
-import { emptyStats, liveStreak, mergeDaily, mergeStats, mergeTournament, mergeTrio, cleanTrio, type DailyMark, type TitleFacts, type TournamentMark, type TrioMark, type TravelStats } from './extras'
+import { emptyStats, istanbulDay, liveStreak, shiftDay, mergeDaily, mergeStats, mergeTournament, mergeTrio, cleanTrio, type DailyMark, type TitleFacts, type TournamentMark, type TrioMark, type TravelStats } from './extras'
 import { cityVersion, legacyVersion } from './mapVersion'
 import { cleanStory, mergeStory, type StoryLog } from './storyRules'
 import { cleanCark, mergeCark, type CarkMark } from './cark'
@@ -138,7 +138,10 @@ export interface Save {
   tips?: string[]
   /** hikâye kendiliğinden açılmasın: okundu, geçildi ya da yeni oyuncu doğrudan oyuna girdi */
   seenStory: boolean
-  /** oyun içi adım adım rehber (yalnız ilk oynayış): ilk bölüm bitince ya da adımlar tamamlanınca kapanır */
+  /**
+   * oyun içi adım adım rehber (yalnız ilk oynayış): ilk bölüm bitince ya da adımlar tamamlanınca kapanır. Cihaz tercihi:
+   * buluta gitmez, Ayarlar'dan yeniden açılan rehberi eski bulut kaydı kapatmaz
+   */
   tutorial: boolean
   controlSize: 'normal' | 'buyuk'
   keyHints: boolean
@@ -337,14 +340,7 @@ export function normalizeSave(parsed: Partial<Save>): Save {
   // haritalar uzadı: eski süreler yeni yolla yarışamaz (hatıralar kalır), eski hayalet koşular silinir
   if (s.mapVersion < TIMES_SINCE && !parsed.timesReset) {
     for (const b of Object.values(s.best)) b.stale = true
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i)
-        if (k?.startsWith('seksek:ghost:')) localStorage.removeItem(k)
-      }
-    } catch {
-      /* depo yoksa silinecek hayalet de yok */
-    }
+    clearGhosts()
     s.timesReset = true
   }
   // eski sıradaki açılan şehri kimliğiyle yeni sıraya taşı (bir kez)
@@ -445,8 +441,15 @@ const mergeLooks = (local: Save['looks'], cloud: Save['looks']): Save['looks'] =
   return Object.keys(out).length ? out : undefined
 }
 
+/**
+ * Mağaza'da giyilen görünümün kaydı: seçilmeyen eksen yolcunun kendi değeriyle açıkça yazılır. Boş bırakılan eksen bulut
+ * birleşmesinde "bu cihaz seçmemiş" sayılır ve çıkarılan eski görünüm geri gelirdi.
+ */
+export const wornLook = (hero: Hero, look: LookPrefs | undefined): LookPrefs | undefined =>
+  normalizeLook(hero, { ...Object.fromEntries(AXES.map((a) => [a, axisDef(a).base])), ...look })
+
 /** Buluta giden kısım: ilerleme ve kimlik seçimleri. Cihaza ait ayarlar (ses, tuşlar, dil, oturum) yerelde kalır. */
-const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'rush', 'character', 'seenStory', 'tutorial', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'tips', 'sawEnding', 'bookEndings', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati', 'wiped'] as const
+const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'dailyTry', 'rush', 'character', 'seenStory', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'tips', 'sawEnding', 'bookEndings', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati', 'wiped'] as const
 export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [k, s[k]])) as Partial<Save>
 
 /**
@@ -478,6 +481,7 @@ export function mergeSaves(local: Save, cloud: Save): Save {
   }
   const more = (a: { last: string; count: number }, b: { last: string; count: number }) => (b.count > a.count ? b : a)
   const rush = betterRush(local.rush, cloud.rush) ?? null
+  const played = (s: Save) => s.unlocked > 0 || Object.keys(s.best).length > 0
   return {
     ...local,
     unlocked: Math.max(local.unlocked, cloud.unlocked),
@@ -537,9 +541,10 @@ export function mergeSaves(local: Save, cloud: Save): Save {
     tips: local.tips || cloud.tips ? [...new Set([...(cloud.tips ?? []), ...(local.tips ?? [])])] : undefined,
     scarf: local.scarf !== 'al' ? local.scarf : cloud.scarf,
     seenStory: local.seenStory || cloud.seenStory,
-    tutorial: local.tutorial && cloud.tutorial,
+    // cihaz tercihi; yalnız eski yolcunun yeni cihazdaki ilk girişinde ilk oynayış rehberi açılmaz
+    tutorial: local.tutorial && (played(local) || !played(cloud)),
     // hiç oynanmamış cihazın listesi 'hepsi bilinir' der: girişte buluttaki liste kalır, yoksa yeni şehir duyurusu kaybolur
-    seen: cloud.seen && !local.unlocked && !Object.keys(local.best).length ? cloud.seen : [...new Set([...(local.seen ?? []), ...(cloud.seen ?? [])])],
+    seen: cloud.seen && !played(local) ? cloud.seen : [...new Set([...(local.seen ?? []), ...(cloud.seen ?? [])])],
   }
 }
 
@@ -572,9 +577,6 @@ export const ackMapNews = (s: Save): Save => ({
   best: Object.fromEntries(Object.entries(s.best).map(([id, b]) => [id, isRenewed(b, id) ? { ...b, ack: cityVersion(id) } : b])),
   seen: ALL_LEVELS.map((l) => l.id),
 })
-
-/** İlerleme sıfırlanır; ad, karakter ve ayarlar kalır */
-const restartJourney = (s: Save): Save => ({ ...s, unlocked: 0, best: {}, stamps: {}, charms: {}, bosses: {}, bossLog: undefined, rush: null, mapVersion: MAP_VERSION, migrated: false })
 
 /**
  * Açık ama hiç bitirilmemiş ilk şehir: `from`dan sonra aranır, yoksa baştan. Araya yeni şehir girince (Kayseri, Hatay,
@@ -611,8 +613,38 @@ export function resumeFor(s: Save, day = ''): number {
   return nextUnplayed(s, at) ?? nextAbroad(s) ?? roamCity(day)
 }
 
-/** Bu tarayıcıdaki ilerlemeyi siler (ayarlar kalır): çıkışta ve başka bir hesaba ait ilerleme yerine */
-export const clearProgress = (s: Save): Save => ({ ...restartJourney(s), daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, scarf: 'al', migrated: true, owner: null, meydan: null, trio: null, stats: undefined, maraton: null, rules: {}, challenges: {}, coop: {}, rushPlus: {}, feats: {}, ach: {}, pins: undefined, turnuva: null, ayna: {}, gezgin: {}, story: undefined, cark: null, quiz: null, kule: null, chains: {}, kupa: {}, gorev: null, odul: undefined, etkinlik: null, kumsaati: null, sawEnding: false, bookEndings: undefined, owned: {}, accessory: undefined, kit: undefined, kits: undefined, looks: undefined, outfits: undefined, scarfs: undefined })
+/**
+ * Cihazın tercihleri: ilerleme silinince yalnız bunlar kalır. Buraya yazılmayan her alan (yeni eklenenler dahil) sıfırlanır,
+ * çünkü cihazı kullanan bir sonraki hesaba karışır.
+ */
+export const DEVICE_KEYS = ['graphics', 'sfx', 'music', 'sfxVol', 'musicVol', 'touch', 'controlSize', 'keyHints', 'tutorial', 'vakit', 'relaxed', 'relaxedSpeed', 'shake', 'shakePower', 'hapticPower', 'ghost', 'ghostV', 'ghostAlpha', 'dashMeter', 'colorBlind', 'camZoom', 'holdJump', 'bigText', 'countdown', 'splits', 'keys', 'duoKeys', 'lang', 'timesReset', 'wiped'] as const satisfies readonly (keyof Save)[]
+
+/**
+ * Bu tarayıcıdaki ilerlemeyi siler (cihaz tercihleri ve oturum kalır): çıkışta ve başka bir hesaba ait ilerleme yerine.
+ * Hayalet koşular ayrı anahtarlardadır, onları `clearGhosts` siler.
+ */
+export const clearProgress = (s: Save): Save => ({
+  ...defaultSave(),
+  ...(Object.fromEntries(DEVICE_KEYS.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) as Partial<Save>),
+  player: s.player,
+  skippedName: s.skippedName,
+  migrated: true,
+  owner: null,
+})
+
+const GHOST_KEY = /^(seksek|memleket):ghost:/
+
+/** Cihazdaki bütün hayalet koşuları siler (hesaptan çıkınca sonraki yolcuya kalmasın) */
+export function clearGhosts() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i)
+      if (k && GHOST_KEY.test(k)) localStorage.removeItem(k)
+    }
+  } catch {
+    /* depo yoksa silinecek hayalet de yok */
+  }
+}
 
 /** Giriş yapan hesaba katılabilecek yerel ilerleme: misafirinki ya da zaten o hesabınki; başka hesabınki boşaltılır */
 export function adoptable(local: Save, playerId: string): Save {
@@ -644,7 +676,7 @@ export function freeGhostSpace(): boolean {
     let big: [string, number] | null = null
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)
-      if (!k || !/^(seksek|memleket):ghost:/.test(k)) continue
+      if (!k || !GHOST_KEY.test(k)) continue
       const n = localStorage.getItem(k)?.length ?? 0
       if (!big || n > big[1]) big = [k, n]
     }
@@ -749,6 +781,12 @@ function cleanBookEndings(x: unknown): Save['bookEndings'] {
   return Object.keys(out ?? {}).length ? out : undefined
 }
 
+/** bulut gövdesindeki günlük hak: `gün` ya da `gün~n` (dailyTryKey), en geç yarın; ileri tarihli değer birleşmede hep kazanırdı */
+function cleanDailyTry(x: unknown): string | undefined {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(x)) return undefined
+  return x.slice(0, 10) <= shiftDay(istanbulDay(new Date()), 1) ? x : undefined
+}
+
 export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
   const best: Record<string, Best> = {}
   if (isObj(raw.best))
@@ -757,5 +795,5 @@ export function cleanIncoming(raw: Record<string, unknown>): Partial<Save> {
       const items = b.items as unknown[]
       best[id] = { ...(b as unknown as Best), items: [0, 1, 2].map((i) => items[i] === true) }
     }
-  return { ...(raw as Partial<Save>), ...(raw.character == null || isCharacterId(raw.character) || raw.character === 'ayla' || raw.character === 'kerem' ? {} : { character: null }), heroSeen: cleanHeroSeen(raw.heroSeen), tips: cleanTips(raw.tips), bookEndings: cleanBookEndings(raw.bookEndings), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), wiped: Array.isArray(raw.wiped) ? raw.wiped.filter((x): x is string => typeof x === 'string').slice(0, 20) : undefined, best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
+  return { ...(raw as Partial<Save>), ...(raw.character == null || isCharacterId(raw.character) || raw.character === 'ayla' || raw.character === 'kerem' ? {} : { character: null }), dailyTry: cleanDailyTry(raw.dailyTry), heroSeen: cleanHeroSeen(raw.heroSeen), tips: cleanTips(raw.tips), bookEndings: cleanBookEndings(raw.bookEndings), looks: cleanLooks(raw.looks), outfits: cleanOutfits(raw.outfits), trio: cleanTrio(raw.trio), story: cleanStory(raw.story), cark: cleanCark(raw.cark), quiz: cleanQuiz(raw.quiz), kule: cleanTower(raw.kule), chains: cleanChains(raw.chains), kupa: cleanKupa(raw.kupa), gorev: cleanProgress(raw.gorev), odul: cleanRewards(raw.odul), etkinlik: cleanEvent(raw.etkinlik), kumsaati: cleanKum(raw.kumsaati), wiped: Array.isArray(raw.wiped) ? raw.wiped.filter((x): x is string => typeof x === 'string').slice(0, 20) : undefined, best, stamps: flags(raw.stamps), charms: flags(raw.charms), bosses: flags(raw.bosses), bossLog: cleanBossLog(raw.bossLog), unlocked: Number.isInteger(raw.unlocked) ? Math.max(0, Math.min(LEVELS.length - 1, raw.unlocked as number)) : 0 }
 }

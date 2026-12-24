@@ -3,6 +3,8 @@ import { drawBalloon } from './balloonDraw'
 import { dropMechCache, drawDancers, drawDeck, drawFrostWater, drawIsland, drawPlates, drawPoisonWater, drawRail, drawSignposts, drawSwitchTiles, drawTalkMark, drawTidePools, drawTray, drawUpdraft, drawWaterfall, paintTideBed, type View } from './mechDraw'
 import { dropSpaCache, SpaRoom } from './spaDraw'
 import { drawBreathFace, drawScale, type BreathLook, type ScaleLook } from './balanceDraw'
+import { townPaint } from './townStreet'
+import { propPicture } from './propPaint'
 import { SCENE_DOWN, SCENE_UP, SCENE_W, scenePaint } from './streetScenes'
 import { IndoorWalls } from './interiors'
 import { drawBeamBend, drawBeamGate, drawBeamLamp, drawBeamMirror, drawBeamRay, drawBeamReceiver, drawSeesaw } from './beamDraw'
@@ -13,7 +15,7 @@ import { drawDuzenek, drawPoolFront, type Frame } from './duzenekDraw'
 import { BAR, POOL } from './duzenek'
 import { drawSpor, drawSporOver } from './sporDraw'
 import type { SporTuru } from './spor'
-import { drawSimitCart, drawTree } from './marketArt'
+import { APRICOT, drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
@@ -34,7 +36,7 @@ import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
-import { Atmosphere, Clouds, paintLayer, upscaleInto } from './atmosphere'
+import { Atmosphere, Clouds, paintLayer } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
 import { drawEdgeHints, drawTargetHint, edgeHints, targetHint, type EdgeRun } from './edgeHints'
 import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
@@ -128,9 +130,10 @@ const GROUND_Y = 20 * T
 /** süs imgesi ölçü tuvali ve süsün taban noktasının tuvaldeki yeri (dünya pikseli) */
 const PROP_W = 176
 const PROP_H = 144
-const PROP_PAD = 4
 const PROP_OX = 80
 const PROP_OY = 134
+/** karede süs resmi boyamaya ayrılan süre (ms) */
+const PROP_MS = 3
 /** Arka plan katmanında ekranın tepesine denk gelen en alçak satır (uzak plan imgeleri bunun altına çizilir). */
 const LAYER_TOP = 125
 /** hava perspektifi: uzak katmandan sonra 0,07, orta katmandan sonra 0,04 gök rengi örtüsü */
@@ -213,17 +216,14 @@ export class Renderer {
   private layers: Layers | Pick<Layers, 'near'> | null = null
   private layerFor = ''
   private bk = 1
-  private props = new WeakMap<object, { big: boolean; live: boolean; at: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
+  /** bu karede süs resmi boyamaya giden süre (ms) */
+  private propMs = 0
+  private props = new WeakMap<object, { live: boolean; at: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
   private propCtx: Ctx | null = null
   /** arka tamponun bu karede dolu yeri ve kadrajın dünya konumu (`Coverage`) */
   private readonly back = new Coverage()
   private backX = 0
   private backY = 0
-  /** Akıcı kademede doğrudan çizilen süslerin kutusu; null: boyu saate göre değişiyor ya da ölçü tuvaline sığmıyor */
-  private propBoxes = new WeakMap<object, { x: number; y: number; w: number; h: number } | null>()
-  /** ölçüsü süren süsler ve bu karede deneme yapıldı mı (`propBox`) */
-  private propTrials = new WeakMap<object, { n: number; t: number; first: { x0: number; y0: number; w: number; h: number; hash: number } | null }>()
-  private propTried = false
   private city: CityKey = 'istanbul'
   private particles: Particle[] = []
   private readonly dashTrail = new DashTrail()
@@ -1728,6 +1728,7 @@ export class Renderer {
       if (this.surface) this.resize(...this.surface)
     }
     this.t += dt
+    this.propMs = 0
     // boyalı karakter, boss ve canlılar yalnız zengin kademede (kare sonunda önizlemeler için yeniden açılır)
     setPainted(this.tier === 2)
     this.frameDt = dt
@@ -1911,7 +1912,6 @@ export class Renderer {
     // yalnız dolu yer basılır
     const back = this.back
     back.reset(this.viewW, this.viewH)
-    this.propTried = false
     if (!painted && !hdSky) back.all()
     b.save()
     b.translate(fx, fyOff)
@@ -2217,80 +2217,43 @@ export class Renderer {
   }
 
   /**
-   * Sokak süsü imgesi: piksel çizim küçük bir tuvale bir kez çizilir, kenarları yuvarlatılarak büyütülür (`upscaleInto`)
-   * ve arka tampona keskin basılır. Çizim saate bağlıysa (iki ayrı anda farklı çıkıyorsa) saniyede 12 kez yenilenir;
-   * tuvale sığmayan büyük süs eskisi gibi doğrudan çizilir. Tampon tek katsa (bk = 1) süs hep doğrudan çizilir,
-   * yalnız kapladığı yer bilinsin diye bir kez ölçülür (`propBox`).
+   * Sokak süsü imgesi: çizim ölçü tuvalinde bir kez denenip kutusu bulunur, sonra `propPicture` aynı çizimi hacimli ve dış hatlı
+   * boyar. Çizim saate bağlıysa (iki ayrı anda farklı çıkıyorsa) saniyede 12 kez yenilenir; ölçü tuvaline sığmayan süs doğrudan çizilir.
+   * Karede en çok `PROP_MS` harcanır: sırası gelmeyen yeni süs o kare doğrudan çizilir, canlı süs eski resmiyle kalır.
    */
   private prop(b: Ctx, key: object, x: number, bot: number, draw: (c: Ctx) => void) {
-    // ölçülmemiş süsün boyu bilinmez: ölçü tuvali kadar yer (büyük süs taşar, bütün tampon) dolu sayılır
-    if (this.bk === 1) {
-      const r = this.propBox(key, x, bot, draw)
-      if (r) this.back.add(x + r.x - this.backX, bot + r.y - this.backY, r.w, r.h)
-      else this.back.all()
-      return draw(b)
-    }
     let e = this.props.get(key)
-    if (e?.big) {
-      this.back.all()
-      return draw(b)
-    }
-    if (!e || (e.live && this.t - e.at > 1 / 12)) {
-      const first = !e
+    if (this.propMs < PROP_MS && (!e || (e.live && this.t - e.at > 1 / 12))) {
+      const t0 = performance.now()
       const r0 = this.propShot(x, bot, draw)
-      if (!r0) {
-        this.props.set(key, { big: true, live: false, at: 0, cv: null, dx: 0, dy: 0, w: 0, h: 0 })
-        this.back.all()
-        return draw(b)
-      }
-      e ??= { big: false, live: false, at: 0, cv: document.createElement('canvas'), dx: 0, dy: 0, w: 0, h: 0 }
-      if (first) {
+      if (!e) {
         // saate bağlı mı: 0,37 sn sonrası farklı çıkıyorsa canlı
         const t = this.t
         this.t = t + 0.37
         const r1 = this.propShot(x, bot, draw)
         this.t = t
-        e.live = !r1 || r1.hash !== r0.hash
-        if (e.live) this.propShot(x, bot, draw)
+        e = { live: !!r0 && r1?.hash !== r0.hash, at: 0, cv: r0 && document.createElement('canvas'), dx: 0, dy: 0, w: 0, h: 0 }
+        this.props.set(key, e)
       }
-      const { x0, y0, w, h } = r0
-      const src = new Uint32Array(this.propCtx!.getImageData(x0, y0, w, h).data.buffer)
-      upscaleInto(src, w, h, this.bk, false, e.cv!)
-      e.dx = x0 - PROP_OX
-      e.dy = y0 - PROP_OY
-      e.w = w
-      e.h = h
-      e.at = this.t
-      this.props.set(key, e)
+      if (r0 && e.cv) {
+        e.dx = r0.x0 - PROP_OX
+        e.dy = r0.y0 - PROP_OY
+        e.w = r0.w
+        e.h = r0.h
+        e.at = this.t
+        propPicture(draw, x + e.dx, bot + e.dy, e.w, e.h, this.bk + 1, e.cv)
+      }
+      this.propMs += performance.now() - t0
     }
-    b.drawImage(e.cv!, x + e.dx, bot + e.dy, e.w, e.h)
+    if (!e?.cv) {
+      this.back.all()
+      return draw(b)
+    }
+    const smooth = b.imageSmoothingEnabled
+    b.imageSmoothingEnabled = true
+    b.drawImage(e.cv, x + e.dx, bot + e.dy, e.w, e.h)
+    b.imageSmoothingEnabled = smooth
     this.back.add(x + e.dx - this.backX, bot + e.dy - this.backY, e.w, e.h)
-  }
-
-  /**
-   * Süsün yeri: iki ayrı anda çizilip karşılaştırılır; saate bağlı süs on an daha denenir ve hep sığıyorsa ölçü tuvali kadar yer alır.
-   * Karede en çok bir deneme yapılır, sonuç çıkana dek `null` döner (bütün tampon dolu sayılır): yeni sokağa girilen kare uzamaz.
-   */
-  private propBox(key: object, x: number, bot: number, draw: (c: Ctx) => void) {
-    const box = this.propBoxes.get(key)
-    if (box !== undefined) return box
-    if (this.propTried) return null
-    this.propTried = true
-    const now = this.t
-    const s = this.propTrials.get(key) ?? { n: 0, t: now, first: null }
-    this.propTrials.set(key, s)
-    this.t = s.t + (s.n < 2 ? s.n * 0.37 : s.n * 0.61)
-    const r = this.propShot(x, bot, draw)
-    this.t = now
-    if (!r) this.propBoxes.set(key, null)
-    else if (s.n === 0) s.first = r
-    else if (s.n === 1 && r.hash === s.first!.hash) {
-      // seyrek kıpırdayan süs iki denemede duruyor görünebilir: kutunun dört yanında pay
-      const f = s.first!
-      this.propBoxes.set(key, { x: f.x0 - PROP_OX - PROP_PAD, y: f.y0 - PROP_OY - PROP_PAD, w: f.w + PROP_PAD * 2, h: f.h + PROP_PAD * 2 })
-    } else if (s.n === 11) this.propBoxes.set(key, { x: -PROP_OX, y: -PROP_OY, w: PROP_W, h: PROP_H })
-    s.n++
-    return null
   }
 
   /** Süsü ölçü tuvaline çizer; dolu alanın kutusunu ve özetini verir (kenara taşıyorsa null: imgeye sığmıyor) */
@@ -2327,9 +2290,9 @@ export class Renderer {
     return { x0: x0 - 1, y0: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3, hash }
   }
 
-  private streetArt = new Map<'simit' | 'kayisi' | 'agac', HTMLCanvasElement>()
+  private streetArt = new Map<'simit' | 'kayisi', HTMLCanvasElement>()
 
-  private streetProp(b: Ctx, id: 'simit' | 'kayisi' | 'agac', x: number, bot: number) {
+  private streetProp(b: Ctx, id: 'simit' | 'kayisi', x: number, bot: number) {
     let cv = this.streetArt.get(id)
     if (!cv) {
       cv = document.createElement('canvas')
@@ -2337,7 +2300,10 @@ export class Renderer {
       const brush = cv.getContext('2d')!
       brush.scale(3, 3)
       if (id === 'simit') drawSimitCart(brush, 12, 38)
-      else drawTree(brush, 12, 38, id === 'kayisi')
+      else {
+        brush.translate(20, 38)
+        drawTree(brush, undefined, APRICOT)
+      }
       this.streetArt.set(id, cv)
     }
     const smooth = b.imageSmoothingEnabled
@@ -2357,7 +2323,8 @@ export class Renderer {
     const square = !!w.arrival && tx * T >= w.arrival.x - 8 * T
     let part = 0
     for (const p of w.level.parts ?? []) if (tx >= p) part++
-    return scenePaint(this.city, ch, part, square)
+    // Malatya'nın meyveli kayısısı aşağıda kendi çizimiyle kalır
+    return scenePaint(this.city, ch, part, square) ?? (ch === 't' && this.city === 'malatya' ? undefined : townPaint(this.city, ch, part))
   }
 
   /** the city's own stall, lamp, tree or landmark for this road part; false: the older drawing is used */
@@ -2411,82 +2378,12 @@ export class Renderer {
         this.streetProp(b, 'simit', x, bot)
         continue
       }
-      if (d.ch === 't' && this.city !== 'izmir' && this.city !== 'adana' && this.city !== 'kyoto' &&
-          this.city !== 'sivas' && this.city !== 'bayburt' && this.city !== 'ardahan') {
-        this.streetProp(b, this.city === 'malatya' ? 'kayisi' : 'agac', x, bot)
+      if (d.ch === 't' && this.city === 'malatya') {
+        this.streetProp(b, 'kayisi', x, bot)
         continue
       }
       const paint = (b: Ctx) => {
       switch (d.ch) {
-        case 'l': {
-          if (this.city === 'kyoto') {
-            // Gion'un kâğıt feneri (chōchin): taş ayaklı koyu ahşap direk, küçük kiremit şapka, kola asılı kızıl fener; üstte ve
-            // altta siyah halka, ortasında ışığın vurduğu kâğıt kaburgaları
-            const K = '#2a2224'
-            rect(b, x + 4, bot - 3, 8, 3, '#8e8a80')
-            rect(b, x + 4, bot - 3, 8, 1, '#b8b4aa')
-            rect(b, x + 3, bot - 44, 2, 41, K)
-            rect(b, x + 3, bot - 44, 1, 41, '#5a4636')
-            rect(b, x + 1, bot - 46, 6, 2, '#45464c')
-            rect(b, x + 3, bot - 43, 9, 1, K)
-            rect(b, x + 8, bot - 42, 1, 1, K)
-            rect(b, x + 5, bot - 41, 7, 1, K)
-            rect(b, x + 4, bot - 40, 9, 10, '#d8402c')
-            rect(b, x + 5, bot - 41, 7, 12, '#d8402c')
-            rect(b, x + 5, bot - 39, 2, 8, '#f47a5a')
-            for (let i = 0; i < 4; i++) rect(b, x + 4, bot - 38 + i * 2, 9, 1, 'rgba(255,220,170,0.35)')
-            rect(b, x + 6, bot - 37, 5, 3, '#fff0d0')
-            rect(b, x + 5, bot - 29, 7, 1, K)
-            rect(b, x + 8, bot - 28, 1, 2, '#c8a43a')
-            break
-          }
-          // sokak feneri: ayak, direk, camlı fener, şapka; bayrak direğiyle (kırmızı bez, altın topuz) karışmasın
-          const K = '#2a2236'
-          rect(b, x + 5, bot - 2, 6, 2, K)
-          rect(b, x + 7, bot - 31, 2, 29, K)
-          rect(b, x + 6, bot - 14, 4, 1, K)
-          rect(b, x + 5, bot - 32, 6, 1, K)
-          // cam: koyu çerçeve, sıcak ışık, ortada ince kayıt
-          rect(b, x + 4, bot - 39, 8, 7, K)
-          rect(b, x + 5, bot - 38, 6, 5, '#ffd27a')
-          rect(b, x + 5, bot - 38, 2, 5, '#fff0b8')
-          rect(b, x + 8, bot - 38, 1, 5, '#c9902e')
-          // şapka ve tepe topuzu
-          rect(b, x + 3, bot - 40, 10, 1, K)
-          rect(b, x + 4, bot - 41, 8, 1, K)
-          rect(b, x + 6, bot - 42, 4, 1, K)
-          rect(b, x + 7, bot - 44, 2, 2, K)
-          break
-        }
-        case 't': {
-          if (this.city === 'izmir' || this.city === 'adana') {
-            for (let i = 0; i < 26; i++) rect(b, x + 7 + Math.round(Math.sin(i / 9) * 2), bot - i, 2, 1, '#6a4a30')
-            for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [-0.3, -0.7], [0.3, -0.7]] as const)
-              for (let k = 0; k < 10; k++) rect(b, x + 8 + dx * k, bot - 26 + dy * k + (k * k) / 22, 2, 1, '#3f7a3a')
-          } else if (this.city === 'kyoto') {
-            // sakura: kara, eğri gövde ve iki dal; pembe çiçek öbekleri, açık pembe ışık, dibine dökülen taç yaprakları
-            const TR = '#4a3238'
-            for (let i = 0; i < 16; i++) rect(b, x + 7 + Math.round(Math.sin(i / 5) * 1.5), bot - i, 3, 1, TR)
-            for (let k = 0; k < 6; k++) {
-              rect(b, x + 7 - k, bot - 16 - k, 2, 1, TR)
-              rect(b, x + 9 + k, bot - 15 - k, 2, 1, TR)
-            }
-            disc(b, x + 8, bot - 25, 10, '#e89ab0')
-            disc(b, x + 3, bot - 24, 6, '#f4b8c8')
-            disc(b, x + 13, bot - 23, 6, '#eaa2b6')
-            disc(b, x + 6, bot - 30, 6, '#f8c8d6')
-            disc(b, x + 4, bot - 31, 3, '#fde2ea')
-            for (let i = 0; i < 7; i++) rect(b, x - 2 + ((i * 7) % 20), bot - 1 - (i % 2), 2, 1, i % 2 ? '#f4b8c8' : '#fde2ea')
-          } else if (this.city === 'sivas' || this.city === 'bayburt' || this.city === 'ardahan') {
-            for (let i = 0; i < 26; i++) {
-              const hw = Math.floor((i / 26) * 9)
-              rect(b, x + 8 - hw, bot - 30 + i, hw * 2 + 1, 1, '#2f4a3e')
-              if (i % 6 === 2) rect(b, x + 8 - hw, bot - 30 + i, hw * 2 + 1, 1, '#e8f0fa')
-            }
-            rect(b, x + 7, bot - 4, 3, 4, '#3b2a1e')
-          }
-          break
-        }
         case 'k': {
           this.friends.push({ x: x + 8, bot })
           const pl = w.player
@@ -8358,7 +8255,7 @@ export class Renderer {
     const Y = (y: number) => (y - cy) * sc
     // yüzülen suyun dalgası drawSwimHD'nin önündeki örtüyle aynı: ikisi üst üste oturur
     const wave = (x: number) => Math.sin(t * 3 + x * 0.35) * 1.1
-    const P = () => ({ body: new Path2D(), d: [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()], sky: new Path2D(), crest: new Path2D(), foam: new Path2D(), glint: new Path2D(), deep: new Path2D(), any: false, surf: false })
+    const P = () => ({ body: new Path2D(), d: [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()], sky: new Path2D(), crest: new Path2D(), foam: new Path2D(), tip: new Path2D(), glint: new Path2D(), deep: new Path2D(), any: false, surf: false })
     const swim = P()
     const kill = P()
     const thick = P()
@@ -8428,20 +8325,24 @@ export class Renderer {
           } else {
             // sivri köpük dişleri: sağa kayan, ucu öne kıvrılan kısa kırık dalgalar; biri uzun biri kısa (girilmez su tek bakışta
             // okunur, diken gibi düz üçgen değil). Dünya kafesine oturur: sütun sınırında kopmaz, kıyıda duvara taşmaz
-            const off = (t * 5) % 8
+            const off = (t * 5) % 12
             const openL = isWater(tx - 1, start)
             const openR = isWater(tx + 1, start)
-            for (let m = Math.ceil((tx * T - off) / 4) * 4 + off; m < tx * T + T; m += 4) {
-              const tall = Math.round((m - off) / 4) % 2 === 0
-              const h = tall ? 3.4 : 1.9
-              const l = openL ? m - 2.2 : Math.max(tx * T, m - 2.2)
-              const r = openR ? m + 2.2 : Math.min(tx * T + T, m + 2.2)
+            for (let m = Math.ceil((tx * T - off) / 6) * 6 + off; m < tx * T + T; m += 6) {
+              const tall = Math.round((m - off) / 6) % 2 === 0
+              const h = tall ? 4.4 : 2.8
+              const l = openL ? m - 3.4 : Math.max(tx * T, m - 3.4)
+              const r = openR ? m + 3 : Math.min(tx * T + T, m + 3)
               if (r - l < 2.5) continue
               const base = top + 1
               g.foam.moveTo(X(l), Y(base))
               g.foam.quadraticCurveTo(X(m - 0.6), Y(base - h * 0.55), X(m + 0.7), Y(base - h))
               g.foam.quadraticCurveTo(X(m + 0.3), Y(base - h * 0.4), X(r), Y(base))
               g.foam.closePath()
+              // köpük yalnız sırtta ve kıvrılan uçta: gövde suyun kendi renginde kalır
+              g.tip.moveTo(X(l + 0.4), Y(base - 0.3))
+              g.tip.quadraticCurveTo(X(m - 0.5), Y(base - h * 0.55), X(m + 0.7), Y(base - h))
+              g.tip.lineTo(X(m + 0.5), Y(base - h * 0.62))
             }
             g.crest.rect(xl, Y(top + 1), xr - xl, 0.9 * sc)
           }
@@ -8519,8 +8420,14 @@ export class Renderer {
       if (killer) {
         c.fillStyle = 'rgba(10,8,28,0.55)'
         c.fill(g.crest)
-        c.fillStyle = 'rgba(244,248,255,0.95)'
+        c.fillStyle = pal[0]
         c.fill(g.foam)
+        c.fillStyle = hexA(pal[2], 0.34)
+        c.fill(g.foam)
+        c.strokeStyle = 'rgba(248,252,255,0.96)'
+        c.lineWidth = sc * 1.1
+        c.lineJoin = 'round'
+        c.stroke(g.tip)
       } else {
         c.strokeStyle = pal[2]
         c.lineWidth = sc * 1.3
@@ -12173,7 +12080,7 @@ export class Renderer {
     // dash bitti: gövde birkaç kare içinde dikilir; dönüş dikin biraz ötesine salınıp oturur, esneme söner
     // Yere temas ve duvar tutuşu havadaki hamlenin sonundan önce gelebilir.
     // a steeply tilted dash (Lina's near-horizontal glide) straightens up over more frames: 75 degrees in 3 frames read as a snap
-    if (!dashing) a.rec = Math.max(0, a.rec - dt * (p.grounded || mode === 'wall' || hold ? 2.8 / Math.max(1, Math.abs(a.recRot) / 0.8) : 1))
+    if (!dashing) a.rec = Math.max(0, a.rec - dt * (p.grounded || mode === 'wall' || hold ? 1.8 / Math.max(1, Math.abs(a.recRot) / 0.8) : 1))
     if (!dashing && !hold && a.rec > 0) {
       const r = a.rec / DASH_RECOVER
       const k = smooth01(r)

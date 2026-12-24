@@ -1,11 +1,14 @@
 /*
  * Sek-Sek service worker: çevrimdışı oynanış (elle yazılmış, bağımlılıksız).
- *  - Uygulama kabuğu ve /_next/static/* (adı içerik özetli, değişmez): önce önbellek.
- *  - Sayfa gezinmesi: önce ağ; ağ yoksa önbellekteki sayfa, o da yoksa önbellekteki "/".
+ *  - /_next/static/* (adı içerik özetli, değişmez): önce önbellek.
+ *  - Görseller (portre, şehir resmi, atlas, simge; adı aynı kalıp içeriği yenilenebilir): önbellekten hemen, arkada tazelenir,
+ *    yenisi bir sonraki açılışta görünür.
+ *  - Sayfa gezinmesi: önce ağ; ağ yoksa önbellekteki sayfa, o da yoksa önbellekteki "/". Ağ 3,5 saniyede yanıt vermezse
+ *    önbellekteki aynı sayfa gösterilir, yanıt gelince önbelleği tazeler.
  *  - /api/* asla önbelleğe alınmaz (skor, hesap, hayalet: hep canlı).
  *  - Sürüm adı değişince eski önbellekler silinir.
  */
-const VERSION = 'seksek-v7'
+const VERSION = 'seksek-v8'
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/apple-icon.png', '/logo-emblem.png',
   '/resimler/teras.webp', '/resimler/dokular.webp',
   '/portreler/uktun.png', '/portreler/memo.png',
@@ -13,7 +16,8 @@ const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/app
   '/resimler/istanbul.webp', '/resimler/gok.webp', '/atlas/anadolu.webp', '/atlas/avrupa.webp', '/atlas/amerika.webp', '/atlas/asya.webp']
 
 const sameOrigin = (url) => url.origin === self.location.origin
-const isStatic = (url) => url.pathname.startsWith('/_next/static/') || /^\/(sehirler|portreler|resimler)\//.test(url.pathname) || SHELL.includes(url.pathname)
+const isHashed = (url) => url.pathname.startsWith('/_next/static/')
+const isStatic = (url) => isHashed(url) || /^\/(sehirler|portreler|resimler)\//.test(url.pathname) || SHELL.includes(url.pathname)
 
 /** "/" sayfasının yüklediği /_next/static dosyaları: ilk ziyarette sayfa denetim altında değilken indirildiler */
 async function precacheShell(cache) {
@@ -63,17 +67,52 @@ async function cacheFirst(request) {
   return res
 }
 
-async function networkFirstPage(request) {
+/** bu worker çalışırken tazelenen görseller: aynı resim her ekranda yeniden sorulmasın */
+const refreshed = new Set()
+
+async function staleWhileRevalidate(event) {
+  const { request } = event
   const cache = await caches.open(VERSION)
-  try {
-    const res = await fetch(request)
-    // yalnız oyunun kendisi ("/", sorgusuz anahtarla) saklanır: çevrimdışı açılışın yedeği
-    if (res.ok && new URL(request.url).pathname === '/') cache.put('/', res.clone())
+  const hit = await cache.match(request)
+  if (!hit) return cacheFirst(request)
+  if (!refreshed.has(request.url)) {
+    refreshed.add(request.url)
+    event.waitUntil(
+      fetch(request, { cache: 'no-cache' })
+        .then((res) => (res.ok && res.type === 'basic' ? cache.put(request, res) : undefined))
+        .catch(() => refreshed.delete(request.url)),
+    )
+  }
+  return hit
+}
+
+const PAGE_WAIT_MS = 3500
+
+async function networkFirstPage(event) {
+  const { request } = event
+  const cache = await caches.open(VERSION)
+  let saved
+  const network = fetch(request).then((res) => {
+    // yalnız oyunun kendisi ("/", sorgusuz anahtarla) saklanır: çevrimdışı açılışın yedeği. Yazım yanıtı bekletmez ve düşürmez (kota)
+    if (res.ok && new URL(request.url).pathname === '/') saved = cache.put('/', res.clone())
     return res
+  })
+  // geç gelen yanıt da önbelleği tazeler; ağın hatası aşağıda ele alınır
+  event.waitUntil(network.then(() => saved).catch(() => {}))
+  let timer
+  const slow = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), PAGE_WAIT_MS)
+  })
+  try {
+    const res = await Promise.race([network, slow])
+    // ağ yavaş: aynı sayfanın önbellektekisi; yoksa başka sayfa göstermek yerine beklenir
+    return res || (await cache.match(request, { ignoreSearch: true })) || (await network)
   } catch (err) {
     const hit = (await cache.match(request, { ignoreSearch: true })) || (await cache.match('/'))
     if (hit) return hit
     throw err
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -83,8 +122,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (!sameOrigin(url) || url.pathname.startsWith('/api/')) return
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(request))
+    event.respondWith(networkFirstPage(event))
     return
   }
-  if (isStatic(url)) event.respondWith(cacheFirst(request))
+  if (isStatic(url)) event.respondWith(isHashed(url) ? cacheFirst(request) : staleWhileRevalidate(event))
 })

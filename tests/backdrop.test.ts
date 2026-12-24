@@ -16,6 +16,9 @@ describe('manzara ile zemin ayrımı', () => {
     expect(same.air).toBeGreaterThan(far.air)
     expect(same.fade).toBeGreaterThan(far.fade)
   })
+  it('gri taşın karşısında manzara rengini korur (Edinburgh)', () => {
+    expect(backdropHaze([128, 110, 90], [110, 110, 114]).fade).toBeLessThan(0.25)
+  })
   it('sıcak taşa serin pus, serin taşa ılık pus çalar', () => {
     const warm = backdropHaze([128, 128, 128], rgb('#c4784e')).tint
     const cool = backdropHaze([128, 128, 128], rgb('#6a7c9a')).tint

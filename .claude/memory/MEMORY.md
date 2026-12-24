@@ -68,6 +68,22 @@
   `--masaustu`): yatayda temiz görünen kart ve söz çakışması dikeyde çıktı.
 - `audit-menus.cjs` varsayılan kapısı 3000'dir; geliştirme sunucusu başka kapıdaysa `PORT=` ver. "Execution context was destroyed" çoğu kez boş kapıdır.
 
+## 24 Aralık 2026: bütün oyunun puanlanması
+
+- Kullanıcı "her şeyi tara, puan ver, sonra 10 seviyesine getir" istedi. En düşük puanlar tek tek işlerden değil farktan çıktı: aynı oyunda 105
+  şehir boyalı manzaralı, 61'i değildi; lamba ve ağaçlar 136 şehirde pikseldi. Yeni bir görünüm bütün şehirlere yayılmadan bitmiş sayılmaz
+  (`tests/cityLook.test.ts` resim, kart, lamba ve ağacı denetler).
+- Manzara `scripts/art/manzara.cjs` ile üretilir. Döşeme ekleri tek şeritte birleşip bir kez gölge almalı; ayrı gölgelenince dikey çizgi çıkıyor.
+- Ağaç tacını üst üste dairelerle çizme, balon gibi duruyor; `marketArt.ts` `leafCrown` fırçası kullanılır.
+- Gri taşlı şehirde manzarayı soldurma: orada ayrımı renk yapar (`backdropHaze` `hue`).
+- Fizik payı eklemek (duvar payı, dash'i kesen zıplama) 166 şehri birden değiştirir: menzili eski motorla yan yana ölç, bütün şehirleri baştan arka planda tara
+  (`verify-all` `ADIMLAR=LEVELS,RESPAWN,BOSS ADIM_SURE=3600`; iki koşu listenin iki ucundan), bu sürede yalnız arayüz ve belge yaz.
+- Oyuncuya iyilik gibi duran pay ters tepebilir (boss'un zararsız başlangıcı): `bossbot` tek tohumla düşünce tohumu değiştirme, eski motorla 40 tohumda karşılaştırıp nedeni bul.
+- Haritada anahtarı atlayıp aşağı inen oyuncu geri çıkabilmeli: Edinburgh'daki kilit yayındaydı, onu yalnız `verify-respawn`in "anahtar yok" durumu yakaladı.
+- Harita düzeltmesi altın süreyi kısaltıyorsa eski `SOLVER_TIME` durur (kazanılmış madalya düşmesin), ölçülen değer satırın yorumuna yazılır.
+- `verify-perf` bu bulut kabında yayındaki sürümde de sınırı aşar (ekran kartı yok): tek başına FAIL kanıt değildir, eski sürümü ayrı worktree'de derleyip yan yana ölç.
+- Dash çıkışında yatık gövde 5-6 karede dikilir; 3 karede sıçrama gibi okunuyor. Kol yüzün önünden geçmez.
+
 ## Birlikte çalışma
 
 Ortak dosyaları ve son doğrulamayı [ana oturum](../../CLAUDE.md#ortak-çalışma) koordine eder. Tek iş tek commit ile teslim edilir.

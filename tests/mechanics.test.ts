@@ -1679,3 +1679,143 @@ describe('baca sekmesi (yan yana duvarlar)', () => {
     }
   })
 })
+
+describe('aynı adımda iki düşman', () => {
+  /** iki yürüyen yan yana; oyuncu ikisinin ortasına yukarıdan iner */
+  const drop = (gap: number) => {
+    const w = mk(['            ', '            ', '            ', ' P   ee     ', '############'])
+    w.started = true
+    const [a, b] = w.enemies
+    for (const e of [a, b]) Object.assign(e, { vx: 0, speed: 0 })
+    Object.assign(b, { x: a.x + gap })
+    Object.assign(w.player, { x: a.x + gap / 2, y: a.y - w.player.h - 2, vy: 160, grounded: false })
+    for (let i = 0; i < 12; i++) w.step(1 / 120, emptyInput())
+    return w
+  }
+  it('üst üste gelenlere basan ikisini de ezer, ölmez', () => {
+    for (const gap of [0, 4, 8]) {
+      const w = drop(gap)
+      expect(w.player.dead, `ara ${gap}`).toBe(false)
+      expect(w.enemies.map((e) => e.alive), `ara ${gap}`).toEqual([false, false])
+      expect(w.events.filter((e) => e.type === 'stomp')).toHaveLength(2)
+    }
+  })
+  it('yandan değen yine yanar', () => {
+    const w = mk(['            ', ' P   e      ', '############'])
+    w.started = true
+    step(w, 0.2)
+    Object.assign(w.player, { x: w.enemies[0].x - 6 })
+    step(w, 0.05)
+    expect(w.player.dead).toBe(true)
+  })
+})
+
+describe('toslayan düşman', () => {
+  it('duvara çarpınca ezilmiş sayılmaz: tok ses çıkar, düşman yaşar', () => {
+    const w = mk(['                    ', '                    ', '      ##            ', ' P       c       #  ', '####################'])
+    w.started = true
+    const e = w.enemies[0]
+    e.dir = 1
+    Object.assign(w.player, { x: e.x + 70, y: 4 * T - 14 })
+    const seen: string[] = []
+    for (let i = 0; i < 360; i++) {
+      // hamle başlayınca oyuncu yüksek taşa alınır: düşmana hiç değmez
+      if (e.state === 'charge') Object.assign(w.player, { x: 6 * T, y: 2 * T - 14, vx: 0, vy: 0 })
+      w.step(1 / 120, emptyInput())
+      seen.push(...w.events.map((v) => v.type))
+      w.events.length = 0
+    }
+    expect(e.alive).toBe(true)
+    expect(seen).toContain('thud')
+    expect(seen).not.toContain('stomp')
+  })
+})
+
+describe('yer dash’ini kesen zıplama', () => {
+  const lane = (edge: number) => mk([...Array.from({ length: 8 }, () => ' '.repeat(40)), ` P${' '.repeat(38)}`, ...Array.from({ length: 12 }, () => '#'.repeat(edge).padEnd(40))])
+  /** `at` px kenara kala dash, `after` adım sonra zıplama: zıplamanın geldiği adım ve olaylar */
+  const run = (w: World, at: number, after: number, steps = 40, edge = 14) => {
+    w.started = true
+    step(w, 0.1)
+    Object.assign(w.player, { x: edge * T - at - w.player.w, vx: 100 })
+    let jumped = -1
+    for (let i = 0; i < steps; i++) {
+      w.step(1 / 120, { ...emptyInput(), right: true, jump: i >= after, dashPressed: i === 0, jumpPressed: i === after })
+      if (jumped < 0 && w.events.some((e) => e.type === 'jump')) jumped = i
+      w.events.length = 0
+    }
+    return jumped
+  }
+  it('basıldığı adımda zıplatır; hız dash sonu sınırına iner, dash hakkı yenilenmez', () => {
+    const w = lane(30)
+    expect(run(w, 200, 4, 5, 30)).toBe(4)
+    expect(w.player.vy).toBeLessThan(-280)
+    expect(w.player.vx).toBeLessThanOrEqual(PHYS.run * 1.15 + 0.01)
+    expect(w.player.dashTime).toBe(0)
+    expect(w.player.canDash).toBe(false)
+  })
+  it('kenara yakın dash’te de kaybolmaz; dash’le birlikte basılan kenarda keser', () => {
+    expect(run(lane(14), 20, 4)).toBe(4)
+    const both = run(lane(14), 20, 0)
+    expect(both).toBeGreaterThan(10)
+    expect(both).toBeLessThan(16)
+  })
+  it('koşanın coyote yolundan fazla taşan zıplayamaz: bugünkünden uzağa atlanmaz', () => {
+    // 4 px kala dash: gövde 7. adımda kenardan çıkar, 10. adımda ~10, 14. adımda ~20 px ötede
+    expect(run(lane(14), 4, 10)).toBe(10)
+    expect(run(lane(14), 4, 14)).toBe(-1)
+  })
+  it('havadaki dash kesilmez', () => {
+    const w = lane(30)
+    w.started = true
+    step(w, 0.1)
+    step(w, 0.2, { jump: true }, true)
+    w.events.length = 0
+    w.step(1 / 120, { ...emptyInput(), right: true, dashPressed: true })
+    step(w, 0.03, { right: true })
+    step(w, 0.03, { right: true, jump: true }, true)
+    expect(w.player.dashTime).toBeGreaterThan(0)
+    expect(w.events.some((e) => e.type === 'jump')).toBe(false)
+  })
+  it('Kanatlı kuralında yer dash’inden sonra zıplamak havadaki hakkı yemez', () => {
+    for (const after of [0, 2, 8, 16]) {
+      const w = new World({ ...LEVELS[0], map: lane(30).level.map, wind: 0, wingAlways: true })
+      w.started = true
+      step(w, 0.1)
+      const seen: string[] = []
+      for (let i = 0; i < 24; i++) {
+        w.step(1 / 120, { ...emptyInput(), right: true, jump: i >= after, dashPressed: i === 0, jumpPressed: i === after })
+        seen.push(...w.events.map((e) => e.type))
+        w.events.length = 0
+      }
+      expect(seen, `${after}. adım`).toContain('jump')
+      expect(seen).not.toContain('wingJump')
+      expect(w.player.airJump).toBe(true)
+    }
+  })
+})
+
+describe('duvar coyote’si', () => {
+  /** sol duvara yaslı düşen oyuncu sağa ayrılır, `after` adım sonra zıplamaya basar */
+  const leave = (after: number, level: Partial<World['level']> = {}, top = 0) => {
+    const map = Array.from({ length: 30 }, (_, y) => (y >= top ? '####' : '    ') + (y === 1 && !top ? ' P' : '').padEnd(26))
+    if (top) map[0] = '     P'.padEnd(30)
+    const w = new World({ ...LEVELS[0], map, wind: 0, ...level })
+    w.started = true
+    Object.assign(w.player, { x: 4 * T, y: 10 * T, vx: 0, vy: 20, grounded: false, coyote: 0 })
+    step(w, 0.05)
+    for (let i = 0; i <= after; i++) w.step(1 / 120, { ...emptyInput(), right: true, jump: i === after, jumpPressed: i === after })
+    return w
+  }
+  it('ayrıldıktan ~90 ms sonra da seker, duvardan sekilmiş gibi başlar', () => {
+    for (const after of [2, 6, 10]) {
+      const w = leave(after)
+      expect(w.events.some((e) => e.type === 'walljump'), `${after} adım`).toBe(true)
+      expect(w.player.x).toBeLessThan(4 * T + 3)
+    }
+  })
+  it('pay bitince ve Affı Yok kuralında sekmez', () => {
+    expect(leave(18).events.some((e) => e.type === 'walljump')).toBe(false)
+    expect(leave(10, { noMercy: true }).events.some((e) => e.type === 'walljump')).toBe(false)
+  })
+})

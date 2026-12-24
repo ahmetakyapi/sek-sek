@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto'
 import { lt, sql } from 'drizzle-orm'
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import { db } from './db'
 import { rate } from './schema'
 
@@ -20,7 +20,8 @@ export interface Limit {
 
 export const LIMITS = {
   loginIp: { action: 'giris-ip', max: 10, windowSec: 15 * 60 },
-  loginName: { action: 'giris-ad', max: 10, windowSec: 15 * 60 },
+  // IP sınırının üç katı: tek bağlantı bir hesabın hakkını bitirip sahibini dışarıda bırakamaz
+  loginName: { action: 'giris-ad', max: 30, windowSec: 15 * 60 },
   signup: { action: 'kayit', max: 5, windowSec: 60 * 60 },
   // skor oyuncu başına sayılır (aynı evden oynayanlar birbirinin hakkını yemesin); IP'ye yalnız geniş bir taban
   score: { action: 'skor', max: 120, windowSec: 60 * 60 },
@@ -35,8 +36,10 @@ export const LIMITS = {
   mapPublishIp: { action: 'harita-yayin-ip', max: 30, windowSec: 60 * 60 },
   // yayındaki haritayı güncelleme / silme: oyuncu başına
   mapEdit: { action: 'harita-duzenle', max: 60, windowSec: 60 * 60 },
-  // salt okunur yolcu profili (Skor Tablosu'ndaki ayrıntı): IP başına geniş bir tavan, adları taramayı keser
+  // salt okunur yolcu profili (Skor Tablosu'ndaki ayrıntı ve /oyuncu/<ad> sayfası, ortak sayaç): IP başına geniş bir tavan, adları taramayı keser
   profile: { action: 'profil', max: 600, windowSec: 60 * 60 },
+  // skor tablosu okuma: uçtaki önbelleği kaçıran istekler sayılır; ortak IP'nin (okul, mobil ağ) bütün oyuncularına yetecek kadar geniş
+  scoreRead: { action: 'skor-oku', max: 6000, windowSec: 60 * 60 },
   // şikâyet: oyuncu başına (aynı hedef bir kez sayılır; bu, çok hedefe yağdırmayı keser)
   report: { action: 'sikayet', max: 30, windowSec: 60 * 60 },
   // hesap silme: IP başına (çalınmış anahtarla toplu silmeyi yavaşlatır, oyuncuyu kısıtlamaz)
@@ -46,7 +49,7 @@ export const LIMITS = {
 const digest = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32)
 
 /** isteğin IP'si (Vercel x-forwarded-for'un ilk adresini koyar), özetlenmiş */
-export function ipKey(req: NextRequest) {
+export function ipKey(req: { headers: Pick<Headers, 'get'> }) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip')?.trim() || 'yok'
   return digest(`ip:${ip}`)
 }

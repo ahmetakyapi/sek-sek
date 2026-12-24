@@ -130,8 +130,9 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   `ALL_LEVELS[idx]` okur; Türkiye listesi gösteren yer (`LEVELS.map`) defteri görmez, bu doğrudur.
 - **Ülke bayrağı.** Yeni bir ülkenin şehri eklenince `game/render.ts` `COUNTRY_FLAG`'e o ülkenin bayrağını ekle; yoksa bayrak
   noktalarında Türk bayrağı dalgalanır. `tests/books.test.ts` her defter ülkesinin bayrağı olduğunu denetler.
-- **Elle boyanmış manzarası olmayan şehir.** `public/resimler/<id>.webp` yoksa `sceneFocus.json`'a kayıt ekleme
-  (`paintings.ts` odak eksikse ortaya düşer); arka planı `art.ts` katmanları çizer. Boss portresi ve hatıra webp'si yine gerekir.
+- **Manzara.** Şehrin `art.ts` katmanları bitince `node scripts/art/manzara.cjs <id>` onlardan yağlıboya manzarayı
+  (`public/resimler/<id>.webp`) ve `sceneFocus.json` odağını üretir; ardından `npx tsx scripts/art/postcards.ts` küçük kartı
+  yazar. Resme bak: simge kadrajda kesiliyorsa betikteki `SHIFT`'e şehrin kaymasını ekle. Katman değişince yeniden üret.
 - **Defter büyüyünce başarım düşmez.** `lib/achievements.ts` `isEarned` önce `save.ach`'a bakar; "defteri bitir" türü başarım
   yeni şehirle geri alınmaz (`tests/bookEnding.test.ts`). Son şehrin metninde "defter burada biter" deme.
 - **`new-city.ts` çapaları tam imzaya bağlanır.** Aşırı yüklenmiş fonksiyonda (`buildLayers`) kısa çapa iki yere uyar.

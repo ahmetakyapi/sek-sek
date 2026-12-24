@@ -152,7 +152,7 @@ export function hopAt(landT: number): number {
 export const TUCK: Pose = { legs: [[112, 162], [124, 166]], arms: [[74, 128], [96, 136]], tilt: 0.45, hair: 1, lift: 0.4, head: 0.32, feet: [34, 28] }
 
 /** süzülüş dash'i: gövde yatay (heroAnim ~70° yatırır), kollar başın önünden ileri uzanır, bacaklar geride birleşik */
-export const GLIDE_DASH: Pose = { legs: [[-8, 6], [2, 14]], arms: [[150, 160], [166, 172]], lean: -1, tilt: 0, hair: 1.3, head: -0.55, reach: [1, 1.06], feet: [64, 60] }
+export const GLIDE_DASH: Pose = { legs: [[-8, 6], [2, 14]], arms: [[122, 134], [150, 158]], lean: -1, tilt: 0, hair: 1.3, head: -0.55, reach: [1, 1.06], feet: [64, 60] }
 
 /** omuz dash'i: öne eğik hamle, yakın kol göğse kıvrık (omuz önde), uzak kol geride */
 export const SHOULDER_DASH: Pose = { legs: [[-44, 10], [24, 70]], arms: [[-60, -40], [40, -70]], lean: -1.8, tilt: 0.55, hair: 1, head: 0.12, twist: 1, feet: [50, 30] }

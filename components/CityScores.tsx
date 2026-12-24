@@ -32,7 +32,7 @@ export function useCityScores(level: string, me: string, enabled = true) {
     if (hit) return setState({ status: 'ok', data: hit })
     setState({ status: 'load' })
     const ac = new AbortController()
-    loadCityScores(level, me, ac.signal, retry)
+    loadCityScores(level, me, ac.signal, retry > 0)
       .then((data) => { if (!ac.signal.aborted) setState({ status: 'ok', data }) })
       .catch(() => !ac.signal.aborted && setState({ status: 'err' }))
     return () => ac.abort()

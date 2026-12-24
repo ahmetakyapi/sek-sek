@@ -16,6 +16,11 @@ Kural her şehirde aynıdır ve değişmez: **işaret → saldırı → yorgunlu
 yorgunken yandan dokunmak zararsızdır; basış ya da dash can götürür. Hareketler saate ve oyuncunun durumuna (yeri, hızı)
 bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
+- **Yorgunluk bitince gövde hemen yakar (24 Aralık 2026, ölçüldü).** Hamle başına 0,25 sn zararsız gövde denendi ve kaldırıldı: geç basan oyuncu
+  sekmeyip boss'un içinde kalıyor, Amasya'da 40 dövüşte düşüş 11'den 25'e çıkıyordu (geç basışı sektirince de 23). Yanaşma payı `BOSS.tired` süresinden verilir.
+- **Co-op'ta iki hedef.** `BossHost.partner` eştir: 1. oyuncu düşmüşken (kurtarma balonu) boss ayaktaki eşi hedefleyip hamlesini sürdürür, kalkanın plakasına
+  ikisinden biri basar. Boss koduna oyuncuya bağlı yeni kural yazarken eşi de say (`tests/ikiGovde.test.ts`).
+
 - Orta kademede `throw` son `BOSS.aimLock` süresinde hedefi kilitler. Zor kademede son ana kadar izler.
   `planColumns` yağmur ve üçlü atışta o salvanın gerçek uyarı süresini kullanır. Üçüncü kademe yalnız son kaçışın yönünü
   hesaba katar. Kayma bir sütun aralığının en çok onda biridir. İşaretlenen sütunlar sonradan oynamaz.

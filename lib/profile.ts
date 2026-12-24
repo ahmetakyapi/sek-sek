@@ -1,7 +1,8 @@
 import { medalFor, type Medal } from '@/components/medal'
 import { isCharacterId } from '@/game/characters'
 import { NO_KIT, type Hero, type Kit } from '@/game/accessories'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
+import type { LevelDef } from '@/game/types'
 import { ACHIEVEMENTS, isEarned } from '@/lib/achievements'
 import { emptyStats, liveStreak, scarfFor, travellerTitle } from '@/lib/extras'
 import { kitOf, scarfIdOf, titleFacts, type Save } from '@/lib/storage'
@@ -33,7 +34,10 @@ export interface ProfileData {
   scarf: string
   /** unvan (TR; arayüzde t() ile çevrilir) */
   title: string
+  /** Türkiye'nin bitirilen şehirleri: toplamlar, unvan ve yol halkası bunları sayar */
   cities: Record<string, ProfileCity>
+  /** yurt dışı defterlerinin bitirilen şehirleri (tabloda defter seçilince görünür) */
+  world: Record<string, ProfileCity>
   /** kazanılan başarımların kimlikleri */
   earned: string[]
   /** vitrine sabitlenen en çok üç başarım (kazanılmış olanlar) */
@@ -67,11 +71,10 @@ export function showcase(earned: string[], pins: string[] | undefined): string[]
   return ACHIEVEMENTS.filter((a) => earned.includes(a.id)).map((a) => a.id).slice(-3).reverse()
 }
 
-/** Kayıttan profil verisi (oyuncunun kendi defteri ya da bulut kaydı); süre sırası ve katılım günü dışarıdan gelir */
-export function profileFromSave(s: Save, today: string, who: { name: string; since?: string | null }): ProfileData {
-  const hero: Hero = isHero(s.character) ? s.character : 'uktun'
+/** kayıttaki bitirilmiş şehirler */
+function citiesOf(s: Save, levels: LevelDef[]) {
   const cities: Record<string, ProfileCity> = {}
-  for (const l of LEVELS) {
+  for (const l of levels) {
     const b = s.best[l.id]
     if (!b) continue
     cities[l.id] = {
@@ -86,6 +89,13 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
       boss: !!s.bosses[l.id],
     }
   }
+  return cities
+}
+
+/** Kayıttan profil verisi (oyuncunun kendi defteri ya da bulut kaydı); süre sırası ve katılım günü dışarıdan gelir */
+export function profileFromSave(s: Save, today: string, who: { name: string; since?: string | null }): ProfileData {
+  const hero: Hero = isHero(s.character) ? s.character : 'uktun'
+  const cities = citiesOf(s, LEVELS)
   const earned = ACHIEVEMENTS.filter((a) => isEarned(a, s)).map((a) => a.id)
   const stats = s.stats ?? emptyStats()
   return {
@@ -96,6 +106,7 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
     scarf: scarfFor(scarfIdOf(s, hero)).id,
     title: travellerTitle(titleFacts(s, today)),
     cities,
+    world: citiesOf(s, ALL_LEVELS.slice(LEVELS.length)),
     earned,
     pins: showcase(earned, s.pins),
     totals: {

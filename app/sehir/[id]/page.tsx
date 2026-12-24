@@ -2,11 +2,13 @@ import { cityImage, cityThumb } from '@/game/paintings'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import JsonLd from '@/components/JsonLd'
 import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
 import { BOSSES } from '@/game/boss'
 import { FEATURES } from '@/game/features'
 import { ALL_LEVELS, LEVELS, bookPlace, plateOf } from '@/game/levels'
+import { SITE } from '@/lib/site'
 
 /** Şehir başına tanıtım sayfası: arama motoru ve paylaşım için; oyuna `?sehir=` ile girer (kilit kuralı oyunda kalır).
  * Türkiye'nin 81 ili ve yurt dışı defterlerinin şehirleri (13 Aralık 2026'ya dek yalnız Türkiye vardı, Paris ve New York 404 veriyordu).
@@ -54,9 +56,11 @@ export default async function Sehir({ params }: Props) {
   const prev = list[i - 1]
   const next = list[i + 1]
   const boss = BOSSES[l.city]
+  const trail = [['Sek-Sek', '/'], ['Bütün Şehirler', '/hakkinda'], [l.name, `/sehir/${l.id}`]]
 
   return (
     <div className="landing min-h-dvh bg-ink text-cream">
+      <JsonLd data={{ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], k) => ({ '@type': 'ListItem', position: k + 1, name, item: SITE + path })) }} />
       <SiteHeader>
         <Link href="/hakkinda#sehirler" className="hidden hover:text-cream sm:block">
           Bütün Şehirler

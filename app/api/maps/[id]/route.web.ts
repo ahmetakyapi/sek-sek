@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
+import { BODY_MAX, readJson } from '@/lib/readJson'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
 import { bad, readMapBody } from '../body'
 import { mapViewer } from '../who'
@@ -23,15 +24,16 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (crossSite(req)) return crossSiteError()
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0 || id > 2 ** 31 - 1) return bad('Geçersiz harita')
-  const b = ((await req.json().catch(() => null)) ?? {}) as { action?: unknown }
+  const { res, body: b } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   try {
-    if (b.action === 'play') {
+    if (b?.action === 'play') {
       // aynı bağlantıdan aynı haritaya saatte bir kez sayılır: sayaç düğmeye basılarak şişirilmesin
       if (await hit(LIMITS.mapPlay, `${ipKey(req)}:${id}`)) return NextResponse.json({ plays: null })
       const row = (await db().execute(sql`update seksek_maps set plays = plays + 1 where id = ${id} returning plays`)).rows[0] as { plays: number } | undefined
       return row ? NextResponse.json(row) : bad('Harita bulunamadı', 404)
     }
-    if (b.action !== 'like') return bad('Geçersiz istek')
+    if (b?.action !== 'like') return bad('Geçersiz istek')
     const me = await mapViewer(req)
     if (!me) return bad('Beğenmek için giriş yap.', 401)
     const wait = await hit(LIMITS.mapLike, playerKey(me.id))

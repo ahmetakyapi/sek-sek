@@ -138,3 +138,120 @@ describe('iki kişilik tuşlar', () => {
     expect(bindDuo(DEFAULT_DUO, 0, 'dash', 'Escape')).toEqual(DEFAULT_DUO)
   })
 })
+
+describe('menüde klavye tarayıcınındır', () => {
+  const setup = (run: (h: { input: InputManager; screen: { play: boolean }; send: (type: string, code: string, o?: { target?: object; repeat?: boolean; at?: number }) => boolean }) => void) => {
+    const events = new EventTarget()
+    vi.stubGlobal('window', events)
+    vi.stubGlobal('document', new EventTarget())
+    const input = new InputManager()
+    const screen = { play: false }
+    input.attach(() => screen.play)
+    let clock = 10_000
+    /** true: tarayıcının kendi işi (düğmeye basmak, listeyi gezmek) engellendi */
+    const send = (type: string, code: string, { target, repeat = false, at }: { target?: object; repeat?: boolean; at?: number } = {}) => {
+      const e = Object.assign(new Event(type, { cancelable: true }), { code, repeat })
+      Object.defineProperty(e, 'timeStamp', { value: at ?? (clock += 1000) })
+      if (target) Object.defineProperty(e, 'target', { value: target })
+      events.dispatchEvent(e)
+      return e.defaultPrevented
+    }
+    try {
+      run({ input, screen, send })
+    } finally {
+      input.detach()
+      vi.unstubAllGlobals()
+    }
+  }
+
+  it('Boşluk düğmeye basar, oklar listeyi gezer; oyunda ikisi de oyunundur', () =>
+    setup(({ screen, send }) => {
+      for (const code of ['Space', 'ArrowDown', 'ArrowUp']) {
+        expect(send('keydown', code), code).toBe(false)
+        expect(send('keyup', code), code).toBe(false)
+      }
+      screen.play = true
+      for (const code of ['Space', 'ArrowDown', 'ArrowLeft']) expect(send('keydown', code), code).toBe(true)
+      expect(send('keyup', 'Space')).toBe(true)
+    }))
+
+  it('oyunda basılı tutulan Boşluk açılan ekranın düğmesine basmaz, yeniden basılınca basar', () =>
+    setup(({ screen, send }) => {
+      screen.play = true
+      send('keydown', 'Space')
+      screen.play = false
+      expect(send('keydown', 'Space', { repeat: true })).toBe(true)
+      expect(send('keyup', 'Space')).toBe(true)
+      expect(send('keydown', 'Space')).toBe(false)
+      expect(send('keyup', 'Space')).toBe(false)
+    }))
+
+  it('koşu biter bitmez gelen Boşluk (üst üste dash) düğmeye basmaz', () =>
+    setup(({ input, send }) => {
+      const at = performance.now()
+      input.sample()
+      expect(send('keydown', 'Space', { at: at + 100 })).toBe(true)
+      expect(send('keyup', 'Space', { at: at + 150 })).toBe(true)
+      expect(send('keydown', 'Space', { at: at + 5000 })).toBe(false)
+    }))
+
+  it('yazı alanı ve açılır liste oyunda da kendi tuşunu alır', () =>
+    setup(({ input, screen, send }) => {
+      screen.play = true
+      for (const target of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }]) {
+        expect(send('keydown', 'ArrowRight', { target })).toBe(false)
+        expect(send('keydown', 'Space', { target })).toBe(false)
+      }
+      expect(input.sample()).toMatchObject({ right: false, dashPressed: false })
+    }))
+})
+
+describe('oyun kolu', () => {
+  const pad = (...on: number[]) => ({ axes: [0, 0], buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: on.includes(i) })) })
+  const withPads = (run: (set: (...pads: (object | null)[]) => void, input: InputManager) => void) => {
+    let pads: (object | null)[] = []
+    vi.stubGlobal('navigator', { getGamepads: () => pads })
+    try {
+      run((...p) => (pads = p), new InputManager())
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  }
+
+  it('iki kol takılıyken basılı tutulan düğme tek basıştır', () =>
+    withPads((set, input) => {
+      for (const order of [[pad(0, 2), pad()], [pad(), pad(0, 2)], [null, pad(0, 2), pad()]]) {
+        set(...order)
+        expect(input.sample()).toMatchObject({ jump: true, jumpPressed: true, dashPressed: true })
+        for (let i = 0; i < 5; i++) expect(input.sample()).toMatchObject({ jump: true, jumpPressed: false, dashPressed: false })
+        set(pad(), pad())
+        expect(input.sample()).toMatchObject({ jump: false, jumpPressed: false })
+      }
+    }))
+
+  it('Start molayı açar, basılı tutmak kapatmaz, yeni basış kapatır', () =>
+    withPads((set, input) => {
+      let paused = false
+      input.onPause = () => (paused = !paused)
+      set(pad(9), pad())
+      input.sample()
+      expect(paused).toBe(true)
+      for (let i = 0; i < 5; i++) input.pollPads()
+      expect(paused).toBe(true)
+      set(pad(), pad())
+      input.pollPads()
+      set(pad(), pad(9))
+      input.pollPads()
+      expect(paused).toBe(false)
+      input.sample()
+      expect(paused).toBe(false)
+    }))
+
+  it('menüde tutulan düğme oyuna dönünce zıplatmaz', () =>
+    withPads((set, input) => {
+      set(pad(0))
+      input.pollPads()
+      input.clearPresses()
+      expect(input.sample()).toMatchObject({ jump: true, jumpPressed: false })
+    }))
+})

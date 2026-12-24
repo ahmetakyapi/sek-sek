@@ -42,7 +42,7 @@ Yolcu (Uktun / Memo) şehir kartında seçilir; molada değişirse onayla şehri
 `for` ile yolcuya özgü), saç rengi `hc`, ten `sk` (6), kıyafet rengi `oc` ve deseni `op` (çizgili, puantiyeli, ekose, yıldızlı, zigzag), göz rengi `ey`, ifade `ex`
 (neşeli, uykulu, şaşkın, kurnaz, sevecen), bekleme duruşu `st`, koşu tarzı `rs`. Kayıt `save.looks[yolcu]` (`LookPrefs`, eksen → seçenek kimliği; yoksa ya da yolcunun
 kendi değeriyse varsayılan görünüm, eski kayıt bozulmaz); bulutla (`CLOUD_KEYS`) yolcu ve eksen başına birleşir (`mergeLooks`), `cleanIncoming` / `normalizeLook`
-bilinmeyeni düşürür, `clearProgress` siler. **Görünüm kombinle gezer**: `Kit.look` (kitOf birleştirir), bu yüzden `acc` / `accessory` geçen her yer (oyun, eş, portre,
+bilinmeyeni düşürür, `clearProgress` siler. Mağaza giyileni `wornLook` ile yazar: her eksen açık yazılır, yoksa çıkarılan görünüm bulut birleşmesinde geri gelir. **Görünüm kombinle gezer**: `Kit.look` (kitOf birleştirir), bu yüzden `acc` / `accessory` geçen her yer (oyun, eş, portre,
 profil) otomatik uyar; `kitKey` görünümü de içerir. `normalizeLook` aynı içeriği aynı nesneye tekilleştirir: `resolveSkin` (heroDraw) kimlik karşılaştırmasıyla önbellekler, kare başına nesne ayrılmaz.
 Sahiplik `owned['uktun:hs:topuz']` (`lookKey`, `hasLook`; fiyatı 0 olan herkesin), cüzdan `walletOf` hepsini sayar, satın alma `Game.tsx` `buyLook`. Saç parçalarının
 tek yazımı `game/hairDraw.ts` (arka saç ve topuz, `HeadFrame` ile oyun ve portre); ön saç biçimleri ve kazıma heroDraw içinde; desen `drawPattern`; ifade

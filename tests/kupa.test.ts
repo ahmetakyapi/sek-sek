@@ -117,7 +117,7 @@ describe('Bölge Kupası: koşu, madalya, rekor', () => {
     expect(m?.ege?.ms).toBe(70_000)
     expect(m?.ic?.n).toBe(2)
     expect(cleanIncoming({ kupa: { ege: { ms: 'x' } } }).kupa).toEqual({})
-    expect(clearProgress(local).kupa).toEqual({})
+    expect(clearProgress(local).kupa).toBeUndefined()
   })
 
   it('Türkiye Kupası özeti madalyaları sayar', () => {

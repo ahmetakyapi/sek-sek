@@ -105,6 +105,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Dans Tuşu', 'Oyunda B’ye ya da dansçı düğmesine bas: her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.', 'dans', 'shop'],
     ['Yeniden Çizilen Hareketler', 'Yürüyüş, koşu, zıplayış, uçuş ve dash baştan ele alındı; yüz, kollar ve giysiler her açıdan daha düzgün oturur.', 'hareket'],
     ['Önünü Gösteren Kamera', 'Kamera düşülecek yeri ve sıradaki basamağı kadraja alır; ekran dışında kalan zemin ve diken kenarda işaretlenir.', 'kamera'],
+    ['Her Şehre Boyalı Manzara', '166 şehrin hepsi artık boyalı bir manzaranın önünde. Sokak lambaları, ağaçlar ve tezgâhlar yöresine göre yeniden çizildi.', 'manzara'],
     ['Günlük Kurallar Tazelendi', 'Günlük Meydan Okuma birbirine benzemeyen yeni kurallarla gelir.', 'gunluk', 'modes'],
   ],
 }

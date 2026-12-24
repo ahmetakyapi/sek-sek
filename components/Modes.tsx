@@ -1283,7 +1283,7 @@ export interface DailyResult {
 }
 
 /** Günlük bitiş: skorun nasıl hesaplandığı satır satır, günlük sıralama ve yeniden deneme */
-export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, onModes, onLogin }: { result: DailyResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** yalnız serbest Kurallı Koşu'da: günlükte tek hak */ onRetry?: () => void; /** yeniden deneme düğmesinin yazısı (Çarkıfelek: çarka dön) */ retryLabel?: string; onModes: () => void; onLogin: () => void }) {
+export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLabel, onModes, onLogin }: { result: DailyResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; /** yalnız serbest Kurallı Koşu'da: günlükte tek hak */ onRetry?: () => void; /** yeniden deneme düğmesinin yazısı (Çarkıfelek: çarka dön) */ retryLabel?: string; onModes: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const rule = DAILY_RULES[result.run.rule]
@@ -1368,8 +1368,8 @@ export function DailyEnd({ result, player, status, rank, onRetry, retryLabel, on
                 </button>
               ) : status === 'sending' ? (
                 <span className="text-muted">{t('Skorun kaydediliyor…')}</span>
-              ) : status === 'error' ? (
-                <span className="text-accent-2">{t('Skor kaydedilemedi. Bağlantını kontrol et ya da yeniden giriş yap.')}</span>
+              ) : hata ? (
+                hata
               ) : status === 'sent' && rank ? (
                 <strong className="text-gold">{result.event ? t('Bu şehrin etkinlik tablosunda {rank}. sıradasın.', { rank }) : result.free ? t('Bu kuralın tablosunda {rank}. sıradasın.', { rank }) : t('Bugünün sıralamasında {rank}. sıradasın.', { rank })}</strong>
               ) : null}

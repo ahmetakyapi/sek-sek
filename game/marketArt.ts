@@ -108,30 +108,69 @@ export function drawSimitCart(c: Ctx, x: number, bot: number) {
   c.restore()
 }
 
+/** yaprak kümesinin iki tonu (gölgede, ışıkta): dip, orta, ışık, uç parıltısı, iç çizgi; `back` tepenin arkası, `edge` kenar yaprakları */
+interface Leaves { dim: readonly string[]; lit: readonly string[]; back: string; edge: string }
+const GREEN: Leaves = {
+  dim: ['#294b3f', '#40704b', '#658b4c', '#84a959', '#54834a'],
+  lit: ['#47683e', '#729342', '#a6b752', '#e0d576', '#86a546'],
+  back: '#29463d',
+  edge: '#819c49',
+}
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+/** aynı ışık düzeni başka yaprak renginde: her ton, yeşildeki parlaklık oranını korur; gölge serine, ışık ılığa kayar */
+function dye(leaf: string): Leaves {
+  const base = rgb(leaf)
+  const lum = (h: string) => rgb(h).reduce((a, v, i) => a + v * [0.3, 0.59, 0.11][i], 0) / 130
+  const tone = (h: string) => {
+    const k = lum(h)
+    const to = k < 1 ? [40, 26, 60] : [255, 244, 210]
+    const q = Math.min(0.72, k < 1 ? (1 - k) * 0.95 : (k - 1) * 0.9)
+    return `rgb(${base.map((v, i) => Math.round(v + (to[i] - v) * q)).join()})`
+  }
+  return { dim: GREEN.dim.map(tone), lit: GREEN.lit.map(tone), back: tone(GREEN.back), edge: tone(GREEN.edge) }
+}
+
 /** Her dalda aynı ışık yönü. Küçük yaprakların altındaki geniş lekeler uzaktan da hacmi korur. */
-function foliage(c: Ctx, x: number, y: number, size: number, lit: boolean) {
+function foliage(c: Ctx, x: number, y: number, size: number, tones: readonly string[], tall = size) {
   c.save()
   c.translate(x, y)
-  c.scale(size, size)
-  fill(c, lit ? '#47683e' : '#294b3f', 'M-4 1Q-4.8 .06 -3.84 -1Q-4.2 -2.47 -2.42 -2.48Q-2.28 -3.72 -.82 -3.45Q.1 -4.41 1.19 -3.62Q2.94 -3.96 2.94 -2.31Q4.5 -2.17 4.1 -.51Q5.19 .49 3.72 1.45Q3.12 3.31 1.24 2.68Q-.15 4.35 -1.47 2.99Q-3 3.38 -3.05 1.82Q-4.23 2.14 -4 1Z')
-  fill(c, lit ? '#729342' : '#40704b', 'M-4.12 .27Q-4.54 -.46 -3.61 -1.1Q-3.85 -2.67 -2.31 -2.28Q-2.21 -3.84 -.67 -3.17Q.02 -4.22 1.25 -3.42Q2.89 -3.39 2.73 -2Q3.87 -2.26 3.72 -.45Q2.06 -1.46 1.65 .4Q.1 -.35 -.29 1.66Q-1.42 .78 -2.72 1.62Q-2.52 -.33 -4.12 .27Z')
-  fill(c, lit ? '#a6b752' : '#658b4c', 'M-3.94 -.46Q-3.41 -2.44 -2.16 -2.11Q-1.88 -3.37 -.69 -3.03Q-.24 -4.04 1.3 -3.37L.75 -3Q2.24 -3.41 2.67 -2.08Q1.25 -2.9 .92 -1.7Q-.75 -2.28 -.9 -.81Q-2.11 -1.43 -2.24 -.39L-2.84 -1Z')
-  line(c, lit ? '#e0d576' : '#84a959', .51, 'M-3.23 -1.6l.61 -.35M-1.91 -2.47l.68 -.44M-.63 -3.18l.52 -.24M.87 -2.71l.72 .15M-.22 -.96l.5 -.54M-2.68 .48l.39 -.27')
-  line(c, lit ? '#86a546' : '#54834a', .5, 'M2.45 -.85l.47 .52M1.23 .87l.19 -.54M-.17 1.98l.56 -.32M-1.56 1.16l.48 -.24M3.05 .98l.38 -.59')
+  c.scale(size, tall)
+  fill(c, tones[0], 'M-4 1Q-4.8 .06 -3.84 -1Q-4.2 -2.47 -2.42 -2.48Q-2.28 -3.72 -.82 -3.45Q.1 -4.41 1.19 -3.62Q2.94 -3.96 2.94 -2.31Q4.5 -2.17 4.1 -.51Q5.19 .49 3.72 1.45Q3.12 3.31 1.24 2.68Q-.15 4.35 -1.47 2.99Q-3 3.38 -3.05 1.82Q-4.23 2.14 -4 1Z')
+  fill(c, tones[1], 'M-4.12 .27Q-4.54 -.46 -3.61 -1.1Q-3.85 -2.67 -2.31 -2.28Q-2.21 -3.84 -.67 -3.17Q.02 -4.22 1.25 -3.42Q2.89 -3.39 2.73 -2Q3.87 -2.26 3.72 -.45Q2.06 -1.46 1.65 .4Q.1 -.35 -.29 1.66Q-1.42 .78 -2.72 1.62Q-2.52 -.33 -4.12 .27Z')
+  fill(c, tones[2], 'M-3.94 -.46Q-3.41 -2.44 -2.16 -2.11Q-1.88 -3.37 -.69 -3.03Q-.24 -4.04 1.3 -3.37L.75 -3Q2.24 -3.41 2.67 -2.08Q1.25 -2.9 .92 -1.7Q-.75 -2.28 -.9 -.81Q-2.11 -1.43 -2.24 -.39L-2.84 -1Z')
+  line(c, tones[3], .51, 'M-3.23 -1.6l.61 -.35M-1.91 -2.47l.68 -.44M-.63 -3.18l.52 -.24M.87 -2.71l.72 .15M-.22 -.96l.5 -.54M-2.68 .48l.39 -.27')
+  line(c, tones[4], .5, 'M2.45 -.85l.47 .52M1.23 .87l.19 -.54M-.17 1.98l.56 -.32M-1.56 1.16l.48 -.24M3.05 .98l.38 -.59')
   c.restore()
 }
 
-/** Tepe, dallar ve kayısılar sabit yerel koordinatlarla çizilir. Kamera ve zaman deseni etkilemez. */
-export function drawTree(c: Ctx, x: number, bot: number, fruit: boolean) {
+/** Yaprak tacı: her öbek (x, y, yarıçap) gölgede geniş bir küme, sol üstünde ışıklı bir küme taşır */
+export function leafCrown(c: Ctx, puffs: readonly (readonly [number, number, number])[], leaf: string) {
+  const L = dye(leaf)
   c.save()
-  c.translate(x + 8, bot)
+  c.lineCap = 'round'
+  c.lineJoin = 'round'
+  for (const [x, y, q] of puffs) oval(c, L.back, x, y, q * 1.04, q)
+  puffs.forEach(([x, y, q], i) => foliage(c, x + q * .06, y + q * .08, (q / 4.3) * (i % 2 ? -1 : 1), L.dim, q / 4.1))
+  puffs.forEach(([x, y, q]) => foliage(c, x - q * .16, y - q * .2, q / 5.3, L.lit))
+  c.restore()
+}
+
+export const APRICOT = '#fda136'
+
+/**
+ * Tepe, dallar ve meyveler sabit yerel koordinatlarla çizilir, (0, 0) gövdenin dibi. Kamera ve zaman deseni etkilemez.
+ * `leaf` yaprak rengi (yoksa yeşil), `fruit` meyve ya da çiçek rengi, `bloom` meyve yerine küçük çiçek.
+ */
+export function drawTree(c: Ctx, leaf?: string, fruit?: string, bloom = false) {
+  const L = leaf ? dye(leaf) : GREEN
+  c.save()
   c.lineCap = 'round'
   c.lineJoin = 'round'
   oval(c, 'rgba(34,27,38,.38)', .8, -.35, 5.4, .66)
-  fill(c, '#29463d', 'M-8 -17Q-12 -20 -8 -24Q-6 -32 1 -31Q8 -32 9 -24Q13 -20 8 -16Q6 -12 1 -13Q-4 -11 -8 -17Z')
-  foliage(c, 6.35, -22, 1.13, false)
-  foliage(c, -6.51, -19.26, 1.08, false)
-  foliage(c, 4.21, -16.1, 1.09, false)
+  fill(c, L.back, 'M-8 -17Q-12 -20 -8 -24Q-6 -32 1 -31Q8 -32 9 -24Q13 -20 8 -16Q6 -12 1 -13Q-4 -11 -8 -17Z')
+  foliage(c, 6.35, -22, 1.13, L.dim)
+  foliage(c, -6.51, -19.26, 1.08, L.dim)
+  foliage(c, 4.21, -16.1, 1.09, L.dim)
   // Gövde iki yana çatallanır, kökler zemine yayılır.
   fill(c, '#472f32', 'M-4.1 0Q-1.05 -1.14 -1.44 -6.2L-1.87 -10.4Q-2 -13.2 -5.78 -15.29L-8.6 -19.52L-5.25 -16.32L-2.2 -14.71L-3.8 -22.05L-.55 -16.5L1.55 -23.7L1.17 -15Q3.65 -15.37 7.9 -21L5.17 -15.67L1.05 -12Q.07 -10.38 1.4 -6.34Q1.47 -1.24 4.03 -.07L.09 -.68L-1.1 0Z')
   fill(c, '#86513a', 'M-3.6 -.28Q-.8 -1.94 -1.12 -7.3L-1.64 -11.24L-2.24 -13.04L-5.84 -15.93L-2.3 -14.04Q-.89 -13.15 -.81 -11L4.44 -15.62L.31 -10.68Q-.13 -8.81 .56 -6.05Q.06 -2.86 1.25 -.91L-.22 -2.23L-.86 -.67Z')
@@ -140,21 +179,26 @@ export function drawTree(c: Ctx, x: number, bot: number, fruit: boolean) {
   line(c, '#5f3830', .42, 'M.17 -2.89Q-.44 -6.9 -.02 -8.04M-.78 -13.38L-1.73 -15.74')
 
   // Büyük kütleler aşağıda serin ve gölgeli, üstte küçük sarı-yeşil fırça izleri.
-  foliage(c, -3.33, -16.84, .97, false)
-  foliage(c, 6.87, -18.64, .91, false)
-  foliage(c, -.12, -22.49, 1.32, false)
-  foliage(c, 4.08, -26.85, 1.04, true)
-  foliage(c, -6.42, -23.96, 1.13, true)
-  foliage(c, -1.86, -28.59, 1.16, true)
-  foliage(c, 2.26, -21.59, .94, true)
-  foliage(c, -3.27, -20.11, .77, true)
-  line(c, '#819c49', .55, 'M-10.66 -25.12l-.65 .66M-9.75 -26.43l.29 -.64M-4.54 -31.41l-.59 -.29M.65 -32.51l.39 -.63M7.18 -29.03l.71 -.16M10.89 -20.84l.65 -.4M6.37 -14.71l.37 .92M-7.14 -16.03l-.63 .67')
+  foliage(c, -3.33, -16.84, .97, L.dim)
+  foliage(c, 6.87, -18.64, .91, L.dim)
+  foliage(c, -.12, -22.49, 1.32, L.dim)
+  foliage(c, 4.08, -26.85, 1.04, L.lit)
+  foliage(c, -6.42, -23.96, 1.13, L.lit)
+  foliage(c, -1.86, -28.59, 1.16, L.lit)
+  foliage(c, 2.26, -21.59, .94, L.lit)
+  foliage(c, -3.27, -20.11, .77, L.lit)
+  line(c, L.edge, .55, 'M-10.66 -25.12l-.65 .66M-9.75 -26.43l.29 -.64M-4.54 -31.41l-.59 -.29M.65 -32.51l.39 -.63M7.18 -29.03l.71 -.16M10.89 -20.84l.65 -.4M6.37 -14.71l.37 .92M-7.14 -16.03l-.63 .67')
   if (fruit) {
     for (const [fx, fy] of [[-3.52, -28.43], [2.94, -26.4], [-7.54, -23.32], [-2.08, -23.89], [7.15, -21], [2.41, -20.4], [-4.02, -17.43], [4.23, -15.74]] as const) {
+      if (bloom) {
+        for (const [dx, dy] of [[0, 0], [1.5, 1.1], [-1.4, 1.3]] as const) oval(c, fruit, fx + dx, fy + dy, .62, .62)
+        continue
+      }
+      const [q, w] = fruit === APRICOT ? ['#c75e25', '#ffda77'] : [`rgb(${rgb(fruit).map((v) => Math.round(v * .7)).join()})`, 'rgba(255,238,190,.8)']
       oval(c, '#344432', fx + .15, fy + .38, 1.41, 1.43)
-      oval(c, '#c75e25', fx, fy, 1.15, 1.28, -.31)
-      oval(c, '#fda136', fx - .13, fy - .18, .92, .98)
-      oval(c, '#ffda77', fx - .46, fy - .51, .42, .31, -.66)
+      oval(c, q, fx, fy, 1.15, 1.28, -.31)
+      oval(c, fruit, fx - .13, fy - .18, .92, .98)
+      oval(c, w, fx - .46, fy - .51, .42, .31, -.66)
       oval(c, '#a6b259', fx + .45, fy - 1.22, .79, .29, -.54)
     }
   }

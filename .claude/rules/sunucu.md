@@ -7,6 +7,7 @@ paths:
   - "lib/scoreKey.ts"
   - "lib/antiCheat.ts"
   - "lib/rateLimit.ts"
+  - "lib/readJson.ts"
   - "lib/players.ts"
   - "lib/playerName.ts"
   - "lib/sameOrigin.ts"
@@ -14,6 +15,7 @@ paths:
   - "lib/db.ts"
   - "lib/points.ts"
   - "lib/listRanks.ts"
+  - "lib/cityScores.ts"
   - "lib/mapVersion.ts"
   - "lib/achievements.ts"
   - "lib/ghost.ts"
@@ -41,7 +43,8 @@ paths:
 render anındaki `save` kopyasıyla `persist({ ...save, … })` yazılmaz (async giriş, bölüm sonu arasında yazılan rekoru ezer).
 `writeSave` depo doluysa önce en büyük hayalet koşuyu siler (hayalet en çok ~8100 sayı, uzun koşu seyreltilir, `step`).
 İki sekme `storage` olayıyla birleşir (sıfırlama `timesReset` ile kazanır). Bulut gönderimi başarısızsa yeniden dener
-(`pushSave`), bulut sınırı 256 KB. Skor gönderimi 429 / 5xx / ağ hatasında bekleyip yeniden dener; skor hız sınırı oyuncu
+(`pushSave`), bulut sınırı 256 KB. İki cihaz aynı anda gönderirse: `players/save` satırı `xmin` ile okur, birleştirir, yalnız `xmin` değişmemişse
+yazar; değiştiyse yeniden okur (3 deneme, sonra 503, istemci yeniden gönderir). Skor gönderimi 429 / 5xx / ağ hatasında bekleyip yeniden dener. **Skor kuyruğu** (`lib/skorGonder.ts`, `useSkor`): modların skoru önce cihaza yazılır (20 kayıt, dolunca önce yeniden koşulabilen düşer, günlük ve haftalık en son; oturum anahtarı saklanmaz), açılışta, girişte ve bağlantı gelince boşalır; sahibi başka hesapsa gitmez (bitiş ekranı açıkken başka hesap girse de, `tests/useSkor.test.ts`). Günlük hak (`dailyTry`) hesapla gezer; çıkışta cihazdan silinir ki aynı cihazdaki kardeşin hakkı kapanmasın (misafir koşup sonra giriş yapan ikinci kez deneyebilir, bilerek kabul edildi). Skor hız sınırı oyuncu
 başına (saatte 120) + geniş IP tabanı (600): aynı evdeki yolcular birbirinin hakkını yemez. Bütün şehirler bitince ana
 menü "Serbest Gezi": yol çizgisinden seçilen şehirde oynanır. Kısayollar: R checkpoint, Shift + R baştan başla.
 
@@ -50,7 +53,8 @@ nazar, boss ve **sıralama** yerinde kalır (kullanıcı kararı, 14 Kasım 2026
 (`lib/mapVersion.ts` `cityVersion`); yalnız bilgi vermek için kullanılır: rekoru eski haritada koşulmuş şehir açılışta
 "Yolda Neler Değişti" notunda ve şehir listesinde "Yenilendi" rozetiyle görünür (`isRenewed`, `mapNews` / `ackMapNews`),
 oyuncu yeniden oynayınca rozet kalkar. Eski hayalet koşu yeni haritada gösterilmez. Skor anahtarı kalıcıdır
-(`scoreKey`: `istanbul@s`); cihazdaki rekorlar girişte tabloya aktarılır (`syncBests`).
+(`scoreKey`: `istanbul@s`); cihazdaki rekorlar girişte tabloya aktarılır (`syncBests`, bütün defterler). Yanıttaki `written` gerçekten yazılan
+şehirlerdir: iz (`seksek:tablo2:<oyuncu>`, şehir başına sürüm + süre + düşüş + hatıra) yalnız onlara konur, yazılmayan sonraki açılışta yeniden gider.
 **Tek istisna: baştan kurulan şehir (16 Aralık 2026, kullanıcı: "Chicago ve Hong Kong'u oynayanların bölümleri silinsin, herkes oynamamış gibi olsun").**
 `lib/storage.ts` `WIPED_CITIES` (chicago, hongkong): `wipeOldCities` kaydı yüklerken (`normalizeSave`) ve buluttan birleşirken (`mergeSaves`, iki taraf da) eski
 haritadaki rekoru, hatıraları, pul, nazar, boss, boss hafızası, %100 ve kurallı koşuları bir kez siler; kayda `wiped` işareti yazılır (bulutta da), yeni haritada koşulan
@@ -75,7 +79,8 @@ kuralın kendi cezası yoksa eksik her hatıra +5 sn (`missingFor`, `extraMissin
 
 **Listede sıran (23 Kasım 2026).** `GET /api/scores?level=ozet&kind=sehir|mucadele&me=<ad>`: her tablonun lideri, süresi, yolcu sayısı ve oyuncunun
 sırası tek sorguda. `lib/listRanks.ts` `useListRanks` (30 sn önbellek, liste açıkken), satırda `components/RankTag.tsx` ("★ Lider", "#3/12", lider adı):
-Şehirler listesi ve Mücadeleler. Ana menünün fotoğrafı ve hesap satırı yolcunun Mağaza kombinini giyer (`HeroFigure kit`, `Portrait accessory`).
+Şehirler listesi ve Mücadeleler. **Bayat tablo:** skor GET yanıtı uçta 20 sn taze, 120 sn daha eskiyken verilir. Skor yazan her yol `invalidateRanks()` çağırır; skor okuyan her
+istek adrese `r=freshMark()` koyar (yazımdan sonra 150 sn yazım anı, sonra yok): yazan oyuncu tabloyu taze görür. `r=1` gibi sayaç konmaz, herkeste aynı adrestir. Ana menünün fotoğrafı ve hesap satırı yolcunun Mağaza kombinini giyer (`HeroFigure kit`, `Portrait accessory`).
 
 **Her moda sıralama.** Sunucuya giren yeni tablolar: `kural:<şehir>:<kural>` (Kurallı Koşu, Sinir Bozucu, Kovalamaca: serbest koşu bitince gönderilir;
 alt sınır şehrin kendi yolu, kural `ruleOk`: bilinen, `hasOwnProperty`, `ruleFits`) ve `bossrush:<duz|kabus|cifte>:<boss sayısı>` (aynı sayıda boss'luk
@@ -89,15 +94,18 @@ Düello ve Co-op (aynı cihazda iki kişi; rekoru cihazda). Yeni tablo eklerken:
 
 **Topluluk haritaları.** Düzenleyicide çözücüyle bitirilen harita "Topluluğa Yayınla" ile `seksek_maps` tablosuna gider
 (giriş gerekir, günde 10, başlık süzgeci `lib/communityMaps.ts`); galeri `/haritalar` (Yeni, En Beğenilen, En Çok Oynanan),
-beğeni `seksek_map_likes`, oynanma sayacı bağlantı + harita başına saatte bir. Modlar ekranının altından bağlantı verilir. API'ye dokununca `tests/maps.test.ts`.
+beğeni `seksek_map_likes`, oynanma sayacı bağlantı + harita başına saatte bir. Girişli istek `kisi=1` taşır ve hiç önbelleklenmez (`private, no-store`): "beğendim"
+ve "benim" bilgisi ortak önbelleğe girmez. Modlar ekranının altından bağlantı verilir. API'ye dokununca `tests/maps.test.ts`.
 
 **Günün Çeşitleri tabloları (21 Aralık 2026'dan).** `gunluk-p1|p2|p3|a|r|x|t:<gün>` (Sabah, Öğle, Gece Parkuru, Ayna, Boss Üçlüsü, Çeşni, Hasat; `lib/dailyPlus.ts` `plusKey`); POST `level=gunluk-a|r|x|t` + `day` (yalnız dün, bugün, yarın ve `plusOpen`; öncesi 400, `minScoreMs` Infinity), GET `level=…&day=`.
 Ayna ve Boss Üçlüsü düz süre + düşüş; Çeşni ve Hasat `rawMs` + `items`/`stamp`/`charm` gönderir, skoru sunucu hesaplar (`twistScore(dailyScore(…))` ve `harvestScore`), toplananlar `packPickups` ile `items` sütununda, GET'te çözülür (`keeps`, `stamps`, `charms`). Alt sınırlar `antiCheat.minScoreMs`:
 Ayna aynalı haritanın yolu, Çeşni günün şehri, Hasat kendi şehri (ham süreye bakılır), Boss Üçlüsü `BOSS_FLOOR_MS × 3`. Genel sıralamaya, toplu aktarıma ve sezon puanına girmez. Yeni şema yok (`seksek_scores` aynı sütunlar). Kanıt `tests/scores.test.ts`.
 
-**Hile önleme ve hız sınırı.** Skor API'si süreyi haritanın fiziksel en kısa yoluyla karşılaştırır (`lib/antiCheat.ts`
-`minScoreMs`: yatay mesafe / dash hızı × 0,6); hayalet koşu yüklenirse hız ve ışınlanma denetlenir. Haritası çok kısalan
-şehirde `tests/antiCheat.test.ts` SOLVER tablosunu yeniden ölç. Giriş, kayıt ve skor gönderimi `lib/rateLimit.ts` ile
+**Hile önleme ve hız sınırı.** `lib/antiCheat.ts` `minScoreMs(anahtar)` iki alt sınır bilir. Kuralsız tam şehir (`<şehir>@s`, `yuzde`, `haftasehir`, `ayin`,
+Turnuva 2.0, `tur` toplamı): `cityFloorMs` = en az `SOLVER_TIME` × 0,5 (24 Aralık 2026: canlıdaki 341 kaydın en hızlısı 0,88 katıydı). Kural fiziğinin yolu
+kısaltabildiği ve kesit tablolar (günlük, kural, etkinlik, aynatur, çeşitler, mücadele): `minTimeMs` = yatay mesafe / dash hızı × 0,6. Haritası çok kısalan
+şehirde `game/medals.ts` `SOLVER_TIME`'ı yeniden ölç: eski, uzun değer gerçek koşuyu reddeder. Skor okuma da sınırlıdır (`scoreRead`, IP başına saatte 6000).
+Girişte önce IP sayılır; IP'si dolmuş istek ad sayacına yazılmaz ve ad sınırı (30) IP sınırının (10) üç katıdır: tek bağlantı başkasının hesabını kilitleyemez. Giriş, kayıt ve skor gönderimi `lib/rateLimit.ts` ile
 sınırlıdır (429 + Retry-After); göç `0008_seksek_rate`. Yeni sunucu ucu kötüye kullanılabiliyorsa `LIMITS`e ekle.
 
 **Güvenlik (kalıcı kural, 18 Kasım 2026).** Yeni ya da değişen API ucunda şu sırayı koru:
@@ -108,7 +116,8 @@ sınırlıdır (429 + Retry-After); göç `0008_seksek_rate`. Yeni sunucu ucu k�
   doğrulanmış kimliğe: `playerKey(me.id)`, oturumsuz istek `ipKey`). Satır her zaman `me.id` ile yazılır/silinir.
 - **Hız sınırı:** kötüye kullanılabilen her uç `lib/rateLimit.ts` LIMITS'te (giriş, kayıt, ad değiştirme, skor, hayalet,
   bulut kaydı, yayın, beğeni, oynanma, salt okunur profil). Yeni uç → LIMITS'e ekle, testte sınırı sına.
-- **Girdi:** gövdeyi okumadan `content-length`, sonra metin uzunluğu; sayılar `Number.isInteger` + alt/üst sınır; dizgiler
+- **Girdi:** küçük JSON gövdesi `readJson(req, BODY_MAX.…)` ile okunur (`lib/readJson.ts`: `content-length`, sonra gerçek uzunluk, 413; nesne olmayan gövde null);
+  hayalet ve bulut kaydı kendi sınırını aynı sırayla sınar; sayılar `Number.isInteger` + alt/üst sınır; dizgiler
   uzunlukla; bulut kaydında `__proto__`/`constructor` anahtarları JSON.parse'ta düşer. Ham `sql```te değer hep parametre
   (`${…}`); tablo/sütun adı kullanıcıdan gelmez. Hata yanıtı genel Türkçe cümle, ayrıntı (yığın, SQL) dönmez.
 - **Kullanıcı adı:** kuralı `lib/playerName.ts` (sunucu ve formlar aynı): yalnız Latin alfabesi (Türkçe harfler dahil),
@@ -124,8 +133,10 @@ sınırlıdır (429 + Retry-After); göç `0008_seksek_rate`. Yeni sunucu ucu k�
 - Kanıt: `tests/scores.test.ts` ve `tests/maps.test.ts` "güvenlik" blokları (403, ad taklidi, hız sınırları, __proto__).
 
 **Hayalete karşı yarış.** Rekor koşunun hayaleti sunucuya da yüklenir (`seksek_ghosts`, oyuncu + şehir başına tek satır; yalnız
-skor tablosundaki süreyle eşleşen ve haritanın bugünkü sürümünde koşulmuş olan). Skor tablosunun Şehirler sekmesinde açılmış şehirde
-"◌ Yarış" o yolcunun hayaletini indirir; geçmek `ghostBeaten` başarımı.
+skor tablosundaki süreyle eşleşen ve haritanın bugünkü sürümünde koşulmuş olan). Bütün defterlerde (`ALL_LEVELS`; 24 Aralık 2026'ya dek
+yalnız Türkiye) skor tablosunun Şehirler sekmesinde ve şehir kartında açılmış şehirde "◌ Yarış" o yolcunun hayaletini indirir; `/skor` kartı ve `?yaris=` kilitli
+şehirde de çalışır; geçmek `ghostBeaten` başarımı. `ghostProblem` sıçramayı yalnız doğuş yerine (düşüş sayısı kadar), meydan kapısında ve ışınlanma kapısının
+çiftleri arasında kabul eder: oyuncuyu bir karede uzağa koyan yeni mekanik oraya da yazılır, yoksa gerçek koşu reddedilir.
 
 **Başarımlar.** `lib/achievements.ts`: yeni başarım kayıttan hesaplanabiliyorsa `progress` yaz; bir anda olan şeyse `Feat`e ekle ve
 `Game.tsx` `addFeat` ile yaz. Ad ve açıklamanın İngilizcesi `lib/ui.en.ts`te. Bildirim kayıttaki `ach`te olmayanlar için bir kez çıkar.
@@ -146,7 +157,7 @@ toplananlar `items` sütununa paketlenir: `packPickups` = hatıra + 4·pul + 8·
 olandan fazla olamaz (`claimedPickups`, `antiCheat.pickupsOf`). **Günlük** (`dailyNet`, 17 Aralık 2026'dan): POST `rawMs`, `items`, `stamp`, `charm` ile gelir, skoru sunucu
 `dailyScore` ile hesaplar; `rawMs` göndermeyen eski istemcinin süresi olduğu gibi yazılır (kendi aleyhine). GET satırında `rawMs`, `keeps`, `stamps`, `charms`.
 **Turnuva 2.0** (`tournamentV2(hafta)`): POST `{ level: 'turnuva', week, city, timeMs (ham), deaths, items, stamp, charm }`, şehir `tournamentIds(hafta)` içinde, alt sınır
-`minScoreMs('turnuva:<hafta>:<şehir>')` = şehrin kendi yolu; satıra `netTime` yazılır. GET `level=turnuva&week=`: üçünü bitirenler toplam net, eşitse az düşüş, sonra erken (`max(created_at)`;
+`minScoreMs('turnuva:<hafta>:<şehir>')` = `cityFloorMs` (ham süre); satıra `netTime` yazılır. GET `level=turnuva&week=`: üçünü bitirenler toplam net, eşitse az düşüş, sonra erken (`max(created_at)`;
 upsert `created_at`i yalnız daha iyi koşuda tazeler), satırda `rawMs`, `keeps`, `stamps`, `charms`; `&yolda=1` bitirmeyenler (`n` aşama, çok aşama önde). POST yanıtı
 `week: { total, rank, players }` (lig için bitiren sayısı). Eski haftalar eski sorguyla. Sezon Sıralaması `seasonBoardKeys` `tournamentIds` kullanır: v2 satırları da sayılır.
 Kanıt `tests/scores.test.ts` "Turnuva 2.0, net süre ve genel sıralama" (Date 23 Aralık 2026'ya sabitli; eski düzen testleri 16 Aralık'a sabitli).
@@ -159,7 +170,7 @@ payından uzun olamaz (kum bitmiş olurdu). `minScoreMs('kumsaati:…')` 0 döne
 **Haftanın Şehri ve Ayın Gezgini (5 Aralık 2026).** İstemci ayrı skor göndermez: canlı şehir koşusu (`POST { level: <şehir> }`, toplu aktarım değil) doğrulanıp
 yazıldıktan sonra aynı satır `ayin:<YYYY-AA>:<şehir>` anahtarına ve şehir o haftanın `cityOfWeek`'iyse `haftasehir:<hafta>:<şehir>` anahtarına da `upsert` edilir (gün İstanbul
 saatiyle; yazılamazsa asıl skor yine kaydedilir). Bu anahtarlar `parseRun`da yoktur: doğrudan POST 400, toplu aktarım `CITY_KEYS` beyaz listesiyle dışarıda; `minScoreMs` ikisinde
-şehrin kendi yolu. Yeni uç ya da göç yok (aynı `seksek_scores`, aynı hız sınırı). GET `level=haftasehir&week=` (süre sıralı, `points`), GET `level=ayin&month=` (oyuncu başına satır sayısı
+şehir tablosununki (`cityFloorMs`). Yeni uç ya da göç yok (aynı `seksek_scores`, aynı hız sınırı). GET `level=haftasehir&week=` (süre sıralı, `points`), GET `level=ayin&month=` (oyuncu başına satır sayısı
 `cities`, eşitse şehir puanlarının toplamı `pointsSql`, sonra süre). Kanıt `tests/scores.test.ts` "Haftanın Şehri ve Ayın Gezgini".
 Yeni kayıt alanları `gorev`, `odul`, `etkinlik`: `CLOUD_KEYS`, `mergeSaves` (anahtarlı birleşme), `cleanIncoming`, `clearProgress`; eski kayıt alansız açılır.
 **Mağaza şartları: hesap silme, şikâyet, engel, ad süzgeci (11 Aralık 2026, App Store kuralları 1.2 ve 5.1.1).**

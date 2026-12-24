@@ -10,6 +10,7 @@ import { CHALLENGES, challengeLevel, type Challenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { LEAGUES, PICKUP_SECONDS, istanbulDay, liveTournamentRun, leagueOf, mondayOf, pickupBonusMs, shiftDay, tournamentIds, tournamentTotal, tournamentV2, tournamentWeek, type League, type TournamentMark, type TournamentRun } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
+import { freshMark } from '@/lib/listRanks'
 import { formatTime } from '@/lib/storage'
 
 /** Pazar gecesine (İstanbul) kaç gün kaldı: 1 = bugün son gün */
@@ -27,7 +28,9 @@ export function useLastPodium(today: string) {
   const [podium, setPodium] = useState<{ name: string; timeMs: number }[]>([])
   useEffect(() => {
     let live = true
-    fetch(`/api/scores?level=turnuva&week=${tournamentWeek(shiftDay(today, -7))}`)
+    // pazartesi sabahı geçen haftaya hâlâ yazılır: skorunu yeni yazan taze okur
+    const mark = freshMark()
+    fetch(`/api/scores?${new URLSearchParams({ level: 'turnuva', week: tournamentWeek(shiftDay(today, -7)), ...(mark ? { r: mark } : {}) })}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { scores?: { name: string; timeMs: number }[] } | null) => live && setPodium((j?.scores ?? []).slice(0, 3)))
       .catch(() => {})
@@ -67,12 +70,13 @@ interface StandRow {
   me: boolean
   timeMs: number
 }
-/** Turnuva 2.0'da lider ve oyuncunun satırı (lidere fark ve lig için); `refresh` değişince yeniden okunur */
-function useStanding(week: string, player: string, refresh = 0) {
+/** Turnuva 2.0'da lider ve oyuncunun satırı (lidere fark ve lig için) */
+function useStanding(week: string, player: string) {
   const [rows, setRows] = useState<{ leader: StandRow | null; mine: StandRow | null }>({ leader: null, mine: null })
   useEffect(() => {
     let live = true
-    const q = new URLSearchParams({ level: 'turnuva', week, ...(player ? { me: player } : {}), ...(refresh ? { r: String(refresh) } : {}) })
+    const mark = freshMark()
+    const q = new URLSearchParams({ level: 'turnuva', week, ...(player ? { me: player } : {}), ...(mark ? { r: mark } : {}) })
     fetch(`/api/scores?${q}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { scores?: StandRow[] } | null) => live && setRows({ leader: j?.scores?.find((r) => r.rank === 1) ?? null, mine: j?.scores?.find((r) => r.me) ?? null }))
@@ -80,7 +84,7 @@ function useStanding(week: string, player: string, refresh = 0) {
     return () => {
       live = false
     }
-  }, [week, player, refresh])
+  }, [week, player])
   return rows
 }
 
@@ -334,7 +338,7 @@ export interface TournamentResult {
 }
 
 /** Turnuva 2.0 aşama sonu: net sürenin dökümü (ham süre, −hatıra, −pul, −nazar), haftanın toplamı, lig ve sıralama */
-export function TournamentEnd({ result, mark, player, status, rank, weekRank, onRetry, onHub, onLogin }: { result: TournamentResult; mark: TournamentMark | null | undefined; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; weekRank: { total: number; rank: number; players?: number } | null; onRetry: () => void; onHub: () => void; onLogin: () => void }) {
+export function TournamentEnd({ result, mark, player, status, rank, hata, weekRank, onRetry, onHub, onLogin }: { result: TournamentResult; mark: TournamentMark | null | undefined; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; weekRank?: { total: number; rank: number; players?: number } | null; onRetry: () => void; onHub: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const lv = localize(ALL_LEVELS.find((l) => l.id === result.city)!, lng)
@@ -401,8 +405,8 @@ export function TournamentEnd({ result, mark, player, status, rank, weekRank, on
               </button>
             ) : status === 'sending' ? (
               <span className="text-muted">{t('Skorun kaydediliyor…')}</span>
-            ) : status === 'error' ? (
-              <span className="text-accent-2">{t('Skor kaydedilemedi. Bağlantını kontrol et ya da yeniden giriş yap.')}</span>
+            ) : hata ? (
+              hata
             ) : status === 'sent' ? (
               <>
                 <strong className="text-gold">{weekRank ? t('Turnuvada {rank}. sıradasın.', { rank: weekRank.rank }) : rank ? t('Bu aşamada {rank}. sıradasın.', { rank }) : null}</strong>

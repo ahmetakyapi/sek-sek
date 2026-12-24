@@ -6,11 +6,13 @@
  * yürürken en hızlı platform (sema halkası ~43 px/sn) ve rüzgâr eklense de dash hızının altında kalınır. Bölüm
  * başlangıçtan meydan kapısına (@) ve varıştan (&) çıkışa yatay mesafe ister; bu mesafeyi dash hızıyla kesintisiz
  * koşmak bile bu kadar sürer. Üstüne güvenlik payı (SAFETY): boss, bekleme ve tırmanış hiç sayılmaz.
+ * Kuralsız tam şehirde ölçülmüş çözücü süresinin yarısı daha sıkı bir sınırdır (`cityFloorMs`).
  */
 import { GHOST_HZ } from '@/game/ghost'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { gunlukParkur } from '@/game/gunlukParkur'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
+import { SOLVER_TIME } from '@/game/medals'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun, tournamentV2 } from './extras'
@@ -28,6 +30,8 @@ interface Geo {
   start: { x: number; y: number }
   /** yeniden doğulabilecek ya da ışınlanılabilecek yerler: başlangıç, bayraklar, meydan kapısının varışı */
   spawns: { x: number; y: number }[]
+  /** ışınlanma kapıları: girilen ve varılan yer (gövdenin sol üstü) */
+  portals: { from: { x: number; y: number }; to: { x: number; y: number } }[]
   exit: { x: number; y: number; w: number; h: number }
   /** başlangıçtan çıkışa zorunlu yatay mesafe (px) */
   dist: number
@@ -48,13 +52,23 @@ function geo(level: LevelDef): Geo {
   const leg = (a: number, b: number) => Math.max(0, Math.abs(b - a) - (T + p.w))
   const dist = w.warp && w.arrival ? leg(start.x, w.warp.x) + leg(w.arrival.x, w.exit.x) : leg(start.x, w.exit.x)
   const spawns = [start, ...w.checkpoints.map((c) => ({ x: c.x + (T - p.w) / 2, y: c.y + T * 2 - p.h })), ...(w.arrival ? [w.arrival] : [])]
-  const g = { start, spawns, exit: { ...w.exit }, dist, warp: !!(w.warp && w.arrival) }
+  const inGate = (q: { x: number; y: number }) => ({ x: q.x + (T - p.w) / 2, y: q.y + (T - p.h) / 2 })
+  const portals = w.portals.filter((q) => q.to >= 0).map((q) => ({ from: inGate(q), to: inGate(w.portals[q.to]) }))
+  const g = { start, spawns, portals, exit: { ...w.exit }, dist, warp: !!(w.warp && w.arrival) }
   geoCache.set(level.id, g)
   return g
 }
 
 /** bölümün kabul edilen en kısa süresi (ms) */
 export const minTimeMs = (level: LevelDef) => Math.floor(((geo(level).dist / VMAX_X) * SAFETY) * 1000)
+
+/** kuralsız tam şehirde alt sınır: çözücü süresinin bu kadarı (24 Aralık 2026: canlıdaki 341 kaydın en hızlısı 0,88 katıydı) */
+export const CITY_SAFETY = 0.5
+/**
+ * Şehrin baştan sona, kuralsız koşulduğu tabloların alt sınırı (ms): dash sınırı engeli, beklemeyi ve boss'u saymadığı için gerçek
+ * koşunun çok altındadır. Kural fiziği yolu kısaltabilir: kurallı, günlük, aynalı ve kesit tablolar `minTimeMs` ile kalır.
+ */
+export const cityFloorMs = (level: LevelDef) => Math.max(minTimeMs(level), Math.floor((SOLVER_TIME[level.id] ?? 0) * CITY_SAFETY * 1000))
 
 const pickCache = new Map<string, { items: number; stamp: boolean; charm: boolean }>()
 /**
@@ -76,8 +90,9 @@ export const BOSS_FLOOR_MS = 6000
 const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
 
 /**
- * Skor tablosu anahtarının alt sınırı (ms). Şehir (`istanbul@s`): haritası. Mücadele (`mucadele:<id>`) ve eski turnuva
- * (`turnuva:<hafta>:<id>`): kesilen harita; Turnuva 2.0 (`turnuva:<hafta>:<şehir>`): şehrin kendi yolu. Günlük (`gunluk:<gün>`): o günün şehri (skor süre + ceza, süreden kısa
+ * Skor tablosu anahtarının alt sınırı (ms). Kuralsız tam şehir (`istanbul@s`, `yuzde`, `haftasehir`, `ayin`, Turnuva 2.0, `tur` toplamı):
+ * `cityFloorMs`; ötekiler `minTimeMs`. Mücadele (`mucadele:<id>`) ve eski turnuva
+ * (`turnuva:<hafta>:<id>`): kesilen harita. Günlük (`gunluk:<gün>`): o günün şehri (skor süre + ceza, süreden kısa
  * olamaz; Hızlı Dünya yalnız duvar saatini hızlandırır, oyun süresini değil). Bilinmeyen anahtar: 0 (yalnız genel sınır).
  * Ayna Yolu sunucuya yazılmaz; aynalı harita da aynı mesafeyi ister (`minTimeMs` mutlak değerle ölçer).
  */
@@ -107,30 +122,34 @@ export function minScoreMs(key: string): number {
   if (head === 'bossrush') return BOSS_FLOOR_MS * (Number(rest[1]) || 1)
   // Kurallı Koşu ve Sinir Bozucu: şehrin kendi yolu (skor süreden kısa olamaz). Süre oyun saatidir: Turbo dünyayı hızlandırır
   // ama oyun süresi de aynı katla akar, fiziksel en kısa süre değişmez. Haftanın Etkinliği (`etkinlik:<hafta>:<şehir>`) aynısı.
-  // Haftanın Şehri (`haftasehir:<hafta>:<şehir>`) ve Ayın Gezgini (`ayin:<ay>:<şehir>`) şehir koşusundan türer: şehrin kendi yolu
-  if (head === 'kural' || head === 'etkinlik' || head === 'haftasehir' || head === 'ayin') {
+  if (head === 'kural' || head === 'etkinlik') {
     const l = byId.get(head === 'kural' ? rest[0] : rest[1])
     return l ? minTimeMs(l) : 0
   }
-  // Turnuva 2.0 (`turnuva:<hafta>:<şehir>`): tam şehir, alt sınır şehrin kendi yolu; satırdaki net süre değil ham süre sınanır
+  // Haftanın Şehri (`haftasehir:<hafta>:<şehir>`) ve Ayın Gezgini (`ayin:<ay>:<şehir>`) kuralsız şehir koşusundan türer
+  if (head === 'haftasehir' || head === 'ayin') {
+    const l = byId.get(rest[1])
+    return l ? cityFloorMs(l) : 0
+  }
+  // Turnuva 2.0 (`turnuva:<hafta>:<şehir>`): kuralsız tam şehir; satırdaki net süre değil ham süre sınanır
   if (head === 'turnuva' && tournamentV2(rest[0])) {
     const l = byId.get(rest[1])
-    return l ? minTimeMs(l) : 0
+    return l ? cityFloorMs(l) : 0
   }
   if (head === 'mucadele' || head === 'turnuva') {
     const c = ALL_CHALLENGES.find((x) => x.id === rest[rest.length - 1])
     return c ? minTimeMs(challengeLevel(c)) : 0
   }
-  // %100 koşusu şehrin kendi yolundan kısa olamaz; tam turlar ilk defterin bütün şehirlerinin toplamından
+  // %100 koşusu şehir koşusundan kısa olamaz; tam turlar ilk defterin bütün şehirlerinin toplamından
   if (head === 'yuzde') {
     const l = byId.get(rest[0])
-    return l ? minTimeMs(l) : 0
+    return l ? cityFloorMs(l) : 0
   }
   // Kum Saati: satır kesit sayısı + toplam süredir (lib/kumsaati.ts kumEncode); alt sınır yazımdan önce kumCheck'te, kesit kesit
   if (head === 'kumsaati') return 0
-  if (head === 'tur' || head === 'aynatur') return LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minTimeMs(l), 0)
+  if (head === 'tur' || head === 'aynatur') return LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + (head === 'tur' ? cityFloorMs(l) : minTimeMs(l)), 0)
   const l = byId.get(key.split('@')[0])
-  return l ? minTimeMs(l) : 0
+  return l ? cityFloorMs(l) : 0
 }
 
 /* ── Hayalet ─────────────────────────────────────────────────────────────── */
@@ -146,7 +165,7 @@ const SLACK = 6
 
 /**
  * Hayalet fiziğe sığıyor mu: örnekler arası yol en yüksek hızı aşmıyor, sıçramalar (ölüm, meydan kapısı) yalnız
- * yeniden doğulabilen yere ve en çok düşüş sayısı (+ meydan kapısı) kadar, koşu başlangıçta başlayıp çıkışın yanında bitiyor.
+ * yeniden doğulabilen yere ve en çok düşüş sayısı (+ meydan kapısı) kadar (ışınlanma kapısından kapısına serbest), koşu başlangıçta başlayıp çıkışın yanında bitiyor.
  * Sorun yoksa null, varsa kısa neden döner.
  */
 export function ghostProblem(level: LevelDef, data: number[], deaths: number): string | null {
@@ -165,6 +184,9 @@ export function ghostProblem(level: LevelDef, data: number[], deaths: number): s
     const a = at(i - 1)
     const b = at(i)
     if (Math.abs(b.x - a.x) <= maxDx && Math.abs(b.y - a.y) <= maxDy) continue
+    // ışınlanma kapısı: çiftinin birinin yanından ötekinin yanına, istendiği kadar (iki yönlüdür, düşüş sayılmaz)
+    const beside = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.abs(p.x - q.x) <= maxDx + T && Math.abs(p.y - q.y) <= maxDy + T
+    if (g.portals.some((q) => beside(a, q.from) && beside(b, q.to))) continue
     // ışınlanma: ölüp bayrakta doğmak ya da meydan kapısından geçmek (doğduğu kareden sonra biraz yürümüş olabilir)
     if (!g.spawns.some((s) => near(b, s, maxDx))) return 'Hayalet fizikten hızlı'
     jumps++

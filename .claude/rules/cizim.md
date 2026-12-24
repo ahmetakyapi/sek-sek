@@ -64,10 +64,12 @@ paths:
   basamağı, dokulu yamaç) eskisi gibi basamaklı kalır ama keskindir: yeni katman yazarken eğimi kesirli hesapla, daireyi
   `disc` ile çiz. Katman tampon pikseline oturtulup yumuşatmasız basılır (kesirli örnekleme yazılımla boyayan cihazda
   pahalı). Gök tek yumuşak gradyan (Bayer bantları kalktı), bulut imgeleri 3 katta, `disc()` arka tampona da gerçek yay
-  çizer (`setHiCtx`). Sokak süsleri (`drawDecor`: fener, ağaç, tezgâh, anıt, tabela) `prop()` ile küçük tuvale çizilip
-  Scale2x/3x kenar kuralıyla (`atmosphere.ts` upscaleInto: çapraz basamak yuvarlanır, benzer renk eşit sayılır) büyütülür ve
-  imge olarak basılır: saate bağlı süs kendiliğinden anlaşılır (iki ayrı anda farklı çıkıyorsa) ve saniyede 12 kez yenilenir;
-  ölçü tuvaline (`PROP_W`x`PROP_H`) sığmayan süs doğrudan çizilir. Süs çiziminde yan etki (listeye ekleme, parçacık) olacaksa
+  çizer (`setHiCtx`). Sokak süsleri (`drawDecor`: tezgâh, anıt, tabela) `prop()` ile bir kez çizilip imge olarak
+  basılır: `propPaint.ts` `propPicture` aynı `rect`/`disc` çağrılarını hacimli biçime çevirir (`art.ts` `setVolCtx`: kendi
+  koyusundan hat, sol üstten ışık, basamaksız eğik kenar). Saate bağlı süs kendiliğinden anlaşılır (iki ayrı anda farklı
+  çıkıyorsa) ve saniyede 12 kez yenilenir; ölçü tuvaline (`PROP_W`x`PROP_H`) sığmayan süs doğrudan çizilir. Fener ve ağaç
+  `townStreet.ts`'tedir: bölgeye göre 11 lamba ve ~21 ağaç, `TOWNS` tablosu şehri lambaya ve parça parça ağaçlara bağlar; yeni
+  dünya şehri kendi sahnesini `streetScenes.ts`'e yazar. Taç balon gibi çizilmez, `marketArt.ts` `leafCrown` fırçasıyla dökülür. Süs çiziminde yan etki (listeye ekleme, parçacık) olacaksa
   `prop()`un dışında bırak (fener ışığı, dost hayvan). Küçük resim ve düzenleyici (`MapThumb`, `editorScene`) 1 katta kurar.
   `paintLayer` içinde piksel dizini `k` adlı değişkendir: ölçek parametresine `k` deme (gölgelenir, bütün gövde kenar ışığı
   rengine boyanır; bu turda oldu).

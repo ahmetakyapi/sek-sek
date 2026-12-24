@@ -477,6 +477,7 @@ export function ChallengeEnd({
   player,
   status,
   rank,
+  hata,
   weekRank,
   onRetry,
   onList,
@@ -488,6 +489,8 @@ export function ChallengeEnd({
   player: string
   status: 'idle' | 'sending' | 'sent' | 'error'
   rank: number | null
+  /** gönderilemeyen skorun açıklaması (SkorHatasi) */
+  hata?: React.ReactNode
   /** turnuvada toplam ve sıra (üçü bitmediyse null) */
   weekRank?: { total: number; rank: number } | null
   onRetry: () => void
@@ -541,8 +544,8 @@ export function ChallengeEnd({
               </button>
             ) : status === 'sending' ? (
               <span className="text-muted">{t('Skorun kaydediliyor…')}</span>
-            ) : status === 'error' ? (
-              <span className="text-accent-2">{t('Skor kaydedilemedi. Bağlantını kontrol et ya da yeniden giriş yap.')}</span>
+            ) : hata ? (
+              hata
             ) : status === 'sent' && result.week ? (
               weekRank ? (
                 <strong className="text-gold">{t('Turnuvada toplam {time} ile {rank}. sıradasın.', { time: formatTime(weekRank.total), rank: weekRank.rank })}</strong>

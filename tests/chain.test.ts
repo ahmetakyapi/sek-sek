@@ -78,6 +78,6 @@ describe('Parkur Zinciri', () => {
     const cloud = { ...defaultSave(), chains: { usta: { ms: 65_000, lives: 2, n: 5 } } }
     expect(mergeSaves(local, cloud).chains?.usta).toEqual({ ms: 65_000, lives: 2, n: 5 })
     expect(cleanIncoming({ chains: { usta: { ms: 'x' } } }).chains).toEqual({})
-    expect(clearProgress(local).chains).toEqual({})
+    expect(clearProgress(local).chains).toBeUndefined()
   })
 })

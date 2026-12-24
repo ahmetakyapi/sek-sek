@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader, { SiteCover } from '@/components/SiteHeader'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { parseShare, shareQuery } from '@/lib/share'
 import { formatTime } from '@/lib/storage'
 
@@ -9,15 +9,18 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const d = parseShare(await searchParams)
-  if (!d) return { title: 'Skor Kartı · Sek-Sek' }
-  const l = LEVELS.find((x) => x.id === d.level)!
+  if (!d) return { title: 'Skor Kartı · Sek-Sek', robots: { index: false } }
+  const l = ALL_LEVELS.find((x) => x.id === d.level)!
   const title = `${d.name || 'Bir yolcu'} · ${l.name} · ${formatTime(d.timeMs)} · Sek-Sek`
   const description = `${d.deaths} düşüş, ${d.items}/3 hatıra. İstanbul’dan Pamukkale’ye ${LEVELS.length} şehirlik platform oyunu: sen de dene!`
   const image = `/skor/kart?${shareQuery(d)}`
+  // kökten gelen asıl adres (`/`) kalırsa paylaşım botu onu izleyip ana sayfanın kartını gösterir
+  const url = `/skor?${shareQuery(d)}`
   return {
     title,
     description,
-    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630, alt: `${l.name} skor kartı` }], type: 'website' },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images: [{ url: image, width: 1200, height: 630, alt: `${l.name} skor kartı` }], type: 'website' },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
     robots: { index: false },
   }
@@ -25,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function SkorPage({ searchParams }: Props) {
   const d = parseShare(await searchParams)
-  const l = d ? LEVELS.find((x) => x.id === d.level)! : null
+  const l = d ? ALL_LEVELS.find((x) => x.id === d.level)! : null
   return (
     <div className="landing min-h-dvh bg-ink text-cream">
       <SiteHeader />

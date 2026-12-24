@@ -23,8 +23,8 @@ paths:
 
 ## Çevrimdışı ve izleme
 
-- `public/sw.js` (kaydı `components/PwaRegister.tsx`, yalnız üretimde): `/_next/static`, harita altlıkları, şehir görselleri ve portreler önce
-  önbellekten, sayfalar önce ağdan (çevrimdışında önbellekteki `/`), `/api/*` hiç önbelleğe girmez. Önbelleğe giren yolların
+- `public/sw.js` (kaydı `components/PwaRegister.tsx`, yalnız üretimde): `/_next/static` önce önbellekten; harita altlıkları, şehir
+  görselleri ve portreler önbellekten gösterilip arkada tazelenir; sayfalar önce ağdan (3,5 sn'de yanıt yoksa ya da çevrimdışında önbellekten), `/api/*` hiç önbelleğe girmez. Önbelleğe giren yolların
   davranışını değiştirirsen `VERSION`ı artır. "Ana Ekrana Ekle" `lib/useInstallPrompt.ts` → Ayarlar.
 - **İlk yük ve geç parçalar (22 Aralık 2026).** Menü ekranları (`components/lazyScreens.tsx`), diyaloglar (`game/stories`) ve İngilizce metin
   (`lib/english.ts`) ilk sayfayla inmez: gerekince ya da sayfa boşa çıkınca (`lib/warm.ts`; koşu sürerken bekler) iner, bitince `PwaRegister`

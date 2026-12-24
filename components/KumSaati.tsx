@@ -145,6 +145,7 @@ export function KumEnd({
   record,
   status,
   rank,
+  hata,
   loggedIn,
   onRetry,
   onSetup,
@@ -155,6 +156,8 @@ export function KumEnd({
   record?: KumMark | null
   status: 'idle' | 'sending' | 'sent' | 'error'
   rank: number | null
+  /** gönderilemeyen skorun açıklaması (SkorHatasi) */
+  hata?: React.ReactNode
   loggedIn: boolean
   onRetry: () => void
   onSetup: () => void
@@ -197,8 +200,8 @@ export function KumEnd({
                 ? t('Sıralamaya girmek için giriş yap.')
                 : status === 'sending'
                   ? t('Sıralamaya gönderiliyor…')
-                  : status === 'error'
-                    ? t('Skor gönderilemedi; bağlantını kontrol et.')
+                  : hata
+                    ? hata
                     : status === 'sent' && rank
                       ? t('Bu haftanın sıralamasında #{rank}', { rank })
                       : null}

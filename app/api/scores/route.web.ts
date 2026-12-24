@@ -11,15 +11,16 @@ import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayO
 import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
+import { BODY_MAX, readJson } from '@/lib/readJson'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
-import { challengeScoreKey, currentKeys, dailyQuitKey, dailyScoreKey, ruleScoreKey, rushScoreKey, RUSH_VARIANTS, scoreKey, fullScoreKey, TOUR_KEYS } from '@/lib/scoreKey'
+import { challengeScoreKey, currentKeys, dailyQuitKey, dailyScoreKey, ruleScoreKey, rushScoreKey, RUSH_VARIANTS, scoreCity, scoreKey, fullScoreKey, TOUR_KEYS } from '@/lib/scoreKey'
 
 export const dynamic = 'force-dynamic'
 
 // Avrupa Defteri'nin şehirleri de şehir tablosuna yazılır (puan toplamlarına girmez)
 const LEVEL_IDS = new Set(ALL_LEVELS.map((l) => l.id))
-/** şehir rekorlarının anahtarları (`istanbul@s`): toplu aktarım yalnız bunları yazar */
-const CITY_KEYS = new Set(currentKeys())
+/** bütün defterlerin şehir rekorlarının anahtarları (`istanbul@s`, `paris@s`): toplu aktarım yalnız bunları yazar */
+const CITY_KEYS = new Set(ALL_LEVELS.map((l) => scoreKey(l.id)))
 /** mücadele haritaları: `mucadele-<id>` → tabloda `mucadele:<id>` */
 const CHALLENGE_IDS = new Set(ALL_CHALLENGES.map((c) => `mucadele-${c.id}`))
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -78,17 +79,20 @@ const pointsSql = (gold: SQL) => sql`greatest(coalesce(s.max_points, 0), greates
  */
 const pick = (limit: number, find: string, me: string) => (find ? sql`(position(${find}::text in name_key) > 0 or name_key = ${me})` : sql`(rank <= ${limit} or name_key = ${me})`)
 
+/** Satırdaki yolcu (Uktun, Memo…), kayıttan. Dış sorguda durur: yalnız dönen satırların kaydı açılır, tablodaki bütün oyuncularınki değil */
+const HERO = sql`(select v.data->>'character' from seksek_saves v where v.player_id = t.pid) as hero`
+
 /** Bir şehrin (ya da günün) sıralaması: ilk `limit` satır + istenen oyuncunun satırı, sırasıyla */
 async function board(key: string, order: SQL, me: string, limit: number, scope: SQL = sql`true`, find = '', points: SQL = sql`null`) {
   const r = await db().execute(sql`
     with t as (
       select p.name, p.name_key, s.time_ms as "timeMs", s.deaths, s.items, ${MIN_DEATHS}::int as "minDeaths",
              ${MAX_ITEMS}::int as "maxItems", s.plays, ${points}::int as points,
-             (select v.data->>'character' from seksek_saves v where v.player_id = s.player_id) as hero,
+             s.player_id as pid,
              row_number() over (order by ${order})::int as rank, count(*) over ()::int as total
       from seksek_scores s join seksek_players p on p.id = s.player_id
       where s.level = ${key} and ${scope})
-    select name, "timeMs", deaths, items, "minDeaths", "maxItems", plays, points, hero, rank, total, name_key = ${me} as me
+    select name, "timeMs", deaths, items, "minDeaths", "maxItems", plays, points, ${HERO}, rank, total, name_key = ${me} as me
     from t where ${pick(limit, find, me)} order by rank limit ${LIST_MAX}`)
   return r.rows
 }
@@ -115,9 +119,12 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  * GET ?level=ayin&month=2026-12                    → Ayın Gezgini: ayda bitirilen farklı şehir sayısı (eşitse puan toplamı, sonra süre)
  * Hepsinde &names=a,b,c: yalnız bu oyuncular (arkadaşlar) ve &me
  * Hepsinde &lim=<n>: ilk n sıra (varsayılandan büyük, en çok 100: "Daha Fazla"), &q=<ad parçası>: yolcu araması; satırlarda `hero` (Uktun / Memo)
+ * IP başına saatte 6000 okuma (LIMITS.scoreRead), aşınca 429
  * Hepsinde &me=<ad>: oyuncu ilk sıralarda değilse kendi satırı sonda gelir. Yanıt: { scores, total }
  */
 export async function GET(req: NextRequest) {
+  const wait = await hit(LIMITS.scoreRead, ipKey(req))
+  if (wait) return tooMany(wait, 'Sıralama çok sık okundu, biraz sonra tekrar dene')
   const q = req.nextUrl.searchParams
   const level = q.get('level') ?? ''
   const sort = q.get('sort') ?? ''
@@ -145,12 +152,12 @@ export async function GET(req: NextRequest) {
           select p.name, p.name_key, count(*)::int as cities, sum(s.time_ms)::int as "timeMs",
                  sum(${MIN_DEATHS})::int as deaths, sum(${MAX_ITEMS})::int as items, sum(s.plays)::int as plays,
                  sum(${pointsSql(sql`g.gold`)})::int as points,
-                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+                 p.id as pid
           from seksek_scores s join seksek_players p on p.id = s.player_id join (values ${GOLDS}) as g(level, gold) on g.level = s.level
           where s.level in ${currentKeys()} and ${scope}
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by ${order})::int as rank, count(*) over ()::int as total from agg)
-        select name, cities, "timeMs", deaths, items, plays, points, hero, rank, total, name_key = ${me} as me
+        select name, cities, "timeMs", deaths, items, plays, points, ${HERO}, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
@@ -275,12 +282,12 @@ export async function GET(req: NextRequest) {
                  (sum(case r.kind when 'gunluk' then ${B.gunluk}::int when 'gunluk-m' then ${B.mini}::int when 'gunluk-b' then ${B.boss}::int else ${B.week}::int end)
                    + coalesce(max(w.weeks), 0) * ${B.full}::int)::int as points,
                  count(*)::int as plays,
-                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+                 p.id as pid
           from r join seksek_players p on p.id = r.player_id left join w on w.player_id = r.player_id
           where ${scope}
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by points desc, plays desc, name_key asc)::int as rank, count(*) over ()::int as total from agg)
-        select name, points, plays, hero, rank, total, name_key = ${me} as me
+        select name, points, plays, ${HERO}, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
@@ -304,12 +311,12 @@ export async function GET(req: NextRequest) {
         with agg as (
           select p.name, p.name_key, count(*)::int as cities, sum(s.time_ms)::int as "timeMs", sum(s.plays)::int as plays,
                  sum(${pointsSql(sql`g.gold`)})::int as points,
-                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+                 p.id as pid
           from seksek_scores s join seksek_players p on p.id = s.player_id join (values ${golds}) as g(level, gold) on g.level = s.level
           where s.level in ${monthCityKeys(month)} and ${scope}
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by cities desc, points desc, "timeMs" asc, name_key asc)::int as rank, count(*) over ()::int as total from agg)
-        select name, cities, "timeMs", plays, points, hero, rank, total, name_key = ${me} as me
+        select name, cities, "timeMs", plays, points, ${HERO}, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
@@ -323,13 +330,13 @@ export async function GET(req: NextRequest) {
           select p.name, p.name_key, sum(s.time_ms)::int as "timeMs", sum(s.deaths)::int as deaths, count(*)::int as n,
                  sum(s.items & 3)::int as keeps, sum((s.items >> 2) & 1)::int as stamps, sum((s.items >> 3) & 1)::int as charms,
                  max(s.created_at) as last,
-                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+                 p.id as pid
           from seksek_scores s join seksek_players p on p.id = s.player_id
           where s.level in ${keys} and ${scope}
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by ${road ? sql`n desc, "timeMs" asc` : sql`"timeMs" asc, deaths asc`}, last asc, name_key asc)::int as rank, count(*) over ()::int as total
               from agg where ${road ? sql`n < ${keys.length}` : sql`n = ${keys.length}`})
-        select name, "timeMs", deaths, n, keeps, stamps, charms, hero, rank, total, name_key = ${me} as me
+        select name, "timeMs", deaths, n, keeps, stamps, charms, ${HERO}, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       // ham süre: net toplam + toplananların düşürdüğü süre
       return out(r.rows.map((x) => ({ ...x, rawMs: Number(x.timeMs) + (Number(x.keeps) * PICKUP_SECONDS.item + Number(x.stamps) * PICKUP_SECONDS.stamp + Number(x.charms) * PICKUP_SECONDS.charm) * 1000 })))
@@ -343,13 +350,13 @@ export async function GET(req: NextRequest) {
       const r = await db().execute(sql`
         with agg as (
           select p.name, p.name_key, sum(s.time_ms)::int as "timeMs", sum(s.deaths)::int as deaths, count(*)::int as n,
-                 (select v.data->>'character' from seksek_saves v where v.player_id = p.id) as hero
+                 p.id as pid
           from seksek_scores s join seksek_players p on p.id = s.player_id
           where s.level in ${keys} and ${scope}
           group by p.id, p.name, p.name_key),
         t as (select *, row_number() over (order by "timeMs" asc, deaths asc, name_key asc)::int as rank, count(*) over ()::int as total
               from agg where n = ${keys.length})
-        select name, "timeMs", deaths, hero, rank, total, name_key = ${me} as me
+        select name, "timeMs", deaths, ${HERO}, rank, total, name_key = ${me} as me
         from t where ${pick(lim(20), find, me)} order by rank limit ${LIST_MAX}`)
       return out(r.rows)
     }
@@ -560,12 +567,14 @@ async function upsert(playerId: string, name: string, r: Run, played: number) {
  * POST {level, playerId, token, timeMs, deaths, items, day?} → bir bitiriş yazılır; yanıt hangi rekorların
  *   tazelendiğini ve süre sıralamasını söyler.
  * POST {playerId, token, batch: [{level, timeMs, deaths, items}]} → cihazdaki rekorlar tabloya aktarılır (girişte bir
- *   kez; tabloda olmayan ya da daha iyi olanlar yazılır, oynama sayısı artmaz).
+ *   kez; tabloda olmayan ya da daha iyi olanlar yazılır, oynama sayısı artmaz). Yanıttaki `written` işlenen şehirlerdir: istemci yalnız onları gönderildi sayar.
  * Haritanın fiziksel en kısa süresinden hızlı koşu 422 (lib/antiCheat.ts); oyuncu başına saatte 120, IP başına 600 istek; aşınca 429.
  */
 export async function POST(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>
+  const { res, body } = await readJson(req, BODY_MAX.score)
+  if (res) return res
+  const b = body ?? {}
   const ip = ipKey(req)
   const ipWait = await hit(LIMITS.scoreIp, ip)
   if (ipWait) return tooMany(ipWait, 'Çok sık skor gönderildi, biraz sonra tekrar dene')
@@ -577,13 +586,13 @@ export async function POST(req: NextRequest) {
     const wait = await hit(LIMITS.score, me ? playerKey(me.id) : ip)
     if (wait) return tooMany(wait, 'Çok sık skor gönderildi, biraz sonra tekrar dene')
     if (Array.isArray(b.batch)) {
-      const runs = b.batch.slice(0, LEVELS.length).map((x) => (x && typeof x === 'object' ? parseRun(x as Record<string, unknown>) : 'x'))
+      const runs = b.batch.slice(0, ALL_LEVELS.length).map((x) => (x && typeof x === 'object' ? parseRun(x as Record<string, unknown>) : 'x'))
       // toplu aktarımda fiziğe sığmayan rekor sessizce atlanır: öteki şehirler yine yazılsın
       // toplu aktarım yalnız şehir rekorlarını taşır (beyaz liste: yeni bir tablo türü eklenince kendiliğinden dışarıda kalır)
       const ok = runs.filter((r): r is Run => typeof r !== 'string' && CITY_KEYS.has(r.key) && !tooFast(r))
       if (!me) return bad('Oturum doğrulanamadı, yeniden giriş yap', 401)
       for (const r of ok) await upsert(me.id, me.name, r, 0)
-      return NextResponse.json({ ok: true, synced: ok.length })
+      return NextResponse.json({ ok: true, synced: ok.length, written: ok.map((r) => scoreCity(r.key)) })
     }
     const run = parseRun(b)
     if (typeof run === 'string') return bad(run)

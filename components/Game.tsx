@@ -62,6 +62,9 @@ import { LangProvider, characterFor, localize, makeT, storyFor, useLang, useLoad
 import { useListRanks } from '@/lib/listRanks'
 import { RankTag } from '@/components/RankTag'
 import { invalidateRanks } from '@/lib/listRanks'
+import { useSkor, type SkorIsi } from '@/lib/useSkor'
+import type { SkorGovdesi } from '@/lib/skorGonder'
+import SkorHatasi from '@/components/SkorHatasi'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
 import NewsSheet from '@/components/NewsSheet'
@@ -105,7 +108,7 @@ import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/
 import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/kumsaati'
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
-import { adoptable, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
@@ -231,6 +234,8 @@ export default function Game() {
   /** bu koşunun hayalet kaydı */
   const ghostRecRef = useRef<number[]>([])
   const levelRef = useRef(0)
+  /** bitiş: döngü bir kez kurulur, en son çizimin `finish`ini çağırır (kayıt ve dil eskimesin) */
+  const finishRef = useRef<() => void>(() => {})
   const freezeRef = useRef(0)
   /** bu koşuda kaç kez dash atıldı (görevler için) */
   const dashRef = useRef(0)
@@ -368,27 +373,21 @@ export default function Game() {
   const [result, setResult] = useState<Result | null>(null)
   const [duel, setDuelState] = useState<Duel | null>(null)
   const [dailyResult, setDailyResult] = useState<DailyResult | null>(null)
-  /** Günün Çeşitleri: son bitiş ve skorun gönderim durumu */
+  /** Günün Çeşitleri: son bitiş */
   const [plusResult, setPlusResult] = useState<PlusResult | null>(null)
-  const [plusSend, setPlusSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   /** Günün Aynası koşusunun günü (aynaRef ile birlikte dolar; menüye dönünce boşalır) */
   const plusDayRef = useRef<string | null>(null)
   /** paylaşılan özel harita: ?ozel=<kod> */
   const [custom, setCustom] = useState<{ code: string; level: LevelDef } | { error: string } | null>(null)
   const [customResult, setCustomResult] = useState<{ timeMs: number; deaths: number; found: number; stamp: boolean | null; charm: boolean | null } | null>(null)
   const [mirrorResult, setMirrorResult] = useState<{ idx: number; timeMs: number; deaths: number; best: boolean; prev?: number; relaxed: boolean } | null>(null)
-  const [weekRank, setWeekRank] = useState<{ total: number; rank: number; players?: number } | null>(null)
-  /** Turnuva 2.0'ın şehir koşusu bitişi ve skorunun gönderimi */
+  /** Turnuva 2.0'ın şehir koşusu bitişi */
   const [tourResult, setTourResult] = useState<TournamentResult | null>(null)
-  const [tourSend, setTourSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   /** paylaşılan bağlantıdan gelen yarış daveti: ?yaris=<şehir>~<ad> */
   const [invite, setInvite] = useState<{ idx: number; name: string; msg?: string } | null>(null)
   const [challengeResult, setChallengeResult] = useState<ChallengeResult | null>(null)
   const [chainResult, setChainResult] = useState<ChainResult | null>(null)
   const [kumResult, setKumResult] = useState<KumResult | null>(null)
-  const [kumSend, setKumSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
-  const [challengeSend, setChallengeSend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
-  const [dailySend, setDailySend] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null }>({ status: 'idle', rank: null })
   const [pauseSet, setPauseSet] = useState(false)
   /** Mola'dan dönerken 3-2-1 geri sayım (null: sayım yok); sayım sırasında ekran 'pause' kalır, fizik akmaz */
   const [resumeN, setResumeN] = useState<number | null>(null)
@@ -411,8 +410,6 @@ export default function Game() {
   /** Skor Tablosu'nun açılış alt seçimi ve (kural tablosu için) kuralı: Modlar kutucuklarındaki Sıralama kısayolları */
   const [boardSub, setBoardSub] = useState<{ sub: string; rule?: DailyRule }>({ sub: '' })
   const [rushResult, setRushResult] = useState<{ timeMs: number; deaths: number; bosses: number; best: boolean; relaxed: boolean; kind: Rush['kind']; variant?: RushVariant; daily?: string; top?: boolean } | null>(null)
-  /** tam tur sunucuya yazıldıysa sırası (speedrun tablosu) */
-  const [tourSent, setTourSent] = useState<string | null>(null)
   const [coarse, setCoarse] = useState(false)
   /** co-op: şehir, iki kılık, bitiş sonucu; key her başlatışta artar (bileşen yeniden kurulur) */
   const [coop, setCoop] = useState<{ plan: CoopPlan; result: CoopResult | null; key: number; best?: number; newBest: boolean } | null>(null)
@@ -528,6 +525,8 @@ export default function Game() {
   }, [save.relaxed, save.relaxedSpeed, save.ghost, save.tutorial])
 
   useEffect(() => {
+    // bu etki bir kez kurulur: ilk çizimin `t`si hep Türkçedir, dil ref'ten okunur
+    const t: ReturnType<typeof makeT> = (text, vars) => makeT(langRef.current)(text, vars)
     const s = loadSave()
     const qs = new URLSearchParams(location.search)
     const qc = qs.get('karakter')
@@ -553,7 +552,7 @@ export default function Game() {
     }
     // arkadaşın gönderdiği yarış bağlantısı: o şehirde onun hayaletiyle koşmaya çağırır (şehir kilitli olsa da)
     const [inviteCity, inviteName] = (qs.get('yaris') ?? '').split('~')
-    const inviteIdx = LEVELS.findIndex((l) => l.id === inviteCity)
+    const inviteIdx = ALL_LEVELS.findIndex((l) => l.id === inviteCity)
     if (inviteIdx >= 0 && inviteName) {
       setInvite({ idx: inviteIdx, name: inviteName.slice(0, 16) })
       screenRef.current = 'invite'
@@ -571,7 +570,8 @@ export default function Game() {
     rendererRef.current = renderer
     inputRef.current = input
     soundRef.current = sound
-    input.attach()
+    // ok ve Boşluk yalnız oyun akarken oyunundur: menüde düğmeye basar, listeyi gezer
+    input.attach(() => screenRef.current === 'play' && talkRef.current < 0)
 
     const fit = () => {
       // tuval durum çubuğunun altından başlar (iOS orayı karartıp bulanıklaştırır); ölçü tuvalin kendisinden
@@ -668,6 +668,8 @@ export default function Game() {
       const w = worldRef.current
       if (!w) return
       const sc = screenRef.current
+      // oyun kolunda Start molayı kapatır da (oyunda kolu `sample` okur)
+      if (sc !== 'play' || talkRef.current >= 0) input.pollPads()
       // dans müziği dansla başlar ve biter (mağaza kendi sahnesininkini açar); dansın adımı şarkının vuruşuna oturur
       if (sc !== 'shop') {
         const on = sc === 'play' && renderer.dance !== null
@@ -693,9 +695,9 @@ export default function Game() {
           renderer.render(w, dt * 0.15, 1, false)
           return
         }
-        // Rahat Mod: dünya seçilen hızda (%60-90) akar. Modlarda hız kuralındır (Hızlı Dünya %120), Rahat Mod sayılmaz
+        // hız kuralındır (Hızlı Dünya %120) ya da Rahat Mod'un (%60-90)
         const mode = modeRef.current
-        acc += dt * (mode ? (mode.kind === 'daily' ? DAILY_RULES[mode.run.rule].speed : 1) : relaxedRef.current ? speedRef.current : 1)
+        acc += dt * (mode?.kind === 'daily' ? DAILY_RULES[mode.run.rule].speed : rahatKosu() ? speedRef.current : 1)
         // girdi yalnızca en az bir adım koşacaksa okunur: 120/144 Hz ekranda adımsız karede basış tüketilip kaybolmasın
         if (acc >= STEP) {
           const inp = input.sample()
@@ -782,26 +784,8 @@ export default function Game() {
                   return next
                 })
               }
-              // Boss Kulesi: düşüş bir hak yer; haklar bitince kule biter
-              const tw = rushRef.current
-              if (tw?.kind === 'kule' && tw.lives !== undefined) {
-                tw.lives--
-                tw.deaths++
-                if (tw.lives <= 0) {
-                  endTowerRef.current(false)
-                  break
-                }
-                setCpToast({ at: Date.now() + 1, text: t('Kat {i} · {lives}', { i: tw.i + 1, lives: '♥'.repeat(tw.lives) }) })
-              }
-              // Parkur Zinciri: düşüş bir can yer; can bitince zincir kopar
-              if (chainRef.current) {
-                chainRef.current = chainDeath(chainRef.current)
-                if (chainBroken(chainRef.current)) {
-                  endChainRef.current()
-                  break
-                }
-                setCpToast({ at: Date.now() + 1, text: t('Parkur Zinciri · {lives}', { lives: '♥'.repeat(chainRef.current.lives) }) })
-              }
+              // Boss Kulesi ve Parkur Zinciri: haklar bittiyse koşu kapandı
+              if (hakYe()) break
               setCoach(false)
               haptic(40)
               const lv = localize(w.level, langRef.current)
@@ -847,8 +831,7 @@ export default function Game() {
               haptic([30, 40, 30, 40, 60])
               const lv = localize(w.level, langRef.current)
               setToast({ kind: 'stamp', head: makeT(langRef.current)('Gizli Pul Bulundu!'), sub: lv.secret.title, key: Date.now() })
-              // modlarda ve özel haritada bulunan şey deftere yazılmaz (kart "ilerlemen değişmez" diyor; kilitli şehir de gelebilir)
-              if (modeRef.current || customRef.current) break
+              if (!defterYazar()) break
               setSave((prev) => {
                 const next = { ...prev, stamps: { ...prev.stamps, [lv.id]: true } }
                 writeSave(next)
@@ -860,7 +843,7 @@ export default function Game() {
               haptic([20, 30, 20, 30, 50])
               const tr = makeT(langRef.current)
               setToast({ kind: 'charm', head: tr('Nazar Boncuğu Bulundu!'), sub: tr('Bulana nazar değmez.'), key: Date.now() })
-              if (modeRef.current || customRef.current) break
+              if (!defterYazar()) break
               setSave((prev) => {
                 const next = { ...prev, charms: { ...prev.charms, [w.level.id]: true } }
                 writeSave(next)
@@ -913,8 +896,7 @@ export default function Game() {
                   })
                 }
               }
-              // modda, mücadelede ve özel haritada yenilen boss şehrin defterine yazılmaz
-              if (modeRef.current || customRef.current || challengeRef.current) break
+              if (!defterYazar()) break
               setSave((prev) => {
                 if (prev.bosses[w.level.id]) return prev
                 const next = { ...prev, bosses: { ...prev.bosses, [w.level.id]: true } }
@@ -940,7 +922,7 @@ export default function Game() {
               break
             case 'complete':
               haptic([20, 60, 20, 60, 40])
-              finish()
+              finishRef.current()
               break
           }
         }
@@ -1147,12 +1129,13 @@ export default function Game() {
       else if (screenRef.current === 'photo') closePhoto()
     }
     input.onRetry = () => {
-      if (screenRef.current === 'play' && !noCheckpointRef.current) worldRef.current?.retryFromCheckpoint()
+      if (screenRef.current === 'play') bayragaDon()
     }
     // Shift + R: baştan başla (oyunda ya da molada); günlükte tek hak: süre ve düşüş sürer
     input.onKeyTrouble = (kind) => {
       if (screenRef.current !== 'play' || worldRef.current?.partner) return
       const dash = normalizeKeys(saveRef.current?.keys).dash.slice(0, 5)
+      const t = makeT(langRef.current)
       const list = (kind === 'blocked' ? dash.filter((c) => c !== 'Space') : dash).map((c) => keyLabel(c, langRef.current === 'en' ? 'en' : 'tr')).join(', ')
       setQuip({ text: kind === 'shift' ? t('Shift dash atmaz. Dash tuşların: {list}', { list }) : t('Klavyen bu üç tuşu birlikte göndermiyor. Dash için şunları dene: {list}', { list }), key: Date.now() })
     }
@@ -1202,6 +1185,7 @@ export default function Game() {
 
   // checkpoint / mode note and the restart reason leave on their own timer (the old render-time age check only hid them on the next HUD tick)
   useEffect(() => {
+    if (!save.tips) tipSeenRef.current.clear()
     for (const id of save.tips ?? []) tipSeenRef.current.add(id)
   }, [save.tips])
   useEffect(() => {
@@ -1334,6 +1318,44 @@ export default function Game() {
     return () => ctl.abort()
   }, [ready, persist])
 
+  /** Rahat Mod bu koşuyu yavaşlatıyor mu: günlükte, kurallı koşuda, etkinlikte ve düelloda hız kuralındır, koşu tam sayılır */
+  function rahatKosu() {
+    return relaxedRef.current && !modeRef.current
+  }
+  /** Bulunan pul, nazar ve yenilen boss deftere yazılır mı: şehrin kendi koşusunda ve aynı haritaları koşan Tam Tur'da (öteki modlar ilerlemeye dokunmaz, `modlar.md`) */
+  function defterYazar() {
+    if (rushRef.current && rushRef.current.kind !== 'tur') return false
+    return [modeRef, challengeRef, aynaRef, customRef, kupaRef, chainRef, kumRef, tournamentRef].every((r) => !r.current)
+  }
+  /** Boss Kulesi ve Parkur Zinciri: düşen (ya da bayrağa, başa kendisi dönen) yolcu bir hak yitirir; haklar bittiyse koşu kapanır, true */
+  function hakYe(): boolean {
+    const t = makeT(langRef.current)
+    const kule = rushRef.current?.kind === 'kule' ? rushRef.current : null
+    if (kule?.lives !== undefined) {
+      kule.lives--
+      kule.deaths++
+      if (kule.lives <= 0) endTowerRef.current(false)
+      else setCpToast({ at: Date.now() + 1, text: t('Kat {i} · {lives}', { i: kule.i + 1, lives: '♥'.repeat(kule.lives) }) })
+      return kule.lives <= 0
+    }
+    if (!chainRef.current) return false
+    const zincir = (chainRef.current = chainDeath(chainRef.current))
+    if (chainBroken(zincir)) endChainRef.current()
+    else setCpToast({ at: Date.now() + 1, text: t('Parkur Zinciri · {lives}', { lives: '♥'.repeat(zincir.lives) }) })
+    return chainBroken(zincir)
+  }
+  /** Bayrağa ya da başa elle dönüş de haktan yer (yola çıkılmadıysa ya da düşüş zaten sayıldıysa yemez) */
+  function donusHakki(w: World): boolean {
+    return w.started && !w.complete && !w.player.dead && hakYe()
+  }
+  /** Checkpoint'e Dön (R, moladaki düğme): son bayraktan sürer */
+  function bayragaDon() {
+    const w = worldRef.current
+    if (!w || noCheckpointRef.current || donusHakki(w)) return
+    w.retryFromCheckpoint()
+    if (screenRef.current === 'pause') setScreen('play')
+  }
+
   // İlk okumadan önce yerel kayıt buluta gitmez. Oturum değişince zamanlayıcılar ve eski yanıtlar da bırakılır.
   const syncRef = useRef<ReturnType<typeof createSaveSync> | null>(null)
   const ensureRead = useRef<(() => Promise<void>) | null>(null)
@@ -1365,6 +1387,8 @@ export default function Game() {
       first = false
       const combine = (cur: Save) => ({ ...mergeSaves(adoptable(cur, player.id), merged), owner: player.id })
       const snapshot = combine(latest)
+      // cihazda başka bir hesabın ilerlemesi vardı: hayaletleri de onun
+      if (adoptable(latest, player.id) !== latest) clearGhosts()
       sync.queue(snapshot)
       setSave((cur) => {
         if (cur.player?.token !== playerToken || syncRef.current !== sync) return cur
@@ -1615,7 +1639,7 @@ export default function Game() {
   const endKupa = (run: KupaRun) => {
     kupaRef.current = null
     challengeRef.current = null
-    const relaxed = relaxedRef.current
+    const relaxed = rahatKosu()
     const mark = kupaMark(run)
     setSave((prev) => {
       const best = !relaxed && !!mark && isKupaRecord(mark, prev.kupa?.[run.region])
@@ -1681,7 +1705,7 @@ export default function Game() {
     const rush = rushRef.current
     if (rush?.kind !== 'kule') return
     rushRef.current = null
-    const relaxed = relaxedRef.current
+    const relaxed = rahatKosu()
     const total = { timeMs: Math.max(1, rush.timeMs), deaths: rush.deaths, bosses: rush.i }
     setSave((prev) => {
       const mark = total.bosses > 0 ? { floors: total.bosses, timeMs: total.timeMs } : null
@@ -1738,7 +1762,7 @@ export default function Game() {
     if (!run) return
     chainRef.current = null
     challengeRef.current = null
-    const relaxed = relaxedRef.current
+    const relaxed = rahatKosu()
     const mark = chainMark(run)
     // kopan zincirin süresine koptuğu parkurda geçen süre de eklenir (rekor olmaz, yalnız gösterilir)
     const partial = chainBroken(run) ? Math.round((worldRef.current?.time ?? 0) * 1000) : 0
@@ -1792,7 +1816,7 @@ export default function Game() {
     if (!run) return
     kumRef.current = null
     challengeRef.current = null
-    const relaxed = relaxedRef.current
+    const relaxed = rahatKosu()
     const w = worldRef.current
     // bitmeyen kesitteki düşüşler ve sayaçlar da koşunun
     const deaths = run.deaths + (kumDone(run) ? 0 : (w?.deaths ?? 0))
@@ -1804,7 +1828,6 @@ export default function Game() {
     setKumResult({ week: run.week, ids: run.ids, splits: run.splits, ms: run.ms, deaths, top: kumDone(run), best, relaxed })
     if (best && mark) persist((s) => (isKumRecord(mark, s.kumsaati) ? { ...s, kumsaati: mark } : s))
     if (run.i > 0) noteTasks(reportRun({ kind: 'kumsaati', segments: run.i, deaths, dashes: ks.dashes + st.dashes, stomps: ks.stomps + st.stomps, jumps: ks.jumps + st.jumps, items: 0, medal: 0, relaxed }))
-    setKumSend({ status: 'idle', rank: null })
     setScreen('kumEnd')
   }
 
@@ -1840,7 +1863,6 @@ export default function Game() {
     triesRef.current = 0
     quitSentRef.current = false
     modeRef.current = { kind: 'daily', run: daily }
-    setDailySend({ status: 'idle', rank: null })
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === daily.levelId), 'play')
     beginPlay()
     const miss = extraMissing(daily.rule, daily.day)
@@ -1932,56 +1954,53 @@ export default function Game() {
       : null
   const restartRef = useRef<() => void>(() => {})
   restartRef.current = () => {
+    const w = worldRef.current
+    if (w && donusHakki(w)) return
     if (keepRestart) restartKeep()
     else {
       loadLevel(levelRef.current, 'play')
-      setCpToast({ at: Date.now() + 1, text: challengeRef.current ? `▲ ${t(challengeRef.current.name)} · ${t('Baştan başladın')}` : t('Baştan başladın') })
+      // kulede kalan haklar yazar
+      if (rushRef.current?.kind !== 'kule') setCpToast({ at: Date.now() + 1, text: challengeRef.current ? `▲ ${t(challengeRef.current.name)} · ${t('Baştan başladın')}` : t('Baştan başladın') })
     }
   }
 
-  // Günlük skor tabloya: bitiş ekranı açıkken ve oyuncu girişliyken bir kez (misafir bitirip sonra giriş yaparsa da).
-  // Serbest Kurallı Koşu ve Sinir Bozucu: şehir + kural tablosuna
-  const dailyPlayer = save.player
-  useEffect(() => {
-    if (screen !== 'dailyEnd' || !dailyResult || !dailyPlayer || dailySend.status !== 'idle') return
-    const r = dailyResult
-    setDailySend({ status: 'sending', rank: null })
-    // net süre günü: ham süre ve toplananlar gider, skoru sunucu hesaplar (hile önleme ham süreye bakar)
-    const body = r.event ? { level: 'etkinlik', week: r.event, city: r.run.levelId } : r.free ? { level: 'kural', city: r.run.levelId, rule: r.run.rule } : { level: 'gunluk', day: r.run.day, ...(dailyNet(r.run.day) ? { rawMs: r.timeMs, stamp: !!r.stamp, charm: !!r.charm } : {}) }
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.scoreMs, deaths: r.deaths, items: r.found }) })
-      .finally(invalidateRanks)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((j: { rank?: number }) => setDailySend({ status: 'sent', rank: j.rank ?? null }))
-      .catch(() => setDailySend({ status: 'error', rank: null }))
-  }, [screen, dailyResult, dailyPlayer, dailySend.status])
-
-  // Günün Çeşitleri skoru kendi günlük tablosuna: bitiş ekranı açıkken, girişli oyuncu için bir kez (Rahat Mod yazmaz).
-  // Çeşni ve Hasat'ta ham süre ve toplananlar gider, skoru sunucu hesaplar
-  useEffect(() => {
-    if (screen !== 'plusEnd' || !plusResult || plusResult.relaxed || !dailyPlayer || plusSend.status !== 'idle') return
-    const r = plusResult
-    setPlusSend({ status: 'sending', rank: null })
-    const net = r.mode === 'cesni' || r.mode === 'hasat'
-    const body = { level: PLUS_HEAD[r.mode], day: r.day, ...(net ? { rawMs: r.timeMs, stamp: !!r.stamp, charm: !!r.charm } : {}) }
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.scoreMs, deaths: r.deaths, items: r.found }) })
-      .finally(invalidateRanks)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((j: { rank?: number }) => setPlusSend({ status: 'sent', rank: j.rank ?? null }))
-      .catch(() => setPlusSend({ status: 'error', rank: null }))
-  }, [screen, plusResult, dailyPlayer, plusSend.status])
-
-  // Kum Saati skoru haftalık tabloya: bitiş ekranı açıkken, oyuncu girişliyse ve en az bir kesit bittiyse bir kez
-  // (sunucu haftanın en iyisini tutar; kesit sayısı ve süre lib/kumsaati.ts kumCheck ile doğrulanır)
-  useEffect(() => {
-    if (screen !== 'kumEnd' || !kumResult || kumResult.relaxed || !kumResult.splits.length || !dailyPlayer || kumSend.status !== 'idle') return
-    const r = kumResult
-    setKumSend({ status: 'sending', rank: null })
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: 'kumsaati', week: r.week, n: r.splits.length, ms: r.ms, playerId: dailyPlayer.id, token: dailyPlayer.token, deaths: Math.min(9999, r.deaths) }) })
-      .finally(invalidateRanks)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((j: { rank?: number }) => setKumSend({ status: 'sent', rank: j.rank ?? null }))
-      .catch(() => setKumSend({ status: 'error', rank: null }))
-  }, [screen, kumResult, dailyPlayer, kumSend.status])
+  /**
+   * Açık bitiş ekranının skoru (Rahat Mod yazmaz). Net süreli koşuda ham süre ve toplananlar gider, skoru sunucu hesaplar
+   * (hile önleme ham süreye bakar); Kum Saati'ni lib/kumsaati.ts kumCheck doğrular.
+   */
+  const skorIsi = ((): SkorIsi | null => {
+    const is = (sonuc: object & { relaxed?: boolean }, body: SkorGovdesi): SkorIsi | null => (sonuc.relaxed ? null : { sonuc, body })
+    if (screen === 'dailyEnd' && dailyResult) {
+      const r = dailyResult
+      const body = r.event ? { level: 'etkinlik', week: r.event, city: r.run.levelId } : r.free ? { level: 'kural', city: r.run.levelId, rule: r.run.rule } : { level: 'gunluk', day: r.run.day, ...(dailyNet(r.run.day) ? { rawMs: r.timeMs, stamp: !!r.stamp, charm: !!r.charm } : {}) }
+      return is(r, { ...body, timeMs: r.scoreMs, deaths: r.deaths, items: r.found })
+    }
+    if (screen === 'plusEnd' && plusResult) {
+      const r = plusResult
+      const net = r.mode === 'cesni' || r.mode === 'hasat'
+      return is(r, { level: PLUS_HEAD[r.mode], day: r.day, ...(net ? { rawMs: r.timeMs, stamp: !!r.stamp, charm: !!r.charm } : {}), timeMs: r.scoreMs, deaths: r.deaths, items: r.found })
+    }
+    if (screen === 'kumEnd' && kumResult?.splits.length) return is(kumResult, { level: 'kumsaati', week: kumResult.week, n: kumResult.splits.length, ms: kumResult.ms, deaths: Math.min(9999, kumResult.deaths) })
+    if (screen === 'challengeEnd' && challengeResult) {
+      const r = challengeResult
+      const body = r.week ? { level: 'turnuva', week: r.week, challenge: r.id } : r.daily ? { level: 'gunluk-m', day: r.daily } : { level: `mucadele-${r.id}` }
+      return is(r, { ...body, timeMs: r.timeMs, deaths: r.deaths, items: 0 })
+    }
+    if (screen === 'tournamentEnd' && tourResult) {
+      const { run } = tourResult
+      return is(tourResult, { level: 'turnuva', week: tourResult.week, city: tourResult.city, timeMs: run.raw, deaths: run.deaths, items: run.items, stamp: run.stamp, charm: run.charm })
+    }
+    if (screen === 'rushEnd' && rushResult && rushResult.kind !== 'kule') {
+      const r = rushResult
+      const body = r.kind === 'tur' ? { level: 'tur' } : r.kind === 'aynaTur' ? { level: 'aynatur' } : r.daily ? { level: 'gunluk-b', day: r.daily } : { level: 'bossrush', variant: r.variant ?? 'duz', bosses: r.bosses }
+      return is(r, { ...body, timeMs: r.timeMs, deaths: r.deaths, items: 0 })
+    }
+    return null
+  })()
+  // oturum artık geçerli değilse (hesap silinmiş, başka yerden çıkılmış) bitiş ekranı yeniden giriş ister
+  const skor = useSkor(skorIsi, save.player, (p) => persist((s) => (s.player?.token === p.token ? { ...s, player: null } : s)))
+  const skorSira = skor.data.rank ?? null
+  const skorHata = skor.hata ? <SkorHatasi hata={skor.hata} onRetry={skor.yeniden} /> : null
 
   /** Mücadele haritası: şehrin en sıkı kesiti; ilerlemeye ve şehir rekoruna dokunmaz */
   const startChallenge = (c: MapChallenge, week: string | null = null, dailyDay: string | null = null) => {
@@ -1994,8 +2013,6 @@ export default function Game() {
     tournamentRef.current = week
     dailyChRef.current = dailyDay
     gezginRef.current = null
-    setWeekRank(null)
-    setChallengeSend({ status: 'idle', rank: null })
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === c.level), 'play')
     beginPlay()
     setCpToast(c.power ? null : { at: Date.now() + 1, text: `${week ? `${t('Turnuva')} · ` : dailyDay ? `${t('Günün Mücadelesi')} · ` : '▲ '}${t(c.name)}` })
@@ -2017,8 +2034,6 @@ export default function Game() {
     gezginRef.current = null
     aynaRef.current = null
     customRef.current = null
-    setWeekRank(null)
-    setTourSend({ status: 'idle', rank: null })
     loadLevel(ALL_LEVELS.findIndex((l) => l.id === city), 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${t('Turnuva')} · ${t('{i}. Aşama', { i: stage + 1 })} · ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` })
@@ -2102,7 +2117,6 @@ export default function Game() {
     dailyChRef.current = null
     rivalRef.current = null
     rushRef.current = { kind: 'boss', daily: today, order: [idx], i: 0, timeMs: 0, deaths: 0 }
-    setTourSent(null)
     loadLevel(idx, 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${t('Günün Boss’u')} · ${LEVELS[idx].name}` })
@@ -2146,8 +2160,6 @@ export default function Game() {
     aynaRef.current = null
     plusDayRef.current = null
     triesRef.current = 0
-    setTourSent(null)
-    setPlusSend({ status: 'idle', rank: null })
     const name = t(PLUS_NAME[mode])
     if (mode === 'boss3') {
       const order = dailyGauntlet(today, LEVELS, ALL_LEVELS)
@@ -2215,7 +2227,7 @@ export default function Game() {
   /** kombini yolcuya giydirir (yuva başına bir parça) ve görünümünü (saç, ten, kıyafet, ifade, duruş) kaydeder */
   const wearKit = (who: Hero, k: Kit) => {
     ui()
-    persist((s) => ({ ...s, kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: k.look } }))
+    persist((s) => ({ ...s, kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: wornLook(who, k.look) } }))
   }
   /** Mağaza: ücretli görünüm seçeneğini (saç stili, renk, desen, duruş…) alır ve o yolcuya takar */
   const buyLook = (who: Hero, axis: Axis, id: string) => {
@@ -2241,7 +2253,7 @@ export default function Game() {
     persist((s) => ({
       ...s,
       owned: { ...(s.owned ?? {}), ...Object.fromEntries(st.missing.map((p) => [partKey(who, p), true])), ...Object.fromEntries(locks.map((ax) => [lookKey(who, ax, CUSTOM_KEY), true])) },
-      ...(wear ? { kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: k.look } } : {}),
+      ...(wear ? { kits: { ...s.kits, [who]: { head: k.head, face: k.face, back: k.back } }, looks: { ...s.looks, [who]: wornLook(who, k.look) } } : {}),
     }))
   }
   /** Mağaza → Dolabım: takılı kombini kayıtlı kombin yuvasına yazar (null: yuvayı boşaltır) */
@@ -2298,37 +2310,6 @@ export default function Game() {
     })
   }
 
-  // mücadele skoru tabloya: bitiş ekranı açıkken, oyuncu girişliyse ve rekor yeniyse bir kez
-  useEffect(() => {
-    if (screen !== 'challengeEnd' || !challengeResult || challengeResult.relaxed || !dailyPlayer || challengeSend.status !== 'idle') return
-    const r = challengeResult
-    setChallengeSend({ status: 'sending', rank: null })
-    const body = r.week ? { level: 'turnuva', week: r.week, challenge: r.id } : r.daily ? { level: 'gunluk-m', day: r.daily } : { level: `mucadele-${r.id}` }
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.timeMs, deaths: r.deaths, items: 0 }) })
-      .finally(invalidateRanks)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((j: { rank?: number; week?: { total: number; rank: number } | null }) => {
-        setWeekRank(j.week ?? null)
-        setChallengeSend({ status: 'sent', rank: j.rank ?? null })
-      })
-      .catch(() => setChallengeSend({ status: 'error', rank: null }))
-  }, [screen, challengeResult, dailyPlayer, challengeSend.status])
-
-  // Turnuva 2.0 skoru: bitiş ekranı açıkken, oyuncu girişliyse bir kez; ham süre ve toplananlar gider, satıra net süre yazılır
-  useEffect(() => {
-    if (screen !== 'tournamentEnd' || !tourResult || tourResult.relaxed || !dailyPlayer || tourSend.status !== 'idle') return
-    const r = tourResult
-    setTourSend({ status: 'sending', rank: null })
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: 'turnuva', week: r.week, city: r.city, playerId: dailyPlayer.id, token: dailyPlayer.token, timeMs: r.run.raw, deaths: r.run.deaths, items: r.run.items, stamp: r.run.stamp, charm: r.run.charm }) })
-      .finally(invalidateRanks)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((j: { rank?: number; week?: { total: number; rank: number; players: number } | null }) => {
-        setWeekRank(j.week ?? null)
-        setTourSend({ status: 'sent', rank: j.rank ?? null })
-      })
-      .catch(() => setTourSend({ status: 'error', rank: null }))
-  }, [screen, tourResult, dailyPlayer, tourSend.status])
-
   /** Kurallı Koşu: oyuncunun seçtiği şehir ve kural; rekoru cihazda (ve hesapta) tutulur */
   const startRule = (levelIdx2: number, rule: DailyRule) => {
     soundRef.current?.unlock()
@@ -2336,7 +2317,6 @@ export default function Game() {
     rushRef.current = null
     triesRef.current = 0
     modeRef.current = { kind: 'daily', free: true, run: { day: today, levelId: LEVELS[levelIdx2].id, rule } }
-    setDailySend({ status: 'idle', rank: null })
     loadLevel(levelIdx2, 'play')
     beginPlay()
     setCpToast({ at: Date.now() + 1, text: `${t(DAILY_RULES[rule].name)}: ${t(DAILY_RULES[rule].text)}` })
@@ -2400,14 +2380,14 @@ export default function Game() {
   /** Skor tablosundan: o yolcunun bu şehirdeki hayaletine karşı koş (bulunamazsa nedenini döndürür) */
   const startRace = async (idx: number, name: string): Promise<string | null> => {
     try {
-      const r = await fetch(`/api/ghosts?level=${LEVELS[idx].id}&name=${encodeURIComponent(name)}`)
+      const r = await fetch(`/api/ghosts?level=${ALL_LEVELS[idx].id}&name=${encodeURIComponent(name)}`)
       if (!r.ok) return t('Bu yolcunun bu şehirde hayaleti yok.')
       const g = (await r.json()) as { name: string; hero: CharacterId; timeMs: number; data: number[] }
       soundRef.current?.unlock()
       ui()
       modeRef.current = null
       rushRef.current = null
-      rivalRef.current = { level: LEVELS[idx].id, name: g.name, timeMs: g.timeMs, run: { hero: g.hero, data: g.data } }
+      rivalRef.current = { level: ALL_LEVELS[idx].id, name: g.name, timeMs: g.timeMs, run: { hero: g.hero, data: g.data } }
       loadLevel(idx, 'play')
       beginPlay()
       setCpToast({ at: Date.now() + 1, text: t('{name} hayaletiyle yarış: {time}', { name: g.name, time: formatTime(g.timeMs) }) })
@@ -2479,38 +2459,6 @@ export default function Game() {
     else if (screen === 'race') snd.setMusic(LEVELS[duelRef.current?.setup.level ?? levelIdx].city)
     else if (screen !== 'pause' && screen !== 'photo') snd.playTheme()
   }, [screen, levelIdx, ready])
-
-  // speedrun tam turu, Boss Rush ve Günün Boss'u bitince (Rahat Mod değilse) skor tablosuna
-  useEffect(() => {
-    setTourSent(null)
-    const r = rushResult
-    const p = save.player
-    if (!r || r.relaxed || !p) return
-    const T = makeT(langRef.current)
-    const body: Record<string, unknown> | null =
-      r.kind === 'tur' || r.kind === 'aynaTur'
-        ? { level: r.kind === 'tur' ? 'tur' : 'aynatur' }
-        : r.kind === 'boss' && r.daily
-          ? { level: 'gunluk-b', day: r.daily }
-          : r.kind === 'boss'
-            ? { level: 'bossrush', variant: r.variant ?? 'duz', bosses: r.bosses }
-            : null
-    if (!body) return
-    let live = true
-    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, playerId: p.id, token: p.token, timeMs: r.timeMs, deaths: r.deaths, items: 0 }) })
-      .finally(invalidateRanks)
-      .then((res) => res.json())
-      .then((j: { rank?: number; total?: number }) => {
-        if (!live || !j.rank) return
-        const total = j.total ?? j.rank
-        setTourSent(r.daily ? T('Bugünün boss sıralamasında {rank}. sıradasın ({total} yolcu).', { rank: j.rank, total }) : r.kind === 'boss' ? T('Boss Rush tablosunda {rank}. sıradasın ({total} yolcu).', { rank: j.rank, total }) : T('Speedrun tablosunda {rank}. sıradasın ({total} yolcu).', { rank: j.rank, total }))
-      })
-      .catch(() => {})
-    return () => {
-      live = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rushResult, save.player?.id])
 
   // menüye dönünce koşu ve mod biter; oyundaki karakter yine kayıttaki olur
   useEffect(() => {
@@ -2590,6 +2538,7 @@ export default function Game() {
     if (!token || saveRef.current?.player?.token !== token) return
     startup.current?.abort()
     persist((s) => s.player?.token === token ? { ...clearProgress(s), player: null, skippedName: true } : s)
+    clearGhosts()
     setResumeIdx(0)
     setLogout('idle')
     returnRef.current = null
@@ -2656,9 +2605,10 @@ export default function Game() {
     } else setScreen('title')
   }
 
-  function finish() {
+  finishRef.current = () => {
     const w = worldRef.current
     if (!w) return
+    const relaxed = rahatKosu()
     const idx = levelRef.current
     const timeMs = Math.round((w.time + clockRef.current.extra) * 1000)
     // görevlerin saydığı koşu: sayaçlar kayda yazılıp sıfırlanmadan önce alınır
@@ -2667,7 +2617,7 @@ export default function Game() {
       const m = medalFor(w.level, timeMs)
       return m === 'altin' ? 3 : m === 'gumus' ? 2 : m === 'bronz' ? 1 : 0
     }
-    const report = (kind: RunReport['kind'], more: Partial<RunReport> = {}) => reportRun({ kind, deaths: w.deaths, dashes: st.dashes, stomps: st.stomps, jumps: st.jumps, items: 0, medal: 0, relaxed: relaxedRef.current, bestChain: w.flowBest, ...more })
+    const report = (kind: RunReport['kind'], more: Partial<RunReport> = {}) => reportRun({ kind, deaths: w.deaths, dashes: st.dashes, stomps: st.stomps, jumps: st.jumps, items: 0, medal: 0, relaxed, bestChain: w.flowBest, ...more })
     flushStats(1)
     if (customRef.current?.calm) {
       // Sakin Gezi ve Hikâye Gezisi bitti: ilerlemeye, rekora ve deftere hiçbir şey yazılmaz (hikâye kaydı konuşurken yazılmıştır)
@@ -2688,7 +2638,6 @@ export default function Game() {
     const plusMode = parkur?.kind ?? 'ayna'
     if ((ay || parkur) && plusDay) {
       // Günün Aynası ve Günün Parkurları: serbest tekrar, bugünün en iyisi trio izinde; skor kendi günlük tablosuna (plusEnd ekranı gönderir)
-      const relaxed = relaxedRef.current
       const deaths = w.deaths
       setSave((prev) => {
         const { mark, best } = markTrio(prev.trio, plusDay, plusMode, timeMs)
@@ -2698,12 +2647,10 @@ export default function Game() {
         writeSave(next)
         return next
       })
-      setPlusSend({ status: 'idle', rank: null })
       setScreen('plusEnd')
       return
     }
     if (ay) {
-      const relaxed = relaxedRef.current
       const deaths = w.deaths
       setSave((prev) => {
         const old = prev.ayna?.[ay]
@@ -2753,7 +2700,6 @@ export default function Game() {
     const week = tournamentRef.current
     const dayMini = dailyChRef.current
     if (ch && dayMini && !week) {
-      const relaxed = relaxedRef.current
       const deaths = w.deaths
       setSave((prev) => {
         const old = prev.trio?.day === dayMini ? prev.trio.mini : undefined
@@ -2769,12 +2715,10 @@ export default function Game() {
         return next
       })
       noteTasks(report('mucadele', { medal: medalNo() }))
-      setChallengeSend({ status: 'idle', rank: null })
       setScreen('challengeEnd')
       return
     }
     if (ch && week) {
-      const relaxed = relaxedRef.current
       const deaths = w.deaths
       setSave((prev) => {
         const old = prev.turnuva?.week === week ? prev.turnuva.best[ch.id] : undefined
@@ -2788,12 +2732,10 @@ export default function Game() {
         return next
       })
       noteTasks(report('mucadele', { medal: medalNo() }))
-      setChallengeSend({ status: 'idle', rank: null })
       setScreen('challengeEnd')
       return
     }
     if (ch) {
-      const relaxed = relaxedRef.current
       const deaths = w.deaths
       setSave((prev) => {
         const old = prev.challenges?.[ch.id]
@@ -2811,13 +2753,11 @@ export default function Game() {
         return next
       })
       noteTasks(report('mucadele', { medal: medalNo() }))
-      setChallengeSend({ status: 'idle', rank: null })
       setScreen('challengeEnd')
       return
     }
     if (week && !ch) {
       // Turnuva 2.0: tam şehir bitti; aşamanın en iyi NET süresi (toplananlar düşer) haftanın izine yazılır, şehir rekoruna dokunmaz
-      const relaxed = relaxedRef.current
       const city = w.level.id
       const run = { raw: timeMs, deaths: w.deaths, items: w.pickups.filter((p) => p.taken).length, stamp: !!w.stampBox && w.stampTaken, charm: !!w.charmBox && w.charmTaken }
       const net = netTime(timeMs, run)
@@ -2831,7 +2771,6 @@ export default function Game() {
         return next
       })
       noteTasks(report('sehir', { levelId: city, items: run.items, dashes: dashRef.current, medal: medalNo() }))
-      setTourSend({ status: 'idle', rank: null })
       setScreen('tournamentEnd')
       return
     }
@@ -2860,7 +2799,6 @@ export default function Game() {
         return
       }
       rushRef.current = null
-      const relaxed = relaxedRef.current
       const total = { timeMs: rush.timeMs, deaths: rush.deaths, bosses: rush.order.length + (rush.pairs?.filter((x) => x >= 0).length ?? 0) }
       if (rush.daily || rush.kind === 'boss') noteTasks(report('boss'))
       if (rush.daily && rush.gauntlet) {
@@ -2874,7 +2812,6 @@ export default function Game() {
           writeSave(next)
           return next
         })
-        setPlusSend({ status: 'idle', rank: null })
         setScreen('plusEnd')
         return
       }
@@ -2933,7 +2870,6 @@ export default function Game() {
       const part = mode.plus
       const day = mode.run.day
       const deaths = w.deaths
-      const relaxed = relaxedRef.current
       const scoreMs = part === 'cesni' ? twistScore(dailyScore(mode.run.rule, timeMs, deaths, found, day, picked)) : harvestScore(timeMs, deaths, { items: found, ...picked })
       setSave((prev) => {
         const { mark, best } = markTrio(prev.trio, day, part, scoreMs)
@@ -2943,7 +2879,6 @@ export default function Game() {
         writeSave(next)
         return next
       })
-      setPlusSend({ status: 'idle', rank: null })
       setScreen('plusEnd')
       return
     }
@@ -2961,7 +2896,7 @@ export default function Game() {
           const old = prev.rules?.[key]
           const best = old === undefined || scoreMs < old
           // Haftanın Etkinliği: haftanın en iyisi ayrı izde (Kurallı Koşu rekoru da işler)
-          const ev = mode.event && !relaxedRef.current ? markEvent(prev.etkinlik, mode.event, mode.run.levelId, scoreMs) : null
+          const ev = mode.event && !relaxed ? markEvent(prev.etkinlik, mode.event, mode.run.levelId, scoreMs) : null
           const ruled = best ? { ...prev, rules: { ...(prev.rules ?? {}), [key]: scoreMs } } : prev
           const next = ev?.best ? { ...ruled, etkinlik: ev.mark } : ruled
           // çarkın koşusu: açık çevirme buysa seri büyür, ödüllüyse parça yazılır (Kurallı Koşu rekoru yine işler)
@@ -2971,7 +2906,6 @@ export default function Game() {
           setDailyResult({ ...(mode.event ? { event: mode.event } : {}), run: mode.run, timeMs, deaths, found, ...picked, scoreMs, best, mark: { day: mode.run.day, bestMs: best ? scoreMs : old!, streak: 0 }, free: true, tries: triesRef.current + 1, cark: won ? { coins: won.coins, streak: won.mark.streak } : undefined })
           return out
         })
-        setDailySend({ status: 'idle', rank: null })
         setScreen('dailyEnd')
         return
       }
@@ -2983,7 +2917,6 @@ export default function Game() {
         const next = { ...prev, meydan: mark, trio }
         writeSave(next)
         setDailyResult({ run: mode.run, timeMs, deaths, found, ...picked, scoreMs, best: mark.bestMs === scoreMs, mark, tries: triesRef.current + 1 })
-        setDailySend({ status: 'idle', rank: null })
         return next
       })
       setScreen('dailyEnd')
@@ -3017,14 +2950,14 @@ export default function Game() {
     tutorialOnRef.current = false
     setTutStep(null)
     const items = w.pickups.map((p) => p.taken)
-    const run = { timeMs, deaths: w.deaths, dashes: dashRef.current, items, relaxed: relaxedRef.current }
+    const run = { timeMs, deaths: w.deaths, dashes: dashRef.current, items, relaxed }
     const tasks = report('sehir', { levelId: w.level.id, items: items.filter(Boolean).length, dashes: dashRef.current, medal: medalNo() })
     const tt = makeT(langRef.current)
     const now = new Date()
     setSave((prev) => {
       const best = prev.best[w.level.id]
       const newBest = !best || !!best.stale || timeMs < best.timeMs
-      if (w.level.difficulty === 'Çok Zor' && w.deaths === 0 && !relaxedRef.current) queueMicrotask(() => addFeat('flawlessHard'))
+      if (w.level.difficulty === 'Çok Zor' && w.deaths === 0 && !relaxed) queueMicrotask(() => addFeat('flawlessHard'))
       if (newBest) saveGhost(w.level.id, { hero: playableHero(prev.character, prev.best), data: ghostRecRef.current })
       const mergedItems = items.map((v, i) => v || !!best?.items[i])
       // speedrun %100: üç hatıra, gizli pul ve nazar boncuğu aynı koşuda (boss zaten yenildi: kapıdan geçildi)
@@ -3064,8 +2997,8 @@ export default function Game() {
       const rival = rivalRef.current?.level === w.level.id ? rivalRef.current : null
       const beaten = !!rival && timeMs < rival.timeMs
       // Rahat Mod'da geçmek başarım saymaz
-      if (beaten && !relaxedRef.current) queueMicrotask(() => addFeat('ghostBeaten'))
-      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed: relaxedRef.current, earned, bestChain: w.flowBest, ...(newBest ? { ghost: { hero: playableHero(prev.character, prev.best), data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
+      if (beaten && !relaxed) queueMicrotask(() => addFeat('ghostBeaten'))
+      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed, earned, bestChain: w.flowBest, ...(newBest ? { ghost: { hero: playableHero(prev.character, prev.best), data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
       return next
     })
     setScreen('complete')
@@ -3205,7 +3138,7 @@ export default function Game() {
       me={save.player?.name ?? ''}
       friends={save.friends ?? []}
       onFriend={toggleFriend}
-      canRace={levelIdx <= save.unlocked}
+      canRace={cityOpenAt(levelIdx, save.unlocked, save.best)}
       onRace={(name) => startRace(levelIdx, name)}
       onAll={() => (ui(), setIntroScores(false), setBoardTab('city'), setBoardSub({ sub: '' }), setScreen('scores'))}
     />
@@ -3504,12 +3437,10 @@ export default function Game() {
   const modeLabel = modeRef.current?.kind === 'daily' && modeRef.current.plus ? `${t(PLUS_NAME[modeRef.current.plus])}${modeRef.current.plus === 'cesni' ? ` · ${t(DAILY_RULES[modeRef.current.run.rule].name)}` : ''}` : challengeRef.current?.daily ? t(PLUS_NAME[challengeRef.current.daily.kind]) : plusDayRef.current && aynaRef.current ? t(PLUS_NAME.ayna) : rushRef.current?.gauntlet ? `${t(PLUS_NAME.boss3)} · ${rushRef.current.i + 1}/${rushRef.current.order.length}` : modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : kupaRef.current ? `${t('Bölge Kupası')} · ${t('Ayak {i}/{n}', { i: kupaRef.current.i + 1, n: kupaRef.current.legs.length })}` : kumRef.current ? `⧗ ${t('Kum Saati')} · ${t('{i}. Kesit', { i: kumRef.current.i + 1 })}` : chainRef.current ? `${t('Parkur Zinciri')} · ${chainRef.current.i + 1}/${chainRef.current.ids.length} · ♥${chainRef.current.lives}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : tournamentRef.current ? `${t('Turnuva')} · ${t('Net Süre')}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : 'Ayna Tam Tur')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
 
   /** Mola eylemleri */
-  const pauseRetry = () => {
-    if (noCheckpoint) return
-    worldRef.current?.retryFromCheckpoint()
-    setScreen('play')
-  }
-  const pauseRestart = () => (keepRestart ? restartKeep() : loadLevel(levelIdx, 'play'))
+  const pauseRetry = bayragaDon
+  const pauseRestart = () => restartRef.current()
+  /** elle dönüş hak yiyor mu (düğmelerin altında yazar) */
+  const hakli = !!chainRef.current || rushRef.current?.kind === 'kule'
   /** koşu sürüyorsa (süre işlemiş) çıkmadan önce onay ister */
   const leaveRun = (to: 'title' | 'map' | 'shop') => {
     if (to === 'shop') shopBackRef.current = 'title'
@@ -3756,21 +3687,23 @@ export default function Game() {
         </>
       )}
 
-      {achToast && (
-        // başarım: her ekranda üstte, küçük bir şerit; oynanışı ve menüyü kapatmaz
-        <div key={achToast.at} className="rise pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+6px)] z-[60] flex justify-center px-4">
-          <div className="flex items-center gap-2.5 bg-ink/90 py-1.5 pl-1.5 pr-3.5 [box-shadow:0_0_0_2px_#d9a441]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold font-display text-lg text-ink">{achToast.icon}</span>
-            <span className="leading-tight">
-              <span className="block text-[14px] font-semibold text-gold">{t('Başarım')}</span>
-              <span className="block font-display text-[16px] text-cream">
-                {achToast.name}
-                {achToast.more > 0 && <span className="ml-1.5 text-[13px] text-muted">{t('+{n} daha', { n: achToast.more })}</span>}
+      {/* başarım: her ekranda üstte, küçük bir şerit; oynanışı ve menüyü kapatmaz. Bölge hep durur: ekran okuyucu sonradan gireni okur */}
+      <div role="status" aria-live="polite">
+        {achToast && (
+          <div key={achToast.at} className="rise pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+6px)] z-[60] flex justify-center px-4">
+            <div className="flex items-center gap-2.5 bg-ink/90 py-1.5 pl-1.5 pr-3.5 [box-shadow:0_0_0_2px_#d9a441]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold font-display text-lg text-ink">{achToast.icon}</span>
+              <span className="leading-tight">
+                <span className="block text-[14px] font-semibold text-gold">{t('Başarım')}</span>
+                <span className="block font-display text-[16px] text-cream">
+                  {achToast.name}
+                  {achToast.more > 0 && <span className="ml-1.5 text-[13px] text-muted">{t('+{n} daha', { n: achToast.more })}</span>}
+                </span>
               </span>
-            </span>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {screen === 'title' && showNews && (
         <NewsSheet
@@ -3849,7 +3782,7 @@ export default function Game() {
                   <button
                     key={l}
                     aria-pressed={lang === l}
-                    className={`min-h-[30px] min-w-[34px] px-1.5 py-1 text-[13px] font-bold tracking-wider ${lang === l ? 'bg-gold text-ink' : 'text-muted hover:text-cream'}`}
+                    className={`min-h-[30px] min-w-[34px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] px-1.5 py-1 text-[13px] font-bold tracking-wider ${lang === l ? 'bg-gold text-ink' : 'text-muted hover:text-cream'}`}
                     onClick={() => (ui(), patch({ lang: l }))}
                   >
                     {l.toUpperCase()}
@@ -4396,7 +4329,7 @@ export default function Game() {
               me={save.player?.name ?? ''}
               friends={save.friends ?? []}
               onFriend={toggleFriend}
-              canRace={levelIdx <= save.unlocked}
+              canRace={cityOpenAt(levelIdx, save.unlocked, save.best)}
               onRace={(name) => startRace(levelIdx, name)}
               onAll={() => (ui(), setIntroScores(false), setBoardTab('city'), setBoardSub({ sub: '' }), setScreen('scores'))}
             />
@@ -4472,8 +4405,8 @@ export default function Game() {
                     <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2 short:gap-2">
                       {(
                         [
-                          ['flag', t('Checkpoint'), t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
-                          ['restart', t('Baştan Başla'), t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
+                          ['flag', t('Checkpoint'), hakli ? t('Bir hak gider') : t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
+                          ['restart', t('Baştan Başla'), hakli ? t('Bir hak gider') : t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
                           ['map', t('Şehirler'), t('Şehir listesi'), 'S', t('Şehirler'), () => leaveRun('map')],
                           ['shop', t('Mağaza'), t('{n} parça', { n: wallet }), 'D', t('Mağaza'), () => leaveRun('shop')],
                         ] as const
@@ -4650,7 +4583,7 @@ export default function Game() {
                 {ic(t("← Geri"))}
               </button>
             </div>
-            <ScoreBoard me={save.player?.name ?? ''} startCity={levelIdx} startTab={boardTab} startSub={boardSub.sub} startRule={boardSub.rule} bossCount={bossCount} onMini={startDailyMini} onBoss={startDailyBoss} onDaily={dailyUsed ? undefined : startDaily} canRace={(i) => i <= save.unlocked} onRace={startRace} friends={save.friends ?? []} onFriend={toggleFriend} />
+            <ScoreBoard me={save.player?.name ?? ''} startCity={levelIdx} startTab={boardTab} startSub={boardSub.sub} startRule={boardSub.rule} bossCount={bossCount} onMini={startDailyMini} onBoss={startDailyBoss} onDaily={dailyUsed ? undefined : startDaily} canRace={(i) => cityOpenAt(i, save.unlocked, save.best)} onRace={startRace} friends={save.friends ?? []} onFriend={toggleFriend} />
           </div>
         </Overlay>
       )}
@@ -4845,8 +4778,9 @@ export default function Game() {
         <PlusEnd
           result={plusResult}
           player={save.player?.name ?? ''}
-          status={plusSend.status}
-          rank={plusSend.rank}
+          status={skor.status}
+          rank={skorSira}
+          hata={skorHata}
           onRetry={() => startPlus(plusResult.mode)}
           onHub={() => setScreen('dailyPlus')}
           onNext={nextPlus(plusResult.mode) ? () => startPlus(nextPlus(plusResult.mode)!) : undefined}
@@ -4875,9 +4809,10 @@ export default function Game() {
           result={tourResult}
           mark={save.turnuva}
           player={save.player?.name ?? ''}
-          status={tourSend.status}
-          rank={tourSend.rank}
-          weekRank={weekRank}
+          status={skor.status}
+          rank={skorSira}
+          hata={skorHata}
+          weekRank={skor.data.week}
           onRetry={() => startTournamentCity(tourResult.city, Math.max(0, tournamentIds(tourResult.week).indexOf(tourResult.city)))}
           onHub={() => setScreen('tournament')}
           onLogin={() => ((returnRef.current = 'tournamentEnd'), setScreen('name'))}
@@ -4888,7 +4823,7 @@ export default function Game() {
           <div className="rise pixel-panel w-full max-w-md p-6 text-center">
             <p className="text-[14px] font-semibold text-accent-2">{t('Yarış Daveti')}</p>
             <h2 className="mt-2 font-display text-3xl text-cream">{t('{name} Seni Yarışa Çağırıyor', { name: invite.name })}</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-cream/85">{t('{city} şehrinde onun en iyi koşusunun hayaletiyle yan yana koşacaksın. Geçebilir misin?', { city: displayName(LEVELS[invite.idx]) })}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-cream/85">{t('{city} şehrinde onun en iyi koşusunun hayaletiyle yan yana koşacaksın. Geçebilir misin?', { city: displayName(ALL_LEVELS[invite.idx]) })}</p>
             {invite.msg && <p className="mt-2 text-[13px] text-accent-2">{invite.msg}</p>}
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
@@ -4914,16 +4849,17 @@ export default function Game() {
       {screen === 'kupa' && <KupaSetup marks={save.kupa ?? {}} finished={(id) => !!save.best[id]} relaxed={!!save.relaxed} onStart={startKupa} onBack={() => setScreen('modes')} />}
       {screen === 'kupaEnd' && kupaResult && <KupaEnd result={kupaResult} record={save.kupa?.[kupaResult.region]} onRetry={() => startKupa(kupaResult.region)} onSetup={() => setScreen('kupa')} onModes={() => setScreen('modes')} />}
       {screen === 'kumEnd' && kumResult && (
-        <KumEnd result={kumResult} record={save.kumsaati} status={kumSend.status} rank={kumSend.rank} loggedIn={!!save.player} onRetry={startKumRun} onSetup={() => setScreen('kumsaati')} onModes={() => setScreen('modes')} onLogin={() => ((returnRef.current = 'kumEnd'), setScreen('name'))} />
+        <KumEnd result={kumResult} record={save.kumsaati} status={skor.status} rank={skorSira} hata={skorHata} loggedIn={!!save.player} onRetry={startKumRun} onSetup={() => setScreen('kumsaati')} onModes={() => setScreen('modes')} onLogin={() => ((returnRef.current = 'kumEnd'), setScreen('name'))} />
       )}
       {screen === 'chainEnd' && chainResult && <ChainEnd result={chainResult} record={save.chains?.[chainResult.tier]} onRetry={() => startChain(chainResult.tier)} onSetup={() => setScreen('chain')} onModes={() => setScreen('modes')} />}
       {screen === 'challengeEnd' && challengeResult && (
         <ChallengeEnd
           result={challengeResult}
           player={save.player?.name ?? ''}
-          status={challengeSend.status}
-          rank={challengeSend.rank}
-          weekRank={weekRank}
+          status={skor.status}
+          rank={skorSira}
+          hata={skorHata}
+          weekRank={skor.data.week}
           onRetry={() => {
             const gz = gezginRef.current?.ids.includes(challengeResult.id) ? gezginRef.current : null
             startChallenge(ALL_CHALLENGES.find((c) => c.id === challengeResult.id)!, challengeResult.week ?? null, challengeResult.daily ?? null)
@@ -4940,7 +4876,7 @@ export default function Game() {
       {screen === 'rageSetup' && <RuleSetup rage startLevel={levelIdx} startRule={rageStartRef.current} finished={LEVELS.map((l, i) => (save.best[l.id] ? i : -1)).filter((i) => i >= 0)} records={save.rules ?? {}} onStart={startRule} onBack={() => setScreen('modes')} />}
 
       {screen === 'dailyEnd' && dailyResult && (
-        <DailyEnd result={dailyResult} player={save.player?.name ?? ''} status={dailySend.status} rank={dailySend.rank} onRetry={dailyResult.cark ? () => setScreen('cark') : dailyResult.event ? () => startEvent(dailyResult.run.levelId) : dailyResult.free ? () => startRule(LEVELS.findIndex((l) => l.id === dailyResult.run.levelId), dailyResult.run.rule) : undefined} retryLabel={dailyResult.cark ? t('↻ Çarka Dön') : undefined} onModes={() => setScreen(dailyResult.event ? 'etkinlik' : 'modes')} onLogin={() => ((returnRef.current = 'dailyEnd'), setScreen('name'))} />
+        <DailyEnd result={dailyResult} player={save.player?.name ?? ''} status={skor.status} rank={skorSira} hata={skorHata} onRetry={dailyResult.cark ? () => setScreen('cark') : dailyResult.event ? () => startEvent(dailyResult.run.levelId) : dailyResult.free ? () => startRule(LEVELS.findIndex((l) => l.id === dailyResult.run.levelId), dailyResult.run.rule) : undefined} retryLabel={dailyResult.cark ? t('↻ Çarka Dön') : undefined} onModes={() => setScreen(dailyResult.event ? 'etkinlik' : 'modes')} onLogin={() => ((returnRef.current = 'dailyEnd'), setScreen('name'))} />
       )}
 
       {screen === 'duelSetup' && (
@@ -5041,7 +4977,11 @@ export default function Game() {
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'boss' && !rushResult.variant && save.rush && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {time} · {n} boss', { time: formatTime(save.rush.timeMs), n: save.rush.bosses })}</p>}
             {!rushResult.best && !rushResult.relaxed && (rushResult.kind === 'tur' || rushResult.kind === 'aynaTur') && save[rushResult.kind] && <p className="mt-2 text-[13px] text-muted">{t('Rekorun: {time}', { time: formatTime(save[rushResult.kind]!.timeMs) })}</p>}
             {!rushResult.best && !rushResult.relaxed && rushResult.kind === 'kule' && save.kule && <p className="mt-2 text-[13px] text-muted">{t('Rekor: {n}. kat · {time}', { n: save.kule.floors, time: formatTime(save.kule.timeMs) })}</p>}
-            {tourSent && <p className="mt-2 text-[13px] text-teal">{tourSent}</p>}
+            {skorHata ? (
+              <p className="mt-2 text-[13px]">{skorHata}</p>
+            ) : skorSira ? (
+              <p className="mt-2 text-[13px] text-teal">{t(rushResult.daily ? 'Bugünün boss sıralamasında {rank}. sıradasın ({total} yolcu).' : rushResult.kind === 'boss' ? 'Boss Rush tablosunda {rank}. sıradasın ({total} yolcu).' : 'Speedrun tablosunda {rank}. sıradasın ({total} yolcu).', { rank: skorSira, total: skor.data.total ?? skorSira })}</p>
+            ) : null}
             {!rushResult.relaxed && rushResult.kind !== 'kule' && !save.player && (
               <p className="mt-2 text-[13px]">
                 <button className="text-gold underline underline-offset-4" onClick={() => ((returnRef.current = 'rushEnd'), setScreen('name'))}>
@@ -5056,7 +4996,7 @@ export default function Game() {
                   day={rushResult.daily ?? ''}
                   extra={rushResult.kind === 'boss' && !rushResult.daily ? { variant: rushResult.variant ?? 'duz', n: String(rushResult.bosses) } : undefined}
                   me={save.player?.name ?? ''}
-                  refresh={tourSent ? 1 : 0}
+                  refresh={skor.status === 'sent' ? 1 : 0}
                   compact
                 />
               </div>

@@ -131,7 +131,7 @@ describe('Kum Saati: rekor ve kayıt', () => {
     expect(normalizeSave({ unlocked: 1 } as never).kumsaati).toBeUndefined()
     const m = mergeSaves({ ...defaultSave(), kumsaati: { week: WEEK, n: 4, ms: 70_000 } }, { ...defaultSave(), kumsaati: { week: WEEK, n: 6, ms: 99_000 } })
     expect(m.kumsaati).toEqual({ week: WEEK, n: 6, ms: 99_000 })
-    expect(clearProgress(m).kumsaati).toBeNull()
+    expect(clearProgress(m).kumsaati).toBeUndefined()
     expect(cleanIncoming({ kumsaati: { week: WEEK, n: 'çok' } } as Record<string, unknown>).kumsaati).toBeNull()
   })
 })

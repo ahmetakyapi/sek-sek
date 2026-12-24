@@ -1,13 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader, { SiteCover } from '@/components/SiteHeader'
+import { pageMeta } from '@/lib/pageMeta'
 import PublicBoard from './PublicBoard'
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Sıralama · Sek-Sek',
   description: 'Sek-Sek’te şehir rekorlarına, en çok hatıra toplayan yolculara ve Günlük Meydan Okuma sonuçlarına göz at.',
-  alternates: { canonical: '/siralama' },
-}
+  path: '/siralama',
+})
 
 /** Herkese açık skor tablosu: oyuna girmeden bakılır, paylaşılır. Oyundaki tabloyla aynı bileşen. */
 export default function Siralama() {

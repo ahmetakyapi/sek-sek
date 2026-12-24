@@ -1,12 +1,12 @@
-import type { Metadata } from 'next'
 import SiteHeader, { SiteCover } from '@/components/SiteHeader'
+import { pageMeta } from '@/lib/pageMeta'
 import { CONTACT_EMAIL, CONTACT_URL } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: 'Gizlilik · Sek-Sek',
   description: 'Sek-Sek hangi bilgiyi tutar, neden tutar ve hesabını nasıl silersin.',
-  alternates: { canonical: '/gizlilik' },
-}
+  path: '/gizlilik',
+})
 
 /** güncellenince tarihi de değiştir */
 const UPDATED = { tr: '11 Aralık 2026', en: '11 December 2026' }

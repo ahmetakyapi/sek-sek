@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { syncBests } from '../lib/cloud'
 import { cityVersion } from '../lib/mapVersion'
 import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
@@ -289,5 +290,32 @@ describe('baştan kurulan şehirler (Chicago, Hong Kong)', () => {
     expect(m.best.chicago).toBeUndefined()
     expect(m.stamps.chicago).toBeUndefined()
     expect(m.wiped).toEqual(['chicago', 'hongkong'])
+  })
+})
+
+describe('cihazdaki rekorların tabloya aktarılması (syncBests)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('sunucunun yazmadığı satır gönderildi sayılmaz; eski iz yok sayılır, yazılan satır yeniden gitmez', async () => {
+    const store = new Map<string, string>([['seksek:tablo:p1', 'eski imza']])
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) })
+    const sent: string[][] = []
+    let refuse = ['paris']
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      const ids = (JSON.parse(init.body) as { batch: { level: string }[] }).batch.map((b) => b.level)
+      sent.push(ids)
+      return Response.json({ ok: true, written: ids.filter((id) => !refuse.includes(id)) })
+    })
+    const run = { timeMs: 90000, deaths: 1, items: [true, false, false] as [boolean, boolean, boolean] }
+    const s = save({ player: { id: 'p1', name: 'Ayşe', token: 't' }, best: { izmir: run, paris: run } })
+    await syncBests(s)
+    await syncBests(s)
+    refuse = []
+    await syncBests(s)
+    await syncBests(s)
+    expect(sent).toEqual([['izmir', 'paris'], ['paris'], ['paris']])
+    // rekor değişince yalnız o şehir gider
+    await syncBests({ ...s, best: { ...s.best, izmir: { ...run, timeMs: 80000 } } })
+    expect(sent.at(-1)).toEqual(['izmir'])
+    expect([...store.keys()]).toEqual(['seksek:tablo2:p1'])
   })
 })

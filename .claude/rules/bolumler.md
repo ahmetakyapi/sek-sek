@@ -628,6 +628,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Zorluk adil kalır: kıl payı ya da kör atlayış yok, zayıf oyuncu botu geçer.
 - **Baca ağzı açık kalır (22 Aralık 2026, kullanıcı: "yukarı çıkılıyor ama engel var, böyle şeyler olmasın").** Tırmanılan bacanın ağzına
   tahta (`=`) konmaz: alttan geçilse de yol kapalı görünür. `tasarim-denetim` `baca-kapak` hata verir.
+- **Duvar payı ve dash'i kesen zıplama** (24 Aralık 2026): duvardan ayrıldıktan sonra 0,1 sn ve en çok 5 px içinde basılan zıplama yine duvardan sekilir (`PHYS.wallCoyote`,
+  `backToWall`); yerde dash sürerken basılan zıplama dash'i keser ve hemen zıplatır (`cutDash`). İkisi de basışı affeder, menzili ve yüksekliği uzatmaz: haritayı bu paylara güvenerek
+  daha geniş kurma. Sinir Bozucu'da (`noMercy`) duvar payı yoktur.
 - **Baca sekmesi** (`CHIMNEY` sim.ts): iki duvar arası en çok 4 karo; havada zıplama basılınca (18 Aralık 2026'dan beri aralığın her yerinde: eskiden yalnız yakın duvar 18 px içindeyse, 4 karo baca ortasında basış yutuluyordu) yakın duvarın ters yanına
   duvara değmeden sekilir; bacada duvara değerken de hep karşıya sekilir, aynı duvara tırmanma sekmesi yok (yön tuşu yok, `PHYS.wallJumpVX`, yukarı `CHIMNEY.vy`); 21 Aralık 2026'dan beri duvara değerek sekilse de yukarı hız `CHIMNEY.vy` (eskiden duvara değince `PHYS.wallJumpVY`, sekmeler 2,4/2,5 karo değişiyordu: her sekiş aynı yükseltir, `tests/mechanics*.test.ts` "bacada her sekiş aynı yükseltir"; çizimde duvara yapışma pozu ancak sekmeden 0,4 sn sonra, `render.ts` `CHIMNEY_CLING`), sekmeler arası `PHYS.wallLock`. Bastıkça ~2,5 karo
   çıkılır; seyrek basan (0,35 sn) yavaş çıkar. Zamanlama karşı duvara yaklaşırken basmaktır (tampon 0,16 sn tutar). Çizim her sekmede
@@ -669,7 +672,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   bambuda yakındayken tam-dolu yay soluk görünür. Yeni binilen/fırlatan mekanik de aynı üç ipucunu verir (alan, yön, iniş).
 - **Çözücü ve Çok Zor tasarımın öğrendikleri (17 Aralık 2026: Reykjavik, New Orleans, Singapur).** Harita başına tek `K`/`D` ve tek düğme
   durumu vardır: iki anahtarlı harita çözülmez; anahtarı yolun üstüne, kapıya yakın ve araç/köprü zincirinden SONRA koy (anahtarı araçta
-  taşıtmak çözücüyü dakikalara uzatır). Plaka ya da evren kapısıyla açılan duvarın ardına bayrak koyma (oyuncu plakaya iki kez basıp o bayrakta
+  taşıtmak çözücüyü dakikalara uzatır). Anahtarı, atlanıp geri çıkılamayan bir tepeye koyma: Edinburgh'da anahtarsız inen oyuncu alttaki
+  bayrakta kilitli kapının önünde kalıyordu (24 Aralık 2026; yeri iniş bayrağının yanı). Plaka ya da evren kapısıyla açılan duvarın ardına bayrak koyma (oyuncu plakaya iki kez basıp o bayrakta
   yanlış düğme durumuyla doğar; `verify-respawn` yakalar); evren kapısıyla girilen cepten geri çıkış (merdiven) şart. Bacanın duvarına ok karosu
   koyma (`challengeOf` baca sayısını bozar): oklar bacanın üst satırlarında olsun. Meydan yolu genişliği ARRIVAL dahil en çok 78 karo.
   Boss ilk hızda tam görüşlü botu 3'ten fazla düşürürse hızı ya da hamle listesini yumuşat (Merlion 1.0 → 0.9). İzlanda gibi kıta

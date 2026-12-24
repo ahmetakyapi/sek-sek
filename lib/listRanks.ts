@@ -55,11 +55,22 @@ export const rankLabel = (r: ListRank | undefined): { kind: 'lead' | 'rank' | 'l
 const cache = new Map<string, { at: number; data: Record<string, ListRank> }>()
 const listeners = new Set<() => void>()
 
+/** Skor uçta en çok bu kadar eski yanıtlanır (route.web.ts `fresh`: s-maxage 20 + stale-while-revalidate 120 sn) ve küçük bir pay */
+const EDGE_STALE_MS = 150_000
+let wroteAt = 0
+
+/**
+ * Tablo isteğinin `r` parametresi: skor az önce yazıldıysa yazım anı, yoksa null. Yazan oyuncu kendi adresinden okur, uçtaki önbellek
+ * eski tabloyu veremez; süre geçince ortak adrese döner. Sayaç (`r=1`) olmaz: her oyuncuda aynıdır, önbellekte başkasının eski yanıtı durur.
+ */
+export const freshMark = (now = Date.now()) => (now - wroteAt < EDGE_STALE_MS ? String(wroteAt) : null)
+
 /**
  * Skor sunucuya yazıldı: önbellek düşer, açık listeler kendini hemen yeniler (1 Aralık 2026, kullanıcı: bölümü bitirince
  * listede sonuç ve "Lider" görünmüyordu, çıkıp girmek gerekiyordu; 30 sn'lik önbellek eski sırayı gösteriyordu).
  */
 export function invalidateRanks() {
+  wroteAt = Date.now()
   cache.clear()
   for (const f of listeners) f()
 }
@@ -82,6 +93,8 @@ export function useListRanks(kind: RankKind, me: string, enabled = true): Record
     const ac = new AbortController()
     const q = new URLSearchParams({ level: 'ozet', kind })
     if (me) q.set('me', me.slice(0, 32))
+    const mark = freshMark()
+    if (mark) q.set('r', mark)
     fetch(`/api/scores?${q}`, { signal: ac.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((j) => {

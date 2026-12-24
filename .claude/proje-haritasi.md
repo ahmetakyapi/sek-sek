@@ -64,7 +64,8 @@ game/          DOM'suz oyun çekirdeği (testlenebilir)
   boss.ts      boss tanımı ve durum makinesi · public/resimler/boss/ şehir portreleri · bossLines.ts lafları · bossDraw.ts çizimi · bossFx.ts mermi renkleri ve izleri (SHOT)
   art.ts       şehir paletleri ve arka plan katmanları · atmosphere.ts ışık, bulut, süzülenler · render.ts çizici · camera.ts kamera
   graphics.ts    yerel kalite tercihi, piksel bütçesi ve kare sürelerinin takibi
-  paintings.ts   şehir manzaraları, dar kadraj odakları ve küçük kart yolları · public/resimler/ resim arşivi
+  paintings.ts   şehir manzaraları, dar kadraj odakları ve küçük kart yolları · public/resimler/ resim arşivi (elle boyanmamış şehrinki scripts/art/manzara.cjs ile)
+  propPaint.ts   eski sokak süslerini hacimli vektöre çevirir · townStreet.ts şehirlerin sokak lambası ve ağaçları (bölge tablosu)
   terrainDraw.ts zemin · heroDraw.ts karakterler · enemyDraw.ts düşman, hatıra, nesne · portraitDraw.ts portreler
   audio.ts, music.ts, ambience.ts  ses (tek beste, şehir makamı, doğa sesi) · content.en.ts bölüm metinlerinin İngilizcesi
   challenges.ts, puzzles/, rageCourses.ts, powerCourses.ts, mirror.ts  mücadeleler, Öfke ve Yetenek Parkurları, Ayna Yolu

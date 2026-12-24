@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import ProfileActions from '@/components/ProfileActions'
 import ProfileView from '@/components/ProfileView'
-import SiteHeader from '@/components/SiteHeader'
+import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import { LEVELS } from '@/game/levels'
 import { bestCity } from '@/lib/profile'
 import { adOf, loadProfile } from '@/lib/profileServer'
+import { LIMITS, hit, ipKey } from '@/lib/rateLimit'
 import { shareQuery } from '@/lib/share'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +21,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function OyuncuPage({ params }: Props) {
+  // IP başına saatte 600 (oyun içi yolcu ayrıntısıyla ortak sayaç): adları toplu taramayı keser
+  if (await hit(LIMITS.profile, ipKey({ headers: await headers() }))) {
+    return (
+      <div className="landing min-h-dvh bg-ink text-cream">
+        <SiteHeader />
+        <main className="mx-auto max-w-4xl px-4 py-10">
+          <SiteCover city="izmir">
+            <h1 className="font-display text-4xl">Çok Fazla Profil Açıldı</h1>
+            <p className="mt-3 text-muted">Biraz sonra yeniden dene.</p>
+          </SiteCover>
+        </main>
+      </div>
+    )
+  }
   const data = await loadProfile(adOf((await params).ad))
   if (!data) notFound()
   const best = bestCity(data)

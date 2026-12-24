@@ -67,7 +67,7 @@ export default function EditorPlay({ level, graphics, onExit }: { level: LevelDe
     inp.onPause = leave
     inp.onRetry = () => setRun((n) => n + 1)
     inp.onRestart = inp.onRetry
-    inp.attach()
+    inp.attach(() => !finished)
     ;(document.activeElement as HTMLElement | null)?.blur?.()
 
     let raf = 0

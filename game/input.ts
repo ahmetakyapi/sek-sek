@@ -106,6 +106,16 @@ export function keyLabel(code: string, lang: 'tr' | 'en' = 'tr'): string {
   return code.replace(/(Left|Right)$/, '')
 }
 
+const SCROLL_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']
+/** Oyun akarken basılan Boşluk'tan (dash) hemen sonra açılan ekranın odaktaki düğmesi bu süre (ms) Boşluk'la çalışmaz */
+const PLAY_GRACE = 400
+
+/** yazı alanı ya da açılır liste: tuş onundur, oyun duymaz */
+function editing(t: EventTarget | null) {
+  const el = t as HTMLElement | null
+  return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
+}
+
 /**
  * Klavye + oyun kolu + dokunmatik. Basışlar "mandallanır": iki kare arasında
  * yapılan kısa bir dokunuş bile kaçmaz, ilk simülasyon adımı tüketir.
@@ -118,6 +128,12 @@ export class InputManager {
   private downLatch = false
   private prevPadJump = false
   private prevPadDash = false
+  private prevPadStart = false
+  /** oyun akıyor mu: ok ve Boşluk yalnız o zaman tarayıcıdan alınır, menüde düğme ve liste kendi tuşunu görür */
+  private playing: () => boolean = () => true
+  private playedAt = -Infinity
+  /** oyun akarken basılıp hâlâ tutulan tuşlar: yinelenmesi ve bırakılışı araya giren ekranın düğmesine basmasın */
+  private playHeld = new Set<string>()
   touch = { x: 0, y: 0, jump: false, dash: false }
   /** joystick'in tuttuğu yön (-1, 0, 1): eşikte titremesin diye bırakma eşiği daha düşük */
   private stickDir = 0
@@ -136,9 +152,14 @@ export class InputManager {
   private blocked = 0
 
   private down = (e: KeyboardEvent) => {
-    if (e.target instanceof HTMLInputElement) return
+    if (editing(e.target)) return
     const k = e.code
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(k)) e.preventDefault()
+    const playing = this.playing()
+    if (!e.repeat) this.playHeld.delete(k)
+    if (SCROLL_KEYS.includes(k)) {
+      if (playing || (k === 'Space' && e.timeStamp - this.playedAt < PLAY_GRACE)) this.playHeld.add(k)
+      if (this.playHeld.has(k)) e.preventDefault()
+    }
     // tekrar olayı da tuşu basılı sayar: odak kayıp geri gelince ilk basış kaçmışsa yürüyüş sürsün
     this.keys.add(k)
     if (e.repeat) return
@@ -156,21 +177,24 @@ export class InputManager {
     if (k === 'KeyR') (e.shiftKey ? this.onRestart : this.onRetry)?.()
   }
   private up = (e: KeyboardEvent) => {
-    // boşluk odaktaki bir düğmeyi tetiklemesin
-    if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) e.preventDefault()
+    if (this.playHeld.delete(e.code)) e.preventDefault()
     const held = (a: KeyAction) => this.bind[a].some((c) => this.keys.has(c))
     if (held('jump') && (held('left') || held('right'))) this.freedAt = e.timeStamp
     this.keys.delete(e.code)
     // macOS'ta ⌘ basılıyken öteki tuşların bırakılışı gelmez: ⌘ kalkınca takılı tuş kalmasın
     if (e.key === 'Meta') this.keys.clear()
   }
-  private blur = () => this.clear()
+  private blur = () => {
+    this.playHeld.clear()
+    this.clear()
+  }
 
   setBindings(b: KeyBindings) {
     this.bind = b
   }
 
-  attach() {
+  attach(playing: () => boolean = () => true) {
+    this.playing = playing
     window.addEventListener('keydown', this.down)
     window.addEventListener('keyup', this.up)
     window.addEventListener('blur', this.blur)
@@ -212,8 +236,30 @@ export class InputManager {
     this.touch = { x: 0, y: 0, jump: false, dash: false }
   }
 
+  /**
+   * Oyun kollarının düğmeleri: bütün kollar birlikte tek oyuncudur (biri basılıyken öbürünün boş durması yeni basış üretmez).
+   * Oyun akmazken kare başına bir kez doğrudan çağrılır: Start'ın yeni basışı molayı kapatır, menüde tutulan düğme zıplatmaz.
+   */
+  pollPads(): Gamepad[] {
+    const all = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : []
+    const pads = all.filter((p): p is Gamepad => !!p)
+    const any = (...n: number[]) => pads.some((p) => n.some((b) => p.buttons[b]?.pressed))
+    const jump = any(0, 3)
+    const dash = any(1, 2, 7)
+    const start = any(9)
+    if (jump && !this.prevPadJump) this.jumpLatch = true
+    if (dash && !this.prevPadDash) this.dashLatch = true
+    const paused = start && !this.prevPadStart
+    this.prevPadJump = jump
+    this.prevPadDash = dash
+    this.prevPadStart = start
+    if (paused) this.onPause?.()
+    return pads
+  }
+
   /** Bir karede bir kez çağrılır; `first` dışındaki adımlara basış bayrakları sıfırlanmış kopya verilir. */
   sample(): Input {
+    this.playedAt = performance.now()
     const i = emptyInput()
     const k = this.keys
     const b = this.bind
@@ -232,25 +278,15 @@ export class InputManager {
     // aşağı yalnızca bilinçli ve dike yakın bir itişle: koşarken başparmak kayınca ince platformdan düşmesin
     if (this.touch.y > 0.72 && Math.abs(this.touch.x) < this.touch.y * 0.7) i.down = true
 
-    // oyun kolu
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : []
-    for (const p of pads) {
-      if (!p) continue
+    for (const p of this.pollPads()) {
       const ax = p.axes[0] ?? 0
       const ay = p.axes[1] ?? 0
       if (ax < -0.4 || p.buttons[14]?.pressed) i.left = true
       if (ax > 0.4 || p.buttons[15]?.pressed) i.right = true
       if (ay < -0.5 || p.buttons[12]?.pressed) i.up = true
       if (ay > 0.5 || p.buttons[13]?.pressed) i.down = true
-      const pj = !!(p.buttons[0]?.pressed || p.buttons[3]?.pressed)
-      const pd = !!(p.buttons[2]?.pressed || p.buttons[1]?.pressed || p.buttons[7]?.pressed)
-      if (pj) i.jump = true
-      if (pj && !this.prevPadJump) this.jumpLatch = true
-      if (pd && !this.prevPadDash) this.dashLatch = true
-      if (p.buttons[9]?.pressed) this.onPause?.()
-      this.prevPadJump = pj
-      this.prevPadDash = pd
     }
+    if (this.prevPadJump) i.jump = true
 
     i.jumpPressed = this.jumpLatch
     i.dashPressed = this.dashLatch

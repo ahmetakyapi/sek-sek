@@ -312,9 +312,13 @@ export interface Boss extends Box {
   home: { x: number; y: number }
 }
 
+type BossTarget = Box & { vx: number; vy: number; dead: boolean; dashTime: number }
+
 /** Boss dünyadan yalnız bunları ister: oyuncu, mermi listesi, olay kuyruğu. */
 export interface BossHost {
-  player: Box & { vx: number; vy: number; dead: boolean; dashTime: number }
+  player: BossTarget
+  /** co-op eşi: oyuncu balondayken boss onu hedefler, kalkan plakasına o da basar */
+  partner?: BossTarget | null
   projectiles: Projectile[]
   events: GameEvent[]
   /** oyuncunun bu adımdan önceki ayak hizası: üstten mi geldi */
@@ -1247,7 +1251,15 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
   const x0 = b.x
   const was = b.state
   const up = b.y < b.floor - b.h - 1
-  stepBoss(b, host, dt, rival)
+  // 1. oyuncu balondayken boss saldırısının ortasında donmaz: ayaktaki eşi hedefler
+  const lead = host.player
+  const p = lead.dead && host.partner && !host.partner.dead ? host.partner : lead
+  host.player = p
+  try {
+    stepBoss(b, host, dt, rival)
+  } finally {
+    host.player = lead
+  }
   // yalnız görünüm: yere iniş ve duvara tosma anı (gövde ezilip yaylanır), öfkelenme anı
   const slam = (up && b.y >= b.floor - b.h - 0.01) || (b.move === 'charge' && was === 'attack' && b.state !== 'attack')
   b.landT = slam ? 0 : b.landT === undefined ? undefined : b.landT + dt
@@ -1255,7 +1267,6 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
   // zincirdeki ve yürüyüşten sonraki işaretler de uzar (hamle başındakiler `begin`de uzatıldı): okunurluk payı, asla kısalmaz
   if (b.state === 'warn' && (was === 'attack' || was === 'move')) b.timer *= b.tellK ?? 1
   // yalnız görünüm ve AI bağlamı: durum değişiminden beri süre, oyuncuya bakış, gövde eğimi, oyuncunun durduğu süre
-  const p = host.player
   const key = `${b.state}:${b.move}`
   if (b.pst !== key) {
     b.pst = key
@@ -1587,7 +1598,8 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       // kalkan açıkken plakaya basılırsa kırılır; yağmur sütunları işaretle gelir; süre sınırı yok (tek çözüm plaka)
       const [px] = platePoints(b)
       // plaka kalkan kurulduktan sonra sayılır (işaret sürerken boss havalanıp plakanın yanına varır)
-      if (b.y <= b.floor - BOSS.shieldHover - b.h + 1 && p.y + p.h >= b.floor - 3 && Math.abs(pcx - px) <= BOSS.plateReach) b.plates = 1
+      const presses = (q: BossTarget) => !q.dead && q.y + q.h >= b.floor - 3 && Math.abs(q.x + q.w / 2 - px) <= BOSS.plateReach
+      if (b.y <= b.floor - BOSS.shieldHover - b.h + 1 && (presses(p) || (host.partner && presses(host.partner)))) b.plates = 1
       if (b.plates === 1) {
         b.shield = false
         b.cols = undefined

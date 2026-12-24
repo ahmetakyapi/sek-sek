@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { clearSessionCookie, cookieSession, setSessionCookie, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, tooMany } from '@/lib/rateLimit'
+import { BODY_MAX, readJson } from '@/lib/readJson'
 import { crossSite, crossSiteError } from '@/lib/sameOrigin'
 
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   // başka sitenin kurduramayacağı çerez: saldırgan kendi oturumunu kurbanın tarayıcısına yerleştiremesin
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as { id?: unknown; token?: unknown } | null
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   try {
     const me = await verifyPlayer(body?.id, body?.token)
     if (!me) return NextResponse.json({ player: null }, { status: 401 })
@@ -48,7 +50,8 @@ export async function POST(req: NextRequest) {
  */
 export async function DELETE(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
-  const body = (await req.json().catch(() => null)) as { id?: unknown; token?: unknown } | null
+  const { res, body } = await readJson(req, BODY_MAX.small)
+  if (res) return res
   const wait = await hit(LIMITS.deleteAccount, ipKey(req))
   if (wait) return tooMany(wait)
   try {

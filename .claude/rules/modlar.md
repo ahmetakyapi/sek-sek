@@ -196,7 +196,7 @@ saf mantık `lib/dailyPlus.ts`, ekranlar `components/DailyPlus.tsx` (`PlusHub`, 
 - **Hasat** (`hasat`, `gunluk-t:<gün>`): günün Çok Zor şehirlerinden `harvestCity` (günün şehri ve dünkü hasat şehri değil); skor = süre + düşüş × 5 sn − 2 × toplanan indirimi (hatıra 10, pul 20, nazar 20 sn).
 - **Hak kararı:** sıralamalı klasik günlük TEK hak kalır (`dailyTaken` değişmedi, çeşitler hakkı tüketmez, hakkı olmayan da çeşit oynar). Çeşitler **serbest tekrar**dır (Günün Üçlüsü'nün mücadele/boss parçaları gibi): her koşu skoru gönderir, tabloda
   yalnız en iyi süre kalır (`least`), cihazda `TrioMark` aynı gün en iyiyi tutar. Gerekçe: serbest tekrar öğrenmeyi (aynada haritayı, boss üçlüsünü) ödüllendirir, ranked hak baskısı yalnız klasikte; çeşit başına en iyi skor sunucuda doğrulanır.
-  Rahat Mod skor yazmaz. Çeşitler sezon puanına ve Günün Üçlüsü'ne girmez (Üçlü üç iş olarak kalır).
+  Rahat Mod bu koşuları yavaşlatmaz (hız kuralındır, `rahatKosu`), bu yüzden skoru da engellemez. Çeşitler sezon puanına ve Günün Üçlüsü'ne girmez (Üçlü üç iş olarak kalır).
 - **Kayıt:** `TrioMark`a `ayna`, `boss3`, `cesni`, `hasat` (günün en iyisi, ms) ve `plus` (gün + çeşit başına ilk bitiriş, hiç azalmaz) eklendi; `mergeTrio` / `cleanTrio` / `markTrio` yeni alanları taşır, eski kayıt alansız bozulmadan okunur. Başarım `plus10` (Çeşit Avcısı).
 - **Sıralama:** Skor Tablosu → Günlük → Sabah / Öğle / Gece / Ayna / Boss Üçlüsü / Çeşni / Hasat sekmeleri (`ScoreBoard` sort `p1|p2|p3|pa|pr|px|pt`, gün seçici ortak). Bitiş ekranı `PlusEnd` (skor dökümü, bugünün en iyisi, sıra, "Sıradaki: …" bitmemiş çeşit).
 - **Kanıt:** `tests/gunlukParkur.test.ts`, `tests/extras.test.ts` "Günün Çeşitleri", `tests/antiCheat.test.ts` "Günün Çeşitleri alt sınırı", `tests/scores.test.ts` "Günün Çeşitleri" (iki blok: açık gün ve kapalı gün); sabotaj günlüğü `scratchpad/gunluk2/sabotage.log`.
@@ -239,7 +239,8 @@ Modlar'a dönülür. İkisi `lib/modeHints.ts` kataloğunda (`gezgin`, `calm`) v
 
 **Yeni mod.** Modlar (`components/Modes.tsx`) ilerlemeye ve şehir rekoruna dokunmaz: `Game.tsx` `modeRef` (günlük, düello)
 ya da `rushRef` (Boss Rush, Tam Tur, Boss Kulesi) ya da kendi ref'i (`chainRef`, `kumRef`, `kupaRef`) doluyken `finish()` kendi dalına gider. Kurallar ve skor saf işlev olarak
-`lib/extras.ts`te, testi `tests/extras.test.ts`te.
+`lib/extras.ts`te, testi `tests/extras.test.ts`te. Bulunan pul, nazar ve yenilen boss'un deftere yazılıp yazılmayacağını tek koşul söyler
+(`defterYazar`: şehrin kendi koşusu ve Tam Tur). Skor `useSkor` ile gider (`sunucu.md` "Skor kuyruğu"); moda kendi `fetch`ini yazma.
 
 **Boss Kulesi (30 Kasım 2026).** `tower`, Boss Rush kutucuğunun çeşidi, Boss Rush gibi `RUSH_NEEDS` boss yenince açılır. Saf mantık `lib/tower.ts`
 (`tests/tower.test.ts`): `towerOrder(yenilenler, seedOf('kule:<hafta>'))` haftanın tohumundan kat sırası (o hafta herkes aynı kule, art arda
@@ -247,7 +248,8 @@ aynı boss yok), `towerBoost(kat)` kademe 1 + kat/3 (en çok 3), hız +%5 kat ba
 Oyun akışı `rushRef` kind `kule` (`Game.tsx` `startTower`, `endTowerRef`): üç hak (`TOWER_LIVES`), oyun döngüsündeki `death` olayı bir hak
 yer; haklar bitince ya da tepeye (`TOWER_TOP` 30) çıkınca `rushEnd` ekranı ("{n}. Kat", hiç kat yoksa "Zemin Kat"). Rekor `save.kule`
 (`betterTower`: çok kat, eşitse kısa süre; `CLOUD_KEYS`, `mergeSaves`, `cleanTower`). Sunucu sıralaması yok (yenilen boss'a göre kule
-oyuncudan oyuncuya değişir). Rahat Mod'da rekor yazılmaz.
+oyuncudan oyuncuya değişir). Rahat Mod'da rekor yazılmaz. Kulede ve Parkur Zinciri'nde kendi isteğiyle bayrağa ya da başa dönmek (R, moladaki
+düğmeler) de bir hak yer (`hakYe`), yoksa haklar sınırsız olurdu; yola çıkılmadan basılırsa yemez.
 
 **Parkur Zinciri (1 Aralık 2026).** `chain`, Mücadeleler kutucuğunun çeşidi, en az bir Usta Parkuru açıkken açılır (kapalı kutucuk ilk Usta Parkurunun şehrini söyler).
 Saf mantık `lib/chain.ts` (`tests/chain.test.ts`): `chainCourses(kademe, MASTER_COURSES, courseOpen)` kademenin (Usta / Efsane / Kâbus; kesit ve Öfke Parkuru girmez)
