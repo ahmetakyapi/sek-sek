@@ -228,7 +228,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   oyunda eğilme yok. Zıplanmayacak yerde üstü çizili yukarı ok ve geçilecek boşluğun çerçevesi çizilir (`curtainAt`).
 - **Takılana ipucu (21 Aralık 2026).** Aynı bayraktan art arda 5. ve 10. düşüşte aynı kartta "Bir İpucu" çıkar: düşüşün nedenine göre bir söz
   ve varsa en yakın önceki tabelanın ilgili cümlesi ("Tabelada: …"). Saf mantık `lib/stuckHint.ts` (`noteFall`, `fallCause`, `signLine`;
-  `tests/stuckHint.test.ts`); yeni bayrak ya da yeni koşu sayacı sıfırlar, Co-op'ta eşin düşüşü sayılmaz, skora dokunmaz. Ayarlar > İpuçları
+  `tests/stuckHint.test.ts`); on altıncıda düz koşuda Rahat Mod hatırlatılır; yeni bayrak ya da yeni koşu sayacı sıfırlar, Co-op'ta eşin düşüşü sayılmaz, skora dokunmaz. Ayarlar > İpuçları
   (`save.keyHints`) kapatır. Düşüren yeni mekanik eklenince `FALL_MECHS`e kart kimliğini, tabelada aranacak sözü `WORDS`e yaz.
 
 - **Telefonda HUD sade.** Hep görünen şey çok yer kaplamaz: dar (`max-width: 639px`) ya da alçak (`max-height: 500px`, yatay

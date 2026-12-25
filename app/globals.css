@@ -103,6 +103,12 @@ input {
   -webkit-touch-callout: default;
 }
 
+/* menüde iki parmakla kıstırma sayfayı büyütmesin: kayan her kap `touch-action` zincirini sıfırladığından Safari orada
+   yakınlaştırıyor, oyun büyütülmüş açılıp geri küçülmüyordu. Kaydırma serbest; kendi kuralı olan öge onu kullanır */
+@layer base {
+  .game-root * { touch-action: pan-x pan-y; }
+}
+
 /* menü kaydırılabilsin */
 /* kayan alanın üst ve alt kenarı yumuşakça solar: içerik kesilmiş gibi değil, devam ediyor gibi görünür */
 @utility fade-edges {
@@ -3749,9 +3755,11 @@ html[data-lang-wait] body { visibility: hidden; }
   right: 0;
   bottom: 0;
   display: flex;
-  width: min(440px, 100%);
+  width: min(calc(440px + env(safe-area-inset-right)), 100%);
   flex-direction: column;
   overflow: hidden;
+  /* yatay iPhone: çentik ve ana ekran çubuğu tarafı boş kalır */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
   background:
     radial-gradient(130% 60% at 0% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 55%),
     linear-gradient(180deg, #221f50, #141233);
@@ -3773,6 +3781,7 @@ html[data-lang-wait] body { visibility: hidden; }
     left: 0;
     width: 100%;
     max-height: 90dvh;
+    padding: 0;
     border-radius: 16px 16px 0 0;
     box-shadow:
       0 -3px 0 0 var(--color-line),

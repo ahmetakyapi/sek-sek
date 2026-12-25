@@ -662,6 +662,9 @@ export interface Downed {
 /** haritanın üstünde oyuncunun çıkabildiği gök payı (karo); üstü tavandır. Kamera da bu kadar yukarıyı gösterir. */
 export const SKY_ROWS = 4
 
+/** dash'ten sonra yönün hâlâ düzeltilebildiği süre (sn) */
+const DASH_AIM = 0.05
+
 export const PHYS = {
   gravity: 980,
   fallMax: 300,
@@ -1007,6 +1010,9 @@ interface CrumbleState {
 const PW = 12
 const enemy = (kind: EnemyKind, x: number, y: number, w: number, h: number): Enemy => ({ kind, x, y, w, h, ox: x, oy: y, dir: -1, alive: true, phase: x * 0.05, vx: 0, vy: 0, state: 'idle', timer: 1 + ((x / 16) % 5) * 0.2 })
 const PH = 14
+
+/** yürüyen düşmanın doğuş yerinden uzak durduğu pay (px, 2,5 karo) */
+const SPAWN_CLEAR = 40
 
 export class World {
   readonly level: LevelDef
@@ -4004,6 +4010,18 @@ export class World {
       p.onPlatform = null
       this.flowMove('dash')
       this.events.push({ type: 'dash' })
+    } else if (input.aim && p.dashTime > 0) {
+      // geç gelen yön: dash tuşundan sonraki DASH_AIM sn içinde basılan yön dash'i baştan yönlendirir
+      const full = PHYS.dashTime * (this.level.shortDash ? SHORT_DASH.time : 1)
+      const [ax] = input.aim
+      const ay = input.aim[1] > 0 && this.boxHitsSolid(p.x, p.y + 1, p.w, p.h) ? 0 : input.aim[1]
+      if (full - p.dashTime <= DASH_AIM && (ax !== 0 || ay !== 0)) {
+        const len = Math.hypot(ax, ay)
+        // ters yöne dönen baştan atılır; aynı yana kıvrılan kalan yolunu gider (dash'in menzili uzamaz)
+        if (ax * p.dashDir[0] + ay * p.dashDir[1] < 0) p.dashTime = full
+        p.dashDir = [ax / len, ay / len]
+        if (ax !== 0) p.facing = ax > 0 ? 1 : -1
+      }
     }
 
     const wind = this.windAt()
@@ -4868,7 +4886,14 @@ export class World {
           const midTy = Math.floor((e.y + e.h / 2) / T)
           const ftx = Math.floor(frontX / T)
           const wall = this.isSolid(ftx, midTy) || this.tile(ftx, midTy) === SPIKE_UP
-          if (wall || !this.groundAhead(frontX, e.y, e.h)) e.dir = e.dir > 0 ? -1 : 1
+          e.timer = Math.max(0, e.timer - dt)
+          // doğuş yerinin dibine girmez: orada düşen, doğar doğmaz yine ölürdü. Dönüş payı dar yerde titremeyi önler
+          const gap = nx + e.w / 2 - (this.spawn.x + p.w / 2)
+          if (Math.abs(gap) < SPAWN_CLEAR && Math.abs(e.y - this.spawn.y) < SPAWN_CLEAR && gap * e.dir < 0) {
+            if (e.timer > 0) break
+            e.dir = e.dir > 0 ? -1 : 1
+            e.timer = 0.6
+          } else if (wall || !this.groundAhead(frontX, e.y, e.h)) e.dir = e.dir > 0 ? -1 : 1
           else e.x = nx
           break
         }
@@ -5234,7 +5259,8 @@ export class World {
         t.timer = 2.1
         const x = t.dir > 0 ? (t.tx + 1) * T : t.tx * T - 6
         this.projectiles.push({ x, y: t.ty * T + 6, w: 6, h: 4, vx: t.dir * 92 })
-        this.events.push({ type: 'shoot' })
+        // yalnız ekrandaki tuzak duyulur: uzaktakiler sürekli ses yapıp müziği kısıyordu
+        if (Math.abs(x - this.player.x) < 18 * T && Math.abs(t.ty * T - this.player.y) < 10 * T) this.events.push({ type: 'shoot' })
       }
     }
     this.projectiles = this.projectiles.filter((pr) => {
@@ -5719,7 +5745,8 @@ export class World {
       e.alive = true
       e.x = e.ox
       e.y = e.oy
-      e.dir = -1
+      // bayrağa doğan yolcunun üstüne yürümez
+      e.dir = e.x < this.spawn.x ? -1 : 1
       e.vx = 0
       e.vy = 0
       e.state = 'idle'

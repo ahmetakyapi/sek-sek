@@ -17,6 +17,7 @@ import PortraitCard from '@/components/PortraitCard'
 import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
 import VakitPicker from '@/components/VakitPicker'
 import NameForm from '@/components/NameForm'
+import PasswordForm from '@/components/PasswordForm'
 import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
@@ -75,7 +76,7 @@ import NewHero from '@/components/NewHero'
 
 /** yolcu başına değer (Mağaza ve kılık): bütün yolcular için tek yazım */
 const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [h, f(h)])) as Record<Hero, T>
-import { InputManager, keyLabel, normalizeDuo, normalizeKeys } from '@/game/input'
+import { InputManager, keyLabel, mirrorInput, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
 import type { CoopPlan, CoopResult } from '@/components/Coop'
@@ -89,7 +90,7 @@ import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckH
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
-import type { Graphics } from '@/game/graphics'
+import { ScreenBeat, type Graphics } from '@/game/graphics'
 import type { CbMode } from '@/game/colorBlind'
 import CbPreview from '@/components/CbPreview'
 import { World } from '@/game/sim'
@@ -109,7 +110,7 @@ import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/
 import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/kumsaati'
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
-import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, betterRush, parseSaveText, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
@@ -125,6 +126,8 @@ const isFresh = (s: Save) => !s.seenStory && s.unlocked === 0 && Object.keys(s.b
 /** HUD'daki tek kelimelik hedef: ilk üç şehirde görünür */
 type Goal = 'square' | 'boss' | 'exit'
 const GOAL_CITIES = 3
+/** Düşünce doğuşa bu kadar sn (sim.ts `deadTimer`) kala basılan zıplama ya da dash beklemeyi bitirir: ölümden 0,25 sn sonra */
+const QUICK_RETRY = 0.45
 
 /** Rehberin bu bölümde öğrettikleri (yalnız ilk oynayış) */
 interface Tutorial {
@@ -371,6 +374,12 @@ export default function Game() {
   const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
+  /** Şehirler listesi açılınca sıradaki şehir ortada durur (yalnız liste kendi içinde kayıyorsa; dar ekranda harita yerinde kalır) */
+  const toNext = useCallback((list: HTMLUListElement | null) => {
+    const next = list?.querySelector<HTMLElement>('[data-state="next"]')?.closest('li')
+    if (list && next) list.scrollTop = Math.max(0, next.offsetTop - (list.clientHeight - next.offsetHeight) / 2)
+  }, [])
+
   /** boss girişindeki kartların gerçek alt kenarı (çentik payı, iki satıra kırılan yazı dahil) çizime bildirilir */
   const coachCards = useCallback((el: HTMLOListElement | null) => {
     if (rendererRef.current) rendererRef.current.coachBottom = el ? el.getBoundingClientRect().bottom / window.innerHeight : 0
@@ -404,16 +413,31 @@ export default function Game() {
   const [resumeN, setResumeN] = useState<number | null>(null)
   /** Ana Menü / Şehirler'e çıkmadan önce onay (koşu kaybolur) */
   const [sakli, setSakli] = useState(false)
-  const [exitAsk, setExitAsk] = useState<null | 'title' | 'map' | 'shop'>(null)
+  /** düz koşu mu (`plainRun`): takılana Rahat Mod yalnız orada önerilir */
+  const plainRef = useRef(false)
+  const [exitAsk, setExitAskRaw] = useState<null | 'title' | 'map' | 'shop' | 'restart'>(null)
+  /** onayın açıldığı an: kart düğmelerin yerine geldiği için çift dokunuşun ikincisi "Evet"e düşerdi */
+  const askAtRef = useRef(0)
+  const setExitAsk = (to: typeof exitAsk) => {
+    askAtRef.current = performance.now()
+    setExitAskRaw(to)
+  }
   /** Mağaza'dan Geri: açıldığı yere (ana menü, Mola'dan çıkış → ana menü; karakter ekranı → karakter) */
   const shopBackRef = useRef<'title' | 'character'>('character')
   const resumeNRef = useRef<number | null>(null)
-  const exitAskRef = useRef<null | 'title' | 'map' | 'shop'>(null)
+  const exitAskRef = useRef<typeof exitAsk>(null)
   const noCheckpointRef = useRef(false)
   const resumeRef = useRef<() => void>(() => {})
   /** molada yolcu değiştirme onayı bekleyen karakter (yola çıkılmışsa şehrin başına dönülür) */
   const [pauseHero, setPauseHero] = useState<CharacterId | null>(null)
   const [quiet, setQuiet] = useState(false)
+  /** kayıt bu cihaza yazılamıyor (gizli pencere, dolu depo): menülerde uyarı; 'gizli' oyuncu kapattı */
+  const [unsaved, setUnsaved] = useState<'yok' | 'var' | 'gizli'>('yok')
+  useEffect(() => {
+    const on = () => setUnsaved((u) => (u === 'yok' ? 'var' : u))
+    window.addEventListener(SAVE_FAILED, on)
+    return () => window.removeEventListener(SAVE_FAILED, on)
+  }, [])
   const [achToast, setAchToast] = useState<{ at: number; name: string; icon: string; more: number } | null>(null)
   const [setTab, setSetTab] = useState<'ayar' | 'kolay' | 'tus'>('ayar')
   const [boardTab, setBoardTab] = useState<'genel' | 'city' | 'gunluk' | 'modlar' | 'speedrun'>('genel')
@@ -432,6 +456,7 @@ export default function Game() {
   const [resumeIdx, setResumeIdx] = useState(0)
   const langRef = useRef<'tr' | 'en'>('tr')
 
+  const bayragaDonRef = useRef(() => {})
   const setScreen = useCallback((s: Screen) => {
     // Molada menüyü gezen kısa tuş basışları koşuya taşınmasın. Basılı yönler korunur.
     if (s === 'play' && screenRef.current !== 'play') inputRef.current?.clearPresses()
@@ -464,9 +489,10 @@ export default function Game() {
   }), [save])
   const scarfOfHero = (id: CharacterId) => looks[id].scarf
   const { scarf: heroScarf, kit: heroAcc } = looks[hero.id]
-  const { bossCount, charmCount, totalFound, foundTotal, ustaCount, quizPool } = useMemo(() => {
-    // Türkiye defterinin sayımları. Yurt dışı defterleri kendi ekranlarında sayılır.
-    let bossCount = 0, charmCount = 0, totalFound = 0, stamps = 0
+  const { bossCount, charmCount, stampCount, totalFound, sum, ustaCount, quizPool } = useMemo(() => {
+    // bossCount ve totalFound Türkiye defterinindir (Boss Rush seçimi, yol sonu); `sum` ile pul ve nazar bütün defterlerden sayılır:
+    // cüzdan, atkılar ve hesap özeti hangi defterde toplandığına bakmaz
+    let bossCount = 0, totalFound = 0
     const quizPool: typeof LEVELS = []
     for (const l of LEVELS) {
       const best = save.best[l.id]
@@ -475,15 +501,17 @@ export default function Game() {
         if (!draftCity(l)) quizPool.push(l)
       }
       if (save.bosses[l.id]) bossCount++
-      if (save.charms[l.id]) charmCount++
-      if (save.stamps[l.id]) stamps++
     }
+    const have = (rec: Record<string, boolean>) => ALL_LEVELS.filter((l) => rec[l.id]).length
+    const charmCount = have(save.charms), stampCount = have(save.stamps)
+    const keeps = ALL_LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
+    const sum = { keeps, bosses: have(save.bosses), found: keeps + stampCount + charmCount }
     const ustaCount = Object.values(save.ustalar ?? {}).filter(Boolean).length
-    return { bossCount, charmCount, totalFound, foundTotal: totalFound + stamps + charmCount, ustaCount, quizPool }
+    return { bossCount, charmCount, stampCount, totalFound, sum, ustaCount, quizPool }
   }, [save])
   const modeCoins = carkCoins(save.cark) + quizCoins(save.quiz)
   /** yolcunun cüzdanı: kazanç + mod parçaları + görev ve sezon ödülleri; vitrinden indirimli alınanın farkı geri eklenir */
-  const walletFor = (s: Save, who: Hero) => walletOf(earned(foundTotal, bossCount, ustaCount) + carkCoins(s.cark) + quizCoins(s.quiz) + rewardCoins(s.odul) + dealRefund(s.odul, who), s.owned, who)
+  const walletFor = (s: Save, who: Hero) => walletOf(earned(sum.found, sum.bosses, ustaCount) + carkCoins(s.cark) + quizCoins(s.quiz) + rewardCoins(s.odul) + dealRefund(s.odul, who), s.owned, who)
   const wallet = walletFor(save, hero.id)
   // Şehirler listesinde her şehrin lideri ve oyuncunun sırası (tek istek, liste açıkken)
   const cityRanks = useListRanks('sehir', save.player?.name ?? '', screen === 'map')
@@ -648,11 +676,16 @@ export default function Game() {
     let half = false
     let flip = 0
     let slowRefresh = 0
+    let lastIdle = 0
+    const beat = new ScreenBeat()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       // Arkada kalan şehir menülerde saniyede en çok 30 kez çizilir. Oyun ve fotoğraf modunun
       // saatine, yüksek Hz ölçümüne ya da sabit fizik adımına menü örneği girmez.
       const active = screenRef.current === 'play' || screenRef.current === 'photo'
+      if (screenRef.current === 'title') beat.add(now - lastIdle)
+      lastIdle = now
+      renderer.beat = beat.beat
       if (!active) {
         lastRaf = 0
         // açılış önbellekleri kurulurken her kare bir basamak: ısınma kareye bölündüğü için 30 Hz'de şehir geç görünürdü
@@ -713,6 +746,7 @@ export default function Game() {
           renderer.render(w, dt * 0.15, 1, false)
           return
         }
+        renderer.pads = touchOnRef.current
         // hız kuralındır (Hızlı Dünya %120) ya da Rahat Mod'un (%60-90)
         const mode = modeRef.current
         if (rahatKosu()) rahatIziRef.current = true
@@ -722,9 +756,15 @@ export default function Game() {
           const inp = input.sample()
           if (mode?.kind === 'daily' && DAILY_RULES[mode.run.rule].noDash) inp.dashPressed = false
           // Ters Tuşlar: turun ters kısmında sağ ile sol yer değiştirir (saat dünyanın süresi; uyarı aşağıda)
-          if (mode?.kind === 'daily' && DAILY_RULES[mode.run.rule].swapKeys && swapPhase(w.time).flipped) [inp.left, inp.right] = [inp.right, inp.left]
+          if (mode?.kind === 'daily' && DAILY_RULES[mode.run.rule].swapKeys && swapPhase(w.time).flipped) mirrorInput(inp)
           // Kolaylık "Basılı Tut Zıplama": tuş basılıyken yere her inişte yeniden zıplanır (yalnız girdi; fizik aynı)
           if (saveRef.current?.holdJump && inp.jump && w.player.grounded && !w.player.dead && !w.player.swim) inp.jumpPressed = true
+          // düşünce beklemeden kalk: kısa bir nefesten sonra zıplama ya da dash basışı bayrağa döndürür (klavyede R'nin telefondaki
+          // ve oyun kolundaki karşılığı). Basış tüketilir: doğar doğmaz zıplatmaz
+          if (w.player.dead && (inp.jumpPressed || inp.dashPressed) && !w.partner) {
+            inp.jumpPressed = inp.dashPressed = false
+            if (w.player.deadTimer <= QUICK_RETRY) bayragaDonRef.current()
+          }
           const rest = { ...inp, jumpPressed: false, dashPressed: false }
           let first = true
           while (acc >= STEP) {
@@ -810,7 +850,7 @@ export default function Game() {
               const lv = localize(w.level, langRef.current)
               // takılana ipucu: aynı bayraktan 5. ve 10. düşüşte nedenine göre kart; yalnız gösterim, skora dokunmaz
               // (Co-op'ta eşin düşüşü sayılmaz)
-              const stuck = w.player.dead ? noteFall(stuckRef.current, w, drowned ? 'drown' : shrieked ? 'shriek' : bitten ? 'bite' : null) : null
+              const stuck = w.player.dead ? noteFall(stuckRef.current, w, drowned ? 'drown' : shrieked ? 'shriek' : bitten ? 'bite' : null, plainRef.current && !saveRef.current?.relaxed) : null
               if (stuck) stuckRef.current = stuck.state
               if (stuck?.tip && saveRef.current?.keyHints !== false) {
                 const st: StuckTip = stuck.tip
@@ -1117,6 +1157,11 @@ export default function Game() {
       sound.setHidden(document.hidden)
       if (document.hidden) away()
     }
+    // tarayıcının geri düğmesi oyunu silmez: ilk basış Mola'yı açar, ikincisi sayfadan çıkar
+    const onBack = () => {
+      if (screenRef.current === 'play') away()
+    }
+    window.addEventListener('popstate', onBack)
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('blur', away)
     const gidiyor = () => void yarimYazRef.current()
@@ -1140,6 +1185,7 @@ export default function Game() {
       fitObserver?.disconnect()
       window.visualViewport?.removeEventListener('resize', fit)
       window.removeEventListener('orientationchange', fit)
+      window.removeEventListener('popstate', onBack)
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('blur', away)
       window.removeEventListener('pagehide', gidiyor)
@@ -1384,6 +1430,7 @@ export default function Game() {
     return w.started && !w.complete && !w.player.dead && hakYe()
   }
   /** Checkpoint'e Dön (R, moladaki düğme): son bayraktan sürer */
+  bayragaDonRef.current = bayragaDon
   function bayragaDon() {
     const w = worldRef.current
     if (!w || noCheckpointRef.current || donusHakki(w)) return
@@ -1474,7 +1521,7 @@ export default function Game() {
 
   // Başka sekmedeki çıkış veya hesap değişimi eski hesabın verisini yeni oturuma taşımamalı.
   useEffect(() => {
-    const on = (e: StorageEvent) => {
+    const on = (e: Pick<StorageEvent, 'key' | 'newValue'>) => {
       if (e.key !== SAVE_KEY) return
       const other = parseSaveText(e.newValue)
       if (!other) return
@@ -1507,8 +1554,21 @@ export default function Game() {
         return next
       })
     }
+    // geri kaydırma önbelleğinden dönen sayfa aradaki yazımların olayını almadı: eski hâliyle yeni kaydı ezmesin
+    const back = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      try {
+        on({ key: SAVE_KEY, newValue: localStorage.getItem(SAVE_KEY) })
+      } catch {
+        // depo kapalı: karşılaştıracak kayıt yok
+      }
+    }
+    window.addEventListener('pageshow', back)
     window.addEventListener('storage', on)
-    return () => window.removeEventListener('storage', on)
+    return () => {
+      window.removeEventListener('storage', on)
+      window.removeEventListener('pageshow', back)
+    }
   }, [setScreen])
 
   const ui = () => soundRef.current?.sfx('ui')
@@ -1912,7 +1972,6 @@ export default function Game() {
       setCpToast({ at: Date.now() + 1, text: t('Bugünkü hakkını kullandın. Yarın yeni bir şehir.') })
       return
     }
-    patch({ dailyTry: dailyTryKey(today) })
     soundRef.current?.unlock()
     ui()
     rushRef.current = null
@@ -1927,6 +1986,13 @@ export default function Game() {
 
   /** sıralamalı günlük koşu sürüyor mu (mola menüsü buna göre) */
   const rankedDaily = modeRef.current?.kind === 'daily' && !modeRef.current.free
+  // tek hak kapıyı açınca değil yola çıkınca harcanır: bakıp çıkan yeni oyuncunun günü yanmasın
+  const dailyMoved = rankedDaily && hud.time > 0
+  const dailyDay = modeRef.current?.kind === 'daily' ? modeRef.current.run.day : ''
+  useEffect(() => {
+    if (dailyMoved) patch({ dailyTry: dailyTryKey(dailyDay) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dailyMoved, dailyDay])
   /**
    * Sıralamalı günlüğü yarıda bırakan yolcu: çıkana dek oynadığı süre ve düşüş skor tablosunun "Yarıda Bıraktı" listesine
    * bir kez gider (çıkış onayında ya da koşu sürerken sayfa kapanınca; bitiş ekranında gitmez, bitirince liste onu göstermez)
@@ -1955,6 +2021,9 @@ export default function Game() {
   const noCheckpoint = modeRef.current?.kind === 'daily' && !!(DAILY_RULES[modeRef.current.run.rule].oneLife || DAILY_RULES[modeRef.current.run.rule].noFlags)
   noCheckpointRef.current = noCheckpoint
   useEffect(() => {
+    if (screen === 'play' && !history.state?.oyun) history.pushState({ oyun: true }, '')
+  }, [screen])
+  useEffect(() => {
     if (screen !== 'pause') {
       setPauseHero(null)
       setPauseSet(false)
@@ -1963,6 +2032,7 @@ export default function Game() {
   /** düz şehir koşusu (mod, parkur, Boss Rush, ayna, özel harita değil): molada yolcu burada değişebilir, baştan yükleme şehri yükler */
   const plainRun = !modeRef.current && !rushRef.current && !challengeRef.current && !aynaRef.current && !customRef.current && !kupaRef.current
   resumeNRef.current = resumeN
+  plainRef.current = plainRun
   exitAskRef.current = exitAsk
   /** Mola'dan devam: Esc / Devam Et. Sayım sürerken ya da çıkış onayı açıkken Esc yalnız onları kapatır */
   const resume = () => {
@@ -3014,7 +3084,7 @@ export default function Game() {
     const now = new Date()
     setSave((prev) => {
       const best = prev.best[w.level.id]
-      const newBest = !best || !!best.stale || timeMs < best.timeMs
+      const newBest = beatsBest({ timeMs, relaxed }, best)
       if (w.level.difficulty === 'Çok Zor' && w.deaths === 0 && !relaxed) queueMicrotask(() => addFeat('flawlessHard'))
       if (newBest) saveGhost(w.level.id, { hero: playableHero(prev.character, prev.best), data: ghostRecRef.current })
       const mergedItems = items.map((v, i) => v || !!best?.items[i])
@@ -3496,11 +3566,12 @@ export default function Game() {
   /** HUD ve Mola'daki mod başlığı */
   const modeLabel = modeRef.current?.kind === 'daily' && modeRef.current.plus ? `${t(PLUS_NAME[modeRef.current.plus])}${modeRef.current.plus === 'cesni' ? ` · ${t(DAILY_RULES[modeRef.current.run.rule].name)}` : ''}` : challengeRef.current?.daily ? t(PLUS_NAME[challengeRef.current.daily.kind]) : plusDayRef.current && aynaRef.current ? t(PLUS_NAME.ayna) : rushRef.current?.gauntlet ? `${t(PLUS_NAME.boss3)} · ${rushRef.current.i + 1}/${rushRef.current.order.length}` : modeRef.current?.kind === 'daily' ? `${RAGE_RULES.includes(modeRef.current.run.rule as RageRule) ? t('Sinir Bozucu') : modeRef.current.cark ? t('Çark') : modeRef.current.free ? t('Kurallı') : t('Günlük')} · ${t(DAILY_RULES[modeRef.current.run.rule].name)}${DAILY_RULES[modeRef.current.run.rule].swapKeys && worldRef.current && swapPhase(worldRef.current.time).flipped ? ` · ⇄ ${t('Ters')}` : ''}${ruleLimit(modeRef.current.run.rule, level) ? ` · ${formatTime(ruleLimit(modeRef.current.run.rule, level)! * 1000).slice(0, -2)}` : ''}` : modeRef.current?.kind === 'duel' && duel ? `${t('Düello')} · ${duel.setup.names[duel.turn]}` : customRef.current ? (customRef.current.story ? t('Hikâye Gezisi') : customRef.current.calm ? t('Sakin Gezi') : t('Özel Harita')) : aynaRef.current ? `◐ ${t('Ayna Yolu')}` : kupaRef.current ? `${t('Bölge Kupası')} · ${t('Ayak {i}/{n}', { i: kupaRef.current.i + 1, n: kupaRef.current.legs.length })}` : kumRef.current ? `⧗ ${t('Kum Saati')} · ${t('{i}. Kesit', { i: kumRef.current.i + 1 })}` : chainRef.current ? `${t('Parkur Zinciri')} · ${chainRef.current.i + 1}/${chainRef.current.ids.length} · ♥${chainRef.current.lives}` : challengeRef.current ? `${tournamentRef.current ? `${t('Turnuva')} · ` : '▲ '}${t(challengeRef.current.name)}` : tournamentRef.current ? `${t('Turnuva')} · ${t('Net Süre')}` : rivalRef.current?.level === level.id ? `◌ ${rivalRef.current.name} · ${formatTime(rivalRef.current.timeMs).slice(0, -2)}` : rushRef.current ? (rushRef.current.kind === 'kule' ? `${t('Boss Kulesi')} · ${t('Kat {i} · {lives}', { i: rushRef.current.i + 1, lives: '♥'.repeat(rushRef.current.lives ?? 0) })}` : rushRef.current.kind === 'boss' ? t('Boss Rush') : `${t(rushRef.current.kind === 'tur' ? 'Tam Tur' : 'Ayna Tam Tur')} ${rushRef.current.i + 1}/${rushRef.current.order.length}`) : undefined
 
-  /** Mola eylemleri */
-  const pauseRetry = bayragaDon
-  const pauseRestart = () => restartRef.current()
   /** elle dönüş hak yiyor mu (düğmelerin altında yazar) */
   const hakli = !!chainRef.current || rushRef.current?.kind === 'kule'
+  /** Mola eylemleri */
+  const pauseRetry = bayragaDon
+  /** bayrak alınmışsa sorar: şehrin başına dönmek yolu siler */
+  const pauseRestart = () => ((worldRef.current?.checkpointIndex ?? -1) >= 0 && !hakli ? setExitAsk('restart') : restartRef.current())
   /** koşu sürüyorsa (süre işlemiş) çıkmadan önce onay ister */
   const leaveRun = (to: 'title' | 'map' | 'shop') => {
     if (to === 'shop') shopBackRef.current = 'title'
@@ -3744,9 +3815,22 @@ export default function Game() {
             />
           )}
           {customRef.current?.story && talkNpc >= 0 && <StoryTalk key={`${levelIdx}:${talkNpc}`} level={ALL_LEVELS[levelIdx]} npc={talkNpc} hero={heroId} mask={save.story?.[npcKey(ALL_LEVELS[levelIdx].id, talkNpc)] ?? 0} onMeet={meetNpc} onAsk={askNpc} onGift={giftNpc} onClose={closeTalk} />}
-          {showTouch && inputRef.current && <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' || cueAct === 'dash' ? 'dash' : cueAct === 'climb' || cueAct === 'go' ? 'stick' : cueAct === 'jump' || cueAct === 'mash' || cueAct === 'hold' ? 'jump' : null} />}
           {!showTouch && save.keyHints && !save.tutorial && <KeyHints canDash={hud.canDash} show={hud.hints} keys={normalizeKeys(save.keys)} />}
         </>
+      )}
+
+      {/* 3-2-1 sayılırken de kurulu: sayımda konan başparmak oyun başlayınca çalışır */}
+      {(screen === 'play' || (screen === 'pause' && resumeN !== null)) && showTouch && inputRef.current && (
+        <TouchControls input={inputRef.current} big={save.controlSize === 'buyuk'} canDash={hud.canDash} focus={tutStep === 'walk' ? 'stick' : tutStep === 'jump' ? 'jump' : tutStep === 'dash' || cueAct === 'dash' ? 'dash' : cueAct === 'climb' || cueAct === 'go' ? 'stick' : cueAct === 'jump' || cueAct === 'mash' || cueAct === 'hold' ? 'jump' : null} />
+      )}
+
+      {unsaved === 'var' && screen !== 'play' && (
+        <div role="alert" className="fixed inset-x-0 top-[calc(var(--safe-top)+6px)] z-[60] flex justify-center px-4">
+          <div className="flex max-w-xl items-center gap-3 bg-ink/95 py-2 pl-4 pr-2 text-[14px] leading-snug text-cream [box-shadow:0_0_0_2px_var(--color-coral)]">
+            <p>{t(save.player ? 'İlerlemen bu cihaza yazılamıyor. Hesabına eşitlenene dek sayfayı kapatma.' : 'İlerlemen bu cihaza yazılamıyor. Gizli pencereden çık, yer aç ya da üye ol.')}</p>
+            <button className="pixel-btn shrink-0 text-[13px]" onClick={() => setUnsaved('gizli')}>{t('Anladım')}</button>
+          </div>
+        </div>
       )}
 
       {/* başarım: her ekranda üstte, küçük bir şerit; oynanışı ve menüyü kapatmaz. Bölge hep durur: ekran okuyucu sonradan gireni okur */}
@@ -3950,9 +4034,9 @@ export default function Game() {
                   <div className="mt-4 grid grid-cols-4 gap-1.5 text-center">
                     {([
                       [Math.min(save.unlocked + 1, LEVELS.length), t('Açık Şehir')],
-                      [totalFound, t('Hatıra')],
-                      [Object.values(save.stamps ?? {}).filter(Boolean).length, t('Gizli Pul')],
-                      [Object.values(save.charms ?? {}).filter(Boolean).length, t('Nazar')],
+                      [sum.keeps, t('Hatıra')],
+                      [stampCount, t('Gizli Pul')],
+                      [charmCount, t('Nazar')],
                     ] as const).map(([n, label]) => (
                       <div key={label} className="rounded-xl border border-line bg-ink/50 px-1 py-2">
                         <p className="font-display text-lg leading-none text-cream tabular-nums">{n}</p>
@@ -3970,7 +4054,8 @@ export default function Game() {
                     {logout === 'idle' ? (
                       <>
                         <ProfileLink name={save.player.name} className="pixel-btn primary justify-center" />
-                        <div>
+                        {/* kısa ekranda şifre alanı açılınca onun yerini alır: panel taşmaz */}
+                        <div className="short:has-[+div_form]:hidden">
                           <p className="mb-1.5 text-[14px] font-semibold text-muted">{t('Adını Değiştir')}</p>
                           <NameForm
                             key={save.player.id}
@@ -3982,6 +4067,7 @@ export default function Game() {
                             }}
                           />
                         </div>
+                        <PasswordForm key={save.player.token} player={save.player} />
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3">
                           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
                             {ic(t('← Geri'))}
@@ -3999,7 +4085,7 @@ export default function Game() {
                             : logout === 'offline' ? t('Çıkış yapılamadı. Bağlantını kontrol et.')
                             : logout === 'syncing' ? t('Eşitleniyor…')
                             : logout === 'leaving' ? t('Çıkış yapılıyor…')
-                            : t('Çıkıştan önce ilerlemen eşitlenir.')}
+                            : t('Çıkıştan önce ilerlemen eşitlenir. Geri dönmek için şifren gerekir; hatırlamıyorsan önce Vazgeç’e basıp yeni şifre belirle.')}
                         </p>
                         <div className="flex flex-wrap justify-between gap-2">
                           <button data-back className="pixel-btn back-btn" disabled={logout === 'leaving'} onClick={() => {
@@ -4177,7 +4263,7 @@ export default function Game() {
                   <FilterHint save={save} ranks={cityRanks} filter={cityFilter} onPick={(i) => loadLevel(i)} onClear={() => setCityFilter('all')} />
                 </div>
                 <div className="side:relative side:min-h-[120px] side:flex-1">
-                <ul className="stagger overlay-scroll grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 side:absolute side:inset-0 side:grid-cols-1 side:overflow-y-auto side:pr-1" onPointerLeave={() => setCityPeek(null)}>
+                <ul ref={toNext} className="stagger overlay-scroll grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 side:absolute side:inset-0 side:grid-cols-1 side:overflow-y-auto side:pr-1" onPointerLeave={() => setCityPeek(null)}>
                   {LEVELS.map((l, i) => {
                     const locked = i > save.unlocked
                     const best = save.best[l.id]
@@ -4412,10 +4498,14 @@ export default function Game() {
       {screen === 'photo' && <PhotoMode canvas={canvasRef.current} renderer={rendererRef.current} level={level} onClose={closePhoto} />}
 
       {screen === 'pause' && resumeN !== null && (
-        <div className="absolute inset-0 z-20 grid place-items-center bg-ink/30 backdrop-blur-[2px]" role="status" aria-live="assertive">
+        <div className={`absolute inset-0 z-20 grid place-items-center bg-ink/30 ${showTouch ? 'pointer-events-none' : 'backdrop-blur-[2px]'}`} role="status" aria-live="assertive">
           <div className="text-center">
             <p key={resumeN} className="count-pop font-display text-[min(32vw,200px)] leading-none text-cream [text-shadow:0_6px_0_#0c142b]">{Math.max(resumeN, 1)}</p>
-            <p className="mt-2 bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">{t('Hazır Ol · Esc: Molaya Dön')}</p>
+            {showTouch ? (
+              <button className="pixel-btn pointer-events-auto mt-2 text-[14px]" onClick={() => setResumeN(null)}>{t('Molaya Dön')}</button>
+            ) : (
+              <p className="mt-2 bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">{t('Hazır Ol · Esc: Molaya Dön')}</p>
+            )}
           </div>
         </div>
       )}
@@ -4458,14 +4548,19 @@ export default function Game() {
                     </button>
                   </div>
                   {exitAsk ? (
-                    <div className="mola-card mt-3 px-3.5 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={t('Çıkış Onayı')}>
-                      <p className="text-[14px] leading-snug text-cream">{sakli ? t('Koşun son bayrakta seni bekler; dönünce bir düşüş yazılır.') : exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
+                    <div className="mola-card mt-3 px-3.5 py-3 short:mt-2 short:py-2" role="alertdialog" aria-label={exitAsk === 'restart' ? t('Baştan Başla') : t('Çıkış Onayı')}>
+                      <p className="text-[14px] leading-snug text-cream">{exitAsk === 'restart' ? t('Şehrin başına dönersen bu koşudaki yolun silinir.') : sakli ? t('Koşun son bayrakta seni bekler; dönünce bir düşüş yazılır.') : exitAsk === 'title' ? t('Ana Menü’ye dönersen bu koşu kaybolur.') : exitAsk === 'shop' ? t('Mağaza’ya gidersen bu koşu kaybolur.') : t('Şehirler’e dönersen bu koşu kaybolur.')}{rankedDaily && exitAsk !== 'restart' && <strong className="block text-gold">{t('Günlük Meydan Okuma’da tek hakkın var: çıkarsan bugünkü hakkın biter.')}</strong>}{chainRef.current && exitAsk !== 'restart' && <strong className="block text-gold">{t('Çıkarsan zincir kopar, rekor yazılmaz.')}</strong>}{kumRef.current && exitAsk !== 'restart' && <strong className="block text-gold">{t('Çıkarsan kum saati biter, skor yazılmaz.')}</strong>}</p>
                       <div className="mt-2.5 grid grid-cols-2 gap-2">
-                        <button className={`pixel-btn ${sakli ? 'primary' : 'danger confirm'} min-h-[44px] justify-center text-[14px]`} onClick={() => {
+                        <button className={`pixel-btn ${sakli && exitAsk !== 'restart' ? 'primary' : 'danger confirm'} min-h-[44px] justify-center text-[14px]`} onClick={() => {
+                          if (performance.now() - askAtRef.current < 400) return
+                          if (exitAsk === 'restart') {
+                            setExitAsk(null)
+                            return restartRef.current()
+                          }
                           sendDailyQuit()
                           setScreen(exitAsk)
                         }}>
-                          {exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
+                          {exitAsk === 'restart' ? t('Evet, Baştan') : exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
                         </button>
                         <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)} autoFocus>
                           {t('Vazgeç')} <span className="ml-1 text-[12px] font-normal text-muted [@media(pointer:coarse)]:hidden">Esc</span>
@@ -4725,7 +4820,7 @@ export default function Game() {
           onClose={() => persist((s) => ({ ...s, heroSeen: { ...s.heroSeen, [newHero]: true } }))}
         />
       )}
-      {screen === 'notebook' && <Defter save={save} today={today} hero={heroId} sound={soundRef.current} onClose={() => setScreen('title')} onModes={() => setScreen('modes')} onMusicOn={() => patch({ music: true })} onPins={(pins) => patch({ pins })} />}
+      {screen === 'notebook' && <Defter save={save} today={today} hero={heroId} sound={soundRef.current} onClose={() => setScreen('title')} onModes={() => setScreen('modes')} onMusicOn={() => patch({ music: true })} onPins={(pins) => patch({ pins })} onCity={(i) => (ui(), loadLevel(i))} />}
 
       {screen === 'modes' && (
         <ModesHub
@@ -5124,8 +5219,8 @@ export default function Game() {
           owned={save.owned ?? {}}
           seals={ustaCount}
           kits={byHero((h) => kitOf(save, h))}
-          earnedTotal={earned(foundTotal, bossCount, ustaCount) + modeCoins + rewardCoins(save.odul)}
-          parts={{ found: foundTotal, bosses: bossCount, seals: ustaCount }}
+          earnedTotal={earned(sum.found, sum.bosses, ustaCount) + modeCoins + rewardCoins(save.odul)}
+          parts={{ found: sum.found, bosses: sum.bosses, seals: ustaCount }}
           deals={byHero((h) => vitrinFor(today, h))}
           refunds={byHero((h) => dealRefund(save.odul, h))}
           rewardScarves={rewardScarves(save.odul)}

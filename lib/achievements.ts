@@ -1,6 +1,6 @@
 import { medalFor } from '@/components/medal'
 import { CHALLENGES, RAGE_COURSES } from '@/game/challenges'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { STORY_KEYS } from '@/game/stories/keys'
 import { POSTCARD_BOOKS, postcardId, postcardProgress } from './bookEnding'
 import { RAGE_RULES, emptyStats, type RageRule } from './extras'
@@ -26,11 +26,12 @@ export interface Achievement {
   progress: (s: Save) => [number, number]
 }
 
-const count = (rec: Record<string, boolean> | undefined) => LEVELS.filter((l) => rec?.[l.id]).length
-const keeps = (s: Save) => LEVELS.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
-const cities = (s: Save) => LEVELS.filter((l) => s.best[l.id]).length
-const golds = (s: Save, pick: (d: string) => boolean = () => true) =>
-  LEVELS.filter((l) => pick(l.difficulty) && s.best[l.id] && !s.best[l.id].stale && medalFor(l, s.best[l.id].timeMs) === 'altin').length
+/** Sayılı hedefler bütün defterlerden, "Türkiye Defteri" hedefleri yalnız `LEVELS`ten sayılır (öbür defterlerin hedefi kartpostaldır) */
+const count = (rec: Record<string, boolean> | undefined, levels = ALL_LEVELS) => levels.filter((l) => rec?.[l.id]).length
+const keeps = (s: Save, levels = ALL_LEVELS) => levels.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
+const cities = (s: Save, levels = ALL_LEVELS) => levels.filter((l) => s.best[l.id]).length
+const golds = (s: Save, pick: (d: string) => boolean = () => true, levels = ALL_LEVELS) =>
+  levels.filter((l) => pick(l.difficulty) && s.best[l.id] && !s.best[l.id].stale && !s.best[l.id].relaxed && medalFor(l, s.best[l.id].timeMs) === 'altin').length
 const feat = (f: Feat) => (s: Save): [number, number] => [s.feats?.[f] ? 1 : 0, 1]
 const stat = (k: keyof ReturnType<typeof emptyStats>, goal: number) => (s: Save): [number, number] => [Math.min(goal, (s.stats ?? emptyStats())[k]), goal]
 const chals = (s: Save) => CHALLENGES.filter((c) => s.challenges?.[c.id]).length
@@ -50,27 +51,27 @@ export const ACHIEVEMENTS: Achievement[] = [
   // yolculuk
   { id: 'firstCity', name: 'İlk Sayfa', text: 'Bir şehri bitir.', icon: '✎', progress: (s) => [Math.min(1, cities(s)), 1] },
   { id: 'tenCities', name: 'Yola Koyuldum', text: 'On şehri bitir.', icon: '⌖', progress: (s) => [Math.min(10, cities(s)), 10] },
-  { id: 'allCities', name: 'Baştan Sona', text: 'Bütün şehirleri bitir.', icon: '⚑', progress: (s) => [cities(s), N] },
+  { id: 'allCities', name: 'Baştan Sona', text: 'Türkiye Defteri’nin bütün şehirlerini bitir.', icon: '⚑', progress: (s) => [cities(s, LEVELS), N] },
   // toplananlar
   { id: 'keeps30', name: 'Cep Dolusu', text: 'Otuz hatıra topla.', icon: '✦', progress: (s) => [Math.min(30, keeps(s)), 30] },
-  { id: 'keepsAll', name: 'Defter Dolu', text: 'Bütün hatıraları topla.', icon: '❖', progress: (s) => [keeps(s), N * 3] },
+  { id: 'keepsAll', name: 'Defter Dolu', text: 'Türkiye Defteri’nin bütün hatıralarını topla.', icon: '❖', progress: (s) => [keeps(s, LEVELS), N * 3] },
   // yurt dışı defterlerinin kartpostalı: defterin planındaki bütün şehirlerin hatıraları ("Yakında" şehir varken kazanılmaz)
   ...POSTCARD_BOOKS.map((b): Achievement => ({ id: postcardId(b.id), name: `${b.region} Kartpostalı`, text: `${b.name}’nin bütün hatıralarını topla.`, icon: '✈', progress: (s) => postcardProgress(b, s.best) })),
   { id: 'stamps10', name: 'Pul Meraklısı', text: 'On gizli pul bul.', icon: '✉', progress: (s) => [Math.min(10, count(s.stamps)), 10] },
-  { id: 'stampsAll', name: 'Pul Koleksiyoncusu', text: 'Bütün gizli pulları bul.', icon: '✉', progress: (s) => [count(s.stamps), N] },
+  { id: 'stampsAll', name: 'Pul Koleksiyoncusu', text: 'Türkiye Defteri’nin bütün gizli pullarını bul.', icon: '✉', progress: (s) => [count(s.stamps, LEVELS), N] },
   { id: 'charms10', name: 'Göz Değmesin', text: 'On nazar boncuğu bul.', icon: '◉', progress: (s) => [Math.min(10, count(s.charms)), 10] },
-  { id: 'charmsAll', name: 'Nazar Değmez', text: 'Bütün nazar boncuklarını bul.', icon: '◉', progress: (s) => [count(s.charms), N] },
+  { id: 'charmsAll', name: 'Nazar Değmez', text: 'Türkiye Defteri’nin bütün nazar boncuklarını bul.', icon: '◉', progress: (s) => [count(s.charms, LEVELS), N] },
   // boss
   { id: 'bosses10', name: 'Meydan Okuyan', text: 'On boss yen.', icon: '♛', progress: (s) => [Math.min(10, count(s.bosses)), 10] },
-  { id: 'bossesAll', name: 'Meydanların Efendisi', text: 'Bütün boss’ları yen.', icon: '♛', progress: (s) => [count(s.bosses), N] },
+  { id: 'bossesAll', name: 'Meydanların Efendisi', text: 'Türkiye Defteri’nin bütün boss’larını yen.', icon: '♛', progress: (s) => [count(s.bosses, LEVELS), N] },
   { id: 'usta10', name: 'Çırak', text: 'On şehrin ustasının görevini yap.', icon: '⚒', progress: (s) => [Math.min(10, count(s.ustalar ?? {})), 10] },
-  { id: 'ustaAll', name: 'Usta Eli', text: 'Bütün ustaların görevini yap.', icon: '⚒', progress: (s) => [count(s.ustalar ?? {}), N] },
+  { id: 'ustaAll', name: 'Usta Eli', text: 'Türkiye Defteri’ndeki bütün ustaların görevini yap.', icon: '⚒', progress: (s) => [count(s.ustalar ?? {}, LEVELS), N] },
   { id: 'full1', name: 'Hepsi Bir Arada', text: 'Bir şehirde her şeyi tek koşuda toplayıp bitir (%100).', icon: '✦', progress: (s) => [Math.min(1, Object.keys(s.full ?? {}).length), 1] },
   { id: 'cleanBoss', name: 'Ayakta Kalan', text: 'Bir boss’u hiç düşmeden yen.', icon: '⚔', progress: feat('cleanBoss') },
   // madalya
   { id: 'gold5', name: 'Altın Adım', text: 'Beş şehirde altın madalya al.', icon: '●', progress: (s) => [Math.min(5, golds(s)), 5] },
   { id: 'goldHard', name: 'Zirvede Altın', text: 'Zor ya da Çok Zor bir şehirde altın madalya al.', icon: '●', progress: (s) => [Math.min(1, golds(s, hard)), 1] },
-  { id: 'goldAll', name: 'Altın Ayak', text: 'Bütün şehirlerde altın madalya al.', icon: '★', progress: (s) => [golds(s), N] },
+  { id: 'goldAll', name: 'Altın Ayak', text: 'Türkiye Defteri’nin bütün şehirlerinde altın madalya al.', icon: '★', progress: (s) => [golds(s, undefined, LEVELS), N] },
   { id: 'flawlessHard', name: 'Kusursuz', text: 'Çok Zor bir şehri hiç düşmeden bitir.', icon: '✧', progress: feat('flawlessHard') },
   // modlar
   { id: 'daily', name: 'Günün Yolcusu', text: 'Bir Günlük Meydan Okuma bitir.', icon: '☀', progress: (s) => [s.meydan ? 1 : 0, 1] },

@@ -87,10 +87,12 @@ export async function loadProfile(name: string): Promise<ProfileData | null> {
       boss: !!flags?.boss,
     }
   }
-  const list = Object.values(cities)
+  const list = [...Object.values(cities), ...Object.values(world)]
   const totals = { ...base.totals, keeps: Math.max(base.totals.keeps, list.reduce((a, c) => a + c.items, 0)), golds: list.filter((c) => c.medal === 'altin').length }
   const stats = save.stats ?? emptyStats()
-  const title = travellerTitle({ cities: list.length, totalCities: LEVELS.length, golds: totals.golds, keeps: totals.keeps, charms: totals.charms, bosses: totals.bosses, streak: base.streak, stats })
+  const own = Object.values(cities)
+  const tr = { cities: own.length, golds: own.filter((c) => c.medal === 'altin').length, keeps: own.reduce((a, c) => a + c.items, 0), charms: own.filter((c) => c.charm).length }
+  const title = travellerTitle({ tr, cities: list.length, totalCities: LEVELS.length, golds: totals.golds, keeps: totals.keeps, charms: totals.charms, bosses: totals.bosses, streak: base.streak, stats })
   const recent = [...rows]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 5)

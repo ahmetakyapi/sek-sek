@@ -38,6 +38,12 @@ boss vuruşu hoparlörde duyulur, efektler müziğin tonuna oturur · 859 şehir
 Krakov'un son perdesi · iOS gizlilik bildirimi, fotoğraf izni, iOS 16.4 hedefi · yenilikler ve künye ekranı.
 Haritalar: 166 şehirden yalnız Krakov değişti (`cityVersion` karşılaştırması), yalnız o yeniden doğrulandı.
 
+**Tur 1 düzeltmeleri (25 Aralık 2026, 8396f82 üstünde).** Alan puanları yeniden ölçülünce yazılır. Yapılanlar: bayrakta doğar doğmaz ölme döngüsü (düşman doğuş
+yerine 2,5 karodan çok yaklaşmaz) · ölünce dokunuşla hemen dönüş · iki parmağın her basışı sayılır, 3-2-1'de konan parmak kaybolmaz · dash son basılan yöne gider ·
+telefonda boss ve uzun tabela tuşların altında kalmaz · kenarda bakınca aşağısı görünür · bütün defterlerin hatırası, pulu ve boss'u sayılır · Rahat Mod rekoru ezmez ·
+bozuk kayıt saklanır, yazılamayan kayıt söylenir · hesapta yeni şifre · tarayıcının geri düğmesi Mola'yı açar · "Baştan Başla" ve çift dokunuş sorulmadan silmez ·
+günlük hak yola çıkınca harcanır · ilk açılış cihazın dilinde · Düşük Güç Modu görüntüyü bozmaz. Haritalar ve `PHYS` değişmedi.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?
@@ -49,6 +55,7 @@ Haritalar: 166 şehirden yalnız Krakov değişti (`cityVersion` karşılaştır
 7. Fotoğraf Kipi → Görüntüyü Kaydet: izin sorusu çıkıyor mu, kayıt oluyor mu?
 8. Yirmi dakika oyunda ısınma ve pil; uçak kipinde açılış ve bir şehri bitirme.
 9. Xcode: arşiv ve TestFlight (gizlilik bildirimi yalnız dosya olarak denetlendi, derlenmedi).
+10. Düşük Güç Modu açıkken görüntü keskin kalıyor mu? İki başparmak aynı anda, 3-2-1 sayımında basılı tutarak: hepsi sayılıyor mu?
 
 ## 5. Kalan Riskler
 

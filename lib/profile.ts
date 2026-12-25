@@ -96,6 +96,7 @@ function citiesOf(s: Save, levels: LevelDef[]) {
 export function profileFromSave(s: Save, today: string, who: { name: string; since?: string | null }): ProfileData {
   const hero: Hero = isHero(s.character) ? s.character : 'uktun'
   const cities = citiesOf(s, LEVELS)
+  const world = citiesOf(s, ALL_LEVELS.slice(LEVELS.length))
   const earned = ACHIEVEMENTS.filter((a) => isEarned(a, s)).map((a) => a.id)
   const stats = s.stats ?? emptyStats()
   return {
@@ -106,16 +107,16 @@ export function profileFromSave(s: Save, today: string, who: { name: string; sin
     scarf: scarfFor(scarfIdOf(s, hero)).id,
     title: travellerTitle(titleFacts(s, today)),
     cities,
-    world: citiesOf(s, ALL_LEVELS.slice(LEVELS.length)),
+    world,
     earned,
     pins: showcase(earned, s.pins),
     totals: {
-      keeps: LEVELS.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0),
-      stamps: LEVELS.filter((l) => s.stamps[l.id]).length,
-      charms: LEVELS.filter((l) => s.charms[l.id]).length,
-      bosses: LEVELS.filter((l) => s.bosses[l.id]).length,
-      golds: Object.values(cities).filter((c) => c.medal === 'altin').length,
-      seals: LEVELS.filter((l) => s.ustalar?.[l.id]).length,
+      keeps: ALL_LEVELS.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0),
+      stamps: ALL_LEVELS.filter((l) => s.stamps[l.id]).length,
+      charms: ALL_LEVELS.filter((l) => s.charms[l.id]).length,
+      bosses: ALL_LEVELS.filter((l) => s.bosses[l.id]).length,
+      golds: [...Object.values(cities), ...Object.values(world)].filter((c) => c.medal === 'altin').length,
+      seals: ALL_LEVELS.filter((l) => s.ustalar?.[l.id]).length,
     },
     trioDays: count(s.trio?.days),
     streak: count(liveStreak(s.meydan, today)),

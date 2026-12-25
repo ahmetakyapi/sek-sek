@@ -29,7 +29,7 @@ function helpEntries(level: LevelDef): Entry[] {
   const add = (id: string, name: string, note: string, draw: (c: Ctx) => void) => out.push({ id, key: id, name, note, friend: false, help: true, draw })
   if (has('T')) add('T', 'Nitro', '3 sn çok hızlı koşu; uzun atlarsın. Alınca yeniden dolar', th('nitro', 12))
   if (has('*')) add('*', 'Dash Halkası', 'Havada dash hakkını geri verir: bir dash daha', th('crystal', 10))
-  if (has('S')) add('S', 'Yay', 'Üstüne in, yükseğe fırlat. İnerken zıplarsan daha yükseğe', th('spring', 13))
+  if (has('S')) add('S', 'Yay', 'Zıplamayı basılı tutarak in, yükseğe fırlat. İnerken basarsan daha yükseğe', th('spring', 13))
   if (has('{') || has('}'))
     add('{', 'Ritim Blokları', 'Turuncu ve turkuaz sırayla belirir; yanıp sönen kaybolur', (c) => {
       rect(c, 1, 6, 8, 8, '#ff9a7a')

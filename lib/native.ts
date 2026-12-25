@@ -27,11 +27,22 @@ function patchFetch() {
 }
 if (IS_APP) patchFetch()
 
-const snapshot = () => {
+/** yedeğe girmeyenler: hayalet koşular kaydın yüzlerce katı yer tutar, kaybolunca yeniden koşulur */
+const HEAVY = /^(seksek|memleket):ghost:/
+const SAVE = 'seksek:v1'
+const readable = (text: string | null | undefined) => {
+  try {
+    return !!text && typeof JSON.parse(text) === 'object'
+  } catch {
+    return false
+  }
+}
+
+export const snapshot = () => {
   const all: Record<string, string> = {}
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
-    if (k) all[k] = localStorage.getItem(k) ?? ''
+    if (k && !HEAVY.test(k)) all[k] = localStorage.getItem(k) ?? ''
   }
   return JSON.stringify(all)
 }
@@ -42,6 +53,8 @@ function scheduleBackup(now = false) {
   if (backupTimer) clearTimeout(backupTimer)
   const run = async () => {
     backupTimer = null
+    // kayıt yok ya da okunmuyorsa sağlam yedeğin üstüne yazılmaz
+    if (!readable(localStorage.getItem(SAVE))) return
     try {
       const { Preferences } = await import('@capacitor/preferences')
       await Preferences.set({ key: BACKUP_KEY, value: snapshot() })
@@ -62,7 +75,7 @@ function watchStorage() {
   proto.setItem = function (k: string, v: string) {
     set.call(this, k, v)
     // yarım koşu her bayrakta yazılır: oyun akarken bütün kaydın kopyası çıkarılmaz (arka plana geçerken yedek zaten alınır)
-    if (this === localStorage && k !== YARIM_KEY) scheduleBackup()
+    if (this === localStorage && k !== YARIM_KEY && !HEAVY.test(k)) scheduleBackup()
   }
   proto.removeItem = function (k: string) {
     remove.call(this, k)
@@ -75,12 +88,12 @@ function watchStorage() {
 }
 
 /**
- * Açılış: localStorage boşsa (iOS silmiş) yedekten geri yükler, sonra yazımları izlemeye başlar. Oyun ekranı bu iş bitince
+ * Açılış: kayıt yoksa (iOS silmiş) ya da okunmuyorsa yedekten geri yükler, sonra yazımları izlemeye başlar. Oyun ekranı bu iş bitince
  * açılır (`NativeShell`), böylece ilk okuma geri yüklenmiş kaydı görür.
  */
 export async function restoreStorage() {
   try {
-    if (localStorage.length === 0) {
+    if (!readable(localStorage.getItem(SAVE))) {
       const { Preferences } = await import('@capacitor/preferences')
       const { value } = await Preferences.get({ key: BACKUP_KEY })
       if (value) {

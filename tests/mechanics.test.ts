@@ -10,6 +10,33 @@ import { mk, step } from './yardim/dunya'
 /** Mekanik testleri (ortak ve Türkiye defterlerinin mekanikleri: halat, su, gelgit, kapılar, güçler, baca). Dosyalar süreye göre bölünmüştür: vitest dosyaları paralel koşar, çözücü testi olan yeni mekanik en kısa dosyaya ya da kendi dosyasına yazılır. */
 /** İkinci defterin mekanikleri: halat (L), teleferik halatı (R), derin su (W). */
 
+describe('geri doğuş', () => {
+  it('yürüyen düşman doğuş yerinin dibine girmez: kıpırdamayan yolcu bayrakta döngüye düşmez, düşman gezmeyi sürdürür', () => {
+    // [şehir, bayrak]: 23 ve 24 Aralık 2026 taramasında doğar doğmaz ölünen yerler
+    for (const [id, flag] of [['atina', 1], ['isfahan', 0], ['dubrovnik', 16]] as const) {
+      const w = new World(ALL_LEVELS.find((l) => l.id === id)!)
+      w.started = true
+      w.boss = null
+      const c = w.checkpoints.find((q) => q.index === flag)!
+      w.spawn = { x: c.x + (T - 12) / 2, y: c.y + T * 2 - 14 }
+      w.respawn()
+      const near = w.enemies.filter((e) => (e.kind === 'ground' || e.kind === 'spiky') && Math.abs(e.y - w.spawn.y) < 40 && Math.abs(e.x - w.spawn.x) < 20 * T)
+      expect(near.length, id).toBeGreaterThan(0)
+      const flips = near.map((e) => ({ dir: e.dir, n: 0 }))
+      for (let i = 0; i < 20 * 120; i++) {
+        w.step(1 / 120, emptyInput())
+        w.events.length = 0
+        near.forEach((e, k) => {
+          if (e.dir !== flips[k].dir) flips[k] = { dir: e.dir, n: flips[k].n + 1 }
+        })
+        if (w.player.dead) break
+      }
+      expect(w.player.dead, `${id} ${flag}. bayrak`).toBe(false)
+      for (const f of flips) expect(f.n, `${id}: titreme`).toBeLessThan(20 * 4)
+    }
+  })
+})
+
 describe('halat', () => {
   const map = ['          ', '    L     ', '    L     ', '    L     ', '    L     ', ' P  L     ', '##########']
   it('havadayken değince tutunulur, yukarı tırmanılır, zıplayınca bırakılır', () => {

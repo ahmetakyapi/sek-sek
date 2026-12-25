@@ -138,6 +138,9 @@ export class InputManager {
   /** joystick'in tuttuğu yön (-1, 0, 1): eşikte titremesin diye bırakma eşiği daha düşük */
   private stickDir = 0
   private bind: KeyBindings = DEFAULT_KEYS
+  /** en son basılan yatay yön: sol ve sağ birlikte basılıyken bu kazanır (parmak değişirken yolcu durmasın) */
+  private lastDir: -1 | 1 = 1
+  private aim: [number, number] = [0, 0]
   onPause: (() => void) | null = null
   onRetry: (() => void) | null = null
   /** Shift + R: şehrin başından (R tek başına checkpoint) */
@@ -163,6 +166,8 @@ export class InputManager {
     // tekrar olayı da tuşu basılı sayar: odak kayıp geri gelince ilk basış kaçmışsa yürüyüş sürsün
     this.keys.add(k)
     if (e.repeat) return
+    if (this.bind.left.includes(k)) this.lastDir = -1
+    if (this.bind.right.includes(k)) this.lastDir = 1
     if (this.bind.jump.includes(k)) this.jumpLatch = true
     if (this.bind.dash.includes(k)) {
       this.dashLatch = true
@@ -288,6 +293,15 @@ export class InputManager {
     }
     if (this.prevPadJump) i.jump = true
 
+    if (i.left && i.right) {
+      i.left = this.lastDir < 0
+      i.right = this.lastDir > 0
+    }
+    const ax = (i.right ? 1 : 0) - (i.left ? 1 : 0)
+    const ay = (i.down ? 1 : 0) - (i.up ? 1 : 0)
+    if ((ax !== 0 && ax !== this.aim[0]) || (ay !== 0 && ay !== this.aim[1])) i.aim = [ax, ay]
+    this.aim = [ax, ay]
+
     i.jumpPressed = this.jumpLatch
     i.dashPressed = this.dashLatch
     this.clearPresses()
@@ -295,3 +309,8 @@ export class InputManager {
   }
 }
 
+/** Ters tuş kuralı (Ters Tuşlar, Kâbus, Kaos): basılı yönler ve dash'in yönü birlikte döner */
+export function mirrorInput(inp: Input) {
+  ;[inp.left, inp.right] = [inp.right, inp.left]
+  if (inp.aim) inp.aim = [-inp.aim[0], inp.aim[1]]
+}

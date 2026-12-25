@@ -29,6 +29,7 @@ export const LIMITS = {
   mapPlay: { action: 'harita-oyna', max: 1, windowSec: 60 * 60 },
   // oturumlu yazma uçları: oyuncu başına geniş bir tavan (oyunu kısıtlamaz, betikle şişirmeyi ve sunucuyu yormayı keser)
   rename: { action: 'ad', max: 10, windowSec: 60 * 60 },
+  password: { action: 'sifre', max: 5, windowSec: 60 * 60 },
   ghost: { action: 'hayalet', max: 120, windowSec: 60 * 60 },
   save: { action: 'kayit-yaz', max: 1200, windowSec: 60 * 60 },
   mapLike: { action: 'begeni', max: 300, windowSec: 60 * 60 },

@@ -261,6 +261,8 @@ export class Renderer {
   private targetK = 0
   /** kameranın kare arası durumu (basılan yükseklik, yumuşatılmış bakış payları) */
   private cam: CamState = { x: 0, y: 0 }
+  /** ekranda dokunmatik tuşlar var (boss kadrajı zemini tuşların üstünde tutar) */
+  pads = false
   private t = 0
   character: CharacterDef = CHARACTERS.uktun
   /** oyuncunun seçtiği atkı rengi (yoksa karakterin kendi atkısı) */
@@ -357,6 +359,8 @@ export class Renderer {
   private resizeNextFrame = false
   private surface: [number, number, number] | null = null
   private pressure = new FramePressure()
+  /** ekranın boştaki temposu (sn), oyun döngüsü yazar (`ScreenBeat`) */
+  beat = 1 / 60
 
   constructor(canvas: HTMLCanvasElement, mode: Graphics = 'auto', private readonly split = false) {
     loadSurfaces()
@@ -1750,6 +1754,7 @@ export class Renderer {
     } else {
       this.cam.x = this.camX
       this.cam.y = this.camY
+      this.cam.pads = this.pads
       this.withCamPlayer(w, () => stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still))
       this.camX = this.cam.x
       this.camY = this.cam.y
@@ -2048,7 +2053,7 @@ export class Renderer {
     this.unblend()
     setPainted(true)
     // Menüler, ilk yükleme ve vuruş anındaki bilinçli yavaşlama performans örneği değildir.
-    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt)) {
+    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat)) {
       if (this.tier === 2) this.tier = 1
       else {
         this.light = true
@@ -12914,13 +12919,13 @@ export class Renderer {
     const W = this.canvas.width
     const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
     // okunaklı: gövde 13/15 px, satır aralığı geniş, satır en çok ~42 harf
-    const size = Math.round((small ? 14 : 16) * u)
+    // Uzun tabela kısa ekrana sığmazsa önce genişler, sonra yazısı bir basamak iner (alt satırlar ekranın dışında kalıyordu)
+    const dims = (fit: number) => {
+      const size = Math.round((small ? [14, 14, 13, 13, 12] : [16, 16, 15, 14, 13])[fit] * u)
+      return { size, lh: Math.round(size * 1.4), maxW: Math.min(W - 24 * u, (small ? [290, 370, 430, 500, 560] : [400, 480, 540, 600, 640])[fit] * u) }
+    }
     const nameSize = Math.round((small ? 11.5 : 13) * u)
     const pad = Math.round((small ? 10 : 13) * u)
-    const lh = Math.round(size * 1.4)
-    const maxW = Math.min(W - 24 * u, (small ? 290 : 400) * u)
-    const body = `500 ${size}px ${this.textFont()}`
-    const bold = `700 ${size}px ${this.textFont()}`
     const sign = d.kind === 'sign'
     const loc = this.lang === 'en' ? 'en' : 'tr'
     // şehir insanının balonunda solda küçük vesikalık: kimin konuştuğu ilk bakışta belli (26 Kasım 2026)
@@ -12929,9 +12934,15 @@ export class Renderer {
     // Satır düzeni ve her kelimenin genişliği söz ile yazı ölçüsü değişmedikçe aynıdır: bir kez ölçülür. Her karede kelime kelime
     // `measureText` (yazı tipi değiştirip) yüzlerce çağrı yapıyordu, balon açıkken kare başına 5-14 ms (18 Aralık 2026 profili).
     // Yazı tipi yüklenirken ölçü değişir: anahtara `document.fonts.status` girer, yüklenince bir kez yeniden ölçülür.
-    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${size}|${nameSize}|${pad}|${maxW}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
+    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${W}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
     let L = this.dlgLayout
-    if (!L || L.key !== lkey) {
+    // dokunmatikte sağ alttaki düğmeler yazıyı örtmesin
+    const floorY = this.canvas.height - (this.pads && small ? 86 * u : 0)
+    const stale = L?.key !== lkey
+    for (let fit = 0; stale && fit < 5 && (!fit || L!.bh > floorY - 76 * u); fit++) {
+      const { size, lh, maxW } = dims(fit)
+      const body = `500 ${size}px ${this.textFont()}`
+      const bold = `700 ${size}px ${this.textFont()}`
       // tabela: cümle cümle maddeler; yapılacak eylem (iki noktadan sonrası, ünlemle biten cümle) kalın ve renkli.
       // Uzun boss tabelası tek paragraf hâlinde okunmuyordu (25 Kasım 2026)
       // noktalı virgülle ayrılan adım kendi cümlesi olur: büyük harfle başlar, noktayla biter
@@ -12981,9 +12992,12 @@ export class Renderer {
       const head = title ? Math.round(nameSize * 2) : 0
       const gaps = lines.filter((l) => l.gap).length * paraGap
       const bh = Math.max(pw + pad * 2, Math.ceil(pad * 2 + head + lines.length * lh - (lh - size) + gaps))
-      L = this.dlgLayout = { key: lkey, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total: lines.reduce((a, l) => a + l.n, 0) }
+      L = this.dlgLayout = { key: lkey, size, lh, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total: lines.reduce((a, l) => a + l.n, 0) }
     }
-    const { lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total } = L
+    if (!L) return
+    const { size, lh, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total } = L
+    const body = `500 ${size}px ${this.textFont()}`
+    const bold = `700 ${size}px ${this.textFont()}`
     const tail = Math.round(8 * u)
     const tipX = (ax - cx) * sc
     const tipY = (ay - cy) * sc
@@ -12992,7 +13006,7 @@ export class Renderer {
     // karakterin ekrandaki kutusu (baş dahil): baloncuk buna hiçbir durumda binmez
     const pl = w.player
     const hero = { x0: (pl.x - 4 - cx) * sc, x1: (pl.x + pl.w + 4 - cx) * sc, y0: (pl.y + pl.h - HERO_SIZE - 4 - cy) * sc, y1: (pl.y + pl.h - cy) * sc }
-    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: this.canvas.height, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
+    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
     // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu)
     const k0 = Math.min(1, (this.t - this.dlgAt) / 0.3)
     const k = k0 * k0 * (3 - 2 * k0)
@@ -13329,7 +13343,7 @@ const NPC_SIZE = 27
 
 /** konuşma baloncuğunun ölçülmüş düzeni: kelime genişlikleri (`ww` boşluklu, `wn` boşluksuz) bir kez hesaplanır */
 interface DlgLine { words: { w: string; hi: boolean; ww: number; wn: number }[]; first: boolean; gap: boolean; n: number }
-interface DlgLayout { key: string; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
+interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
 
 /**
  * Oyuncu (ve Co-op ortağı) çevreden ayrılsın diye silüetin çevresine ince açık hat, dışına yumuşak koyu gölge çizilir

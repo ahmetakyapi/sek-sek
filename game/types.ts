@@ -113,6 +113,8 @@ export interface Input {
   jump: boolean
   jumpPressed: boolean
   dashPressed: boolean
+  /** bu okumada yeni basılan yön (yalnız gerçek girdi yazar; çözücü ve botlar vermez): dash az önce başladıysa yönünü düzeltir */
+  aim?: [number, number]
 }
 
 export const emptyInput = (): Input => ({

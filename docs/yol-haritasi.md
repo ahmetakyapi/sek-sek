@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Kaldığımız yer (24 Aralık 2026; yeni oturum buradan başlar)
+## Kaldığımız yer (25 Aralık 2026; yeni oturum buradan başlar)
 
 Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamalar, görev kâğıtları) ve [ilerleme dosyası](ilerleme.md) (puanlar, iPhone listesi).
 
@@ -26,9 +26,9 @@ Mekanikleri yazılı ve testli (`game/harika.ts`, `tests/mechanicsHarika.test.ts
 
 | Şehir | Harita ve metin | Çizim | Kalan |
 |---|---|---|---|
-| Bern | ✅ | ✅ | `ENEMIES` adımı (boş makinede, `ADIM_SURE=3600`), kart görseli |
-| Oslo | ✅ | ✅ | teslim raporundaki açıklar, kart görseli |
-| San José | ✅ | ✅ | `ENEMIES` geçmedi: 2. parça sonu (144,22) zamanlaması dar, zayıf oyuncu takılıyor; taşan beş sahne harfi, kart görseli |
+| Bern | ✅ | ✅ | kart görseli (altı adım geçti) |
+| Oslo | ✅ | ✅ | `ENEMIES`: 6. parçada bot 314,20'de takılıyor (kapı tablası `_`), kart görseli |
+| San José | ✅ | ✅ | `verify-all` TEMİZ (486 sn); taşan beş sahne harfi, altın süre ölçümü, kart görseli |
 | Valletta, Karlovy Vary | tasarım var | ✅ (parça sırası varsayım: planla karşılaştır) | kurmak, metin, doğrulama |
 | Guanajuato | iskelet | ✅ (parça sırası varsayım) | kurmak, metin, doğrulama |
 | Ushuaia, Agra, Harbin, Chiang Mai | iskelet, tasarım var | yok | kurmak, çizmek, metin, doğrulama |
@@ -38,24 +38,20 @@ Dal `main`le birleşince on şehrin insanlarına kişi kodu da yazılır (`game/
 
 ### 2. Tur 1 bulguları (sırayla; ayrıntı ve kök neden `devir/alanlar/`)
 
+25 Aralık 2026'da düzelen: hesapta yeni şifre, boss kadrajı, uzun tabela, dokunmatik sayım ve ikinci parmak, dash yönü, hızlı doğuş, doğuş döngüsü,
+bütün defterlerin sayımı, Rahat Mod rekoru, bozuk kayıt, çıkış onayı, geri düğmesi, cihaz dili, günlük hak, Düşük Güç Modu.
+Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
+
 | # | İş | Rapor |
 |---|---|---|
-| 1 | Şifresini unutan oyuncu hesabını kaybediyor: kurtarma kodu ya da şifre değiştirme | kayit-2 |
-| 2 | Boss dövüşünde boss tuşların altında: dokunmatikte kadraj çizgisi 0,735 | ekran, kadraj-1 |
-| 3 | Boss tabelasının son satırları telefonda ekran dışında (11 şehir TR, 19 EN) | arayuz-3 |
-| 4 | Şehirler listesi çentikli iPhone'da sağdan kesik; yenilik notu ve yolcu çekmecesi çentiğin altında | ekran-1, ekran-2 |
-| 5 | 3-2-1 sayımında konan başparmak ölü; duran parmak varken ikincisi sayılmıyor | dokunma-1, dokunma-2 |
-| 6 | Dash yönü ve son basılan tuş (yama hazır, tip denetiminden geçmedi) | his-1, his-5 |
-| 7 | Ölünce 0,7 sn bekleme dokunuşla geçilemiyor | his-2 |
-| 8 | Doğduğu yerde ölünen 108 doğuş noktası (Atina en kötü) | dusman |
-| 9 | Alçak tavanda baş taşa giriyor; kenarda derin düşüşün dibi görünmüyor (yama hazır) | his-3, his-4 |
-| 10 | Dünya şehirlerinin hatıra, pul ve boss'u sayaçlara girmiyor; Rahat Mod rekoru eziyor; bozuk kayıt sessizce sıfırlanıyor | kayit-4, 5, 6 |
-| 11 | iPhone yatayda eksik hatıralar görünmüyor; Türkiye listesi hep İstanbul'dan açılıyor | kayit-3, arayuz-11 |
-| 12 | Boş telefonda Günlük Meydan Okuma'ya dokunmak hakkı yakıyor; "Baştan Başla" sormuyor; cihaz dili okunmuyor; Rahat Mod önerilmiyor | arayuz-4, 5, 8, 10 |
-| 13 | Boss ve düşman uyarılarının sesi yok; 26 boss'un boş köşesi öldürüyor; 36 şehirde düşman yok | dusman |
+| 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
+| 9 | Alçak tavanda baş taşa giriyor (öneri raporda: `headFit` + `TUCK`); dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-3, his-4 |
+| 11 | iPhone yatayda eksik hatıralar görünmüyor | kayit-3 |
+| 12 | Tabelalar uzun (ortanca 19 söz); ilk zafer ekranı tablo gibi; yeni oyuncuya önerilen mod Co-op; klavye adı söyleyen tabelalar telefonda | arayuz-2, 6, 7, 9 |
+| 13 | Boss ve düşman uyarılarının sesi yok; 26 boss'un boş köşesi öldürüyor; yetişilmeyen yorgunluk penceresi (Ağrı, Bayburt); 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
-| 15 | Mola'da "Şehirler"e çift dokunuş onayı atlıyor (günlük hak yanar); tarayıcının geri düğmesi koşudan çıkarıyor; Co-op'ta oyun kolu "hazır" diyemiyor | bozma |
-| 16 | Düşük Güç Modu'nun 30 karesi yavaş cihaz sanılıyor, görüntü pikselleşiyor; menü ve Mola döngüleri durmuyor; ilk dokunuş kayboluyor | performans |
+| 15 | Co-op'ta oyun kolu "hazır" diyemiyor, molayı kapatamıyor | bozma |
+| 16 | Menü ve Mola döngüleri durmuyor; ilk dokunuş kayboluyor; hız betikleri yurt dışında başka şehri ölçüyor | performans |
 | 17 | App Store: gizlilik sayfası uygulamada kaymıyor, kullanıcı içeriği koşulları ve bildirimi, `/destek` ve `/kosullar` sayfaları | magaza |
 
 ### 3. Metin turundan kalanlar (`devir/metin/`)

@@ -122,6 +122,7 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
           </button>
         </span>
         {mode === 'signup' && password && !passOk && <span className="text-[13px] text-accent-2">{t('En az 6 karakter.')}</span>}
+        {mode === 'signup' && passOk && <span className="text-[13px] text-muted">{t('Şifreni bir yere yaz: yeni cihazda ilerlemeni yalnız o açar.')}</span>}
       </label>
       {err && (
         <p className="text-[13px] text-coral" aria-live="polite">

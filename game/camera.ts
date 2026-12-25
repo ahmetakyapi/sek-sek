@@ -137,6 +137,8 @@ export interface CamState {
   vx?: number
   /** boss kadrajının tutulan hedefi: ölü bölge kameraya değil buna uygulanır (yay geri çeker, kalan hızla kaymaz) */
   bossTx?: number
+  /** ekranda dokunmatik tuşlar var: boss kadrajında da zemin tuşların üstünde kalır */
+  pads?: boolean
   /** boss yayının karışım payı (1 dövüşte, bitince `CAM.bossExit` içinde 0'a iner) */
   bossMix?: number
   /** dikey yay takibinin hızı (dünya pikseli / sn): zıplama, iniş ve basamakta kadraj sıçramaz */
@@ -318,7 +320,9 @@ export function lookDown(w: World, vh: number, floorY?: number, peek?: number): 
   // upward dash that comes back to the same ledge must not slide the frame towards the ground
   const fallBelow = floorY === undefined ? 1 : Math.max(0, Math.min(1, (p.y + p.h - floorY) / (2 * T)))
   const falling = p.vy > 0 && !p.grounded ? p.vy * 0.12 * fallBelow : 0
-  return Math.min(vh * 0.25, Math.max(ahead, falling))
+  // kenarda durup bekleyince (peek ~1, ~0,7 sn) sınır açılır: derin çukurun dibi ya da ineceği yer görünür
+  const open = Math.max(0, Math.min(1, (k - 0.8) / 0.18))
+  return Math.min(vh * (0.25 + 0.22 * open), Math.max(ahead, falling))
 }
 
 /**
@@ -755,7 +759,10 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // İkinci tur: zıplayış basılan yüksekliğe (ya da yukarıya) inecekse üst bant gevşer: kadraj zıplayışın tepesine gidip geri
   // dönmez (masaüstünde dikey yön değişimlerinin çoğu havadaydı). Karakter yine ekranın üst %10'unun altında kalır
   const loose = cam?.loose ?? looseWant(w, anchor, cam?.fromGround)
-  const top = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
+  const top0 = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
+  // kenarda durup aşağı bakarken üst bant da açılır (yolcu göstergenin altında kalır)
+  const open = p.grounded && !p.inv ? Math.max(0, Math.min(1, ((cam?.look ?? 0) / vh - 0.2) / 0.1)) : 0
+  const top = top0 + (Math.min(top0, 0.2) - top0) * open
   const maxTy = pc - vh * (top + (0.1 - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))
@@ -932,7 +939,7 @@ export function poiShift(w: World, tx: number, ty: number, vw: number, vh: numbe
  * Karakter her zaman kadrajda kalır (eskiden sığmayınca boss kenarda tutulup karakter telefonda karelerin %25'inde ekranın
  * kenar bandına, kimi zaman dışına itiliyordu).
  */
-export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: number): [number, number] | null {
+export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: number, pads = false): [number, number] | null {
   // iki boss varsa (Co-op Boss Kapışması) oyuncuya en yakın ayaktaki
   const live = [w.boss, w.boss2].filter((x): x is NonNullable<typeof x> => !!x && x.state !== 'sleep' && x.state !== 'down')
   const b = live.sort((a, c) => Math.abs(a.x - w.player.x) - Math.abs(c.x - w.player.x))[0]
@@ -974,7 +981,8 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: 
   // dikeyde zemin sabit durur; karakter ya da havada duran boss (kalkan) yükselince kadraj da yükselir. Sıçrayan, atılan, dalan
   // boss'un yayını izlemez (21 Aralık 2026, kullanıcı: kamerada sarsılma; Kurşun Asker her sıçrayışta kadrajı inip kaldırıyordu)
   const top = Math.min(p.y, b.hidden ? b.floor : b.shield ? b.y : b.floor - b.h)
-  return [tx, Math.min(b.floor - vh * (frameShape(vw, vh).anchor + 0.11), top - 30)]
+  // dokunmatik tuşlar varken zemin ana yoldaki çizgide kalır: 0,11 aşağıda boss ve yolcu ZIPLA ile DASH'in altında kalıyordu
+  return [tx, Math.min(b.floor - vh * (frameShape(vw, vh).anchor + (pads ? 0 : 0.11)), top - 30)]
 }
 
 /** Dikey ekranda bölümün altı ekranın ~%66'sında kalır: alt kısım dokunmatik kontrollere ayrılır. */
@@ -1034,7 +1042,7 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   ;[cam.x, cam.y] = clampCam(w, cam.x, cam.y, vw, vh)
   // ölü bölge tutulan hedefe uygulanır (akicilik.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
   // kadraj kalan hızıyla kayıyor ve sönüm kare süresine bağlı kalıyordu (19 Aralık 2026, inceleme)
-  const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x, dt)
+  const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x, dt, cam.pads)
   cam.bossTx = boss ? boss[0] : undefined
   let [tx, ty] = boss ?? followTarget(w, vw, vh, cam, dt, calm)
   if (!boss && !calm) {

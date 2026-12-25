@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
-import { Coverage, fitSurface, FramePressure } from '../game/graphics'
+import { Coverage, fitSurface, FramePressure, ScreenBeat } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt, moodOf, warmTint } from '../game/atmosphere'
 import { CITY } from '../game/art'
@@ -77,6 +77,23 @@ describe('tuval piksel bütçesi', () => {
     expect(trial(50, () => 1 / 30)).toBe(false)
     expect(trial(80, () => 1 / 30)).toBe(true)
     expect(trial(300, (i) => i % 10 ? 1 / 120 : 1 / 30)).toBe(true)
+  })
+
+  it('Düşük Güç Modu (30 kare) yavaş cihaz sayılmaz, aynı tempoda 60 karelik ekran sayılır', () => {
+    const screen = new ScreenBeat()
+    for (let i = 0; i < 40; i++) screen.add(33.3)
+    expect(screen.beat).toBeCloseTo(1 / 30, 3)
+    const runs = (beat: number, dt: number) => {
+      const p = new FramePressure()
+      for (let i = 0; i < 300; i++) if (p.add(dt, beat)) return true
+      return false
+    }
+    expect(runs(screen.beat, 1 / 30)).toBe(false)
+    expect(runs(screen.beat, 0.05)).toBe(true)
+    // menüden ara sıra gelen uzun kare tempoyu düşürmez
+    for (let i = 0; i < 40; i++) screen.add(i % 4 ? 16.7 : 50)
+    expect(screen.beat).toBeCloseTo(1 / 60, 3)
+    expect(runs(screen.beat, 1 / 30)).toBe(true)
   })
 
   it('grafik tercihi cihazda kalır, bozuk değerde otomatik ayara dönülür', () => {

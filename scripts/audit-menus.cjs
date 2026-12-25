@@ -6,7 +6,7 @@
  *   PORT=3000 (varsayılan), ONLY=ana-menu,=mola ad parçası veya tam eşleşme, SIZE=orta,dikey yalnız o boyutlar. --goster verilirse her hücrenin ekran görüntüsü klasöre yazılır. SCALE=2 ekran görüntüsünü iki kat keskin alır. SHARD=1/3 ekranların ilk üçte birini koşar (sonra 2/3, 3/3). NOW=2026-12-23T12:00:00+03:00 sayfanın saatini o ana kaydırır (tarih kapılı ekranlar).
  * REFLOW=1 her ekranı bir kez açıp seçilen boyutlara sırayla getirir. Dokunma ve yalnız telefondaki adımlar için ayrıca SIZE=dikey,yatay ile aç.
  * SHOT_SIZE=masaustu,dikey yalnız bu boyutlarda görüntü kaydeder.
- * AUDIT_LANG=en oyunu İngilizce açar ve adım adlarını lib/ui.en.ts'ten çevirir (kayıtsız ilk açılış ekranları Türkçe kalır).
+ * AUDIT_LANG=en oyunu İngilizce açar ve adım adlarını lib/ui.en.ts'ten çevirir.
  * Üç noktayla kesilen yazılar (truncate, line-clamp) satırın sonunda "kesik" diye listelenir: hata sayılmaz, gözle bakılır.
  * Skor API'si yakalanır ve örnek satırlar döner (veritabanı gerekmez). Kayan hücre varsa çıkış kodu 1.
  */
@@ -284,7 +284,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
   for (const group of reflow ? [sizes] : sizes.map((size) => [size])) {
     const [, [w, h]] = group[0]
     for (const [name, [save, steps, query]] of screens) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 1000 && h < 700 })
+      const ctx = await browser.newContext({ locale: process.env.AUDIT_LANG === 'en' ? 'en-US' : 'tr-TR', viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 1000 && h < 700 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
       if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
       // geliştirme rozeti sol alttaki düğmeyi örter ve tıklamayı yutar

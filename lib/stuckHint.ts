@@ -1,13 +1,13 @@
 /**
  * Takılana ipucu (21 Aralık 2026): aynı bayraktan art arda beşinci ve onuncu düşüşte, düşüşün nedenine göre kısa bir söz ve
- * en yakın önceki tabelanın ilgili cümlesi. Yalnız gösterimdir: fiziğe, süreye ve skora dokunmaz.
+ * en yakın önceki tabelanın ilgili cümlesi; on altıncıda Rahat Mod hatırlatılır (açıkken ya da geçmediği modda değil). Yalnız gösterimdir: fiziğe, süreye ve skora dokunmaz.
  * DOM'suz: Game.tsx her düşüşte `noteFall` çağırır, testler doğrudan çalıştırır.
  */
 import { BOSS_TIPS, MECH_TIPS, type Tip } from '@/game/tips'
 import type { World } from '@/game/sim'
 
 /** ipucunun çıktığı düşüş sayıları (aynı bayraktan) */
-const STUCK_AT: readonly number[] = [5, 10]
+const STUCK_AT: readonly number[] = [5, 10, 16]
 
 type OwnCause = 'spike' | 'water' | 'pit' | 'arrow' | 'hammer' | 'enemy' | 'breath' | 'towel' | 'chase'
 /** düşüş anındaki olay: dünyanın durumundan okunamayan nedenler */
@@ -163,12 +163,14 @@ export interface StuckTip extends Tip {
   cause: FallCause
 }
 
-/** Bir düşüşü sayar; sırası geldiyse ipucunu da verir. Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
-export function noteFall(prev: StuckState | null, w: World, event: FallEvent = null): { state: StuckState; tip: StuckTip | null } {
+const CALM_MODE: StuckTip = { id: 'stuck:rahat', title: 'Bir İpucu', titleEn: 'A Tip', sign: -1, cause: 'pit', text: 'Mola’da Ayarlar’dan Rahat Mod’u açarsan oyun yavaşlar. İlerlemen sayılır, rekor yazılmaz.', textEn: 'Turn on Relaxed Mode in Settings on the pause screen to slow the game down. Your progress counts, records do not.' }
+
+/** Bir düşüşü sayar; sırası geldiyse ipucunu da verir (`calm`: bu koşuda Rahat Mod önerilebilir). Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
+export function noteFall(prev: StuckState | null, w: World, event: FallEvent = null, calm = false): { state: StuckState; tip: StuckTip | null } {
   const same = prev && prev.world === w && prev.flag === w.checkpointIndex
   const state = { world: w, flag: w.checkpointIndex, falls: same ? prev.falls + 1 : 1 }
   const step = STUCK_AT.indexOf(state.falls)
-  return { state, tip: step < 0 ? null : stuckTip(fallCause(w, event), step, signBefore(w)) }
+  return { state, tip: step < 0 || (step === 2 && !calm) ? null : step === 2 ? { ...CALM_MODE } : stuckTip(fallCause(w, event), step, signBefore(w)) }
 }
 
 function stuckTip(cause: FallCause, step: number, sign: number): StuckTip {

@@ -776,6 +776,20 @@ describe('güvenlik', () => {
     expect(last).toBe(429)
   })
 
+  it('oturumu açık oyuncu şifresini yeniler: yenisiyle girilir, eskisiyle ve başkasının anahtarıyla girilmez', async () => {
+    const r = await playersApi.POST(new NextRequest('http://x/api/players', { method: 'POST', body: JSON.stringify({ name: 'Kiraz Dalı', password: 'eski-sifre-1' }), headers: { 'x-forwarded-for': nextIp() } }))
+    const me = (await r.json()) as { id: string; token: string }
+    const set = async (token: string, password: unknown) => (await playersApi.PATCH(new NextRequest('http://x/api/players', { method: 'PATCH', body: JSON.stringify({ id: me.id, token, password }) }))).status
+    const enter = async (password: string) => (await loginApi.POST(new NextRequest('http://x/api/players/login', { method: 'POST', body: JSON.stringify({ name: 'Kiraz Dalı', password }), headers: { 'x-forwarded-for': nextIp() } }))).status
+    expect(await set('0'.repeat(40), 'yeni-sifre-2')).toBe(401)
+    expect(await set(me.token, 'x')).toBe(400)
+    expect(await set(me.token, { a: 1 })).toBe(400)
+    expect(await enter('eski-sifre-1')).toBe(200)
+    expect(await set(me.token, 'yeni-sifre-2')).toBe(200)
+    expect(await enter('eski-sifre-1')).toBe(401)
+    expect(await enter('yeni-sifre-2')).toBe(200)
+  })
+
   it('giriş: olmayan ad ile yanlış şifre aynı yanıtı verir', async () => {
     const login = (name: string) => loginApi.POST(new NextRequest('http://x/api/players/login', { method: 'POST', body: JSON.stringify({ name, password: 'yanlış-şifre' }), headers: { 'x-forwarded-for': nextIp() } }))
     const a = await login('hiç-olmayan-ad')

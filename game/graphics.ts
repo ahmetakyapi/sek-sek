@@ -36,15 +36,30 @@ export class FramePressure {
     this.seconds = this.late = this.frames = 0
   }
 
-  add(dt: number) {
+  /** `beat`: ekranın kendi temposu. Düşük Güç Modu kareyi 30'a sabitler; o tempoya uyan cihaz yavaş sayılmaz. */
+  add(dt: number, beat = 1 / 60) {
     if (!(dt > 0) || dt > 0.1) return false
     this.seconds += dt
     this.frames++
-    if (dt > 0.025) this.late++
+    if (dt > Math.max(0.025, beat * 1.4)) this.late++
     if (this.seconds < 2) return false
-    const slow = this.seconds / this.frames > 0.021 || this.late / this.frames > 0.08
+    const slow = this.seconds / this.frames > Math.max(0.021, beat * 1.26) || this.late / this.frames > 0.08
     this.reset()
     return slow
+  }
+}
+
+/** Boşta (menüde) gelen kare aralıklarından ekranın temposu (sn): çeyreklik, araya giren uzun karelerden etkilenmez. */
+export class ScreenBeat {
+  private gaps: number[] = []
+  beat = 1 / 60
+
+  add(ms: number) {
+    if (!(ms > 0) || ms > 100) return
+    this.gaps.push(ms)
+    if (this.gaps.length < 40) return
+    this.beat = Math.max(1 / 60, Math.min(1 / 30, [...this.gaps].sort((a, b) => a - b)[10] / 1000))
+    this.gaps.length = 0
   }
 }
 

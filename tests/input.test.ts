@@ -1,5 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_KEYS, InputManager, KEY_ACTIONS, bindKey, keyLabel, normalizeKeys, DEFAULT_DUO, bindDuo, normalizeDuo } from '../game/input'
+import { DEFAULT_KEYS, InputManager, mirrorInput, KEY_ACTIONS, bindKey, keyLabel, normalizeKeys, DEFAULT_DUO, bindDuo, normalizeDuo } from '../game/input'
+import { emptyInput } from '../game/types'
+import { mk, step } from './yardim/dunya'
+
+describe('ters tuş kuralı', () => {
+  it('dash yönü yürüyüşle birlikte döner: aynı anda basılan sol ve dash tek yöne gider', () => {
+    const w = mk(['          ', '          ', '     P    ', '##########'])
+    step(w, 0.3)
+    const inp = { ...emptyInput(), left: true, dashPressed: true, aim: [-1, 0] as [number, number] }
+    mirrorInput(inp)
+    expect([inp.left, inp.right, inp.aim[0]]).toEqual([false, true, 1])
+    const x = w.player.x
+    w.step(1 / 120, inp)
+    for (let i = 0; i < 6; i++) w.step(1 / 120, { ...inp, dashPressed: false })
+    expect(w.player.x).toBeGreaterThan(x + 5)
+  })
+})
 
 describe('tuş atama', () => {
   it('iki kare arasındaki kısa iniş basışını bir kez okur, moladan veya odak kaybından taşımaz', () => {
