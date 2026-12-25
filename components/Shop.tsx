@@ -889,7 +889,7 @@ export default function Shop({
         {a && badgeRow(badgesOf(a, `a:${a.id}`, a.seals !== undefined))}
         <Portrait transparent id={hero} scarf={scarf.id === 'al' ? null : scarf} accessory={{ ...draft, [slot]: id }} face={slot !== 'back'} className={`${slot === 'back' ? 'w-[72px]' : 'w-[86px]'} max-sm:w-[58px] short:w-[50px] ${mine ? '' : 'opacity-80'}`} />
         <span className="text-center text-[13px] font-semibold leading-tight text-cream">{a ? nameOf(a) : t('Yok')}</span>
-        {pill(wearing, mine, reach, a ? priceLabel(a) : '', a ? t('Senin') : t('Boş'))}
+        {pill(wearing, mine, reach, a ? (a.seals !== undefined ? t('{n} Mühür', { n: a.seals }) : priceLabel(a)) : '', a ? t('Senin') : t('Boş'))}
       </button>
     )
   }

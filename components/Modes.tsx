@@ -1380,7 +1380,7 @@ export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLab
                 {ic(retryLabel ?? t('↺ Yeniden Dene'))}
               </button>
             ) : (
-              <p className="flex items-center text-[13px] leading-snug text-muted">{t('Bugünkü hakkın bu. Yarın yeni bir şehir.')}</p>
+              <p className="flex items-center text-[13px] leading-snug text-muted">{t('Bugünlük bu kadar. Yarın yeni bir şehir.')}</p>
             )}
             <button className={`pixel-btn justify-center ${onRetry ? '' : 'primary px-10'}`} onClick={onModes} autoFocus={!onRetry}>
               {result.event ? t('Etkinlik') : t('Modlar')}

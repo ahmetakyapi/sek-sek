@@ -111,7 +111,7 @@ import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/
 import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/kumsaati'
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
-import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, yuzde, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
@@ -830,7 +830,7 @@ export default function Game() {
               tutRef.current.got = true
               const lv = localize(w.level, langRef.current)
               const got = w.pickups.filter((q) => q.taken).length
-              setToast({ kind: 'item', head: makeT(langRef.current)('{item} Bulundu', { item: lv.item }), sub: lv.facts[e.index]?.title ?? '', count: `${got}/${w.pickups.length}`, key: Date.now() })
+              setToast({ kind: 'item', head: makeT(langRef.current)('{item} Bulundu', { item: lv.item }), sub: lv.facts[e.index]?.title === lv.item ? '' : (lv.facts[e.index]?.title ?? ''), count: `${got}/${w.pickups.length}`, key: Date.now() })
               haptic([12, 40, 12])
               break
             }
@@ -3417,7 +3417,7 @@ export default function Game() {
       {/* kart görünümünde anahtar h-full: hız seçimi aynı hücrede altına sığsın diye sütun ve kendi yüksekliği (yoksa alttaki bölüme taşıyordu) */}
       <div className="flex flex-col [&>button]:h-auto [&>button]:flex-1">
         <Toggle label={t('Rahat Mod')} tag={save.relaxed ? t('Skor Yazılmaz') : undefined} hint={t('Oyun yavaş akar; skor yazılmaz.')} on={save.relaxed} onChange={() => patch({ relaxed: !save.relaxed })} />
-        {save.relaxed && <Choice label={t('Oyun Hızı')} value={save.relaxedSpeed ?? 0.8} options={[0.6, 0.7, 0.8, 0.9].map((v) => ({ v, label: `%${Math.round(v * 100)}` }))} onChange={(v) => patch({ relaxedSpeed: v })} />}
+        {save.relaxed && <Choice label={t('Oyun Hızı')} value={save.relaxedSpeed ?? 0.8} options={[0.6, 0.7, 0.8, 0.9].map((v) => ({ v, label: yuzde(v * 100, lang) }))} onChange={(v) => patch({ relaxedSpeed: v })} />}
       </div>
     </>
   )
@@ -3470,7 +3470,7 @@ export default function Game() {
       </div>
       {on && (
         <label className="set-sound-vol mt-1 flex items-center gap-3 text-[13px]">
-          <input type="range" min={0} max={100} step={5} value={Math.round(vol * 100)} onChange={(e) => setVol(Number(e.target.value) / 100)} onPointerUp={commit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && commit?.()} className="px-range min-w-0 flex-1" aria-label={t('{name} Düzeyi', { name: label })} aria-valuetext={`%${Math.round(vol * 100)}`} />
+          <input type="range" min={0} max={100} step={5} value={Math.round(vol * 100)} onChange={(e) => setVol(Number(e.target.value) / 100)} onPointerUp={commit} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && commit?.()} className="px-range min-w-0 flex-1" aria-label={t('{name} Düzeyi', { name: label })} aria-valuetext={yuzde(vol * 100, lang)} />
           <span className="w-8 shrink-0 text-right tabular-nums text-cream">{Math.round(vol * 100)}</span>
         </label>
       )}
@@ -3989,7 +3989,7 @@ export default function Game() {
                   <button
                     key={l}
                     aria-pressed={lang === l}
-                    className={`min-h-[30px] min-w-[34px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] px-1.5 py-1 text-[13px] font-bold tracking-wider ${lang === l ? 'bg-gold text-ink' : 'text-muted hover:text-cream'}`}
+                    className={`min-h-[30px] min-w-[34px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] px-1.5 py-1 text-[13px] font-bold tracking-wider ${lang === l ? 'rounded-lg bg-[image:var(--surface-chosen)] text-(--ink-chosen) shadow-[inset_0_0_0_1px_var(--color-teal)]' : 'text-muted hover:text-cream'}`}
                     onClick={() => (ui(), patch({ lang: l }))}
                   >
                     {l.toUpperCase()}
@@ -4044,7 +4044,7 @@ export default function Game() {
                         <span className="rounded-sm bg-accent/15 px-2 py-0.5 font-mono text-[13px] font-semibold text-accent-2">{characterFor(lang, id)?.role ?? c.role}</span>
                       </p>
                       <p className="mb-2 mt-1 line-clamp-3 text-[13px] leading-snug text-muted max-sm:hidden sm:line-clamp-none short:mb-1 short:line-clamp-3">{characterFor(lang, id)?.bio ?? c.bio}</p>
-                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
+                      <p className={`pixel-btn ${on ? 'chosen' : ''} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
                     </div>
                   </button>
                 )
@@ -4564,7 +4564,7 @@ export default function Game() {
         </Overlay>
       )}
 
-      {screen === 'photo' && <PhotoMode canvas={canvasRef.current} renderer={rendererRef.current} level={level} onClose={closePhoto} />}
+      {screen === 'photo' && <PhotoMode touch={showTouch} canvas={canvasRef.current} renderer={rendererRef.current} level={level} onClose={closePhoto} />}
 
       {screen === 'pause' && resumeN !== null && (
         <div className={`absolute inset-0 z-20 grid place-items-center bg-ink/30 ${showTouch ? 'pointer-events-none' : 'backdrop-blur-[2px]'}`} role="status" aria-live="assertive">
@@ -4810,7 +4810,7 @@ export default function Game() {
 
       {screen === 'scores' && (
         <Overlay>
-          <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-5 sm:p-7 short:max-w-[min(760px,100%)] short:py-3 wide:max-w-[min(900px,100%)]">
+          <div className="sb-panel rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col p-5 sm:p-7 short:max-w-[min(760px,100%)] short:py-3 wide:max-w-[min(900px,100%)]">
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Skor Tablosu')}</h2>

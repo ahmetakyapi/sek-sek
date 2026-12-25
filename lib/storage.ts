@@ -772,6 +772,16 @@ export function formatTime(ms: number) {
   return `${m}:${String(s).padStart(2, '0')}.${d}`
 }
 
+/** Uzun toplam: bir saati geçince saat ve dakika yazılır ("134:44.4" okunmuyor) */
+export function formatTotal(ms: number, lng: 'tr' | 'en') {
+  const h = Math.floor(ms / 3600000)
+  const m = Math.floor((ms % 3600000) / 60000)
+  return h ? (lng === 'en' ? `${h} h ${m} min` : `${h} sa ${m} dk`) : formatTime(ms)
+}
+
+/** Yüzde: Türkçede işaret önde, İngilizcede arkada */
+export const yuzde = (n: number, lng: 'tr' | 'en') => (lng === 'en' ? `${Math.round(n)}%` : `%${Math.round(n)}`)
+
 /** Unvanın dayandığı sayılar: bitirilen şehir, altın madalya, hatıra, nazar, boss, günlük seri */
 export function titleFacts(s: Save, today: string): TitleFacts {
   const count = (list: readonly LevelDef[]) => ({

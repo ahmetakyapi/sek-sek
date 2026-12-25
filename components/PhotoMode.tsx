@@ -10,7 +10,7 @@ import { useT } from '@/lib/i18n'
  * Fotoğraf Kipi: oyun durur, arayüz kalkar; kadraj ok tuşları / WASD (Game.tsx döngüsü) ya da sürükleyerek kayar.
  * Kaydedilen görüntü tuvalin kendisidir; istenirse kartpostal çerçevesi (şehir adı, plaka, tarih) eklenir.
  */
-export default function PhotoMode({ canvas, renderer, level, onClose }: { canvas: HTMLCanvasElement | null; renderer: Renderer | null; level: LevelDef; onClose: () => void }) {
+export default function PhotoMode({ touch, canvas, renderer, level, onClose }: { /** dokunmatik: ok tuşlarından söz edilmez */ touch: boolean; canvas: HTMLCanvasElement | null; renderer: Renderer | null; level: LevelDef; onClose: () => void }) {
   const t = useT()
   const [frame, setFrame] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -68,7 +68,7 @@ export default function PhotoMode({ canvas, renderer, level, onClose }: { canvas
     <div className="absolute inset-0 z-20 cursor-grab touch-none active:cursor-grabbing" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div className="pointer-events-none absolute inset-3 border-2 border-cream/25 [box-shadow:inset_0_0_0_1px_rgb(14_13_34/0.4)]" />
       <p className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+10px)] text-center text-[13px] text-cream/80 [text-shadow:0_1px_2px_#0e0d22]">
-        {t('Kadrajı kaydırmak için sürükle ya da ok tuşlarını kullan')}
+        {touch ? t('Kadrajı kaydırmak için sürükle') : t('Kadrajı kaydırmak için sürükle ya da ok tuşlarını kullan')}
       </p>
       {note && <p className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+36px)] text-center font-display text-[15px] text-gold [text-shadow:0_2px_0_#0e0d22]">{note}</p>}
       <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+14px)] flex justify-center px-3" onPointerDown={(e) => e.stopPropagation()}>

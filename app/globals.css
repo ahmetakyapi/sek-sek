@@ -412,6 +412,9 @@ button.mode-card:focus-visible {
   padding-inline: 0;
 }
 @media (pointer: coarse) {
+  .tier-tab.hit { min-height: 34px; }
+  /* küçük yatay telefon: altı kademe adı simgesiz tam okunur */
+  @media (max-width: 800px) { .tier-tab .tier-icon { display: none; } }
   .pixel-btn.hit,
   .mode-filter,
   .tile-chip {
@@ -419,6 +422,19 @@ button.mode-card:focus-visible {
   }
   .pixel-btn.hit-sq {
     min-width: 44px;
+  }
+}
+/* Parmak: görünüşü küçük düğmenin dokunma alanı 44 px'e doğru büyür, her yana en çok 7 px (komşunun üstüne binmesin).
+   base katmanında: `absolute` gibi yerleşim sınıfları ve düğmenin kendi ::after'ı üstün gelir */
+@layer base {
+  @media (pointer: coarse) {
+    :where(.pixel-btn, .seg > button, .tier-tab, .route-stops button, [id^='cat-'][role='tab'], .cover-hero-tag button) { position: relative; }
+    :where(.pixel-btn, .seg > button, .tier-tab, .route-stops button, [id^='cat-'][role='tab'], .cover-hero-tag button)::after {
+      content: '';
+      position: absolute;
+      inset-block: clamp(-7px, calc((100% - 44px) / 2), 0px);
+      inset-inline: clamp(-4px, calc((100% - 44px) / 2), 0px);
+    }
   }
 }
 /* Bölmeli seçici (sıralama ölçütü, süzgeç): ikincil seçim; seçili bölme ton zeminli ve altı çizili, dolu düğme ekranda tek kalır */

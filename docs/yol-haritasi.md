@@ -44,6 +44,7 @@ bütün defterlerin sayımı, Rahat Mod rekoru, bozuk kayıt, çıkış onayı, 
 parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
 Üçüncü paket: yavaş ağda ilk dokunuş, ağsız galeri ve kart, telefonda zafer ekranı, hız betiklerinin yanlış şehri ölçmesi.
 Dördüncü paket: yatay telefonda şehir süzgeci ve kartta eksikler, iki ses kapalıyken ses motoru uyur, resimli şehirde çizilmeyen katman kurulmaz.
+Beşinci paket (arayüz): telefonda skor tablosu 4 satır (2,5'ti), kademe ve düğmelerde büyüyen dokunma alanı, kartı taşan mühür rozeti, altın rengin yalnız ana eylemde kalması, yazım ve sayı biçimleri.
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
@@ -51,6 +52,7 @@ Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma ko
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
 | 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
 | 12 | Tabelalar uzun (ortanca 19 söz) | arayuz-6 |
+| 12b | Menü başlıklarında iki ad (Defter / Yol Defteri, Hakkında, Arkadaşlar), Düello'da 23 px görünen liste satırı, 38-40 px'lik menü çipleri | arayuz-13, 15 |
 | 13 | 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
 | 17 | Engellenen oyuncu sunucuya bildirilmiyor (kullanıcı kararı: gizlilik sayfası "adlar yalnız cihazında tutulur" diyor) | magaza |

@@ -105,7 +105,7 @@ export function LevelComplete({
     const url = shareUrl()
     if (navigator.share) {
       try {
-        await navigator.share({ title: t('Sek-Sek skor kartım'), text: shareText, url })
+        await navigator.share({ title: t('Sek-Sek Skor Kartım'), text: shareText, url })
         return
       } catch {
         /* vazgeçildi */
@@ -401,7 +401,7 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
       <dl className="stagger mt-2 grid grid-cols-4 gap-[2px] overflow-hidden rounded-[3px] border-2 border-line bg-line/70 text-center">
         {parts.map(([k, v]) => (
           <div key={k} className="min-w-0 bg-panel px-1 py-2">
-            <dd className={`font-display text-[17px] leading-none tabular-nums ${v < 0 ? 'text-coral' : v > 0 ? 'text-cream' : 'text-cream/50'}`}>{v > 0 ? `+${v}` : v}</dd>
+            <dd className={`font-display text-[17px] leading-none tabular-nums ${v < 0 ? 'text-coral' : v > 0 ? 'text-cream' : 'text-cream/50'}`}>{v > 0 ? `+${fmt(v)}` : v < 0 ? `−${fmt(-v)}` : v}</dd>
             <dt className="mt-1 truncate text-[12px] text-muted">{k}</dt>
           </div>
         ))}
@@ -637,7 +637,7 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={remote(`/skor/kart?${query}`)}
-          alt={t('{city} skor kartı', { city: level.name })}
+          alt={t('{city} Skor Kartı', { city: level.name })}
           width={1200}
           height={630}
           loading="lazy"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatGap, formatSec } from '../lib/storage'
+import { formatGap, formatSec, formatTotal, yuzde } from '../lib/storage'
 
 describe('süre biçimi', () => {
   it('madalya süreleri dakika:saniye yazılır', () => {
@@ -16,4 +16,11 @@ describe('süre biçimi', () => {
     expect(formatGap(12.34, 'en')).toBe('12.3 s')
     expect(formatGap(65, 'tr')).toBe('1:05')
   })
+})
+
+it('uzun toplam saatle, yüzde dilin sırasıyla yazılır', () => {
+  expect(formatTotal(134 * 60000 + 44400, 'tr')).toBe('2 sa 14 dk')
+  expect(formatTotal(134 * 60000 + 44400, 'en')).toBe('2 h 14 min')
+  expect(formatTotal(59 * 60000 + 59900, 'tr')).toBe('59:59.9')
+  expect([yuzde(80, 'tr'), yuzde(80, 'en')]).toEqual(['%80', '80%'])
 })
