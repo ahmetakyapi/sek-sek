@@ -35,6 +35,8 @@ const DT = 1 / 120
 /** hamle başına en çok gecikme (sn): insanın tuşa geç basma payı */
 const LATE = 0.12
 /** bir parçada (iki doğuş noktası arası) kabul edilen en çok ölüm: tam / zayıf oyuncu */
+/** İzini kaybeden botun sıradaki bayrağa yol araması: 500 açılım, yolu olan yerde de "bayraktan başladı" dedirtiyordu (Valletta, 25 Aralık 2026) */
+const LEG_TRY = 2500
 const MAX_SEG = { full: 3, weak: 5 }
 /** aynı yerde (3 karo içinde) kabul edilen en çok ölüm */
 const MAX_SPOT = 3
@@ -168,7 +170,7 @@ function legs(level: LevelDef, start?: Snapshot): Macro[] | null {
 /** Çözücüden yol ister ve iz çıkarır. rejoin: çıkışa değil, eldeki ize yeniden kavuşulan ilk yere kadar (kısa ve ucuz arama). */
 function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean; aim?: boolean; budget?: number }): Plan | null {
   const dir = process.env.YOL_DIZIN ?? join(tmpdir(), 'seksek-yol')
-  const hash = createHash('sha1').update(JSON.stringify([[...HARIKA_CHARS].some((c) => level.map.some((r) => r.includes(c))) ? 3 : 2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y] : null])).digest('hex').slice(0, 16)
+  const hash = createHash('sha1').update(JSON.stringify([[...HARIKA_CHARS].some((c) => level.map.some((r) => r.includes(c))) ? 3 : 2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y, ...(rejoin.budget === LEG_TRY ? [LEG_TRY] : [])] : null])).digest('hex').slice(0, 16)
   const file = join(dir, `${level.id}-${tag}-${hash}.json`)
   const cache = process.env.YOL_ONBELLEK !== '0'
   if (cache && existsSync(file)) {
@@ -339,14 +341,15 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     let from = next(true)
     const keyed = from < 0 && w.hasScale
     if (keyed) from = next(false)
-    const local = from < 0 ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0, budget: keyed ? 1500 : w.harika ? 150 : 400 })
+    // bulmacalı şehirde ikinci kayıptan sonra kısa yol aynı yere geri getirir (Ushuaia'nın buz sandalı): doğrudan sıradaki bayrağa
+    const local = from < 0 || (w.harika && segReplans > 1) ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0, budget: keyed ? 1500 : w.harika ? 150 : 400 })
     if (local) {
       exact = { plan: local, i: 0, waits: 0, rejoin: true }
       return true
     }
     // uzun bulmacalı şehir: yalnız sıradaki bayrağa aranır, oradan asıl ize dönülür. O da yoksa oyuncu gibi "Checkpoint’e Dön" (R) der; ölüm sayılır
     if (w.harika) {
-      if (segReplans === 1 && legAhead(500)) return true
+      if (segReplans <= 4 && legAhead(LEG_TRY)) return true
       res.deaths.push({ tx: Math.floor(p.x / T), ty: Math.floor(p.y / T), why: 'bayraktan başladı', seg, window: 0 })
       segDeaths++
       log(`  bayraktan başladı @${Math.floor(p.x / T)},${Math.floor(p.y / T)}`)
@@ -541,7 +544,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
       reach = k
       since = steps
     } else if ((steps - since) * DT >= PATIENCE[2] * (still() ? STILL : 1)) {
-      if (segReplans >= 3 || !replan()) {
+      if (segReplans >= (w.harika ? 6 : 3) || !replan()) {
         res.stuck = `parça ${seg + 1}: takıldı @${Math.floor(p.x / T)},${Math.floor(p.y / T)}`
         break
       }

@@ -180,8 +180,7 @@ export default function About({ onClose, onPlay, heroName, best }: { onClose: ()
         <div className="kilim absolute inset-x-0 top-0" />
         <div className="absolute inset-x-5 bottom-3 flex items-end justify-between gap-3 sm:inset-x-7">
           <div className="min-w-0">
-            <p className="text-[12px] font-bold tracking-[0.18em] text-accent-2 short:hidden">{t('Oyun Hakkında')}</p>
-            <h2 className="font-display text-[clamp(28px,5vw,46px)] leading-[0.95] text-cream [text-shadow:0_3px_0_#0e0d22] short:text-[26px]">{t('Gezgin’in Yol Defteri')}</h2>
+            <h2 className="font-display text-[clamp(28px,5vw,46px)] leading-[0.95] text-cream [text-shadow:0_3px_0_#0e0d22] short:text-[26px]">{t('Oyun Hakkında')}</h2>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onClose}>
             {ic(t('← Geri'))}

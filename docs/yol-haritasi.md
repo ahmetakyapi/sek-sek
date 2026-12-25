@@ -20,22 +20,13 @@ Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamal
 doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan, iş akışı (Workflow) yok. Önce en son eklenen şehirler, 81 il en sonda.
 İlk sürüm ücretsiz ve reklamsız, bölge kilidi v1.1'in işi. Her iş doğrulanınca sormadan canlıya çıkar.
 
-### 1. On yeni şehir (dal: `claude/relaxed-fermat-kelo73`; `main`e çıkmadı)
+### 1. On yeni şehir: bitti (25 Aralık 2026)
 
-Mekanikleri yazılı ve testli (`game/harika.ts`, `tests/mechanicsHarika.test.ts`), boss kayıtları hazır. `TASLAK` geçen dosya bitmemiştir; yedisi bitmeden dal `main`e alınmaz.
+Bern, San José, Oslo, Karlovy Vary, Agra, Guanajuato, Valletta, Ushuaia, Harbin, Chiang Mai. Mekanikleri `game/harika.ts`, testleri `tests/mechanicsHarika.test.ts`,
+teslim raporları `docs/devir/sehirler/`, tasarımları `devir/tasarim/`.
 
-| Şehir | Durum |
-|---|---|
-| Bern, San José, Oslo, Karlovy Vary, Agra, Guanajuato | harita, metin, çizim ve altı adım tamam |
-| Valletta | altı adımdan yalnız `ENEMIES` açık |
-| Ushuaia | `RESPAWN`, `REACH`, `ITEMS` geçti; kestirme kapandı, `LEVELS`, `BOSS`, `ENEMIES` yineleniyor |
-| Harbin | harita son hâlinde, altı adım koşuyor |
-| Chiang Mai | 3. parça kısaldı: altı adım ve `SOLVER_TIME` (≤140) yeniden |
-
-**On şehir dalında bilinen kusur:** rayda, topta, baloncukta ve kancada giden yolcuya evren kapısı `0` işlemiyor (`sim.ts` `movePlayer`,
-`moveHarika` true dönünce `tryRealm`a varmıyor). Kişi kodu ve teslim raporları: `docs/devir/sehirler/`.
-
-Tasarım planları `devir/tasarim/` içinde. `main` 25 Aralık 2026'da dala alındı: `BOSS` ve `ENEMIES` on şehirde birleşik sürümle yinelenir.
+**Bilinen kusurlar (on haritada yaşanmaz, düzenleyicide yaşanabilir):** rayda, topta, baloncukta ve kancada giden yolcuya evren kapısı `0` ve ışınlanma kapısı işlemiyor
+(`sim.ts` `movePlayer`, `moveHarika` true dönünce `tryRealm`a varmıyor) · boyalı taşın katılığı düşman ve buz bloğu için de yolcunun rengine bakar.
 
 ### 2. Tur 1 bulguları (sırayla; ayrıntı ve kök neden `devir/alanlar/`)
 
@@ -46,6 +37,7 @@ parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
 Üçüncü paket: yavaş ağda ilk dokunuş, ağsız galeri ve kart, telefonda zafer ekranı, hız betiklerinin yanlış şehri ölçmesi.
 Dördüncü paket: yatay telefonda şehir süzgeci ve kartta eksikler, iki ses kapalıyken ses motoru uyur, resimli şehirde çizilmeyen katman kurulmaz.
 Beşinci paket (arayüz): telefonda skor tablosu 4 satır (2,5'ti), kademe ve düğmelerde büyüyen dokunma alanı, kartı taşan mühür rozeti, altın rengin yalnız ana eylemde kalması, yazım ve sayı biçimleri.
+Altıncı paket: menüde "Yol Defteri" ve "Hakkında" ekranla aynı adı taşır, skor süzgeci "Yalnız Arkadaşlar".
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
@@ -53,7 +45,6 @@ Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma ko
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
 | 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
 | 12 | Tabelalar uzun (ortanca 19 söz) | arayuz-6 |
-| 12b | Menü başlıklarında iki ad (Defter / Yol Defteri, Hakkında, Arkadaşlar), Düello'da 23 px görünen liste satırı, 38-40 px'lik menü çipleri | arayuz-13, 15 |
 | 13 | 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
 | 17 | Engellenen oyuncu sunucuya bildirilmiyor (kullanıcı kararı: gizlilik sayfası "adlar yalnız cihazında tutulur" diyor) | magaza |
@@ -69,7 +60,7 @@ Honolulu'nun Tiki'si, Bangkok'un Yakşa'sı, Jaipur'un tavusu, Singapur'da Merli
 
 Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli sorun çıkarmazsa ve her alan en az 9,5 alırsa iş biter.
 
-## Avrupa Defteri (31/31 oynanır)
+## Avrupa Defteri (35/35 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -104,8 +95,12 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 29 | Napoli | Çok Zor | devrilen sütun (`þ`): Santa Lucia, Quartieri Spagnoli, Pompei; Mozaik Köpek | ✅ 23 Aralık 2026 |
 | 30 | Dublin | Çok Zor | vana ve havuz (`ý` `ù`) + yankı: Ha’penny, Temple Bar, Howth; Kelt Arpı | ✅ 23 Aralık 2026 |
 | 31 | Valensiya | Çok Zor | jimnastik çubuğu (`°`) ve ritim: Merkez Pazarı, İpek Borsası; Falla Kuklası | ✅ 23 Aralık 2026 |
+| 32 | Oslo | Çok Zor | kayak rayı (`ž`): fiyort, Akershus'un nöbet taşları, Holmenkollen; Yosunlu Trol (öfke: üst üste sıçrama) | ✅ 25 Aralık 2026 |
+| 33 | Valletta | Çok Zor | nişan alan top (`č` `Č`): Upper Barrakka, St. Elmo; Gözlü Kayık (öfke: kapan) | ✅ 25 Aralık 2026 |
+| 34 | Bern | Çok Zor | izafiyet (`ī`: durunca dünya da durur): Einstein evi, Zytglogge; Çıngıraklı Soytarı (öfke: ışınlanma) | ✅ 25 Aralık 2026 |
+| 35 | Karlovy Vary | Çok Zor | baloncuk (`ē`): Mlýnská kolonadı, kaplıca; Porselen Kupa (öfke: ezme) | ✅ 25 Aralık 2026 |
 
-## Amerika Defteri (25/25 oynanır)
+## Amerika Defteri (28/28 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -134,8 +129,11 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 23 | Los Angeles | Çok Zor | basket (`å` `ã` `Ð`): Venice Beach, büyük salon, gözlemevi; Katran Mamutu | ✅ 23 Aralık 2026 |
 | 24 | Panama | Çok Zor | zincir havuzlar (`ù` `ÿ`) ve çözülen köprü (`õ`): Miraflores, Gatún, Agua Clara; Havuz Katırı | ✅ 23 Aralık 2026 |
 | 25 | Montreal | Çok Zor | hokey (`ħ` `Ł`) ve donan su: Eski Liman, Habitat 67, Mont-Royal; Buz Kaleci | ✅ 23 Aralık 2026 |
+| 26 | Guanajuato | Çok Zor | boya kapları ve renkli taşlar: Positos, Callejón del Beso; Boyacı Kurbağa (öfke: sahte eş) | ✅ 25 Aralık 2026 |
+| 27 | Ushuaia | Çok Zor | rüzgâr gülü (`ŵ`) ve yelkenli taş (`Ŵ`): Muelle Turístico, Beagle Kanalı, dünyanın sonu treni; Kütük Kunduzu (öfke: yer sarsıntısı) | ✅ 25 Aralık 2026 |
+| 28 | San José | Çok Zor | kanca halkası (`ŝ`): Teatro Nacional; Boyalı Araba Tekeri (öfke: sekme) | ✅ 25 Aralık 2026 |
 
-## Asya Defteri (29/29 oynanır)
+## Asya Defteri (32/32 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -168,6 +166,9 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 27 | Yogyakarta | Çok Zor | sek sek (`œ`) ve gong ritmi: Malioboro, Kraton, Taman Sari; Gölge Kuklası | ✅ 23 Aralık 2026 |
 | 28 | Tiflis | Çok Zor | vana + buhar, çözülen köprü: Abanotubani, Leghvtakhevi, Mtatsminda; Kükürt Sülünü | ✅ 23 Aralık 2026 |
 | 29 | Kuala Lumpur | Çok Zor | bowling (`æ` `ł`) ve bambu: Merdeka, Petaling Sokağı, İkiz Kuleler; Dev Gergedanböceği | ✅ 23 Aralık 2026 |
+| 30 | Agra | Çok Zor | yansı (`ĭ` `ĩ`: ikiz çizginin öbür yanında yürür): İtimadüddevle, Mehtab Bağı; Kakma Fil (öfke: karşılıklı vuruş) | ✅ 25 Aralık 2026 |
+| 31 | Harbin | Çok Zor | buz bloğu (`Ō` `ō`: dash ile kayar): Songhua, Zhongyang Caddesi; Buz Fenerli Sazan (öfke: ezme) | ✅ 25 Aralık 2026 |
+| 32 | Chiang Mai | Çok Zor | taşınan alev (`ŋ`) ve dilek feneri (`Ŋ`): Tha Phae, Gece Pazarı; Dev Kâğıt Şemsiye (öfke: ezici düşüş) | ✅ 25 Aralık 2026 |
 
 ## Afrika Defteri (ileride; 21 Aralık 2026, kullanıcı kararı)
 

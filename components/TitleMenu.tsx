@@ -243,7 +243,7 @@ export default function TitleMenu(props: {
               <Tile icon="trophy" hue="var(--color-accent)" label={t('Skorlar')} sub={t('Sıralama ve rekorlar')} onClick={() => props.onScreen('scores')} />
             </div>
             <div className="stagger grid grid-cols-2 gap-2 max-sm:gap-1.5 short:contents">
-              <Tile icon="book" hue="var(--color-teal)" label={t('Defter')} sub={t('{n} hatıra', { n: props.found })} onClick={() => props.onScreen('notebook')} />
+              <Tile icon="book" hue="var(--color-teal)" label={t('Yol Defteri')} sub={t('{n} hatıra', { n: props.found })} onClick={() => props.onScreen('notebook')} />
               {/* Mağaza kendi kutucuğunda, altın (11 Aralık 2026, kullanıcı: mağaza zor bulunuyordu); yolcu Mağaza'da da seçilir */}
               <Tile icon="bag" hue="var(--color-gold)" tone="gold" label={t('Mağaza')} sub={t('Kıyafet ve aksesuar')} badge={props.wallet > 0 ? `◆ ${props.wallet}` : undefined} badgeLabel={props.wallet > 0 ? t('{n} Parça', { n: props.wallet }) : undefined} onClick={() => props.onScreen('shop')} />
             </div>

@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**166 şehir · 498 hatıra · 7 yolcu**
+**176 şehir · 528 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
 
@@ -34,19 +34,19 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 </td>
 <td width="50%" valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
-<br><strong>Avrupa · 31 şehir</strong><br>
+<br><strong>Avrupa · 35 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
-<br><strong>Amerika · 25 şehir</strong><br>
+<br><strong>Amerika · 28 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
 <a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
-<br><strong>Asya · 29 şehir</strong><br>
+<br><strong>Asya · 32 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
 </tr>

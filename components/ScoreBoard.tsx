@@ -1024,7 +1024,7 @@ export default function ScoreBoard({
           {friendFilter && (
             <div className="seg [--seg-on:var(--color-teal)]">
               <button aria-pressed={onlyFriends} aria-label={t('Yalnız Arkadaşlar')} onClick={() => setOnlyFriends((v) => !v)}>
-                {onlyFriends ? '★' : '☆'} <span className="max-sm:hidden">{t('Arkadaşlar')}</span> {friends && friends.length ? `(${friends.length})` : ''}
+                {onlyFriends ? '★' : '☆'} <span className="max-sm:hidden">{t('Yalnız Arkadaşlar')}</span> {friends && friends.length ? `(${friends.length})` : ''}
               </button>
             </div>
           )}

@@ -3,7 +3,7 @@
 Türkiye'nin 81 ilinde ve Avrupa, Amerika, Asya defterlerinde geçen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
-**Kaldığımız yer:** önce [yol haritasının](docs/yol-haritasi.md) "Kaldığımız yer" bölümünü oku: on yeni şehir yarım (dal `claude/relaxed-fermat-kelo73`, `TASLAK` kalan dosya varken `main`e alınmaz), Tur 1 bulguları sıralı, malzeme [devir klasöründe](docs/devir/README.md), puanlar [ilerleme dosyasında](docs/ilerleme.md). 166 şehrin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
+**Kaldığımız yer:** önce [yol haritasının](docs/yol-haritasi.md) "Kaldığımız yer" bölümünü oku: on yeni şehir bitti (25 Aralık 2026, 176 şehir), Tur 1 bulguları sıralı, malzeme [devir klasöründe](docs/devir/README.md), puanlar [ilerleme dosyasında](docs/ilerleme.md). Bütün şehirlerin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
 Önce bu rehberi ve göreve ilişkin `.claude/rules/` dosyalarını oku. Ayrıntılar [proje haritasında](.claude/proje-haritasi.md).
 Kullanıcı kalıcı tarayıcı izni verdi. Yerel Mac'te masaüstü Chrome çökebildiği için izole, geçici profilde başsız Playwright Chromium tercih et. Node ölçümlerini, gerçek ekran bulgularını ve cihazda açık kalanları ayrı bildir.
 

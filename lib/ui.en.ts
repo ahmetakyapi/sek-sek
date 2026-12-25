@@ -280,7 +280,6 @@ export const UI_EN: Record<string, string> = {
   'Dil': 'Language',
   'Şehir Şehir Anadolu': 'Anatolia, City by City',
   'Memleket': 'Homeland',
-  'Gezgin’in Yol Defteri': 'The Traveller’s Road Notebook',
   'HİKÂYE': 'STORY',
   'yolcu': 'the traveller',
   'YOLCULAR': 'TRAVELLERS',
