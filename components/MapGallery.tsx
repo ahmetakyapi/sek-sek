@@ -135,6 +135,8 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const [maps, setMaps] = useState<CommunityMap[]>([])
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
+  /** liste gelmedi (ağ ya da sunucu): "harita yok" denmez */
+  const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
   // engellenen yolcunun haritaları görünmez (kendi haritan hep görünür)
@@ -173,6 +175,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   const cookieOnly = signedIn === true && !localPlayer()
   const load = useCallback(async (s: Tab, p: number, text: string) => {
     setLoading(true)
+    setFailed(false)
     try {
       const params = new URLSearchParams({ sort: s === 'benim' ? 'yeni' : s, page: String(p) })
       if (s === 'benim') params.set('mine', '1')
@@ -180,13 +183,17 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       // kişiye özel yanıt (beğeni, sahiplik) ayrı adresten: uçtaki önbellek anonim listeyi vermesin
       if (cookieOnly || localPlayer()) params.set('kisi', '1')
       const r = await fetch(`/api/maps?${params}`, { cache: 'no-store', headers: sessionHeader(localPlayer()) })
+      if (!r.ok) throw new Error(String(r.status))
       const j = (await r.json()) as { maps?: CommunityMap[]; hasMore?: boolean }
       setMaps((old) => (p === 0 ? (j.maps ?? []) : [...old, ...(j.maps ?? []).filter((m) => !old.some((o) => o.id === m.id))]))
       setHasMore(!!j.hasMore)
       setPage(p)
     } catch {
-      if (p === 0) setMaps([])
-      setHasMore(false)
+      if (p === 0) {
+        setMaps([])
+        setHasMore(false)
+      }
+      setFailed(true)
     }
     setLoading(false)
   }, [cookieOnly])
@@ -253,7 +260,15 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           {notice}
         </p>
       )}
-      {!loading && shown.length === 0 && sort === 'benim' && signedIn === false ? (
+      {!loading && failed && shown.length === 0 ? (
+        <div className="pixel-panel grid justify-items-start gap-3 p-5" role="status">
+          <p className="font-display text-2xl text-cream">{t('Haritalar Yüklenemedi')}</p>
+          <p className="text-[15px] text-muted">{t('Bağlantını denetle, sonra yeniden dene.')}</p>
+          <button type="button" className="pixel-btn primary py-2 text-sm" onClick={() => void load(sort, 0, q)}>
+            {t('Yeniden Dene')}
+          </button>
+        </div>
+      ) : !loading && shown.length === 0 && sort === 'benim' && signedIn === false ? (
         <div className="pixel-panel grid justify-items-start gap-3 p-5">
           <p className="font-display text-2xl text-cream">{t('Giriş Yapman Gerek')}</p>
           <p className="text-[15px] text-muted">{t('Kendi haritalarını görmek için oyunda hesabınla gir.')}</p>

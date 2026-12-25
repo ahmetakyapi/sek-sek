@@ -2198,6 +2198,9 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 /* Çentik / durum çubuğu şeridi: iOS 26 Safari bu şeridin altına giren içeriği bulanık gösterir. Opak bir örtü
    koyunca şerit düz renk olur; HUD şeridin 12 px altından (--safe-top), menü katmanı (Overlay) şeridin altından başlar. */
 html[data-lang-wait] body { visibility: hidden; }
+/* kod inmeden dokunulan ana düğme bekliyor (lib/erkenDokunus.ts) */
+[data-bekliyor] { animation: bekliyor 1s ease-in-out infinite alternate; }
+@keyframes bekliyor { to { opacity: .55; } }
 :root { --safe-top: max(12px, calc(env(safe-area-inset-top) + 12px)); }
 .status-cover {
   position: fixed;

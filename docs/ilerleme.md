@@ -52,6 +52,10 @@ Kanıt: tip denetimi temiz · etkilenen 60 test dosyası, 1.948 test geçti (13 
 `bossbot` Bayburt, Ağrı, Meksiko, Jaipur, Roma, Kocaeli OK (öbür boss'lar yeniden koşulmadı, kullanıcı kararı) · menü denetimi: taşma 0. Üretimde `NEXT_PUBLIC_CONTACT_EMAIL` boş:
 destek sayfası herkese açık GitHub sayfasına yolluyor, App Store'dan önce e-posta girilmeli.
 
+**Tur 1 düzeltmeleri, üçüncü paket (25 Aralık 2026, 74ec45e üstünde).** Yavaş ağda ana düğmeye erken dokunuş kaybolmaz (kod 6 sn geciktirilerek denendi: düğme bekler, oyun kendiliğinden açılır) ·
+ağ yokken Topluluk Haritaları "Yüklenemedi, Yeniden Dene" der, Paylaş'ta kırık resim yok · telefonda zafer ekranında yolcu dans eder · hız betikleri istenen şehri açar,
+açamazsa düşer (85 yurt dışı şehri için eski sonuçlar Şırnak'ı ölçmüştü, geçersiz) · öbür sayfaların resimleri ana sayfada indirilmez.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?

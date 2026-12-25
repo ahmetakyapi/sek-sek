@@ -25,6 +25,7 @@ import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, Tut
 import { About, Bestiary, CarkScreen, ChainEnd, ChainSetup, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
 import Defter, { RUSH_NEEDS } from '@/components/Defter'
 import { recommend } from '@/lib/modeHints'
+import { erkenDokunus } from '@/lib/erkenDokunus'
 import CityScores, { CityScoreChip } from '@/components/CityScores'
 import HeroPicker from '@/components/HeroPicker'
 import ScoreBoard, { Board } from '@/components/ScoreBoard'
@@ -632,11 +633,12 @@ export default function Game() {
     fit()
     // ?sehir= Avrupa Defteri'nin şehrini de açar (açıksa: önceki biten)
     const qCity = ALL_LEVELS.findIndex((l) => l.id === qs.get('sehir'))
-    const qOpen = qCity >= LEVELS.length ? bookOpen(ALL_LEVELS[qCity].id, s.best) : qCity <= s.unlocked
+    // hata ayıklamada (?debug, ölçüm betikleri) istenen şehir kilitli de olsa açılır: betik sessizce başka şehri ölçüyordu
+    const qOpen = qs.has('debug') || (qCity >= LEVELS.length ? bookOpen(ALL_LEVELS[qCity].id, s.best) : qCity <= s.unlocked)
     const startIdx = qCity >= 0 && qOpen ? qCity : resumeFor(s, istanbulDay(new Date()))
     levelRef.current = startIdx
     setLevelIdx(startIdx)
-    setResumeIdx(startIdx < LEVELS.length ? startIdx : resumeFor(s, istanbulDay(new Date())))
+    setResumeIdx(startIdx < LEVELS.length || qs.has('debug') ? startIdx : resumeFor(s, istanbulDay(new Date())))
     worldRef.current = new World(ALL_LEVELS[startIdx])
     renderer.setLevel(worldRef.current)
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __mk: unknown }).__mk = { world: () => worldRef.current, stats: () => renderer.stats, sound: () => soundRef.current, renderer: () => renderer }
@@ -1399,6 +1401,9 @@ export default function Game() {
     }
   }, [pressDance])
   useEffect(() => wakeRef.current(), [screen])
+  useEffect(() => {
+    if (ready) erkenDokunus()
+  }, [ready])
   // parmakla oynarken odak çerçevesi çizilmez: ekran açılınca kendiliğinden odaklanan düğme kalın krem çerçeveyle geliyordu
   useEffect(() => {
     const root = document.documentElement

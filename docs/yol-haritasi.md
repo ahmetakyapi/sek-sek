@@ -42,6 +42,7 @@ Dal `main`le birleşince on şehrin insanlarına kişi kodu da yazılır (`game/
 bütün defterlerin sayımı, Rahat Mod rekoru, bozuk kayıt, çıkış onayı, geri düğmesi, cihaz dili, günlük hak, Düşük Güç Modu.
 İkinci paket: alçak tavanda baş, boss işaret sesi, boş köşe ve uzakta biten toslama, menü ile Mola'nın boş döngüsü, Co-op'ta oyun kolu, `/kosullar` ve `/destek`,
 parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
+Üçüncü paket: yavaş ağda ilk dokunuş, ağsız galeri ve kart, telefonda zafer ekranı, hız betiklerinin yanlış şehri ölçmesi.
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
@@ -49,11 +50,10 @@ Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma ko
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
 | 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
 | 11 | iPhone yatayda eksik hatıralar görünmüyor | kayit-3 |
-| 12 | Tabelalar uzun (ortanca 19 söz); ilk zafer ekranı tablo gibi | arayuz-6, 7 |
+| 12 | Tabelalar uzun (ortanca 19 söz) | arayuz-6 |
 | 13 | 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
-| 16 | İlk dokunuş kayboluyor; hız betikleri yurt dışında başka şehri ölçüyor | performans |
-| 17 | Engellenen oyuncu sunucuya bildirilmiyor; ağsız Topluluk Haritaları "Henüz Harita Yok" diyor; ağsız Paylaş'ta kırık görsel | magaza, arayuz-17 |
+| 17 | Engellenen oyuncu sunucuya bildirilmiyor (kullanıcı kararı: gizlilik sayfası "adlar yalnız cihazında tutulur" diyor) | magaza |
 
 ### 3. Metin turundan kalanlar (`devir/metin/`)
 

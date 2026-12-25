@@ -46,6 +46,8 @@ const SCREENS = [
       await tap(pg.getByRole('button', { name: /Devam|Başla|Yolculu|Continue|Start/ }).first())
       await pg.waitForTimeout(700)
       await tap(pg.getByRole('button', { name: /^(Başla|Start)$/ }))
+      const acilan = await pg.evaluate(() => window.__mk.world().level.id)
+      if (acilan !== city) throw new Error(`istenen ${city}, açılan ${acilan}`)
       await pg.waitForTimeout(1500)
       await pg.evaluate(() => {
         window.__mk.world().kill = () => {}

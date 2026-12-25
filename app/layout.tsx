@@ -5,6 +5,7 @@ import PwaRegister from '@/components/PwaRegister'
 import Spotlight from '@/components/Spotlight'
 import Telemetry from '@/components/Telemetry'
 import { gameDescription } from '@/lib/game-description'
+import { erkenDokunusScript } from '@/lib/erkenDokunus'
 import { langWaitScript } from '@/lib/langWait'
 import { IS_APP, SITE } from '@/lib/site'
 import './globals.css'
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" className={`${title.variable} ${body.variable}`} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: langWaitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${langWaitScript};${erkenDokunusScript}` }} />
         {/* iOS durum çubuğunun altı düz renk: Safari oraya kayan içeriği bulanıklaştırmasın */}
         <div className="status-cover" aria-hidden />
         <NativeShell>{children}</NativeShell>
