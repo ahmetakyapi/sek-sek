@@ -317,6 +317,13 @@ describe("co-op'ta hâller", () => {
       expect(run(hole, 40, true)).toBeGreaterThan(8)
     }
   })
+  it('boyalı yolcunun yanına gelen eş aynı renktedir (boyalı taşta geride kalmaz)', () => {
+    const w = world(() => {})
+    w.enableCoop()
+    w.player.paint = 5
+    w.bringPartner()
+    expect(w.partner!.paint).toBe(5)
+  })
   it('tavanda koşanın yanına gelen eş de tavandadır', () => {
     const w = world((put) => put(0, 0, '#', 40, 3))
     w.enableCoop()

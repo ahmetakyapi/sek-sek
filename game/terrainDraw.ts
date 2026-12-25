@@ -5173,6 +5173,8 @@ export class TerrainHD {
         if (!open || !(base(a - 1, y) || base(b + 1, y))) break
         top = y
       }
+      // bir yanı dipte de açık (çıkıntının ucundaki dikenler): çukur değildir, ışığı keskin kenarlı bir perde olurdu
+      if (h < w.rows && !(base(a - 1, h - 1) && base(b + 1, h - 1))) return
       const depth = h - top
       if (depth < 1) return
       this.pitRuns.push({ a, b, top, h, leftTop: edgeTop(a - 1, top, h), rightTop: edgeTop(b + 1, top, h) })

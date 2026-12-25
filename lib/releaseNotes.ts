@@ -98,6 +98,11 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
     ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
   ],
+  oslo: [
+    ['On Şehir, On Yeni Mekanik', 'Avrupa’da Oslo, Valletta, Bern ve Karlovy Vary; Amerika’da Guanajuato, Ushuaia ve San José; Asya’da Agra, Harbin ve Chiang Mai. Hepsi Çok Zor.'],
+    ['Kay, Atıl, Savrul', 'Oslo’da kayak rayında hızlan, Valletta’da toptan fırla, San José’de dash ile kancaya asıl, Karlovy Vary’de baloncukla yüksel.'],
+    ['Önce Düşün', 'Bern’de zaman sen kıpırdayınca akar, Agra’da yansın seninle yürür, Guanajuato’da taşıdığın renk taşı açar. Harbin’de buz bloğu, Ushuaia’da rüzgâr, Chiang Mai’de alev yolu kurar.'],
+  ],
   napoli: [
     ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],
     ['Beş Spor Sınavı', 'Basket at, lobut devir, kaleciyi aşır, masa tenisinde servis karşıla, sek sekte taşlı kareyi atla. Sayıyı tamamlayana kapı açılır.', 'spor', 'amerika'],

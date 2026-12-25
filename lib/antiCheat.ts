@@ -9,6 +9,7 @@
  * Kuralsız tam şehirde ölçülmüş çözücü süresinin yarısı daha sıkı bir sınırdır (`cityFloorMs`).
  */
 import { GHOST_HZ } from '@/game/ghost'
+import { CANNON, HOOK, RAIL } from '@/game/harika'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { gunlukParkur } from '@/game/gunlukParkur'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
@@ -35,6 +36,8 @@ interface Geo {
   exit: { x: number; y: number; w: number; h: number }
   /** başlangıçtan çıkışa zorunlu yatay mesafe (px) */
   dist: number
+  /** hayalette görülebilecek en yüksek yatay hız: top, kanca ve ray dash'ten hızlı taşır (`minTimeMs` bunu kullanmaz: sınır gevşemez) */
+  vmax: number
   /** meydan kapısı var mı (bir ışınlanma da ondan) */
   warp: boolean
 }
@@ -54,7 +57,8 @@ function geo(level: LevelDef): Geo {
   const spawns = [start, ...w.checkpoints.map((c) => ({ x: c.x + (T - p.w) / 2, y: c.y + T * 2 - p.h })), ...(w.arrival ? [w.arrival] : [])]
   const inGate = (q: { x: number; y: number }) => ({ x: q.x + (T - p.w) / 2, y: q.y + (T - p.h) / 2 })
   const portals = w.portals.filter((q) => q.to >= 0).map((q) => ({ from: inGate(q), to: inGate(w.portals[q.to]) }))
-  const g = { start, spawns, portals, exit: { ...w.exit }, dist, warp: !!(w.warp && w.arrival) }
+  const vmax = Math.max(VMAX_X, w.harika?.cannons.length ? CANNON.speed : 0, w.harika?.hooks.length ? HOOK.speed : 0, w.harika?.rails.length ? RAIL.max : 0)
+  const g = { start, spawns, portals, exit: { ...w.exit }, dist, vmax, warp: !!(w.warp && w.arrival) }
   geoCache.set(level.id, g)
   return g
 }
@@ -175,7 +179,7 @@ export function ghostProblem(level: LevelDef, data: number[], deaths: number): s
   const at = (i: number) => ({ x: data[i * 3], y: data[i * 3 + 1] })
   const near = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) => Math.abs(a.x - b.x) <= r && Math.abs(a.y - b.y) <= r
   const step = 1 / GHOST_HZ + FRAME_LAG
-  const maxDx = VMAX_X * step + SLACK
+  const maxDx = g.vmax * step + SLACK
   const maxDy = VMAX_Y * step + SLACK
   // ilk örnek ilk hareketten en çok bir kare sonra yazılır
   if (!near(at(0), g.start, VMAX_X * FRAME_LAG + T)) return 'Hayalet başlangıçta başlamıyor'
@@ -197,7 +201,7 @@ export function ghostProblem(level: LevelDef, data: number[], deaths: number): s
   const e = g.exit
   const pad = maxDx + T
   if (last.x < e.x - pad || last.x > e.x + e.w + pad || last.y < e.y - pad || last.y > e.y + e.h + pad) return 'Hayalet çıkışta bitmiyor'
-  // ortalama hız: her saniyelik pencere en çok VMAX_X kadar yatay yol taşır
+  // ortalama hız: her saniyelik pencere en çok `vmax` kadar yatay yol taşır
   const win = GHOST_HZ
   for (let i = win; i < n; i++) {
     let path = 0
@@ -207,7 +211,7 @@ export function ghostProblem(level: LevelDef, data: number[], deaths: number): s
       if (d > maxDx) teleported = true
       path += d
     }
-    if (!teleported && path > VMAX_X * (1 + FRAME_LAG) + SLACK) return 'Hayalet fizikten hızlı'
+    if (!teleported && path > g.vmax * (1 + FRAME_LAG) + SLACK) return 'Hayalet fizikten hızlı'
   }
   return null
 }

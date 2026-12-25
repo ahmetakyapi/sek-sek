@@ -596,7 +596,7 @@ export const isRenewed = (b: Best | undefined, id: string) => !!b && !b.stale &&
  * Defterlere bu sürümde eklenen şehirler (22 Aralık 2026'ya dek defter şehirlerinin notu hiç görünmüyordu: liste yalnız Türkiye'ye
  * bakıyordu). Eski kayıtların `seen`inde defter şehri yoktur; bütün defterler değil, yalnız bu liste duyurulur. Yeni dalgada yenilenir.
  */
-export const WORLD_NEWS = ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur']
+export const WORLD_NEWS = ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur', 'oslo', 'valletta', 'bern', 'karlovyvary', 'guanajuato', 'ushuaia', 'sanjose', 'agra', 'harbin', 'chiangmai']
 
 /**
  * Güncelleme notu: haritası yenilenen şehirler (rekor ve sıralama durur) ve sonradan eklenen şehirler. Yalnız

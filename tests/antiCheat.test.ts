@@ -5,6 +5,7 @@ import { record } from '../game/ghost'
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '../game/levels'
 import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
 import { T } from '../game/types'
+import { GHOST_HZ } from '../game/ghost'
 import { mirrorLevel } from '../game/mirror'
 import { BOSS_FLOOR_MS, VMAX_X, cityFloorMs, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { dailyRun, tournamentIds } from '../lib/extras'
@@ -178,6 +179,23 @@ describe('hile önleme: hayalet, bütün şehirler', () => {
     expect(w.complete).toBe(true)
     expect(ghostProblem(level, rec, 0)).toBeNull()
   }, 60_000)
+
+  it('top, kanca ve raylı şehirde hayalet dash hızını aşabilir; ötekilerde ve daha hızlısı reddedilir', () => {
+    const run = (id: string, v: number) => {
+      const level = lv(id)
+      const w = new World(level)
+      const line = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+        const n = Math.ceil((Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / v) * GHOST_HZ)
+        return Array.from({ length: n + 1 }, (_, k) => [Math.round(a.x + ((b.x - a.x) * k) / n), Math.round(a.y + ((b.y - a.y) * k) / n), 1]).flat()
+      }
+      return ghostProblem(level, [...line(w.player, w.warp!), ...line(w.arrival!, w.exit)], 0)
+    }
+    expect(run('valletta', 370)).toBeNull()
+    expect(run('sanjose', 390)).toBeNull()
+    expect(run('oslo', 340)).toBeNull()
+    expect(run('guanajuato', 370)).toMatch(/hızlı/)
+    expect(run('valletta', 520)).toMatch(/hızlı/)
+  })
 
   it('ışınlanma kapısı: çiftinden çiftine geçiş serbest, kapıdan başka yere sıçrama değil', () => {
     for (const id of ['tunceli', 'londra']) {

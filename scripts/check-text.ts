@@ -78,7 +78,7 @@ export const MECHS: Mech[] = [
   { name: 'nöbet taşı', re: /nöbet taş|nöbetçi taş|nöbet değiş|(kalkanlı|baklavalı) taş/, chars: 'éÉ' },
   { name: 'çan sırası', re: /çan sırası|çanlara? (sırayla|o sırayla|doğru sırayla)|doğru çan|yanlış çan|çan kapısı|çanları(n)? (sıra|çal)/, chars: 'ßŠø' },
   { name: 'tahterevalli', re: /tahterevalli/, chars: 'ëïÏ' },
-  { name: 'terazi', re: /terazi|kefe(?!n)/, chars: 'âëÏ' },
+  { name: 'terazi', re: /(?<!çan )terazi|kefe(?!n)/, chars: 'â' },
   { name: 'ters yerçekimi', re: /ters yerçekim|yerçekimi (ters|dön)|tavana düş|baş aşağı/, chars: 'à' },
   { name: 'küçülme', re: /küçülme|küçül(ünce|ür|üp|en|dü)|fare deli/, chars: 'òó' },
   { name: 'mıknatıs', re: /mıknatıs taş|mıknatıs(lar)? (it|çek)|kutup kapı/, chars: 'íÍìÌ' },

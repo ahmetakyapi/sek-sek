@@ -41,14 +41,14 @@ export const VANE = { push: 480, sail: 64 } as const
 /** yansının nilüfere değme payı (px) */
 export const TWIN = { rx: 11, ry: 15 } as const
 /** kayan blok (px/sn) ve geri kurma taşının erişimi (karo) */
-export const ICE_BLOCK = { speed: 230, reach: 45 } as const
+const ICE_BLOCK = { speed: 230, reach: 45 } as const
 /** ateşin ömrü ve son uyarı, fenerin yükselişi, tepede bekleyişi, inişi */
 export const FLAME = { time: 7, warn: 2, rise: 46, hold: 2.6, fall: 70, climb: 8 } as const
 
 const POTS: Readonly<Record<string, number>> = { ą: 1, ę: 2, į: 4 }
 const WALLS: Readonly<Record<string, number>> = { Ą: 1, Ę: 2, Į: 4, ŏ: 3, ĝ: 6, ů: 5 }
 /** boyalı taş harfleri (kurucu karoyu bunlarla yazar) */
-export const PAINT_CHARS = Object.keys(WALLS).join('')
+const PAINT_CHARS = Object.keys(WALLS).join('')
 /** bütün harflerimiz (düzenleyici ve denetim) */
 export const HARIKA_CHARS = `žčČēŝīąęįų${PAINT_CHARS}ŵŴĭĩĬŌōŋŊ`
 

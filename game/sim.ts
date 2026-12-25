@@ -3549,7 +3549,7 @@ export class World {
         if (p.dead || p.onPlatform !== pl) continue
         if (pl.dx !== 0 && !this.boxHitsSolid(p.x + pl.dx, p.y, p.w, p.h)) p.x += pl.dx
         // yolcusunu tavana sokmaz: yolcu düşer
-        if (this.boxHitsSolid(p.x, ny - p.h, p.w, p.h)) Object.assign(p, { onPlatform: null, grounded: false })
+        if (this.boxHitsSolid(p.x, ny - p.h, p.w, p.h)) Object.assign(p, { onPlatform: null, grounded: false, dropTimer: 0.22 })
         else p.y = ny - p.h
         continue
       }
@@ -5672,12 +5672,12 @@ export class World {
   }
 
   /**
-   * Bir yolcuyu ötekinin yanına koyar (eş getirme, ip, kurtarma balonu): boyu, kutbu ve yerçekimi ötekininkidir. Büyük doğan fare
+   * Bir yolcuyu ötekinin yanına koyar (eş getirme, ip, kurtarma balonu): boyu, kutbu, boyası ve yerçekimi ötekininkidir. Büyük doğan fare
    * deliğinin taşına gömülür, düz doğan tavandaki eşinin yanından düşerdi. Yanı doluysa tam onun durduğu yere gelir.
    */
   joinAt(body: Player, to: Player) {
-    const { y, w, h, small, inv, pole } = to
-    Object.assign(body, this.freshPlayer(to.x, y), { w, h, small, inv, pole })
+    const { y, w, h, small, inv, pole, paint } = to
+    Object.assign(body, this.freshPlayer(to.x, y), { w, h, small, inv, pole, paint })
     // fare deliği `this.player`ın boyuna bakar: yer, yerleşen yolcunun kendi boyuyla aranır
     const self = this as { player: Player }
     const me = self.player
@@ -5751,6 +5751,7 @@ export class World {
       if (pl.dx !== 0 && !this.boxHitsSolid(q.x + pl.dx, q.y, q.w, q.h)) q.x += pl.dx
       // saat dişlisi eşi de taşa sokmaz: tepsiden düşer
       if ((pl.axis === 'g' || pl.axis === 't' || pl.axis === 'w') && this.boxHitsSolid(q.x, pl.y - q.h, q.w, q.h)) q.onPlatform = null
+      else if ((pl.axis === 'l' || pl.axis === 's') && this.boxHitsSolid(q.x, pl.y - q.h, q.w, q.h)) Object.assign(q, { onPlatform: null, dropTimer: 0.22 })
       else q.y = pl.y - q.h
     }
     if (q.dead) {

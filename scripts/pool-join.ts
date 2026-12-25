@@ -12,7 +12,7 @@ export function joinPool(src: string, id: string, today: string): string {
   const at = src.lastIndexOf('\n  [', end)
   const row = /^\n {2}\['(\d{4}-\d\d-\d\d)', \[(.*)\]\],$/.exec(src.slice(at, end))
   if (end < 0 || !row) throw new Error('lib/poolOrder.ts JOINS tablosunun son satırı okunamadı')
-  if (row[2].includes(`'${id}'`)) return src
+  if (src.slice(src.indexOf('const JOINS'), end).includes(`'${id}'`)) return src
   const day = joinMonday(today)
   return row[1] >= day
     ? src.slice(0, at) + `\n  ['${row[1]}', [${row[2]}, '${id}']],` + src.slice(end)
