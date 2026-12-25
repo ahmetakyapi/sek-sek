@@ -40,19 +40,20 @@ Dal `main`le birleşince on şehrin insanlarına kişi kodu da yazılır (`game/
 
 25 Aralık 2026'da düzelen: hesapta yeni şifre, boss kadrajı, uzun tabela, dokunmatik sayım ve ikinci parmak, dash yönü, hızlı doğuş, doğuş döngüsü,
 bütün defterlerin sayımı, Rahat Mod rekoru, bozuk kayıt, çıkış onayı, geri düğmesi, cihaz dili, günlük hak, Düşük Güç Modu.
+İkinci paket: alçak tavanda baş, boss işaret sesi, boş köşe ve uzakta biten toslama, menü ile Mola'nın boş döngüsü, Co-op'ta oyun kolu, `/kosullar` ve `/destek`,
+parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
 |---|---|---|
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
-| 9 | Alçak tavanda baş taşa giriyor (öneri raporda: `headFit` + `TUCK`); dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-3, his-4 |
+| 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
 | 11 | iPhone yatayda eksik hatıralar görünmüyor | kayit-3 |
-| 12 | Tabelalar uzun (ortanca 19 söz); ilk zafer ekranı tablo gibi; yeni oyuncuya önerilen mod Co-op; klavye adı söyleyen tabelalar telefonda | arayuz-2, 6, 7, 9 |
-| 13 | Boss ve düşman uyarılarının sesi yok; 26 boss'un boş köşesi öldürüyor; yetişilmeyen yorgunluk penceresi (Ağrı, Bayburt); 36 şehirde düşman yok | dusman |
+| 12 | Tabelalar uzun (ortanca 19 söz); ilk zafer ekranı tablo gibi | arayuz-6, 7 |
+| 13 | 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
-| 15 | Co-op'ta oyun kolu "hazır" diyemiyor, molayı kapatamıyor | bozma |
-| 16 | Menü ve Mola döngüleri durmuyor; ilk dokunuş kayboluyor; hız betikleri yurt dışında başka şehri ölçüyor | performans |
-| 17 | App Store: gizlilik sayfası uygulamada kaymıyor, kullanıcı içeriği koşulları ve bildirimi, `/destek` ve `/kosullar` sayfaları | magaza |
+| 16 | İlk dokunuş kayboluyor; hız betikleri yurt dışında başka şehri ölçüyor | performans |
+| 17 | Engellenen oyuncu sunucuya bildirilmiyor; ağsız Topluluk Haritaları "Henüz Harita Yok" diyor; ağsız Paylaş'ta kırık görsel | magaza, arayuz-17 |
 
 ### 3. Metin turundan kalanlar (`devir/metin/`)
 

@@ -18,7 +18,7 @@ export default function ReportMenu({ kind, target, name, onBlock, className = ''
 
   const send = async (reason: ReportReason) => {
     const p = localPlayer()
-    if (!p) return setMsg(t('Şikâyet için giriş yap.')), setStep('idle')
+    if (!p) return setMsg(t('Şikâyet için giriş yap ya da Ayarlar’daki Destek sayfasından yaz.')), setStep('idle')
     setStep('busy')
     const err = await sendReport(p, kind, target, reason)
     setMsg(err ? t(err) : null)

@@ -42,6 +42,32 @@ describe('boss kuralları', () => {
     expect(b.state).toBe('tired')
   })
 
+  it('boş köşe yakmaz; işaret bir kez duyulur; uzakta biten toslamada yorgunluk uzar', () => {
+    const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
+    b.state = 'attack'
+    // yolcu üst köşeye 3 px girmiş: çizimin boş yeri
+    expect(touchBoss(b, host(b.x - 9, b.y - 11))).toBeNull()
+    expect(touchBoss(b, host(b.x - 7, b.y + b.h - 14))).toBe('kill')
+    // toslama biterken yolcu `far` px uzakta: yakındaysa pencere aynı, uzaktaysa uzar
+    const wait = (far: number) => {
+      const c = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
+      const h = host(120, 306)
+      let signs = 0
+      for (let i = 0; i < 120 * 20 && c.state !== 'tired'; i++) {
+        if (c.state === 'attack') h.player.x = c.x + c.w / 2 - 6 + far
+        updateBoss(c, h, 1 / 120)
+        signs += h.events.filter((e) => e.type === 'bossFx' && e.what.startsWith('warn')).length
+        h.events.length = 0
+      }
+      expect(c.move).toBe('charge')
+      expect(signs).toBeGreaterThan(0)
+      return c.span ?? 0
+    }
+    expect(wait(40)).toBeCloseTo(BOSS.tired.charge, 1)
+    expect(wait(160)).toBeGreaterThan(BOSS.tired.charge + 0.5)
+    expect(wait(900)).toBeLessThanOrEqual(BOSS.tired.charge + BOSS.chargeWait + 0.01)
+  })
+
   it('saldırırken dokunmak yakar; yorgunken yandan zararsız, üstüne basış can götürür', () => {
     const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
     b.state = 'attack'

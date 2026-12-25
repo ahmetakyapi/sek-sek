@@ -363,7 +363,7 @@ export function ModesHub({
   const kupaWon = kupa.tally.regions
   const recs = searching || sheet
     ? []
-    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, plusOpen: plusOpen(today), plusDone, last: last?.id ?? null, skip: ['daily', 'trio'] }).filter((r) => open[r.id])
+    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, plusOpen: plusOpen(today), plusDone, last: last?.id ?? null, skip: matchMedia('(pointer: coarse)').matches ? ['daily', 'trio', 'coop'] : ['daily', 'trio'] }).filter((r) => open[r.id])
   // "/" aramaya götürür, 1-9 ızgaradaki (ya da çeşit sayfasındaki) sıradaki kutucuğa atlar; yazı alanındayken ve kart açıkken dokunmaz
   useEffect(() => {
     const on = (e: KeyboardEvent) => {

@@ -1465,7 +1465,7 @@ export const LEVELS: LevelDef[] = [
       'Bayrağa dokun: düşersen buradan devam edersin. İnce platformların altından geçip üstüne zıplayabilirsin.',
       'Yerebatan Sarnıcı: bu su öldürmez, yüzülür! Sütun başlarından sek ya da suya gir: zıpla, kulaç at.',
       'İskele: hareketli platforma bin, suyun üstünden geç.',
-      'DASH (Boşluk / X): havadayken bir kez hızla fırla. Yere değince yenilenir. Zıpla, sonra dash at!',
+      'DASH: havadayken bir kez hızla fırla. Yere değince yenilenir. Zıpla, sonra dash at!',
     ],
     map: istanbul,
   },

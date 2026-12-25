@@ -11543,7 +11543,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
+        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
         pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
@@ -12396,7 +12396,17 @@ export class Renderer {
       dy += out
       if (a.inv === target && out === 0) a.fit = false
     }
-    return { pose, rot, pivot: pivot * a.size, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, chain: a.chain, size: HERO_SIZE * a.size, turn, axis: p.h / 2 }
+    // alçak tavan: çarpışma kutusu 14 px, çizim 31 px. Zıplarken baş taşa girmesin diye gövde toplanır ve payı kadar alçalır (yalnız çizim)
+    const into = !a.fit && !p.grounded && !p.inv && a.inv === 0 && !p.hang && !p.swim ? Math.max(0, this.headFit(p, HERO_SIZE * a.size)) : 0
+    a.low = this.still ? into : a.low + (into - a.low) * (1 - Math.exp(-dt * (into > a.low ? LOW_IN : LOW_OUT)))
+    let shrink = 1
+    if (a.low > 0.05) {
+      const k = Math.min(1, a.low / LOW_FULL)
+      pose = lerpPoseInto(a.tmp, pose, TUCK, 0.85 * k)
+      dy += Math.min(a.low * 0.72, this.groundBelow(p, true))
+      shrink = 1 - 0.1 * k
+    }
+    return { pose, rot, pivot: pivot * a.size, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, chain: a.chain, size: HERO_SIZE * a.size * shrink, turn, axis: p.h / 2 }
   }
 
   /**
@@ -13521,6 +13531,8 @@ interface HeroAnim {
   invDir: number
   /** takladan sonra baş, terk edilen yüzeyden çıkana dek açık (`headFit`) */
   fit: boolean
+  /** alçak tavanda çizimin taşa girecek payı (px, yumuşatılmış): gövde o kadar toplanır */
+  low: number
   /** basan ayakların kilidi (`plantFeet`): dünyadaki yeri ve çizimin ondan farkı (px) */
   plant: { flip: boolean; base: Player['onPlatform']; on: [boolean, boolean]; at: [number, number]; off: [number, number] }
   /** turn chain (game/turnChain.ts): head, chest and hip azimuths, lagged arm yaw and the arm and tail springs */
@@ -13620,6 +13632,10 @@ const SMALL_K = 0.55
 const SIZE_W = 20
 const SIZE_Z = 0.62
 const INV_T = 0.22
+/** alçak tavan: toplanmanın ve açılmanın hızı (1/sn), tam toplandığı pay (px) */
+const LOW_IN = 70
+const LOW_OUT = 18
+const LOW_FULL = 13
 const HEAD_W = 8.5
 const HEAD_Z = 0.4
 const HEAD_LAG = 0.9

@@ -145,6 +145,8 @@ const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'boo
 
 type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'powers' | 'challenges' | 'challengeEnd' | 'tournament' | 'tournamentEnd' | 'gezgin' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'mirror' | 'mirrorEnd' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'chain' | 'chainEnd' | 'rooms' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'dailyPlus' | 'plusEnd' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
+/** arkasında yaşayan bir dünya olmayan ekranlar: oyun döngüsü bunlarda dinlenir */
+const RESTING = new Set<Screen>(['title', 'pause', 'race', 'coop', 'editor', 'name', 'controls', 'shop', 'notebook', 'story', 'character'])
 // Bu ekranlar tam boy bir resimle örtülür. Arkada fizik ve çizim çalıştırmaya gerek yok.
 const workshop = new Set<Screen>(['name', 'controls', 'shop', 'notebook', 'story', 'character'])
 
@@ -413,6 +415,8 @@ export default function Game() {
   const [resumeN, setResumeN] = useState<number | null>(null)
   /** Ana Menü / Şehirler'e çıkmadan önce onay (koşu kaybolur) */
   const [sakli, setSakli] = useState(false)
+  /** ekran ya da tuval boyu değişince dinlenen oyun döngüsünü hemen uyandırır */
+  const wakeRef = useRef(() => {})
   /** düz koşu mu (`plainRun`): takılana Rahat Mod yalnız orada önerilir */
   const plainRef = useRef(false)
   const [exitAsk, setExitAskRaw] = useState<null | 'title' | 'map' | 'shop' | 'restart'>(null)
@@ -622,6 +626,8 @@ export default function Game() {
     const fit = () => {
       // tuval durum çubuğunun altından başlar (iOS orayı karartıp bulanıklaştırır); ölçü tuvalin kendisinden
       renderer.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, Math.min(window.devicePixelRatio || 1, 3))
+      // boy değişince tuval silinir: dinlenen döngü hemen çizsin
+      wakeRef.current()
     }
     fit()
     // ?sehir= Avrupa Defteri'nin şehrini de açar (açıksa: önceki biten)
@@ -678,12 +684,38 @@ export default function Game() {
     let slowRefresh = 0
     let lastIdle = 0
     const beat = new ScreenBeat()
-    const frame = (now: number) => {
+    // Boşta ekran (menü, Mola, kendi tuvali olan ekranlar) dinlenir: bekleyen her requestAnimationFrame tarayıcıya bütün sayfayı
+    // baştan geçirtir (ölçüldü: menüde saniyede 140 ms). Girişin 1,5 saniyesi tam hızda, sonra yalnız oyun kolu için seyrek yoklama.
+    let restId = 0
+    let restSc: Screen | null = null
+    let restFrom = 0
+    let restDraw = 0
+    const next = (now: number): boolean => {
+      const sc = screenRef.current
+      if (sc !== restSc) {
+        restSc = sc
+        restFrom = now
+      }
+      const rest = RESTING.has(sc) && resumeNRef.current === null && !renderer.warming && now - restFrom > 1500
+      if (rest) restId = window.setTimeout(() => frame(performance.now()), 50)
+      else raf = requestAnimationFrame(frame)
+      return rest
+    }
+    wakeRef.current = () => {
+      restDraw = 0
+      if (!restId) return
+      clearTimeout(restId)
+      restId = 0
       raf = requestAnimationFrame(frame)
+    }
+    const frame = (now: number) => {
+      const slept = restId > 0
+      restId = 0
+      const rest = next(now)
       // Arkada kalan şehir menülerde saniyede en çok 30 kez çizilir. Oyun ve fotoğraf modunun
       // saatine, yüksek Hz ölçümüne ya da sabit fizik adımına menü örneği girmez.
       const active = screenRef.current === 'play' || screenRef.current === 'photo'
-      if (screenRef.current === 'title') beat.add(now - lastIdle)
+      if (screenRef.current === 'title' && !slept) beat.add(now - lastIdle)
       lastIdle = now
       renderer.beat = beat.beat
       if (!active) {
@@ -1139,6 +1171,9 @@ export default function Game() {
       // a freshly loaded level builds its first-frame caches over a few menu frames instead of one long frame
       if (sc !== 'play' && sc !== 'photo' && !renderer.warmStep()) return
       // adımlar arası ara değerleme yalnız oyun akarken: menüde dünya değişken adımla ilerler
+      // Mola'da dünya donuk: pencere boyu değişirse diye saniyede iki kez çizmek yeter
+      if (rest && now - restDraw < 500) return
+      restDraw = now
       renderer.render(w, dt, sc === 'play' ? acc / STEP : 1, sc === 'play')
     }
     raf = requestAnimationFrame(frame)
@@ -1179,6 +1214,7 @@ export default function Game() {
 
     return () => {
       cancelAnimationFrame(raf)
+      clearTimeout(restId)
       input.detach()
       sound.stopMusic()
       window.removeEventListener('resize', fit)
@@ -1343,9 +1379,7 @@ export default function Game() {
     }
     let down = false
     let danceDown = false
-    let raf = 0
     const poll = () => {
-      raf = requestAnimationFrame(poll)
       if (screenRef.current !== 'play') return
       const p = navigator.getGamepads?.().find((g) => g?.connected)
       // oyun kolunda Select (Görünüm) düğmesi dans
@@ -1358,12 +1392,26 @@ export default function Game() {
       down = now
     }
     window.addEventListener('keydown', onKey)
-    raf = requestAnimationFrame(poll)
+    const id = setInterval(poll, 50)
     return () => {
       window.removeEventListener('keydown', onKey)
-      cancelAnimationFrame(raf)
+      clearInterval(id)
     }
   }, [pressDance])
+  useEffect(() => wakeRef.current(), [screen])
+  // parmakla oynarken odak çerçevesi çizilmez: ekran açılınca kendiliğinden odaklanan düğme kalın krem çerçeveyle geliyordu
+  useEffect(() => {
+    const root = document.documentElement
+    const touch = (e: PointerEvent) => root.toggleAttribute('data-parmak', e.pointerType === 'touch')
+    const key = () => root.removeAttribute('data-parmak')
+    window.addEventListener('pointerdown', touch, true)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('pointerdown', touch, true)
+      window.removeEventListener('keydown', key, true)
+      key()
+    }
+  }, [])
   useEffect(() => {
     if (screen === 'play' || screen === 'pause') return
     closeTalk()
@@ -3475,18 +3523,26 @@ export default function Game() {
           </span>
         </SetRow>
       )}
-      <SetRow label={t('Gizlilik')} hint={t('Hangi bilgiyi tuttuğumuz ve nasıl silindiği.')}>
-        {/* oyun başka sayfaya götürmez: sitede yeni sekmede açılır; uygulamada sekme yok, sayfa içinde açılır (Oyuna Dön ile geri) */}
-        {IS_APP ? (
-          <Link className="set-btn" href="/gizlilik">
-            {t('Gizlilik Politikası')}
-          </Link>
-        ) : (
-          <a className="set-btn" href="/gizlilik" target="_blank" rel="noopener">
-            {t('Gizlilik Politikası')}
-          </a>
-        )}
-      </SetRow>
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1 py-2 short:py-1.5">
+        <span className="min-w-0">
+          <span className="block text-[14px] font-semibold text-cream short:text-[13px]">{t('Gizlilik ve Destek')}</span>
+          <span className="toggle-hint block text-[13px] leading-snug text-muted short:hidden">{t('Hangi bilgiyi tuttuğumuz, kurallar ve bize ulaşmak.')}</span>
+        </span>
+        {/* oyun başka sayfaya götürmez: sitede yeni sekmede açılır; uygulamada sekme yok, sayfa içinde açılır (Oyna ile geri) */}
+        <span className="flex flex-wrap gap-1">
+          {([['/gizlilik', t('Gizlilik Politikası')], ['/kosullar', t('Koşullar')], ['/destek', t('Destek')]] as const).map(([href, label]) =>
+            IS_APP ? (
+              <Link key={href} className="set-btn" href={href}>
+                {label}
+              </Link>
+            ) : (
+              <a key={href} className="set-btn" href={href} target="_blank" rel="noopener">
+                {label}
+              </a>
+            ),
+          )}
+        </span>
+      </div>
     </SetSection>
   )
   /** dokunmatik ve oyun kolu: tuş atanmaz, yalnız ne neye yarar (Kontroller sütununun dibinde) */

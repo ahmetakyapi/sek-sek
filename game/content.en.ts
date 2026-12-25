@@ -362,7 +362,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Touch the flag: if you fall, you pick up from here. You can jump up through thin platforms and land on top.',
       'Basilica Cistern: this water is safe, you can swim! Hop across the column tops or jump in: press jump to stroke.',
       'The pier: ride the moving platform across the water.',
-      'DASH (Space / X): burst forward once in mid-air. It recharges when you land. Jump, then dash!',
+      'DASH: burst forward once in mid-air. It recharges when you land. Jump, then dash!',
       'A dash ring recharges your dash in mid-air: dash, go through the ring, dash again!',
       'Üsküdar pier: step on the plate and a bridge appears over the water.',
     ],

@@ -1062,6 +1062,13 @@ export class Sound {
         this.body(0.045, now)
         this.tone(62, 0.45, 'sine', 0.09, -8, now)
         return this.tone(58, 0.5, 'sine', 0.08, -6, now + 0.32)
+      case 'bossFx:warnLow':
+        // işaret: kısa, yumuşak iki nota (ürkütmez, haber verir)
+        this.tone(98, 0.16, 'sine', 0.075, 12, now)
+        return this.tone(131, 0.18, 'sine', 0.065, 14, now + 0.1)
+      case 'bossFx:warnHigh':
+        this.chime(this.scaleNote(2, 1), 0.034, now, 0.25)
+        return this.chime(this.scaleNote(4, 1), 0.034, now + 0.09, 0.3)
       case 'bossFx:shieldUp':
         return this.chime(this.scaleNote(2, 2), 0.04, now, 0.9)
       case 'bossFx:shieldBreak':

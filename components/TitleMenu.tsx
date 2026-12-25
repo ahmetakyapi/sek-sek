@@ -552,6 +552,8 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
         move(dx, dy)
       } else if (!dx && !dy) held = 0
       const a = b(0)
+      // kola geçildi: odak çerçevesi geri gelir
+      if (dx || dy || a) document.documentElement.removeAttribute('data-parmak')
       if (a && !prevA) (document.activeElement as HTMLElement | null)?.click()
       prevA = a
     }

@@ -422,8 +422,8 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
 
     const keys = new Set<string>()
     const latch = [
-      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false },
-      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false },
+      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false, padStart: false },
+      { jump: false, dash: false, down: false, padJump: false, padDash: false, padL: false, padR: false, padStart: false },
     ]
     const togglePause = () => {
       if (phase.current === 'run') {
@@ -481,6 +481,17 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
      * klavyenin solunda (WASD) kalır, kimse ok tuşlarına sıkışmaz.
      */
     const pads = () => (typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter((p): p is Gamepad => !!p) : [])
+    const padOf = (i: number, list: Gamepad[]) => (list.length === 1 ? (i === 1 ? list[0] : undefined) : list[i])
+    /** her evrede: Start molayı açar ve kapatır, A "Hazırım" der (basılı kalan tuş bir kez sayılır) */
+    const pollPads = (list: Gamepad[]) => {
+      latch.forEach((s, i) => {
+        const b = padOf(i, list)?.buttons
+        const start = !!b?.[9]?.pressed
+        if (start && !s.padStart) togglePause()
+        s.padStart = start
+        if (phase.current === 'ready' && (b?.[0]?.pressed || b?.[3]?.pressed)) setReadyOf(i as 0 | 1)
+      })
+    }
     const sample = (i: number, list: Gamepad[]): Input => {
       const s = latch[i]
       const m = keysRef.current[i]
@@ -491,7 +502,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
       inp.up = has(m.jump)
       inp.down = s.down || has(m.down)
       inp.jump = has(m.jump)
-      const p = list.length === 1 ? (i === 1 ? list[0] : undefined) : list[i]
+      const p = padOf(i, list)
       if (p) {
         const ax = p.axes[0] ?? 0
         const ay = p.axes[1] ?? 0
@@ -501,8 +512,6 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
         if (ay > 0.5 || p.buttons[13]?.pressed) inp.down = true
         const pj = !!(p.buttons[0]?.pressed || p.buttons[3]?.pressed)
         const pd = !!(p.buttons[2]?.pressed || p.buttons[1]?.pressed || p.buttons[7]?.pressed)
-        if (p.buttons[9]?.pressed && phase.current === 'run') togglePause()
-        if (pj && phase.current === 'ready') setReadyOf(i as 0 | 1)
         // oyun kolunda işaretler: LB Burada, RB Dikkat
         const pl = !!p.buttons[4]?.pressed
         const pr = !!p.buttons[5]?.pressed
@@ -633,6 +642,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
       raf = requestAnimationFrame(frame)
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
       last = now
+      pollPads(pads())
       const ph = phase.current
       if (ph === 'ready' && readyRef.current[0] && readyRef.current[1]) {
         phase.current = 'count'

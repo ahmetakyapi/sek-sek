@@ -328,6 +328,9 @@ export interface BossHost {
 export const BOSS = {
   intro: 1.3,
   hurt: 0.9,
+  /** toslama yolcudan uzakta biterse: ilk `chargeNear` px bedava, ötesi yorgunluğa en çok `chargeWait` sn ekler */
+  chargeNear: 96,
+  chargeWait: 1.2,
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
   tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2, decoy: 3.0, squeeze: 2.2, skip: 2.2, shadow: 3.0, snare: 1.7, rally: 1.9 },
   /**
@@ -1242,6 +1245,9 @@ function lob(b: Boss, host: BossHost): number {
 /** saldırıda (işaret ya da saldırı, görünür) */
 const busy = (o: Boss | null | undefined) => !!o && !o.hidden && (o.state === 'warn' || o.state === 'attack')
 
+/** yerden gelen hamleler: işaretleri pes, havadan gelenlerinki tiz duyulur (kulak da hangi yana kaçacağını bilsin) */
+const GROUND_MOVES = new Set<BossMove>(['charge', 'sweep', 'burrow', 'swipe', 'crush', 'quake', 'lunge', 'pull', 'skip', 'snare', 'summon', 'rally'])
+
 /**
  * `rival`: aynı arenadaki öbür boss (Çifte Boss Rush, Co-op Boss Kapışması). Biri işaret verip saldırırken öbürü yeni hamleye
  * başlamaz, en çok `BOSS.turnWait` sn sırasını bekler (30 Kasım 2026: atışlar arenanın her yerine varınca iki boss'un mermisi
@@ -1259,6 +1265,12 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
     stepBoss(b, host, dt, rival)
   } finally {
     host.player = lead
+  }
+  if (b.state === 'warn' && was !== 'warn') host.events.push({ type: 'bossFx', what: GROUND_MOVES.has(b.move) ? 'warnLow' : 'warnHigh', x: b.x + b.w / 2, y: b.y })
+  // toslama uzakta biterse yorgunluk yolcunun koşup yetişeceği kadar uzar
+  if (b.state === 'tired' && was === 'attack' && b.move === 'charge') {
+    const far = Math.abs(p.x + p.w / 2 - (b.x + b.w / 2)) - BOSS.chargeNear
+    b.span = b.timer += Math.min(BOSS.chargeWait, Math.max(0, far / 100))
   }
   // yalnız görünüm: yere iniş ve duvara tosma anı (gövde ezilip yaylanır), öfkelenme anı
   const slam = (up && b.y >= b.floor - b.h - 0.01) || (b.move === 'charge' && was === 'attack' && b.state !== 'attack')
@@ -2054,7 +2066,11 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
   const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
-  if (b.state !== 'tired') return 'kill'
+  if (b.state !== 'tired') {
+    // çizimler yuvarlaktır, köşeleri boş: yakan gövde altta geniş, üstte dar (166 boss ölçüldü, 24 Aralık 2026; en kötü boşluk 13'ten 7 px'e)
+    const inside = (x: number, y: number, w: number) => p.x + 1 < b.x + x + w && p.x + p.w - 1 > b.x + x && p.y + p.h - 1 > b.y + y
+    return inside(2, b.h * 0.5, b.w - 4) || inside(b.w * 0.25, 4, b.w * 0.5) ? 'kill' : null
+  }
   // yorgunken zararsız: üstüne basış ya da dash can götürür. Basış cömert sayılır: üstten geldiysen (önceki adımda
   // ayaklar tepenin üstündeydi) ya da ayakların gövdenin üst yarısında ve yükselmiyorsan
   const feet = p.y + p.h

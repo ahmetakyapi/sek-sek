@@ -63,7 +63,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     const c = cv.getContext('2d')!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     let still = frozen || reduced.matches
-    let raf = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
     let last = -1
     const t0 = performance.now()
     const draw = (now: number) => {
@@ -79,7 +79,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
       const h = Math.round(bh * dpr)
       if (!w || !h) return
       const resized = cv.width !== w || cv.height !== h
-      if (!resized && (still ? last >= 0 : now - last < 40)) return
+      if (!resized && (still ? last >= 0 : now - last < 30)) return
       if (resized) {
         cv.width = w
         cv.height = h
@@ -99,16 +99,17 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     }
     // İlk kare boyamadan önce hazır. Uzun dolap listelerinde yalnız görünür portreler saat tutar.
     let visible = true
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame)
-      draw(now)
+    // portre zaten saniyede 25 kez boyanır: her tazelemede uyanmak yerine sayaçla (menü boşta dinlenir)
+    const frame = () => {
+      timer = setTimeout(frame, 40)
+      draw(performance.now())
     }
     const sync = () => {
-      cancelAnimationFrame(raf)
+      clearTimeout(timer)
       still = frozen || reduced.matches
       if (!visible) return
       draw(performance.now())
-      if (!still) raf = requestAnimationFrame(frame)
+      if (!still) timer = setTimeout(frame, 40)
     }
     const resize = new ResizeObserver(() => {
       if (visible && still) draw(performance.now())
@@ -127,7 +128,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     resize.observe(cv)
     if (!frozen) reduced.addListener(motion)
     return () => {
-      cancelAnimationFrame(raf)
+      clearTimeout(timer)
       visibility.disconnect()
       resize.disconnect()
       if (!frozen) reduced.removeListener(motion)
@@ -199,10 +200,10 @@ export function PortraitFill({ id, live = false, face = false, alt = '' }: { id:
  */
 /**
  * Çerçevesiz yüz (mola yolcu kartları, 14 Aralık 2026, kullanıcı: "ayakta olmak yerine yüzleri görünse"): portrenin baş kırpımı,
- * saydam zeminde, kutunun yüksekliğinde kare; kombin ve atkıyla, arada göz kırpar.
+ * saydam zeminde, kutunun yüksekliğinde kare; kombin ve atkıyla. Yalnız seçili olan göz kırpar (`still`: tek kare).
  */
-export function PortraitHead({ id, scarf, accessory, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; accessory?: Kit; className?: string }) {
-  const ref = usePortraitCanvas(id, true, scarf, accessory, false, true)
+export function PortraitHead({ id, scarf, accessory, still = false, className = '' }: { id: CharacterId; scarf?: ScarfColor | null; accessory?: Kit; still?: boolean; className?: string }) {
+  const ref = usePortraitCanvas(id, true, scarf, accessory, still, true)
   return <canvas ref={ref} aria-hidden className={`block aspect-square h-full ${className}`} />
 }
 

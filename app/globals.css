@@ -1614,6 +1614,8 @@ blockquote {
   text-shadow: 0 2px 12px #311c2b6b;
 }
 .title-panel:not([data-navigated]) [data-primary]:focus-visible { outline: none; }
+/* son dokunuş parmaksa odak çerçevesi yok (klavyeye ya da oyun koluna geçince döner); yazı alanı kendi kenar rengini korur */
+html[data-parmak] :is(button, a, [tabindex]):focus-visible { outline: none; }
 .cover-route { margin-top: 9px; }
 /*
  * Yol defteri sayfası (14 Aralık 2026, kullanıcı: kapak "yapay zekâ gibi" duruyordu, "gerçek bir tasarımcı yapmış gibi olsun").
