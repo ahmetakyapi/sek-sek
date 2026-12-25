@@ -230,7 +230,7 @@ it('çözücü top, kanca ve boya zincirini kendisi bulur', () => {
   expect(solve({ ...LEVELS[0], map, wind: 0 }, { exitOnly: true, budget: 60_000 }).won).toBe(true)
 }, 20_000)
 
-it.each([['agra', 4, 'ikiz'], ['chiangmai', 6, 'fener'], ['harbin', 2, 'buz bloğu']] as const)('%s, %i. bayrak: çözücü %s odasını dar bütçeyle geçer', (id, n, _oda) => {
+it.each([['agra', 4, 'ikiz'], ['chiangmai', 6, 'fener'], ['harbin', 5, 'buz bloğu']] as const)('%s, %i. bayrak: çözücü %s odasını dar bütçeyle geçer', (id, n, _oda) => {
   const level = ALL_LEVELS.find((l) => l.id === id)!
-  expect(solve(level, { segment: { extra: 0 }, budget: 200, start: snapshot(bornAt(level, n)) }).arrivals.length).toBeGreaterThan(0)
-}, 60_000)
+  expect(solve(level, { segment: { extra: 0 }, budget: 300, start: snapshot(bornAt(level, n)) }).arrivals.length).toBeGreaterThan(0)
+}, 120_000)

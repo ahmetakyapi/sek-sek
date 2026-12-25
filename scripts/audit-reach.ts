@@ -41,13 +41,13 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     w.step(1 / 120, emptyInput())
     if (i % 6 === 0) for (const q of w.platforms) tops.push({ x0: q.x, x1: q.x + q.w, y: q.y })
   }
-  // balon ve iniş-çıkış platformları binilince oynar: bütün yolları sayılır
+  // balon ve iniş-çıkış platformları binilince, yelkenli taş (`Ŵ`) rüzgâr dönünce oynar: bütün yolları sayılır
   for (const q of w.platforms as unknown as { axis: string; x: number; w: number; min: number; max: number }[])
     if (q.axis === 'b' || q.axis === 'y' || q.axis === 't') for (let y = q.min; y <= q.max; y += 8) tops.push({ x0: q.x, x1: q.x + q.w, y })
     else if (q.axis === 'n') {
       const f = q as unknown as { x: number; w: number; home: number; hy: number; dir: number; rise: number; run: number }
       for (let d = 0; d <= f.run; d += 8) tops.push({ x0: f.home + f.dir * d, x1: f.home + f.dir * d + f.w, y: f.hy + f.rise * d })
-    } else if (q.axis === 'v') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
+    } else if (q.axis === 'v' || q.axis === 's') for (let x = q.min; x <= q.max; x += 8) tops.push({ x0: x, x1: x + q.w, y: (q as unknown as { y: number }).y })
   const springs = w.springs.map((s) => ({ x: s.x + s.w / 2, y: s.y }))
   // bambu yayı: en güçlü fırlatışın yayının altı (fırlatma yönüne; tepeye dek tepe yüksekliği, sonra iniş eğrisi)
   const bamboos = (w.platforms as unknown as { cx?: number; dir?: number; y: number }[])

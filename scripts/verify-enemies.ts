@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
+import { HARIKA_CHARS } from '../game/harika'
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { PHYS, SPIKE_DOWN, SPIKE_UP, WATER, World, hammerState, restore, snapshot, type Enemy, type Snapshot } from '../game/sim'
 import { T, emptyInput, type LevelDef } from '../game/types'
@@ -140,10 +141,34 @@ function trace(level: LevelDef, path: Macro[], start?: Snapshot, until?: (w: Wor
   return (until ? path.length > 0 && until(w) : w.complete) ? { samples: out, path, marks } : null
 }
 
+/**
+ * `harika` mekanikli uzun bulmacalı şehirde çıkışa yol, bayraktan bayrağa çözülüp uç uca eklenir: bütün haritayı bir arada aramak
+ * dakikalar yerine saat sürer. Bir bacak çözülmezse null döner (olağan arama denenir).
+ */
+function legs(level: LevelDef, start?: Snapshot): Macro[] | null {
+  const w = bare(level)
+  if (!w.harika) return null
+  if (start) restore(w, start)
+  const path: Macro[] = []
+  while (!w.complete) {
+    const { x, y } = w.spawn
+    const next = w.checkpoints.find((c) => c.index > w.checkpointIndex) ?? w.exit
+    const r = solve(level, { exitOnly: true, budget: 6000, trace: true, start: snapshot(w), goal: { x: next.x, y: next.y, aim: false, reached: (q) => q.spawn.x !== x || q.spawn.y !== y } })
+    if (!r.won || !r.path.length) return null
+    for (const m of r.path) {
+      restore(w, snapshot(w))
+      holdPlates(w)
+      runMacro(w, m, () => (w.events.length = 0))
+    }
+    path.push(...r.path)
+  }
+  return path
+}
+
 /** Çözücüden yol ister ve iz çıkarır. rejoin: çıkışa değil, eldeki ize yeniden kavuşulan ilk yere kadar (kısa ve ucuz arama). */
-function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean; budget?: number }): Plan | null {
+function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean; aim?: boolean; budget?: number }): Plan | null {
   const dir = process.env.YOL_DIZIN ?? join(tmpdir(), 'seksek-yol')
-  const hash = createHash('sha1').update(JSON.stringify([2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y] : null])).digest('hex').slice(0, 16)
+  const hash = createHash('sha1').update(JSON.stringify([[...HARIKA_CHARS].some((c) => level.map.some((r) => r.includes(c))) ? 3 : 2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y] : null])).digest('hex').slice(0, 16)
   const file = join(dir, `${level.id}-${tag}-${hash}.json`)
   const cache = process.env.YOL_ONBELLEK !== '0'
   if (cache && existsSync(file)) {
@@ -152,7 +177,8 @@ function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: numb
     const got = saved && trace(level, saved, start, rejoin?.reached)
     if (got || !saved) return got
   }
-  const r = solve(level, { exitOnly: true, budget: rejoin ? (rejoin.budget ?? 400) : 12000, trace: true, start, goal: rejoin })
+  const chained = !rejoin && legs(level, start)
+  const r = chained ? { won: true, path: chained } : solve(level, { exitOnly: true, budget: rejoin ? (rejoin.budget ?? 400) : 12000, trace: true, start, goal: rejoin })
   const found = r.won && (!rejoin || r.path.length > 0)
   if (cache) {
     mkdirSync(dir, { recursive: true })
@@ -295,6 +321,14 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     w.events.length = 0
     steps++
   }
+  /** `harika` haritası: bulunulan yerden sıradaki bayrağa aranan yol harfiyen oynanır (bulmaca tek hamle ileriye bakılarak çözülmez) */
+  const legAhead = (budget: number): boolean => {
+    const flag = w.checkpoints.find((c) => c.index > w.checkpointIndex) ?? w.exit
+    const { x, y } = w.spawn
+    const leg = plan(level, tag, snapshot(w), { x: flag.x, y: flag.y, aim: false, reached: (q) => q.spawn.x !== x || q.spawn.y !== y, budget })
+    if (leg) exact = { plan: leg, i: 0, waits: 0, rejoin: true }
+    return !!leg
+  }
   const replan = (): boolean => {
     res.replans++
     segReplans++
@@ -305,10 +339,22 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     let from = next(true)
     const keyed = from < 0 && w.hasScale
     if (keyed) from = next(false)
-    const local = from < 0 ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0, budget: keyed ? 1500 : 400 })
+    const local = from < 0 ? null : plan(level, tag, snapshot(w), { x: samples[from].x, y: samples[from].y, reached: (x) => matchOf(samples, x, from, from + 600, 'ground') >= 0, budget: keyed ? 1500 : w.harika ? 150 : 400 })
     if (local) {
       exact = { plan: local, i: 0, waits: 0, rejoin: true }
       return true
+    }
+    // uzun bulmacalı şehir: yalnız sıradaki bayrağa aranır, oradan asıl ize dönülür. O da yoksa oyuncu gibi "Checkpoint’e Dön" (R) der; ölüm sayılır
+    if (w.harika) {
+      if (segReplans === 1 && legAhead(500)) return true
+      res.deaths.push({ tx: Math.floor(p.x / T), ty: Math.floor(p.y / T), why: 'bayraktan başladı', seg, window: 0 })
+      segDeaths++
+      log(`  bayraktan başladı @${Math.floor(p.x / T)},${Math.floor(p.y / T)}`)
+      w.respawn()
+      const k = matchOf(samples, w, 0, samples.length, 'loose')
+      if (k >= 0) cur = reach = k
+      segReplans = 0
+      return legAhead(4000) || k >= 0
     }
     const again = plan(level, tag, snapshot(w))
     if (!again) return false
@@ -353,7 +399,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
         if (exact.rejoin) {
           // kısa yol bitince asıl ize dönülür
           if (exact.i >= exact.plan.path.length) {
-            const k = matchOf(samples, w, cur, cur + 640, 'path')
+            const k = matchOf(samples, w, cur, w.harika ? samples.length : cur + 640, 'path')
             if (k >= 0) cur = reach = k
             exact = null
           }
@@ -482,6 +528,8 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
         res.stuck = `parça ${seg + 1}: doğuş noktasından yol yok`
         break
       }
+      // iki düşüşten sonra oyuncu durup düşünür
+      if (w.harika && segDeaths === 2) legAhead(4000)
       continue
     }
     if (w.spawn.x !== spawn.x || w.spawn.y !== spawn.y) passed()

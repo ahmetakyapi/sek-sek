@@ -638,6 +638,9 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       for (let d = 0; d < rings.length; d++) for (const c of rings[d] ?? []) {
         if (f[c] >= 0) continue
         f[c] = d
+        // ışınlanma kapısı (`1`-`9`) çiftine açılır: kapalı oda ancak oradan yakındır
+        const twin = w.portals[w.portals.find((g) => Math.floor(g.y / T) * w.cols + Math.floor(g.x / T) === c)?.to ?? -1]
+        if (twin) (rings[d + 1] ??= []).push(Math.floor(twin.y / T) * w.cols + Math.floor(twin.x / T))
         for (const step of [1, -1, w.cols, -w.cols]) {
           const n = c + step
           if (n < 0 || n >= f.length || f[n] >= 0 || Math.abs((n % w.cols) - (at % w.cols)) > 90 || solid(n)) continue
@@ -649,7 +652,8 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       fields.set(at * 100 + climb, f)
     }
     const steps = f[Math.max(0, Math.floor((q.player.y + 10) / T)) * w.cols + Math.floor((q.player.x + 6) / T)] ?? -1
-    return (steps < 0 ? 300 : steps) * T
+    // hiç yol yoksa kuş uçuşu uzaklık yine de yön gösterir
+    return steps < 0 ? 300 * T + Math.hypot(q.player.x - x, q.player.y - y) : steps * T
   }
   // alev (`ŋ`) ve fener (`Ŋ`): sağa koşmak hendeği yüzüp alevi söndürür, arama karşı kıyıda tükenir. Alevli yolcu ve yanındaki yanan fener
   // öne geçer; aynı yerde uzun oyalanan dal (`hearth`) payını yitirir
@@ -737,7 +741,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     }
     return want ? [1, 2, 4].reduce((sum, bit) => sum + (q.player.paint & bit ? (want & bit ? 25 : -25) : 0), 0) * T : 0
   }
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
+  /** hedefli aşamada aynı yerde (8 × 4 karo, aynı boya ve bayrak) açılan durum sayısı: hedefe kuş uçuşu yakın ama kapalı yer bütçeyi yemez */
+  const crowd = new Map<string, number>()
+  const spot = (q: Snapshot) => `${Math.floor(q.player.x / (8 * T))}.${Math.floor(q.player.y / (4 * T))}.${q.player.paint}.${q.checkpointIndex}`
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) - (crowd.get(spot(q)) ?? 0) * 0.5 * T : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)
@@ -806,7 +813,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         if (s.time + toExit(s) >= best) break
         if (revisit === 1 && s.k !== undefined && earliest.get(s.k)![0] < s.time) continue
       }
-      if ((w.hasScale || fiery || roam || twinning) && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
+      if ((w.hasScale || fiery || roam || twinning || (target && w.harika)) && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
         push(s, false)
         continue
       }
@@ -819,6 +826,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       if (w.hasScale) spent.set(puzzle(s), (spent.get(puzzle(s)) ?? 0) + 1)
       const nearPond = twinning ? pondOf(s) : -1
       if (nearPond >= 0) spent.set(pond(s, nearPond), (spent.get(pond(s, nearPond)) ?? 0) + 1)
+      if (target && w.harika) crowd.set(spot(s), (crowd.get(spot(s)) ?? 0) + 1)
       if (fiery || roam) spent.set(hearth(s), (spent.get(hearth(s)) ?? 0) + 1)
       for (const m of ms) {
         restore(w, s)
@@ -899,9 +907,12 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     queue.length = 0
     for (const q of [start, ...pool]) if (!opened.has(q)) push(q, false)
   }
-  for (const g of byTime || opts.segment ? [] : goals()) {
+  // `harika` haritasında kısa hedefli arama (verify-enemies) bulamazsa çıkışa 6000 açılım daha harcamaz
+  const brief = !!opts.goal && !!w.harika
+  for (const g of byTime || opts.segment || brief ? [] : goals()) {
     if (!goals().includes(g)) continue // önceki hedefin yolunda alındı
     target = { x: g.x, y: g.y }
+    crowd.clear()
     refill()
     loop(6000, () => !goals().includes(g))
   }

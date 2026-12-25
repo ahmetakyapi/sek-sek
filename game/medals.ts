@@ -138,15 +138,15 @@ export const SOLVER_TIME: Record<string, number> = {
   yogyakarta: 115.7, // solver-time.ts yogyakarta (road 93.4 + square road 22.4)
   tiflis: 130.5, // npx tsx scripts/solver-time.ts tiflis (road 110.3 + square road 20.2)
   kualalumpur: 122.9, // npx tsx scripts/solver-time.ts kualalumpur (road 102.4 + square road 20.5)
-  oslo: 85.7, // node scripts/kos.mjs scripts/solver-time.ts oslo (road 66.5 + square road 19.2)
-  valletta: 133.8, // node scripts/kos.mjs scripts/solver-time.ts valletta (road 110.5 + square road 23.3)
+  oslo: 86.6, // node scripts/kos.mjs scripts/solver-time.ts oslo (road 67.4 + square road 19.2)
+  valletta: 121.9, // node scripts/kos.mjs scripts/solver-time.ts valletta (road 98.6 + square road 23.3)
   bern: 102.4, // node scripts/kos.mjs scripts/solver-time.ts bern (road 80.9 + square road 21.5)
-  karlovyvary: 102.7, // node scripts/kos.mjs scripts/solver-time.ts karlovyvary (road 81.2 + square 21.5)
+  karlovyvary: 116.2, // node scripts/kos.mjs scripts/solver-time.ts karlovyvary (road 94.4 + square road 21.8)
   guanajuato: 105.8, // solver-time.ts guanajuato (path total incl. the square road)
   ushuaia: 107.3, // solver-time.ts ushuaia (path total incl. the square road)
   sanjose: 102.5, // node scripts/kos.mjs scripts/solver-time.ts sanjose (road 83.8 + square road 18.7)
   agra: 104.2, // solver-time.ts agra (path total incl. the square road)
-  harbin: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts harbin
+  harbin: 103.1, // node scripts/kos.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
   chiangmai: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts chiangmai
 }
 
