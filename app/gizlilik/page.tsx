@@ -1,6 +1,5 @@
-import SiteHeader, { SiteCover } from '@/components/SiteHeader'
+import DocPage, { type DocSection } from '@/components/DocPage'
 import { pageMeta } from '@/lib/pageMeta'
-import { CONTACT_EMAIL, CONTACT_URL } from '@/lib/site'
 
 export const metadata = pageMeta({
   title: 'Gizlilik · Sek-Sek',
@@ -8,15 +7,12 @@ export const metadata = pageMeta({
   path: '/gizlilik',
 })
 
-/** güncellenince tarihi de değiştir */
-const UPDATED = { tr: '11 Aralık 2026', en: '11 December 2026' }
-
 /**
  * Gizlilik politikası (App Store kuralı 5.1.1(i): uygulamanın içinden ve mağaza sayfasından erişilir). Türkçe ve İngilizce aynı
  * sayfada. Tutulan her bilgi kodda bir yere karşılık gelir: şema `lib/schema.ts`, hız sınırı `lib/rateLimit.ts`, ölçüm
- * `components/Telemetry.tsx`. Yeni bir bilgi toplanırsa bu sayfa ve App Store gizlilik etiketi birlikte güncellenir.
+ * `components/Telemetry.tsx`. Yeni bir bilgi toplanırsa bu sayfa ve App Store gizlilik etiketi birlikte güncellenir (tarih de değişir).
  */
-const TR: Array<[string, string[]]> = [
+const TR: DocSection[] = [
   ['Kısaca', ['Sek-Sek’te reklam yok, seni izleyen bir araç yok, bilgin kimseye satılmaz ya da verilmez. Hesap açmadan da oynayabilirsin: o zaman ilerlemen yalnız kendi cihazında durur.']],
   [
     'Hesap Açarsan Tuttuklarımız',
@@ -43,7 +39,7 @@ const TR: Array<[string, string[]]> = [
   ['Çocuklar', ['Sek-Sek her yaşa uygundur ve kullanıcı adından başka kişisel bilgi istemez. Gerçek adını kullanıcı adı yapmamanı öneririz.']],
 ]
 
-const EN: Array<[string, string[]]> = [
+const EN: DocSection[] = [
   ['In Short', ['Sek-Sek has no ads and no tracking, and your information is never sold or given to anyone. You can play without an account; your progress then stays only on your own device.']],
   [
     'What We Keep If You Create an Account',
@@ -70,61 +66,6 @@ const EN: Array<[string, string[]]> = [
   ['Children', ['Sek-Sek is suitable for all ages and asks for no personal information other than a username. We recommend not using your real name as your username.']],
 ]
 
-function Part({ lang, title, sections, contact }: { lang: 'tr' | 'en'; title: string; sections: Array<[string, string[]]>; contact: string }) {
-  return (
-    <section lang={lang} className="grid gap-6">
-      <SiteCover city="amasya">
-        <h1 className="font-display text-4xl text-cream sm:text-5xl">{title}</h1>
-        <p className="mt-2 text-[13px] text-muted">{lang === 'tr' ? `Son güncelleme: ${UPDATED.tr}` : `Last updated: ${UPDATED.en}`}</p>
-      </SiteCover>
-      {sections.map(([h, ps]) => (
-        <div key={h} className="grid gap-2">
-          <h2 className="font-display text-2xl text-gold">{h}</h2>
-          {ps.length > 1 ? (
-            <ul className="grid list-disc gap-1.5 pl-5 text-[15px] leading-relaxed text-cream/90">
-              {ps.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[15px] leading-relaxed text-cream/90">{ps[0]}</p>
-          )}
-        </div>
-      ))}
-      <div className="grid gap-2">
-        <h2 className="font-display text-2xl text-gold">{contact}</h2>
-        <p className="text-[15px] leading-relaxed text-cream/90">
-          {CONTACT_EMAIL && (
-            <>
-              <a className="text-accent-2 underline underline-offset-4 hover:text-cream" href={`mailto:${CONTACT_EMAIL}`}>
-                {CONTACT_EMAIL}
-              </a>
-              {' · '}
-            </>
-          )}
-          <a className="text-accent-2 underline underline-offset-4 hover:text-cream" href={CONTACT_URL} target="_blank" rel="noopener noreferrer">
-            {lang === 'tr' ? 'GitHub üzerinden yaz' : 'Write to us on GitHub'}
-          </a>
-        </p>
-      </div>
-    </section>
-  )
-}
-
 export default function Gizlilik() {
-  return (
-    <div className="landing min-h-dvh bg-ink text-cream">
-      <SiteHeader>
-        <a href="#en" className="hover:text-cream">
-          English
-        </a>
-      </SiteHeader>
-      <main className="mx-auto grid max-w-3xl gap-16 px-4 py-10" style={{ paddingLeft: 'max(1rem, env(safe-area-inset-left))', paddingRight: 'max(1rem, env(safe-area-inset-right))' }}>
-        <Part lang="tr" title="Gizlilik" sections={TR} contact="İletişim" />
-        <div id="en" className="scroll-mt-20 border-t-2 border-line pt-12">
-          <Part lang="en" title="Privacy" sections={EN} contact="Contact" />
-        </div>
-      </main>
-    </div>
-  )
+  return <DocPage city="amasya" tr={{ title: 'Gizlilik', updated: '11 Aralık 2026', sections: TR }} en={{ title: 'Privacy', updated: '11 December 2026', sections: EN }} />
 }

@@ -16,18 +16,15 @@ const flag = (f,d)=>{const x=process.argv.find(a=>a.startsWith('--'+f+'='));retu
   const ctx = await b.newContext({ viewport:{width:1512,height:860}, deviceScaleFactor: Number(flag('dpr','2')) })
   const pg = await ctx.newPage()
   pg.on('pageerror', e=>console.log('ERR', e.message))
-  const all = ['atina','roma','paris','amsterdam','prag','viyana','barselona','lizbon','londra','berlin','venedik','budapeste','newyork','meksiko','havana','rio','buenosaires','cusco','tokyo','kyoto','seul','pekin','bangkok','semerkant']
-  const done = { timeMs: 90000, deaths: 0, items: [false,false,false] }
-  const save = { character:'uktun', heroSeen:{lina:true,teo:true,defne:true,ayaz:true,lale:true}, skippedName:true, seenStory:true, tutorial:false, mapVersion:999, migrated:true, accountVersion:2, sfx:false, music:false, keyHints:false, unlocked:99, best:Object.fromEntries(all.map(c=>[c,done])), lang:'tr', graphics: flag('g','rich') }
+  const save = { character:'uktun', heroSeen:{lina:true,teo:true,defne:true,ayaz:true,lale:true}, skippedName:true, seenStory:true, tutorial:false, mapVersion:999, migrated:true, accountVersion:2, sfx:false, music:false, keyHints:false, unlocked:99, best:{ istanbul: { timeMs: 90000, deaths: 0, items: [false,false,false] } }, lang:'tr', graphics: flag('g','rich') }
   await pg.addInitScript(s=>localStorage.setItem('seksek:v1', JSON.stringify(s)), save)
   await pg.goto(`http://localhost:${flag('port','3200')}/?debug&sehir=${city}`)
   await pg.waitForTimeout(3000)
-  const BOOKS={avrupa:all.slice(0,12),amerika:all.slice(12,18),asya:all.slice(18)}
-  const bk=Object.keys(BOOKS).find(k=>BOOKS[k].includes(city))
-  if (bk) { await pg.getByRole('button',{name:new RegExp({avrupa:'Avrupa',amerika:'Amerika',asya:'Asya'}[bk])}).first().click(); await pg.waitForTimeout(600); await pg.locator(`li[data-city="${city}"] button`).click() }
-  else await pg.getByRole('button',{name:/Devam|Başla|Yolculu/}).first().click()
+  await pg.getByRole('button',{name:/Devam|Başla|Yolculu/}).first().click()
   await pg.waitForTimeout(800)
   await pg.getByRole('button',{name:/^(Başla)$/}).click()
+  const acilan = await pg.evaluate(() => window.__mk.world().level.id)
+  if (acilan !== city) throw new Error(`istenen ${city}, açılan ${acilan}`)
   await pg.waitForTimeout(2500)
   const pos = flag('pos', '')
   if (pos) await pg.evaluate((pos) => {

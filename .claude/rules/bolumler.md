@@ -179,6 +179,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   `W` ise adanın karoları da sudur: göl adayla aynı satırdadır). Üstünde durana 11 px/sn batar, 11 px batınca (~1 sn) gömülür:
   1,5 sn üstüne basılmaz (oyuncu suya düşer), sonra çıkar; kısa basıp geçen batırmaz. Altına mutlaka `W` (öldüren `~` değil),
   zincirde arada nefes taşı. Çözücü batma hâlini durum sayar; çizimi `render.ts` `drawIsland` (su örtüsü adanın karesine çizilmez).
+- Yürüyen düşman (`e`, `x`) etkin doğuş yerine 2,5 karodan çok yaklaşmaz (`SPAWN_CLEAR`, `sim.ts`) ve doğuşta bayraktan uzağa yürür: doğan yolcu yerinde durunca ölmez
+  (`tests/mechanics.test.ts` "geri doğuş"). Düşmanı yine de bayraktan en az 6 karo uzağa koy.
 - Suda yüzen düşmanlar (karesi derin su sayılır): `y` Esoli (köpekbalığı: devriye → yüzeni görünce titreyip uyarır → hamle →
   soluklanır; ezilmez, kaçılır), `U` pirana (±2,5 karo gidip gelir; basılır, dash'le vurulur).
 - Van'ın öldüren sularında gölün canavarı yüzer (`render.ts` drawLakeMonster): süs, zararsız; su katmanı alt yarısını örter.

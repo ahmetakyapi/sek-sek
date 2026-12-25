@@ -138,7 +138,7 @@ export default function HeroPicker({
                   <span key={hops.current[id]} className="gallery-face"><PortraitFill id={id} live={on} face /></span>
                 ) : faces ? (
                   <span className="absolute inset-0 flex justify-center">
-                    <PortraitHead id={id} scarf={scarfOf?.(id) ?? null} accessory={kitOf?.(id)} className={need ? 'opacity-35 grayscale' : ''} />
+                    <PortraitHead id={id} still={!on} scarf={scarfOf?.(id) ?? null} accessory={kitOf?.(id)} className={need ? 'opacity-35 grayscale' : ''} />
                   </span>
                 ) : (
                   <HeroMini id={id} scarf={scarfOf?.(id) ?? null} kit={kitOf?.(id)} locked={!!need} hop={hops.current[id] ?? 0} className="absolute inset-0 h-full w-full" />

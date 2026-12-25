@@ -223,7 +223,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 58 | Tunceli · Munzur Gözeleri, Pertek ve Ovacık | 62 | Zor | Munzur Gözeleri’nde yüzme, kanyonda halatlar, Keban Gölü’nde buluşan feribotlar, Ovacık’ta sandık, birbirine bağlı gözelerin ışınlanma kapıları | Munzur Balı |
 | 59 | Burdur · Salda, İnsuyu ve Sagalassos | 15 | Kolay | Flamingolu göl kıyısı, mağara ağızları, Salda’da yüzme, antik çeşme bulmacası | Ceviz Ezmesi |
 | 60 | Aksaray · Sultanhanı, Ihlara ve Hasan Dağı | 68 | Orta | Kervan yükünü itmek, kaygan tuz kabuğu, kanyonda duvar sekmesi, höyükte damdan inmek | Taşpınar Halısı |
-| 61 | Hakkari · Zap Vadisi, Berçelan ve Cilo Dağları | 30 | Zor | Zap’ın üstünde halatlar, yayla, buzulda kayma, buzul gölü meydan okuması | Hakkari Kilimi |
+| 61 | Hakkâri · Zap Vadisi, Berçelan ve Cilo Dağları | 30 | Zor | Zap’ın üstünde halatlar, yayla, buzulda kayma, buzul gölü meydan okuması | Hakkâri Kilimi |
 | 62 | Sakarya · Sapanca, Beşköprü, Acarlar ve Taraklı | 54 | Orta | Gölde yüzme ve iskeleler, köprünün yıkık gözünde dash, batan yüzen adalar ve kanat halkaları, konaklar arasında duvar sekmesi, çark kepçelerinde ritim | Islama Köfte |
 | 63 | Uşak · Halı, Ulubey Kanyonu ve Karun Hazinesi | 64 | Orta | Boyahanede ip çilelerinde halat, Clandras Köprüsü’nde dash, Ulubey Kanyonu’nda sıcak hava ve teleferik, müzede sandık ve gizli köprü, halı tezgâhı pedal bulmacası | Uşak Halısı |
 | 64 | Niğde · Gümüşler, Demirkazık ve Yedigöller | 51 | Zor | Kaleye duvar sekmesi, manastırda halat ve sarnıç, Demirkazık’ta dağcı halatı, donan göller, tüf depolarında plaka bulmacası | Niğde Gazozu |

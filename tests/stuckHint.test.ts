@@ -25,6 +25,23 @@ describe('takılana ipucu', () => {
     expect(shown).toEqual([5, 10])
   })
 
+  it('on altıncı düşüşte Rahat Mod yalnız önerilebildiği koşuda hatırlatılır', () => {
+    const tips = (calm: boolean) => {
+      const w = world('  P    ^^')
+      put(w, 7)
+      let s: StuckState | null = null
+      const out: string[] = []
+      for (let i = 1; i <= 16; i++) {
+        const r = noteFall(s, w, null, calm)
+        s = r.state
+        if (r.tip) out.push(r.tip.id)
+      }
+      return out
+    }
+    expect(tips(true)).toEqual(['stuck:spike', 'stuck:spike', 'stuck:rahat'])
+    expect(tips(false)).toHaveLength(2)
+  })
+
   it('yeni bayrak ve yeni koşu sayacı sıfırlar', () => {
     const w = world('  P    ^^')
     put(w, 7)

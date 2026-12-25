@@ -38,6 +38,27 @@ boss vuruşu hoparlörde duyulur, efektler müziğin tonuna oturur · 859 şehir
 Krakov'un son perdesi · iOS gizlilik bildirimi, fotoğraf izni, iOS 16.4 hedefi · yenilikler ve künye ekranı.
 Haritalar: 166 şehirden yalnız Krakov değişti (`cityVersion` karşılaştırması), yalnız o yeniden doğrulandı.
 
+**Tur 1 düzeltmeleri (25 Aralık 2026, 8396f82 üstünde).** Alan puanları yeniden ölçülünce yazılır. Yapılanlar: bayrakta doğar doğmaz ölme döngüsü (düşman doğuş
+yerine 2,5 karodan çok yaklaşmaz) · ölünce dokunuşla hemen dönüş · iki parmağın her basışı sayılır, 3-2-1'de konan parmak kaybolmaz · dash son basılan yöne gider ·
+telefonda boss ve uzun tabela tuşların altında kalmaz · kenarda bakınca aşağısı görünür · bütün defterlerin hatırası, pulu ve boss'u sayılır · Rahat Mod rekoru ezmez ·
+bozuk kayıt saklanır, yazılamayan kayıt söylenir · hesapta yeni şifre · tarayıcının geri düğmesi Mola'yı açar · "Baştan Başla" ve çift dokunuş sorulmadan silmez ·
+günlük hak yola çıkınca harcanır · ilk açılış cihazın dilinde · Düşük Güç Modu görüntüyü bozmaz. Haritalar ve `PHYS` değişmedi.
+
+**Tur 1 düzeltmeleri, ikinci paket (25 Aralık 2026, 348de11 üstünde).** Alçak tavanda baş taşa girmez (Nevşehir'de üç yerde en çok 2,8 px; önce 17 px) · boss saldırmadan önce kısa bir
+işaret sesi verir, boş köşesi yakmaz, uzakta biten toslamadan sonra daha uzun yorulur · menüde boş döngü durdu (yaklaşık 150 yerine 20 ms/sn), Mola'daki sürekli döngüler
+sayaca alındı · Co-op'ta oyun kolu "Hazırım" der ve molayı kapatır (ekranda denenmedi) · Kullanım Koşulları ve Destek sayfaları · parmakla oynarken odak çerçevesi çizilmez ·
+telefonda Co-op önerilmez · İstanbul tabelası klavye tuşu söylemez. Haritalar ve `PHYS` değişmedi.
+Kanıt: tip denetimi temiz · etkilenen 60 test dosyası, 1.948 test geçti (13 çözücü testi yük altında süreye takıldı, uzun süreyle yeniden koşunca geçti) · üretim derlemesi geçti ·
+`bossbot` Bayburt, Ağrı, Meksiko, Jaipur, Roma, Kocaeli OK (öbür boss'lar yeniden koşulmadı, kullanıcı kararı) · menü denetimi: taşma 0. Üretimde `NEXT_PUBLIC_CONTACT_EMAIL` boş:
+destek sayfası herkese açık GitHub sayfasına yolluyor, App Store'dan önce e-posta girilmeli.
+
+**Tur 1 düzeltmeleri, üçüncü paket (25 Aralık 2026, 74ec45e üstünde).** Yavaş ağda ana düğmeye erken dokunuş kaybolmaz (kod 6 sn geciktirilerek denendi: düğme bekler, oyun kendiliğinden açılır) ·
+ağ yokken Topluluk Haritaları "Yüklenemedi, Yeniden Dene" der, Paylaş'ta kırık resim yok · telefonda zafer ekranında yolcu dans eder · hız betikleri istenen şehri açar,
+açamazsa düşer (85 yurt dışı şehri için eski sonuçlar Şırnak'ı ölçmüştü, geçersiz) · öbür sayfaların resimleri ana sayfada indirilmez.
+
+**Dördüncü paket (25 Aralık 2026).** Yatay telefonda Şehirler başlığında dört süzgeç; şehir kartında hatıra, pul, nazar ve boss durumu (874 ve 667 px genişlikte bakıldı) ·
+efekt ve müzik kapalıyken ses motoru durur, biri açılınca döner (tarayıcıda bağlam durumu ölçüldü) · resimli şehirde hiç çizilmeyen katmanlar kurulmaz · Defter'in Şehirler sekmesi yatayda taşmaz.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?
@@ -49,6 +70,10 @@ Haritalar: 166 şehirden yalnız Krakov değişti (`cityVersion` karşılaştır
 7. Fotoğraf Kipi → Görüntüyü Kaydet: izin sorusu çıkıyor mu, kayıt oluyor mu?
 8. Yirmi dakika oyunda ısınma ve pil; uçak kipinde açılış ve bir şehri bitirme.
 9. Xcode: arşiv ve TestFlight (gizlilik bildirimi yalnız dosya olarak denetlendi, derlenmedi).
+10. Düşük Güç Modu açıkken görüntü keskin kalıyor mu? İki başparmak aynı anda, 3-2-1 sayımında basılı tutarak: hepsi sayılıyor mu?
+11. Ana menüde ve Mola'da beş dakika bekle: telefon ısınıyor mu?
+12. Uygulamada Ayarlar → Gizlilik ve Destek: üç sayfa da kayıyor ve geri dönülebiliyor mu?
+13. Boss'un saldırı öncesi sesi hoparlörde duyuluyor mu?
 
 ## 5. Kalan Riskler
 

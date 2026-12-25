@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import robots from '@/app/robots'
 import { metadata as duzenle } from '@/app/duzenle/page'
+import { metadata as destek } from '@/app/destek/page'
 import { metadata as gizlilik } from '@/app/gizlilik/page'
 import { metadata as hakkinda } from '@/app/hakkinda/page'
 import { metadata as haritalar } from '@/app/haritalar/page'
+import { metadata as kosullar } from '@/app/kosullar/page'
 import { metadata as siralama } from '@/app/siralama/page'
 import { generateMetadata as skor } from '@/app/skor/page.web'
 import { ALL_LEVELS } from '@/game/levels'
@@ -14,7 +16,7 @@ import { telemetryUrl } from '@/lib/telemetryUrl'
 /** Paylaşım ve arama motoru: her sayfa kendi kartını taşır, skor kartı bütün defterlerde açılır, ölçüme ad gitmez. */
 describe('sayfa bilgileri', () => {
   it('tanıtım sayfaları kendi başlığını, adresini ve görselini verir (ana sayfanınki sızmaz)', () => {
-    for (const [path, m] of Object.entries({ '/duzenle': duzenle, '/gizlilik': gizlilik, '/hakkinda': hakkinda, '/haritalar': haritalar, '/siralama': siralama })) {
+    for (const [path, m] of Object.entries({ '/destek': destek, '/duzenle': duzenle, '/gizlilik': gizlilik, '/hakkinda': hakkinda, '/haritalar': haritalar, '/kosullar': kosullar, '/siralama': siralama })) {
       expect(m.openGraph, path).toMatchObject({ title: m.title, description: m.description, url: path, images: ['/opengraph-image.png'] })
       expect(m.twitter, path).toMatchObject({ title: m.title, description: m.description })
       expect(m.alternates?.canonical).toBe(path)

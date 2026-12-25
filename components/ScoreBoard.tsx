@@ -270,7 +270,7 @@ function BoardResults({
     if (lead === undefined || r.rank <= 1 || r.timeMs === undefined) return null
     const d = r.timeMs - lead
     if (d === 0) return t('Liderle Aynı Süre')
-    return t('lidere +{d}', { d: d >= 100000 ? formatTime(d) : `${(d / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: d < 100 ? 3 : 1 })} ${t('sn')}` })
+    return t('Lidere +{d}', { d: d >= 100000 ? formatTime(d) : `${(d / 1000).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: d < 100 ? 3 : 1 })} ${t('sn')}` })
   }
 
   /** sağdaki büyük değer ve adın altındaki ayrıntı */
@@ -291,7 +291,7 @@ function BoardResults({
       if (sort === 'items') return [<>{n(r.items)}<span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length * 3}</span></>, sub.filter((x, i) => x && i !== 1).join(' · ')]
       if (sort === 'deaths') return [<>✕{n(r.deaths)}</>, sub.filter((x, i) => x && i !== 2).join(' · ')]
       return [
-        <span key="c" className="inline-flex flex-col items-end leading-none">
+        <span key="c" className="inline-flex flex-col items-end leading-none short:flex-row-reverse short:items-baseline short:gap-2">
           <span>
             {n(r.cities)}
             <span className="ml-0.5 text-[13px] text-muted">/{LEVELS.length}</span>
@@ -401,7 +401,7 @@ function BoardResults({
       : field === 'n' ? plural(diff, t('kesit'), 'sections')
       : field === 'points' ? plural(diff, t('puan'), 'points')
       : plural(diff, t('hatıra'), 'keepsakes')
-    return t('Lidere Fark {count}', { count })
+    return t('Lidere +{d}', { d: count })
   }
   // podyum yalnız geniş tabloda, aramasız ve ilk üç tam doluysa
   const top3 = [1, 2, 3].map((k) => rows.find((r) => r.rank === k)).filter((r): r is Row => !!r)
@@ -841,15 +841,18 @@ export default function ScoreBoard({
   }, [tab, idx, day, sort, search, onlyFriends, ruleNow, rv, rn, ago])
 
   return (
-    <div className={`mt-3 flex min-h-0 flex-1 flex-col short:mt-1.5 ${board.shell}`}>
-      <div ref={tabBar} className="seg seg-tabs sb-tabs sb-wrap sb-wrap-4 shrink-0" role="tablist" aria-label={t('Skor Tablosu')} onKeyDown={tabKeys}>
-        {tabs.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
-            {k === 'arkadaslar' ? `☆ ${label}` : label}
-          </button>
-        ))}
+    <>
+      {/* sekmeler listenin dışında durur: yatay telefonda Geri ile aynı satıra çıkar (Game.tsx `sb-panel`), liste bir satır kazanır */}
+      <div className={`mt-3 shrink-0 short:mt-1.5 ${board.shell} ${board.tabs}`}>
+        <div ref={tabBar} className="seg seg-tabs sb-tabs sb-wrap sb-wrap-4 shrink-0" role="tablist" aria-label={t('Skor Tablosu')} onKeyDown={tabKeys}>
+          {tabs.map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>
+              {k === 'arkadaslar' ? `☆ ${label}` : label}
+            </button>
+          ))}
+        </div>
       </div>
-
+    <div className={`flex min-h-0 flex-1 flex-col ${board.shell} ${board.body}`}>
       {cityPicker && (
         <div className={board.city}>
           <button type="button" aria-label={t('Önceki Şehir')} className="pixel-btn" onClick={() => step(-1)}>‹</button>
@@ -1063,6 +1066,7 @@ export default function ScoreBoard({
         {!noFriends && boardKind === 'gunluk' && <Board kind="gunluk-y" day={day} me={me} names={names} search={search} compact title={t('Yarıda Bırakanlar')} friends={friends} onFriend={onFriend} />}
       </div>
     </div>
+    </>
   )
 }
 
@@ -1115,7 +1119,7 @@ function AddFriend({ friends, me, onAdd }: { friends: string[]; me: string; onAd
         readOnly={pending}
         maxLength={16}
         onChange={(e) => (setName(e.target.value), setMsg(''))}
-        placeholder={t('Yolcu adı')}
+        placeholder={t('Yolcu Adı')}
         aria-label={t('Arkadaş Adı')}
       />
       <button className="pixel-btn primary min-h-[40px] px-2.5 py-1.5 text-[13px]" type="submit" disabled={pending || !name.trim()}>

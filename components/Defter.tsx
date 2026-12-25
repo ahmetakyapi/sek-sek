@@ -13,7 +13,7 @@ import { ItemIcon, ThingIcon } from '@/components/HudBits'
 import { MedalBadge, Overlay, SectionTitle, displayName, fitName, medalFor, ic } from '@/components/ui'
 import type { Sound } from '@/game/audio'
 import { BOSSES } from '@/game/boss'
-import { LEVELS } from '@/game/levels'
+import { ALL_LEVELS, LEVELS, WORLD_BOOKS, cityOpenAt, plateOf } from '@/game/levels'
 import { SCARVES, emptyStats, liveStreak, travellerTitle } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { ACHIEVEMENTS } from '@/lib/achievements'
@@ -28,14 +28,16 @@ export const RUSH_NEEDS = 3
  * Yol Defteri: yolculukta toplanan her şey tek sayfada. Üstte toplamlar tek şeritte; sekmeler şehirler (üç hatıra,
  * gizli pul, nazar boncuğu, meydanın boss’u), albüm, başarımlar (üstünde yol sayaçları, görevler, Günlük ve Boss Rush) ve müzik.
  */
-export default function Defter({ save, today, hero, sound, onClose, onModes, onMusicOn, onPins }: { save: Save; today: string; hero: Hero; sound: Sound | null; onClose: () => void; onModes: () => void; onMusicOn: () => void; onPins?: (pins: string[]) => void }) {
+export default function Defter({ save, today, hero, sound, onClose, onModes, onMusicOn, onPins, onCity }: { save: Save; today: string; hero: Hero; sound: Sound | null; onClose: () => void; onModes: () => void; onMusicOn: () => void; onPins?: (pins: string[]) => void; /** şehir satırına dokununca o şehrin kartı açılır */ onCity: (idx: number) => void }) {
   const t = useT()
   const lang = useLang()
-  const n = LEVELS.length
-  const items = LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
-  const stamps = LEVELS.filter((l) => save.stamps[l.id]).length
-  const charms = LEVELS.filter((l) => save.charms[l.id]).length
-  const bosses = LEVELS.filter((l) => save.bosses[l.id]).length
+  const n = ALL_LEVELS.length
+  const items = ALL_LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
+  const stamps = ALL_LEVELS.filter((l) => save.stamps[l.id]).length
+  const charms = ALL_LEVELS.filter((l) => save.charms[l.id]).length
+  const bosses = ALL_LEVELS.filter((l) => save.bosses[l.id]).length
+  const [book, setBook] = useState('')
+  const listed = WORLD_BOOKS.find((b) => b.id === book)?.levels ?? LEVELS
   const scarves = SCARVES.filter((s) => charms >= s.need).length
   const stats = save.stats ?? emptyStats()
   const [tab, setTab] = useState<'profil' | 'sehir' | 'album' | 'basarim' | 'tanis' | 'muzik'>('profil')
@@ -58,7 +60,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
     [t('Gizli Pul'), stamps, n],
     [t('Nazar Boncuğu'), charms, n, 'nazar'],
     [t('Boss'), bosses, n, 'kupa'],
-    [t('Usta Mührü'), LEVELS.filter((l) => save.ustalar?.[l.id]).length, n],
+    [t('Usta Mührü'), ALL_LEVELS.filter((l) => save.ustalar?.[l.id]).length, n],
     [t('Atkı'), scarves, SCARVES.length, 'atki'],
   ]
   const journey: [string, string][] = [
@@ -238,18 +240,28 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
           </ul>
           </div>
         ) : (
-        <ul className="stagger overlay-scroll mt-2 grid min-h-[120px] grid-cols-1 content-start gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
-          {LEVELS.map((l, i) => {
-            const locked = i > save.unlocked
+        <>
+        <div className="seg mt-2 flex shrink-0 gap-1 overflow-x-auto p-1" role="group" aria-label={t('Defterler')}>
+          {[{ id: '', name: 'Türkiye Defteri', levels: LEVELS }, ...WORLD_BOOKS].map((b) => (
+            <button key={b.id} type="button" aria-pressed={book === b.id} onClick={() => setBook(b.id)} className="min-h-9 flex-1 whitespace-nowrap px-2 text-[13px] font-semibold">
+              {t(b.name).replace(/ Defteri$| Notebook$/, '')} <span className="tabular-nums text-muted">{b.levels.filter((l) => save.best[l.id]).length}/{b.levels.length}</span>
+            </button>
+          ))}
+        </div>
+        <ul key={book} className="stagger overlay-scroll mt-2 grid min-h-[120px] grid-cols-1 content-start gap-2 overflow-y-auto pr-1 short:min-h-[90px] sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+          {listed.map((l) => {
+            const idx = ALL_LEVELS.indexOf(l)
+            const locked = !cityOpenAt(idx, save.unlocked, save.best)
             const best = save.best[l.id]
             const beaten = !!save.bosses[l.id]
             const boss = BOSSES[l.city]
             return (
-              <li key={l.id} className={`flex items-center gap-2.5 border-2 px-2.5 py-1.5 ${locked ? 'border-dashed border-line/80 bg-ink/30' : 'border-line bg-panel-2'}`}>
+              <li key={l.id}>
+                <button type="button" disabled={locked} onClick={() => onCity(idx)} className={`flex w-full items-center gap-2.5 border-2 px-2.5 py-1.5 text-left ${locked ? 'border-dashed border-line/80 bg-ink/30' : 'border-line bg-panel-2 hover:border-gold'}`}>
                 <span className={`plate shrink-0 text-[12px] ${locked ? 'opacity-50' : ''}`}>
-                  <span>{String(l.plate).padStart(2, '0')}</span>
+                  <span>{plateOf(l).text}</span>
                 </span>
-                <div className="min-w-0 flex-1">
+                <span className="block min-w-0 flex-1">
                   <p className={`flex items-center gap-1.5 font-display text-[15px] leading-tight ${locked ? 'text-cream/60' : 'text-cream'}`}>
                     <span className="truncate" title={displayName(l)}><span style={fitName(l.name)}>{l.name}</span></span>
                     {best && !best.stale && <MedalBadge medal={medalFor(l, best.timeMs)} />}
@@ -263,12 +275,14 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
                     <ThingIcon kind="charm" taken={!!save.charms[l.id]} size={17} />
                   </p>
                   <p className="mt-0.5 truncate text-[12px] text-muted">{locked ? t('🔒 Önceki şehri bitirince açılır') : beaten ? (lang === 'en' ? boss.nameEn : boss.name) : t('Boss: ???')}</p>
-                </div>
+                </span>
                 <BossFigure city={l.city} concealed={!beaten} className={`h-10 w-10 shrink-0 ${beaten ? '' : locked ? 'opacity-20 brightness-0' : 'opacity-40 brightness-0'}`} />
+                </button>
               </li>
             )
           })}
         </ul>
+        </>
         )}
       </div>
     </Overlay>

@@ -48,8 +48,8 @@ export function ProgressRing({ value, max, size = 64, label }: { value: number; 
 /** Altı özet sayı (şehir, hatıra, pul, nazar, boss, altın): değer, en çok ve ince doluluk çubuğu */
 export function TotalsGrid({ data, className = '' }: { data: ProfileData; className?: string }) {
   const t = useT()
-  const n = LEVELS.length
-  const done = Object.keys(data.cities).length
+  const n = ALL_LEVELS.length
+  const done = Object.keys(data.cities).length + Object.keys(data.world).length
   /** kısa ad: dikey telefonda üç sütunluk tek satırda uzun ad sığmaz (globals.css `.pf-tot-short`) */
   const totals: [string, string, string, number, number][] = [
     ['▣', t('Şehir{ek}', { ek: '' }), t('Şehir{ek}', { ek: '' }), done, n],

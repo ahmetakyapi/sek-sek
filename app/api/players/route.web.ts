@@ -49,11 +49,13 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** PATCH {id, token, name} → kullanıcı adını değiştir (oyuncu başına saatte 10) */
+/** PATCH {id, token, name} → kullanıcı adını değiştir (oyuncu başına saatte 10) · {id, token, password} → yeni şifre belirle
+ * (eskisi sorulmaz: açık oturumu olan ve şifresini unutan oyuncu çıkmadan hesabını kurtarabilsin) */
 export async function PATCH(req: NextRequest) {
   if (crossSite(req)) return crossSiteError()
   const { res, body } = await readJson(req, BODY_MAX.small)
   if (res) return res
+  if (body?.password !== undefined) return changePassword(body)
   const name = cleanName(body?.name)
   if (!validName(name)) return bad(NAME_ERR)
   if (isRude(name)) return bad(RUDE_ERR)
@@ -67,6 +69,20 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ id: me.id, name })
   } catch {
     return bad('Ad değiştirilemedi', 503)
+  }
+}
+
+async function changePassword(body: Record<string, unknown>) {
+  if (!validPassword(body.password)) return bad(PASS_ERR)
+  try {
+    const me = await verifyPlayer(body.id, body.token)
+    if (!me) return bad('Oturum doğrulanamadı, yeniden giriş yap', 401)
+    const wait = await hit(LIMITS.password, playerKey(me.id))
+    if (wait) return tooMany(wait, 'Şifreni çok sık değiştirdin, biraz sonra tekrar dene')
+    await db().update(players).set({ passwordHash: await hashPassword(body.password) }).where(eq(players.id, me.id))
+    return NextResponse.json({ id: me.id })
+  } catch {
+    return bad('Şifre değiştirilemedi', 503)
   }
 }
 

@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { syncBests } from '../lib/cloud'
 import { cityVersion } from '../lib/mapVersion'
-import { kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
+import { travellerTitle } from '../lib/extras'
+import { titleFacts, beatsBest, deviceLang, loadSave, kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 
@@ -18,6 +19,39 @@ describe('bulut kaydı birleştirme', () => {
     expect(m.stamps.istanbul && m.charms.edirne && m.bosses.istanbul).toBe(true)
     // cihaz ayarı yerelde kalır
     expect(m.sfx).toBe(false)
+  })
+
+  it('Rahat Mod rekoru normal rekorun yerine geçmez, normal koşu rahat rekoru yener', () => {
+    const run = (timeMs: number, relaxed = false) => ({ timeMs, deaths: 0, items: [false, false, false], ...(relaxed ? { relaxed: true } : {}) })
+    expect(beatsBest(run(50000, true), run(90000))).toBe(false)
+    expect(beatsBest(run(90000), run(50000, true))).toBe(true)
+    expect(beatsBest(run(80000), run(90000))).toBe(true)
+    const m = mergeSaves(save({ best: { izmir: run(90000) } }), save({ best: { izmir: run(50000, true) } }))
+    expect(m.best.izmir.timeMs).toBe(90000)
+  })
+
+  it('bozuk alan bütün kaydı düşürmez, okunamayan kayıt atılmaz, ilk açılış cihazın dilinde', () => {
+    const s = normalizeSave(JSON.parse('{"unlocked":4,"charms":null,"stamps":5,"best":{"izmir":{"timeMs":90000,"deaths":1}}}'))
+    expect(s.unlocked).toBeGreaterThanOrEqual(4)
+    expect(s.charms).toEqual({})
+    expect(s.best.izmir?.timeMs).toBe(90000)
+    const box = new Map([['seksek:v1', '{"unlocked":9,']])
+    vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => box.set(k, v), removeItem: (k: string) => box.delete(k) })
+    expect(loadSave().unlocked).toBe(0)
+    expect(box.get('seksek:v1:bozuk')).toBe('{"unlocked":9,')
+    vi.unstubAllGlobals()
+    expect(deviceLang(['de-DE', 'en'])).toBe('en')
+    expect(deviceLang(['en-US', 'tr-TR'])).toBe('tr')
+    expect(deviceLang([])).toBe('tr')
+  })
+
+  it('defteri bitirme unvanı yalnız Türkiye şehirleriyle gelir, Rahat Mod altını sayılmaz', () => {
+    const gold = (relaxed: boolean) => ({ timeMs: 1000, deaths: 0, items: [true, true, true], relaxed })
+    const title = (ids: string[], relaxed = false) => travellerTitle(titleFacts(save({ best: Object.fromEntries(ids.map((id) => [id, gold(relaxed)])) }), '2026-12-25'))
+    const world = ALL_LEVELS.filter((l) => !LEVELS.includes(l)).map((l) => l.id)
+    expect(title(LEVELS.map((l) => l.id))).toBe('Altın Ayak')
+    expect(title([...LEVELS.slice(0, 60).map((l) => l.id), ...world.slice(0, 40)])).toBe('Rüzgâr Gibi')
+    expect(title(LEVELS.slice(0, 12).map((l) => l.id), true)).not.toBe('Rüzgâr Gibi')
   })
 
   it('eski haritanın süresi yenisinin yerine geçmez', () => {

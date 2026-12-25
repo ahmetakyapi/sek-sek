@@ -103,6 +103,12 @@ input {
   -webkit-touch-callout: default;
 }
 
+/* menüde iki parmakla kıstırma sayfayı büyütmesin: kayan her kap `touch-action` zincirini sıfırladığından Safari orada
+   yakınlaştırıyor, oyun büyütülmüş açılıp geri küçülmüyordu. Kaydırma serbest; kendi kuralı olan öge onu kullanır */
+@layer base {
+  .game-root * { touch-action: pan-x pan-y; }
+}
+
 /* menü kaydırılabilsin */
 /* kayan alanın üst ve alt kenarı yumuşakça solar: içerik kesilmiş gibi değil, devam ediyor gibi görünür */
 @utility fade-edges {
@@ -406,6 +412,9 @@ button.mode-card:focus-visible {
   padding-inline: 0;
 }
 @media (pointer: coarse) {
+  .tier-tab.hit { min-height: 34px; }
+  /* küçük yatay telefon: altı kademe adı simgesiz tam okunur */
+  @media (max-width: 800px) { .tier-tab .tier-icon { display: none; } }
   .pixel-btn.hit,
   .mode-filter,
   .tile-chip {
@@ -413,6 +422,19 @@ button.mode-card:focus-visible {
   }
   .pixel-btn.hit-sq {
     min-width: 44px;
+  }
+}
+/* Parmak: görünüşü küçük düğmenin dokunma alanı 44 px'e doğru büyür, her yana en çok 7 px (komşunun üstüne binmesin).
+   base katmanında: `absolute` gibi yerleşim sınıfları ve düğmenin kendi ::after'ı üstün gelir */
+@layer base {
+  @media (pointer: coarse) {
+    :where(.pixel-btn, .seg > button, .tier-tab, .route-stops button, [id^='cat-'][role='tab'], .cover-hero-tag button) { position: relative; }
+    :where(.pixel-btn, .seg > button, .tier-tab, .route-stops button, [id^='cat-'][role='tab'], .cover-hero-tag button)::after {
+      content: '';
+      position: absolute;
+      inset-block: clamp(-7px, calc((100% - 44px) / 2), 0px);
+      inset-inline: clamp(-4px, calc((100% - 44px) / 2), 0px);
+    }
   }
 }
 /* Bölmeli seçici (sıralama ölçütü, süzgeç): ikincil seçim; seçili bölme ton zeminli ve altı çizili, dolu düğme ekranda tek kalır */
@@ -1608,6 +1630,8 @@ blockquote {
   text-shadow: 0 2px 12px #311c2b6b;
 }
 .title-panel:not([data-navigated]) [data-primary]:focus-visible { outline: none; }
+/* son dokunuş parmaksa odak çerçevesi yok (klavyeye ya da oyun koluna geçince döner); yazı alanı kendi kenar rengini korur */
+html[data-parmak] :is(button, a, [tabindex]):focus-visible { outline: none; }
 .cover-route { margin-top: 9px; }
 /*
  * Yol defteri sayfası (14 Aralık 2026, kullanıcı: kapak "yapay zekâ gibi" duruyordu, "gerçek bir tasarımcı yapmış gibi olsun").
@@ -2190,6 +2214,9 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 /* Çentik / durum çubuğu şeridi: iOS 26 Safari bu şeridin altına giren içeriği bulanık gösterir. Opak bir örtü
    koyunca şerit düz renk olur; HUD şeridin 12 px altından (--safe-top), menü katmanı (Overlay) şeridin altından başlar. */
 html[data-lang-wait] body { visibility: hidden; }
+/* kod inmeden dokunulan ana düğme bekliyor (lib/erkenDokunus.ts) */
+[data-bekliyor] { animation: bekliyor 1s ease-in-out infinite alternate; }
+@keyframes bekliyor { to { opacity: .55; } }
 :root { --safe-top: max(12px, calc(env(safe-area-inset-top) + 12px)); }
 .status-cover {
   position: fixed;
@@ -3749,9 +3776,11 @@ html[data-lang-wait] body { visibility: hidden; }
   right: 0;
   bottom: 0;
   display: flex;
-  width: min(440px, 100%);
+  width: min(calc(440px + env(safe-area-inset-right)), 100%);
   flex-direction: column;
   overflow: hidden;
+  /* yatay iPhone: çentik ve ana ekran çubuğu tarafı boş kalır */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
   background:
     radial-gradient(130% 60% at 0% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 55%),
     linear-gradient(180deg, #221f50, #141233);
@@ -3773,6 +3802,7 @@ html[data-lang-wait] body { visibility: hidden; }
     left: 0;
     width: 100%;
     max-height: 90dvh;
+    padding: 0;
     border-radius: 16px 16px 0 0;
     box-shadow:
       0 -3px 0 0 var(--color-line),

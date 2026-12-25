@@ -3,6 +3,8 @@
 import { useT } from '@/lib/i18n'
 import { useEffect, useState } from 'react'
 import { cleanName } from '@/lib/playerName'
+import Link from 'next/link'
+import { IS_APP } from '@/lib/site'
 import { useAccountRequest, useNameCheck } from './useNameCheck'
 import type { Player } from '@/lib/storage'
 
@@ -122,6 +124,7 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
           </button>
         </span>
         {mode === 'signup' && password && !passOk && <span className="text-[13px] text-accent-2">{t('En az 6 karakter.')}</span>}
+        {mode === 'signup' && passOk && <span className="text-[13px] text-muted">{t('Şifreni bir yere yaz: yeni cihazda ilerlemeni yalnız o açar.')}</span>}
       </label>
       {err && (
         <p className="text-[13px] text-coral" aria-live="polite">
@@ -131,6 +134,21 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
       <button className="pixel-btn primary justify-center" disabled={!ready || busy}>
         {busy ? (mode === 'signup' ? t('Hesap açılıyor…') : t('Giriş yapılıyor…')) : mode === 'signup' ? t('Üye Ol') : t('Giriş Yap')}
       </button>
+      {mode === 'signup' && (
+        <p className="text-center text-[13px] text-muted">
+          {t('Üye olarak kuralları kabul edersin:')}{' '}
+          {/* uygulamada düz bağlantı oyunu baştan yükler (Capacitor) */}
+          {IS_APP ? (
+            <Link className="text-accent-2 underline underline-offset-4" href="/kosullar">
+              {t('Koşullar')}
+            </Link>
+          ) : (
+            <a className="text-accent-2 underline underline-offset-4" href="/kosullar" target="_blank" rel="noopener">
+              {t('Koşullar')}
+            </a>
+          )}
+        </p>
+      )}
     </form>
   )
 }

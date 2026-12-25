@@ -17,7 +17,7 @@ const LEVELS = ALL.slice(0, FIRST_BOOK)
 import { ENDING, fill } from '@/game/story'
 import type { Scarf } from '@/lib/extras'
 import { endingFor, localize, useLang, useT } from '@/lib/i18n'
-import { formatTime } from '@/lib/storage'
+import { formatTotal } from '@/lib/storage'
 
 /**
  * Yolun sonu: dört sahne. Harita (gezilen otuz şehir sırayla yanar), Gezgin'in son sözü, jenerik (boss'lar ve yolda
@@ -75,7 +75,7 @@ export default function Ending({
                 <TurkeyMap unlocked={Math.max(0, lit - 1)} selected={Math.max(0, lit - 1)} />
               </div>
               <p className="mt-2 text-[13px] text-muted">
-                {t('{n} şehir · {found} hatıra · toplam {time}', { n: Math.min(lit, LEVELS.length), found: totalFound, time: formatTime(totalMs) })}
+                {t('{n} şehir · {found} hatıra · toplam {time}', { n: Math.min(lit, LEVELS.length), found: totalFound, time: formatTotal(totalMs, lng) })}
               </p>
             </div>
           )}

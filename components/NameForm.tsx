@@ -47,7 +47,7 @@ export default function NameForm({ player, onDone }: { player: Player; onDone: (
   return (
     <form onSubmit={submit} className="grid gap-2">
       <label htmlFor="yolcu-adi" className="sr-only">
-        {t('Yolcu adı')}
+        {t('Yolcu Adı')}
       </label>
       <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:gap-2">
         <input

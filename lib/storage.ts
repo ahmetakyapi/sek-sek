@@ -1,6 +1,6 @@
 import { HEROES, kitFor, type Hero } from '@/game/accessories'
 import { isCharacterId, type CharacterId } from '@/game/characters'
-import type { BookId, Vakit } from '@/game/types'
+import type { BookId, LevelDef, Vakit } from '@/game/types'
 import { AXES, axisDef, normalizeLook, type LookPrefs } from '@/game/looks'
 import { cleanOutfits, mergeOutfits, type Outfits } from '@/game/sets'
 import { isTipId } from '@/game/tips'
@@ -310,8 +310,13 @@ export function betterRush<R extends { timeMs: number; bosses: number }>(a: R | 
 const KEY = 'seksek:v1'
 /** 8 Kasım'a dek anahtar `memleket:v1`di; ilk açılışta yeni anahtara taşınır, ilerleme kaybolmaz. */
 const LEGACY_KEY = 'memleket:v1'
+/** okunamayan kaydın ham metni (destek ve kurtarma için) */
+const BROKEN_KEY = `${KEY}:bozuk`
 
 export const defaultSave = (): Save => ({ unlocked: 0, best: {}, name: '', sfx: true, music: true, touch: 'auto', character: null, seenStory: false, tutorial: true, controlSize: 'normal', keyHints: true, relaxed: false, ghost: false, ghostV: 1, player: null, skippedName: false, stamps: {}, charms: {}, bosses: {}, scarf: 'al', daily: { last: '', count: 0 }, weekly: { last: '', count: 0 }, rush: null, mapVersion: MAP_VERSION, lang: 'tr', accountVersion: 2, seen: ALL_LEVELS.map((l) => l.id) })
+
+/** İlk açılışın dili: cihazın dillerinde Türkçe yoksa İngilizce */
+export const deviceLang = (langs: readonly string[] = typeof navigator === 'undefined' ? [] : (navigator.languages ?? [])): Save['lang'] => (langs.length && !langs.some((l) => /^tr\b/i.test(l)) ? 'en' : 'tr')
 
 export function loadSave(): Save {
   try {
@@ -323,15 +328,47 @@ export function loadSave(): Save {
         localStorage.removeItem(LEGACY_KEY)
       }
     }
-    if (!raw) return defaultSave()
-    return normalizeSave(JSON.parse(raw) as Partial<Save>)
+    if (!raw) return { ...defaultSave(), lang: deviceLang() }
+    try {
+      return normalizeSave(JSON.parse(raw) as Partial<Save>)
+    } catch {
+      // okunamayan kayıt atılmaz: yeni oyun üstüne yazmadan önce yanına kaldırılır
+      localStorage.setItem(BROKEN_KEY, raw)
+      return defaultSave()
+    }
   } catch {
     return defaultSave()
   }
 }
 
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+
+/** İsteğe bağlı alanlar arasında nesne ve dizi bekleyenler (`defaultSave` örneği olmayanlar) */
+const OBJECT_KEYS = ['heroSeen', 'vakit', 'splitTimes', 'keys', 'bossLog', 'scarfs', 'meydan', 'trio', 'stats', 'feats', 'ach', 'rules', 'turnuva', 'ayna', 'gezgin', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati', 'owned', 'kit', 'kits', 'looks', 'outfits', 'bookEndings', 'challenges', 'ustalar', 'full', 'tur', 'aynaTur', 'coop', 'rushPlus', 'maraton'] as const satisfies readonly (keyof Save)[]
+const ARRAY_KEYS = ['tips', 'duoKeys', 'pins', 'friends', 'wiped', 'seen'] as const satisfies readonly (keyof Save)[]
+
+/** Bozuk tipli tek bir alan bütün oyunu düşürmesin: o alan varsayılana döner, kalan ilerleme durur. Süresi olmayan rekor sayılmaz */
+function soundTypes(raw: Partial<Save>): Partial<Save> {
+  if (!isObj(raw)) return {}
+  const s: Record<string, unknown> = { ...raw }
+  for (const [k, d] of Object.entries(defaultSave())) {
+    if (k in s && d !== null && (typeof s[k] !== typeof d || s[k] === null || Array.isArray(s[k]) !== Array.isArray(d))) delete s[k]
+  }
+  for (const k of OBJECT_KEYS) if (k in s && s[k] !== null && !isObj(s[k])) delete s[k]
+  for (const k of ARRAY_KEYS) if (k in s && !Array.isArray(s[k])) delete s[k]
+  if (s.best) {
+    s.best = Object.fromEntries(Object.entries(s.best).flatMap(([id, b]) => {
+      if (!isObj(b) || typeof b.timeMs !== 'number' || !Number.isFinite(b.timeMs)) return []
+      const items = Array.isArray(b.items) ? b.items : []
+      return [[id, { ...b, deaths: typeof b.deaths === 'number' ? b.deaths : 0, items: [0, 1, 2].map((i) => !!items[i]) }]]
+    }))
+  }
+  return s as Partial<Save>
+}
+
 /** Ham kaydı (yerel depodan ya da buluttan) bugünkü biçime getirir: eski sürümlerin alanları ve şehir sırası taşınır. */
-export function normalizeSave(parsed: Partial<Save>): Save {
+export function normalizeSave(raw: Partial<Save>): Save {
+  const parsed = soundTypes(raw)
   const s = { ...defaultSave(), ...parsed }
   if (s.graphics !== 'rich' && s.graphics !== 'smooth' && s.graphics !== 'auto') delete s.graphics
   if (parsed.mapVersion === undefined) s.mapVersion = 1
@@ -452,6 +489,10 @@ export const wornLook = (hero: Hero, look: LookPrefs | undefined): LookPrefs | u
 const CLOUD_KEYS = ['unlocked', 'best', 'stamps', 'charms', 'bosses', 'bossLog', 'scarf', 'daily', 'weekly', 'dailyTry', 'rush', 'character', 'seenStory', 'mapVersion', 'migrated', 'timesReset', 'accountVersion', 'seen', 'meydan', 'stats', 'maraton', 'rules', 'challenges', 'feats', 'ach', 'pins', 'friends', 'turnuva', 'ayna', 'gezgin', 'owned', 'accessory', 'kit', 'kits', 'looks', 'outfits', 'scarfs', 'heroSeen', 'tips', 'sawEnding', 'bookEndings', 'full', 'tur', 'aynaTur', 'ustalar', 'coop', 'rushPlus', 'trio', 'story', 'cark', 'quiz', 'kule', 'chains', 'kupa', 'gorev', 'odul', 'etkinlik', 'kumsaati', 'wiped'] as const
 export const cloudPart = (s: Save) => Object.fromEntries(CLOUD_KEYS.map((k) => [k, s[k]])) as Partial<Save>
 
+/** Koşu şehrin rekorunu geçer mi: Rahat Mod (yavaş dünya) koşusu normal rekorun yerine geçmez, normal koşu rahat rekoru hep geçer */
+export const beatsBest = (run: { timeMs: number; relaxed?: boolean }, old: Best | undefined) =>
+  !old || !!old.stale || (!!run.relaxed !== !!old.relaxed ? !run.relaxed : run.timeMs < old.timeMs)
+
 /**
  * Yerel kayıt ile bulut kaydını birleştirir; hiçbir ilerleme kaybolmaz: açılan şehir en ilerisi, şehir başına en iyi
  * süre ve bütün hatıralar, pul / nazar / boss birleşimi, görev sayaçlarının büyüğü, Boss Rush'ın iyisi.
@@ -468,7 +509,7 @@ export function mergeSaves(local: Save, cloud: Save): Save {
       continue
     }
     const fresh = (x: Best) => !x.stale
-    const win = fresh(b) && (!fresh(c) || b.timeMs <= c.timeMs) ? b : fresh(c) ? c : b.timeMs <= c.timeMs ? b : c
+    const win = fresh(b) !== fresh(c) ? (fresh(b) ? b : c) : beatsBest(c, { ...b, stale: undefined }) ? c : b
     const merged: Best = { ...win, items: win.items.map((v, i) => v || !!b.items[i] || !!c.items[i]) }
     // "yenilendi" izi ve oyuncunun onayı iki taraftan da taşınır: bir cihazda görülen not ötekinde çıkmaz
     {
@@ -664,11 +705,15 @@ export function writeSave(s: Save): boolean {
       localStorage.setItem(KEY, text)
       return true
     } catch {
-      if (!freeGhostSpace()) return false
+      if (!freeGhostSpace()) break
     }
   }
+  // yazılamadı (depo kapalı ya da dolu): oyuncu ilerlemesinin kalmayacağını bilsin
+  window.dispatchEvent(new Event(SAVE_FAILED))
   return false
 }
+/** `writeSave` yazamayınca pencerede duyurulan olay */
+export const SAVE_FAILED = 'seksek:kayit-yazilamadi'
 
 /** Depoda yer açar: en büyük hayalet koşuyu (eski önek dahil) siler. Silecek bir şey yoksa false. */
 export function freeGhostSpace(): boolean {
@@ -727,22 +772,35 @@ export function formatTime(ms: number) {
   return `${m}:${String(s).padStart(2, '0')}.${d}`
 }
 
+/** Uzun toplam: bir saati geçince saat ve dakika yazılır ("134:44.4" okunmuyor) */
+export function formatTotal(ms: number, lng: 'tr' | 'en') {
+  const h = Math.floor(ms / 3600000)
+  const m = Math.floor((ms % 3600000) / 60000)
+  return h ? (lng === 'en' ? `${h} h ${m} min` : `${h} sa ${m} dk`) : formatTime(ms)
+}
+
+/** Yüzde: Türkçede işaret önde, İngilizcede arkada */
+export const yuzde = (n: number, lng: 'tr' | 'en') => (lng === 'en' ? `${Math.round(n)}%` : `%${Math.round(n)}`)
+
 /** Unvanın dayandığı sayılar: bitirilen şehir, altın madalya, hatıra, nazar, boss, günlük seri */
 export function titleFacts(s: Save, today: string): TitleFacts {
-  const fresh = LEVELS.filter((l) => s.best[l.id] && !s.best[l.id].stale)
+  const count = (list: readonly LevelDef[]) => ({
+    cities: list.filter((l) => s.best[l.id]).length,
+    // Rahat Mod altını sayılmaz (`lib/achievements.ts` ile aynı)
+    golds: list.filter((l) => s.best[l.id] && !s.best[l.id].stale && !s.best[l.id].relaxed && s.best[l.id].timeMs <= l.medals[0] * 1000).length,
+    keeps: list.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0),
+    charms: list.filter((l) => s.charms[l.id]).length,
+  })
   return {
-    cities: LEVELS.filter((l) => s.best[l.id]).length,
+    ...count(ALL_LEVELS),
+    tr: count(LEVELS),
     totalCities: LEVELS.length,
-    golds: fresh.filter((l) => s.best[l.id].timeMs <= l.medals[0] * 1000).length,
-    keeps: LEVELS.reduce((a, l) => a + (s.best[l.id]?.items.filter(Boolean).length ?? 0), 0),
-    charms: LEVELS.filter((l) => s.charms[l.id]).length,
-    bosses: LEVELS.filter((l) => s.bosses[l.id]).length,
+    bosses: ALL_LEVELS.filter((l) => s.bosses[l.id]).length,
     streak: liveStreak(s.meydan, today),
     stats: s.stats ?? emptyStats(),
   }
 }
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const flags = (x: unknown) => (isObj(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => v === true)) : {}) as Record<string, boolean>
 
 /**

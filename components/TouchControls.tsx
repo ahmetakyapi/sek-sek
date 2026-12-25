@@ -93,15 +93,16 @@ export default function TouchControls({ input, big = false, canDash = true, focu
   const block = (e: React.SyntheticEvent) => e.preventDefault()
 
   // her parmak hangi tuşta: başparmak ZIPLA'dan DASH'a kayınca kaldırmadan geçiş olur
-  const sync = () => {
+  const sync = (fresh?: Kind) => {
     const on = [...fingers.current.values()]
     const jump = on.includes('jump')
     const dash = on.includes('dash')
     // basış parmakta hissedilir (kısa tık; Ayarlar'daki titreşim yoğunluğuna uyar)
-    if ((jump && !input.touch.jump) || (dash && !input.touch.dash)) haptic(6)
-    if (jump && !input.touch.jump) input.pressJump()
+    if (fresh || (jump && !input.touch.jump) || (dash && !input.touch.dash)) haptic(6)
+    // her yeni parmak yeni basıştır: sağ yarıda duran bir parmak ya da avuç öbürünün vuruşunu yutmaz
+    if (fresh === 'jump' || (jump && !input.touch.jump)) input.pressJump()
     if (!jump && input.touch.jump) input.releaseJump()
-    if (dash && !input.touch.dash) input.pressDash()
+    if (fresh === 'dash' || (dash && !input.touch.dash)) input.pressDash()
     if (!dash && input.touch.dash) input.releaseDash()
     setPressed((p) => (p.jump === jump && p.dash === dash ? p : { jump, dash }))
   }
@@ -115,7 +116,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
       fingers.current.set(e.pointerId, kind)
-      sync()
+      sync(kind)
     },
     onPointerMove: (e: React.PointerEvent) => {
       if (!fingers.current.has(e.pointerId)) return
@@ -138,7 +139,9 @@ export default function TouchControls({ input, big = false, canDash = true, focu
         className={styles.zone}
         aria-hidden
         onPointerDown={(e) => {
-          if (stick.current || !dial.current) return
+          // son inen parmak çemberi devralır: ekranda unutulan parmak yürüyüşü kilitlemez
+          if (!dial.current) return
+          end()
           e.preventDefault()
           e.currentTarget.setPointerCapture(e.pointerId)
           const { left, top } = e.currentTarget.getBoundingClientRect()

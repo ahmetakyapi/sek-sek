@@ -215,7 +215,7 @@ export class Renderer {
   /** son fizik adımından önceki konumlar: çizim adımlar arasında ara değerlenir */
   private prev = new WeakMap<object, { x: number; y: number; realX: number; realY: number }>()
   private moved: { x: number; y: number }[] = []
-  private layers: Layers | Pick<Layers, 'near'> | null = null
+  private layers: Layers | null = null
   private layerFor = ''
   private bk = 1
   /** bu karede süs resmi boyamaya giden süre (ms) */
@@ -263,6 +263,8 @@ export class Renderer {
   private targetK = 0
   /** kameranın kare arası durumu (basılan yükseklik, yumuşatılmış bakış payları) */
   private cam: CamState = { x: 0, y: 0 }
+  /** ekranda dokunmatik tuşlar var (boss kadrajı zemini tuşların üstünde tutar) */
+  pads = false
   private t = 0
   character: CharacterDef = CHARACTERS.uktun
   /** oyuncunun seçtiği atkı rengi (yoksa karakterin kendi atkısı) */
@@ -359,6 +361,8 @@ export class Renderer {
   private resizeNextFrame = false
   private surface: [number, number, number] | null = null
   private pressure = new FramePressure()
+  /** ekranın boştaki temposu (sn), oyun döngüsü yazar (`ScreenBeat`) */
+  beat = 1 / 60
 
   constructor(canvas: HTMLCanvasElement, mode: Graphics = 'auto', private readonly split = false) {
     loadSurfaces()
@@ -640,11 +644,13 @@ export class Renderer {
     if (!this.atmo) return true
     if (this.layerFor !== key) {
       this.layerFor = key
+      this.layerJobs = []
+      // resimli şehirde katmanların hiçbiri çizilmez: kurulmaz da
+      if (this.art?.ready && this.art.name !== 'gok') return true
       const k = this.bk
       const mood = this.atmo.mood
-      const layers = buildLayers(this.city, k, !!this.art?.ready && this.art.name !== 'gok')
-      this.layerJobs = 'far' in layers ? [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k)] : []
-      this.layerJobs.push(() => paintLayer(layers.near, mood, 1, 37, k))
+      const layers = buildLayers(this.city, k)
+      this.layerJobs = [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k), () => paintLayer(layers.near, mood, 1, 37, k)]
       this.layers = layers
       if (stepwise) return false
     }
@@ -667,7 +673,7 @@ export class Renderer {
    */
   private parallaxStrips() {
     const L = this.layers
-    if (!L || !('far' in L)) return null
+    if (!L) return null
     if (this.strips?.of === L) return this.strips
     const sky = CITY[this.city].sky[2]
     const s = CITY[this.city]
@@ -1845,6 +1851,7 @@ export class Renderer {
     } else {
       this.cam.x = this.camX
       this.cam.y = this.camY
+      this.cam.pads = this.pads
       this.withCamPlayer(w, () => stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still))
       this.camX = this.cam.x
       this.camY = this.cam.y
@@ -1878,7 +1885,7 @@ export class Renderer {
     const painted = this.art?.ready && this.art.name !== 'gok'
     // Akıcı kademede resimsiz şehirde güneş, bulut ve paralaks katmanları ana tuvale ekran pikseline oturarak basılır
     // (`drawParallax`); İstanbul'un Boğaz şeridi uzak ile orta katman arasında tampona çizildiği için eski yolda kalır
-    const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers && 'far' in this.layers
+    const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers
     this.ctx.setTransform(1, 0, 0, 1, 0, 0)
     this.ctx.globalAlpha = 1
     this.ctx.globalCompositeOperation = 'source-over'
@@ -1950,10 +1957,13 @@ export class Renderer {
       b.restore()
     }
 
-    // parallax katmanlar
+    // parallax katmanlar. Resimli şehirde çizilmezler (%44 saydam basılınca resmin üstünde hayalet ev ve ağaç lekesi bırakıyordu,
+    // 13 Aralık 2026); manzara sonradan yüklendiyse tuvalleri bırak
+    if (painted) {
+      this.layers = null
+      this.layerJobs = []
+    }
     if (this.layers) {
-      // Manzara sonradan yüklendiyse görünmez olan tuvalleri bırak.
-      if (painted && 'far' in this.layers) this.layers = { near: this.layers.near }
       // katmanlar kesirli konuma, yumuşak örneklenerek çizilir: tam piksele yuvarlanınca kamera kesirli kayarken her
       // katman 4-5 ekran pikseli adımlarla ve farklı hızlarda zıplıyordu, zemin pürüzsüz aktığı için ekran sallanıyor
       // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir.
@@ -1965,7 +1975,7 @@ export class Renderer {
       // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Tampon pikseline yuvarlamak da 3-4 px adım hatası bırakıyordu.
       // Paralaks turu (19 Aralık 2026): o kademede katmanlar, bulut ve güneş tampona değil ana tuvale, ekran pikseline
       // oturarak ve en yakın komşuyla basılır (`drawParallax`): adım hatası ≤ 1 px, örnekleme karışımı yok. Aşağıdaki yol
-      // zengin kademe, resimli şehir (yalnız yakın katman) ve İstanbul için
+      // zengin kademe ve İstanbul için
       if (hdSky) this.drawParallax(w, s, hdX, hdY, camRef, drop, offX, offY)
       const sub = this.tier === 2 && this.bk < this.scale
       b.imageSmoothingEnabled = sub
@@ -1978,11 +1988,11 @@ export class Renderer {
         let x = raw - LAYER_W * Math.ceil(raw / LAYER_W)
         for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y, LAYER_W, LAYER_H)
         if (y + LAYER_H < this.viewH) {
-          b.fillStyle = cv === this.layers!.near ? s.near : this.layers && 'mid' in this.layers && cv === this.layers.mid ? s.mid : s.far
+          b.fillStyle = cv === this.layers!.near ? s.near : cv === this.layers!.mid ? s.mid : s.far
           b.fillRect(0, y + LAYER_H, this.viewW, this.viewH - y - LAYER_H)
         }
       }
-      if (!painted && !hdSky && 'far' in this.layers) {
+      if (!hdSky) {
         drawLayer(this.layers.far, 0.12, 0.08, drop)
         // hava perspektifi: uzak katman gökyüzünün rengine yaslanır
         b.fillStyle = hexA(s.sky[2], 0.07)
@@ -1997,9 +2007,7 @@ export class Renderer {
         b.fillStyle = hexA(s.sky[2], 0.04)
         b.fillRect(0, 0, this.viewW, this.viewH)
       }
-      // Resimli şehirde yerel yakın katman çizilmez: %44 saydam basıldığında resmin üstünde hayalet ev ve ağaç lekesi
-      // bırakıyordu (13 Aralık 2026: İstanbul'da denizin üstünde evler, New York'ta nehrin üstünde yeşil leke)
-      if (!painted && !hdSky) drawLayer(this.layers.near, 0.45, 0.32, 0)
+      if (!hdSky) drawLayer(this.layers.near, 0.45, 0.32, 0)
       b.imageSmoothingEnabled = false
     }
 
@@ -2145,7 +2153,7 @@ export class Renderer {
     this.unblend()
     setPainted(true)
     // Menüler, ilk yükleme ve vuruş anındaki bilinçli yavaşlama performans örneği değildir.
-    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt)) {
+    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat)) {
       if (this.tier === 2) this.tier = 1
       else {
         this.light = true
@@ -11703,7 +11711,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
+        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
         pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
@@ -12557,7 +12565,17 @@ export class Renderer {
       dy += out
       if (a.inv === target && out === 0) a.fit = false
     }
-    return { pose, rot, pivot: pivot * a.size, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, chain: a.chain, size: HERO_SIZE * a.size, turn, axis: p.h / 2 }
+    // alçak tavan: çarpışma kutusu 14 px, çizim 31 px. Zıplarken baş taşa girmesin diye gövde toplanır ve payı kadar alçalır (yalnız çizim)
+    const into = !a.fit && !p.grounded && !p.inv && a.inv === 0 && !p.hang && !p.swim ? Math.max(0, this.headFit(p, HERO_SIZE * a.size)) : 0
+    a.low = this.still ? into : a.low + (into - a.low) * (1 - Math.exp(-dt * (into > a.low ? LOW_IN : LOW_OUT)))
+    let shrink = 1
+    if (a.low > 0.05) {
+      const k = Math.min(1, a.low / LOW_FULL)
+      pose = lerpPoseInto(a.tmp, pose, TUCK, 0.85 * k)
+      dy += Math.min(a.low * 0.72, this.groundBelow(p, true))
+      shrink = 1 - 0.1 * k
+    }
+    return { pose, rot, pivot: pivot * a.size, dx, dy, flip, kx, ky, moving, flow: a.flow + Math.abs(a.chain.tq) * 0.9, brake, yaw, chain: a.chain, size: HERO_SIZE * a.size * shrink, turn, axis: p.h / 2 }
   }
 
   /**
@@ -13083,13 +13101,13 @@ export class Renderer {
     const W = this.canvas.width
     const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
     // okunaklı: gövde 13/15 px, satır aralığı geniş, satır en çok ~42 harf
-    const size = Math.round((small ? 14 : 16) * u)
+    // Uzun tabela kısa ekrana sığmazsa önce genişler, sonra yazısı bir basamak iner (alt satırlar ekranın dışında kalıyordu)
+    const dims = (fit: number) => {
+      const size = Math.round((small ? [14, 14, 13, 13, 12] : [16, 16, 15, 14, 13])[fit] * u)
+      return { size, lh: Math.round(size * 1.4), maxW: Math.min(W - 24 * u, (small ? [290, 370, 430, 500, 560] : [400, 480, 540, 600, 640])[fit] * u) }
+    }
     const nameSize = Math.round((small ? 11.5 : 13) * u)
     const pad = Math.round((small ? 10 : 13) * u)
-    const lh = Math.round(size * 1.4)
-    const maxW = Math.min(W - 24 * u, (small ? 290 : 400) * u)
-    const body = `500 ${size}px ${this.textFont()}`
-    const bold = `700 ${size}px ${this.textFont()}`
     const sign = d.kind === 'sign'
     const loc = this.lang === 'en' ? 'en' : 'tr'
     // şehir insanının balonunda solda küçük vesikalık: kimin konuştuğu ilk bakışta belli (26 Kasım 2026)
@@ -13098,9 +13116,15 @@ export class Renderer {
     // Satır düzeni ve her kelimenin genişliği söz ile yazı ölçüsü değişmedikçe aynıdır: bir kez ölçülür. Her karede kelime kelime
     // `measureText` (yazı tipi değiştirip) yüzlerce çağrı yapıyordu, balon açıkken kare başına 5-14 ms (18 Aralık 2026 profili).
     // Yazı tipi yüklenirken ölçü değişir: anahtara `document.fonts.status` girer, yüklenince bir kez yeniden ölçülür.
-    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${size}|${nameSize}|${pad}|${maxW}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
+    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${W}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
     let L = this.dlgLayout
-    if (!L || L.key !== lkey) {
+    // dokunmatikte sağ alttaki düğmeler yazıyı örtmesin
+    const floorY = this.canvas.height - (this.pads && small ? 86 * u : 0)
+    const stale = L?.key !== lkey
+    for (let fit = 0; stale && fit < 5 && (!fit || L!.bh > floorY - 76 * u); fit++) {
+      const { size, lh, maxW } = dims(fit)
+      const body = `500 ${size}px ${this.textFont()}`
+      const bold = `700 ${size}px ${this.textFont()}`
       // tabela: cümle cümle maddeler; yapılacak eylem (iki noktadan sonrası, ünlemle biten cümle) kalın ve renkli.
       // Uzun boss tabelası tek paragraf hâlinde okunmuyordu (25 Kasım 2026)
       // noktalı virgülle ayrılan adım kendi cümlesi olur: büyük harfle başlar, noktayla biter
@@ -13150,9 +13174,12 @@ export class Renderer {
       const head = title ? Math.round(nameSize * 2) : 0
       const gaps = lines.filter((l) => l.gap).length * paraGap
       const bh = Math.max(pw + pad * 2, Math.ceil(pad * 2 + head + lines.length * lh - (lh - size) + gaps))
-      L = this.dlgLayout = { key: lkey, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total: lines.reduce((a, l) => a + l.n, 0) }
+      L = this.dlgLayout = { key: lkey, size, lh, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total: lines.reduce((a, l) => a + l.n, 0) }
     }
-    const { lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total } = L
+    if (!L) return
+    const { size, lh, lines, bullets, indent, title, iconW, titleW, paraGap, bw, head, bh, total } = L
+    const body = `500 ${size}px ${this.textFont()}`
+    const bold = `700 ${size}px ${this.textFont()}`
     const tail = Math.round(8 * u)
     const tipX = (ax - cx) * sc
     const tipY = (ay - cy) * sc
@@ -13161,7 +13188,7 @@ export class Renderer {
     // karakterin ekrandaki kutusu (baş dahil): baloncuk buna hiçbir durumda binmez
     const pl = w.player
     const hero = { x0: (pl.x - 4 - cx) * sc, x1: (pl.x + pl.w + 4 - cx) * sc, y0: (pl.y + pl.h - HERO_SIZE - 4 - cy) * sc, y1: (pl.y + pl.h - cy) * sc }
-    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: this.canvas.height, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
+    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
     // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu)
     const k0 = Math.min(1, (this.t - this.dlgAt) / 0.3)
     const k = k0 * k0 * (3 - 2 * k0)
@@ -13498,7 +13525,7 @@ const NPC_SIZE = 27
 
 /** konuşma baloncuğunun ölçülmüş düzeni: kelime genişlikleri (`ww` boşluklu, `wn` boşluksuz) bir kez hesaplanır */
 interface DlgLine { words: { w: string; hi: boolean; ww: number; wn: number }[]; first: boolean; gap: boolean; n: number }
-interface DlgLayout { key: string; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
+interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
 
 /**
  * Oyuncu (ve Co-op ortağı) çevreden ayrılsın diye silüetin çevresine ince açık hat, dışına yumuşak koyu gölge çizilir
@@ -13681,6 +13708,8 @@ interface HeroAnim {
   invDir: number
   /** takladan sonra baş, terk edilen yüzeyden çıkana dek açık (`headFit`) */
   fit: boolean
+  /** alçak tavanda çizimin taşa girecek payı (px, yumuşatılmış): gövde o kadar toplanır */
+  low: number
   /** basan ayakların kilidi (`plantFeet`): dünyadaki yeri ve çizimin ondan farkı (px) */
   plant: { flip: boolean; base: Player['onPlatform']; on: [boolean, boolean]; at: [number, number]; off: [number, number] }
   /** turn chain (game/turnChain.ts): head, chest and hip azimuths, lagged arm yaw and the arm and tail springs */
@@ -13780,6 +13809,10 @@ const SMALL_K = 0.55
 const SIZE_W = 20
 const SIZE_Z = 0.62
 const INV_T = 0.22
+/** alçak tavan: toplanmanın ve açılmanın hızı (1/sn), tam toplandığı pay (px) */
+const LOW_IN = 70
+const LOW_OUT = 18
+const LOW_FULL = 13
 const HEAD_W = 8.5
 const HEAD_Z = 0.4
 const HEAD_LAG = 0.9

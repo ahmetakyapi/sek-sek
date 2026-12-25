@@ -8,7 +8,7 @@ export function SiteCover({ city, children }: { city: string; children: React.Re
   return (
     <div className={styles.cover}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={cityImage(city)} alt="" width={800} height={420} />
+      <img src={cityImage(city)} alt="" width={800} height={420} loading="lazy" />
       {children}
     </div>
   )

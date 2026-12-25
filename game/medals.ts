@@ -147,7 +147,7 @@ export const SOLVER_TIME: Record<string, number> = {
   sanjose: 102.5, // node scripts/kos.mjs scripts/solver-time.ts sanjose (road 83.8 + square road 18.7)
   agra: 104.2, // solver-time.ts agra (path total incl. the square road)
   harbin: 103.1, // node scripts/kos.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
-  chiangmai: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts chiangmai
+  chiangmai: 134.6, // solver-time.ts chiangmai, shortest of three runs per part (road 111.6 + square road 23.0)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -287,16 +287,16 @@ export const BOSS_TIME: Record<string, number> = {
   yogyakarta: 27, // bossbot.ts yogyakarta (human pace 27, weak 27)
   tiflis: 44, // npx tsx scripts/bossbot.ts tiflis (human pace 44, weak 30)
   kualalumpur: 18, // npx tsx scripts/bossbot.ts kualalumpur (human pace 18, weak 21)
-  oslo: 24, // node scripts/kos.mjs scripts/bossbot.ts oslo (human pace 24, weak 26, no falls)
-  valletta: 42, // node scripts/kos.mjs scripts/bossbot.ts valletta (human pace 42 with one fall)
-  bern: 29, // node scripts/kos.mjs scripts/bossbot.ts bern (human pace 29, weak 26, no falls)
-  karlovyvary: 30, // node scripts/kos.mjs scripts/bossbot.ts karlovyvary (human pace 30, weak 45, one fall)
-  guanajuato: 22,
-  ushuaia: 23,
-  sanjose: 31, // node scripts/kos.mjs scripts/bossbot.ts sanjose ("insan paylı")
-  agra: 27,
-  harbin: 26,
-  chiangmai: 22,
+  oslo: 29, // node scripts/kos.mjs scripts/bossbot.ts oslo ("insan paylı")
+  valletta: 21, // node scripts/kos.mjs scripts/bossbot.ts valletta ("insan paylı")
+  bern: 25, // node scripts/kos.mjs scripts/bossbot.ts bern ("insan paylı")
+  karlovyvary: 30, // node scripts/kos.mjs scripts/bossbot.ts karlovyvary ("insan paylı")
+  guanajuato: 30, // node scripts/kos.mjs scripts/bossbot.ts guanajuato ("insan paylı")
+  ushuaia: 18, // node scripts/kos.mjs scripts/bossbot.ts ushuaia ("insan paylı")
+  sanjose: 36, // node scripts/kos.mjs scripts/bossbot.ts sanjose ("insan paylı")
+  agra: 28, // node scripts/kos.mjs scripts/bossbot.ts agra ("insan paylı")
+  harbin: 27, // node scripts/kos.mjs scripts/bossbot.ts harbin ("insan paylı")
+  chiangmai: 22, // node scripts/kos.mjs scripts/bossbot.ts chiangmai ("insan paylı")
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

@@ -2567,7 +2567,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               setTab('harita')
               openWizard()
             }}
-            title={t('Şablonlar ve taslaklar')}
+            title={t('Şablonlar ve Taslaklar')}
             aria-label={t('Yeni Harita')}
           >
             ＋ <span className="max-sm:hidden">{t('Yeni Harita')}</span>

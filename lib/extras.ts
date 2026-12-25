@@ -866,6 +866,8 @@ export interface TitleFacts {
   bosses: number
   streak: number
   stats: TravelStats
+  /** yalnız Türkiye Defteri: defteri tamamlamanın unvanları buna bakar (öbürleri bütün defterleri sayar) */
+  tr: { cities: number; golds: number; keeps: number; charms: number }
 }
 
 /**
@@ -874,9 +876,9 @@ export interface TitleFacts {
  */
 export function travellerTitle(f: TitleFacts): string {
   const all = f.totalCities
-  if (f.cities >= all && f.keeps >= all * 3 && f.charms >= all) return 'Defterin Ustası'
-  if (f.golds >= all) return 'Altın Ayak'
-  if (f.cities >= all) return 'Gezgin'
+  if (f.tr.cities >= all && f.tr.keeps >= all * 3 && f.tr.charms >= all) return 'Defterin Ustası'
+  if (f.tr.golds >= all) return 'Altın Ayak'
+  if (f.tr.cities >= all) return 'Gezgin'
   if (f.streak >= 7) return 'Her Gün Yolda'
   if (f.golds >= 10) return 'Rüzgâr Gibi'
   if (f.charms >= 15) return 'Nazar Değmez'

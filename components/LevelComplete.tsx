@@ -105,7 +105,7 @@ export function LevelComplete({
     const url = shareUrl()
     if (navigator.share) {
       try {
-        await navigator.share({ title: t('Sek-Sek skor kartım'), text: shareText, url })
+        await navigator.share({ title: t('Sek-Sek Skor Kartım'), text: shareText, url })
         return
       } catch {
         /* vazgeçildi */
@@ -314,6 +314,14 @@ export function LevelComplete({
         <div className="lc-tabs mt-3 shrink-0 wide:hidden short:col-start-1 short:row-start-2 short:mt-2 short:self-start" role="tablist" aria-label={t('Bölüm Sonu')} onKeyDown={tabKeys(['kosu', 'skor', 'paylas'])}>
           {tabs.map(([k, label]) => tabBtn(k, label, tab === k))}
         </div>
+        {/* yatay telefon: şeritte yer yok, dans eden yolcu sekmelerin altındaki boşlukta kutlar */}
+        <div className="mb-2 hidden items-center gap-3 self-end pl-1 short:col-start-1 short:row-start-2 short:[@media(min-height:390px)]:flex">
+          <figure className="polaroid relative w-[66px] shrink-0 rotate-[-4deg] !pb-1.5">
+            <span className="tape" />
+            <HeroMini id={heroId} dancing scarf={scarfFor(scarfIdOf(save, heroId)).id === 'al' ? null : scarfFor(scarfIdOf(save, heroId))} kit={kitOf(save, heroId)} className="aspect-[5/7] w-full" />
+          </figure>
+          <p className="min-w-0 text-[15px] leading-snug text-cream">{t('{city} artık defterinde.', { city: level.name })}</p>
+        </div>
 
         {/* ── içerik: geniş ekranda iki eşit sütun (aynı yerde biter), telefonda seçili sekme */}
         <div className="mt-3 min-h-0 flex-1 short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
@@ -393,12 +401,12 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
       <dl className="stagger mt-2 grid grid-cols-4 gap-[2px] overflow-hidden rounded-[3px] border-2 border-line bg-line/70 text-center">
         {parts.map(([k, v]) => (
           <div key={k} className="min-w-0 bg-panel px-1 py-2">
-            <dd className={`font-display text-[17px] leading-none tabular-nums ${v < 0 ? 'text-coral' : v > 0 ? 'text-cream' : 'text-cream/50'}`}>{v > 0 ? `+${v}` : v}</dd>
+            <dd className={`font-display text-[17px] leading-none tabular-nums ${v < 0 ? 'text-coral' : v > 0 ? 'text-cream' : 'text-cream/50'}`}>{v > 0 ? `+${fmt(v)}` : v < 0 ? `−${fmt(-v)}` : v}</dd>
             <dt className="mt-1 truncate text-[12px] text-muted">{k}</dt>
           </div>
         ))}
       </dl>
-      {found < 3 && <p className="mt-1.5 text-[13px] leading-snug text-muted">{t('Kalan {n} hatıra {p} puan daha getirir.', { n: 3 - found, p: (3 - found) * POINTS.item })}</p>}
+      {found < 3 && <p className="mt-1.5 text-[13px] short:[@media(max-height:420px)]:hidden leading-snug text-muted">{t('Kalan {n} hatıra {p} puan daha getirir.', { n: 3 - found, p: (3 - found) * POINTS.item })}</p>}
     </div>
   )
 }
@@ -414,14 +422,14 @@ function MedalLine({ level, timeMs, medal }: { level: LevelDef; timeMs: number; 
   const got = ([0, 1, 2] as const).find((k) => s <= level.medals[k]) ?? 3
   const goal = got === 0 ? null : level.medals[got - 1]
   return (
-    <div className="mt-5">
+    <div className="mt-5 short:mt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
         <span className={`text-[13px] tabular-nums ${medal === 'altin' ? 'font-semibold text-gold' : 'text-muted'}`}>
           {medal === 'altin' ? t('Altın senin: şimdi sıralamaya oyna.') : goal !== null ? t('Sıradaki madalyaya {s}', { s: formatGap(s - goal, lng) }) : null}
         </span>
       </div>
-      <div className="relative mx-2 mt-4" aria-label={t('Madalya Çizgisi')}>
+      <div className="relative mx-2 mt-4 short:mt-3" aria-label={t('Madalya Çizgisi')}>
         <div className="medal-track relative h-2 rounded-full">
           {(['altin', 'gumus', 'bronz'] as const).map((k, i) => (
             <span key={k} className={`medal-tick ${k}`} style={{ left: at(level.medals[i]) }} aria-hidden />
@@ -595,6 +603,8 @@ function Ranking({
 function SharePane({ level, query, shareText, shareUrl, onShare, player }: { level: LevelDef; query: string; shareText: string; shareUrl: () => string; onShare: () => void; player: Player | null | undefined }) {
   const t = useT()
   const [copied, setCopied] = useState(false)
+  /** kart sunucuda çizilir: ağ yoksa kırık resim yerine söz */
+  const [noCard, setNoCard] = useState(false)
   // hayaletimle yarışa çağıran bağlantı: açan, bu şehirde bu koşunun hayaletiyle yan yana koşar
   const [dared, setDared] = useState(false)
   const copy = async () => {
@@ -619,15 +629,22 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
   return (
     <div className="flex flex-col">
       <SectionTitle title={t('Kartpostalın')} note={t('Paylaş, arkadaşını yarışa çağır')} tone="var(--color-accent-2)" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={remote(`/skor/kart?${query}`)}
-        alt={t('{city} skor kartı', { city: level.name })}
-        width={1200}
-        height={630}
-        loading="lazy"
-        className="mx-auto mt-3 aspect-[40/21] h-auto w-full max-w-[520px] short:max-w-[340px] rotate-[-0.6deg] bg-ink/40 [box-shadow:0_0_0_3px_#37337a,0_10px_22px_rgba(0,0,0,0.45)]"
-      />
+      {noCard ? (
+        <p className="mx-auto mt-3 grid aspect-[40/21] w-full max-w-[520px] place-items-center border-2 border-dashed border-line px-4 text-center text-[14px] text-muted short:max-w-[340px]">
+          {t('Kart görseli bağlantı gelince görünür.')}
+        </p>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={remote(`/skor/kart?${query}`)}
+          alt={t('{city} Skor Kartı', { city: level.name })}
+          width={1200}
+          height={630}
+          loading="lazy"
+          onError={() => setNoCard(true)}
+          className="mx-auto mt-3 aspect-[40/21] h-auto w-full max-w-[520px] short:max-w-[340px] rotate-[-0.6deg] bg-ink/40 [box-shadow:0_0_0_3px_#37337a,0_10px_22px_rgba(0,0,0,0.45)]"
+        />
+      )}
       <button className="pixel-btn primary mx-auto mt-4 w-full max-w-[520px] short:max-w-[340px] justify-center py-2.5 text-[15px]" onClick={onShare}>
         {ic(t('↗ Paylaş'))}
       </button>

@@ -3834,13 +3834,10 @@ function palm(c: Ctx, x: number, base: number, color: string) {
 }
 
 /** Şehrin üç parallax katmanı; `k` çözünürlük katı (oyun arka tamponunun katı; küçük resim ve düzenleyici 1 kullanır) */
-export function buildLayers(city: CityKey, k?: number): Layers
-export function buildLayers(city: CityKey, k: number, nearOnly: boolean): Layers | Pick<Layers, 'near'>
-export function buildLayers(city: CityKey, k = 1, nearOnly = false) {
+export function buildLayers(city: CityKey, k = 1): Layers {
   LK = k
   try {
     const plan = buildLayersAt(city)
-    if (nearOnly) return { near: plan.near() }
     return { far: plan.far(), mid: plan.mid(), near: plan.near() }
   } finally {
     LK = 1

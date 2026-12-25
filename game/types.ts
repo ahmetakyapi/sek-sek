@@ -113,6 +113,8 @@ export interface Input {
   jump: boolean
   jumpPressed: boolean
   dashPressed: boolean
+  /** bu okumada yeni basılan yön (yalnız gerçek girdi yazar; çözücü ve botlar vermez): dash az önce başladıysa yönünü düzeltir */
+  aim?: [number, number]
 }
 
 export const emptyInput = (): Input => ({
@@ -272,7 +274,7 @@ export type GameEvent =
   | { type: 'bossRage'; x: number; y: number }
   | { type: 'bossDown'; x: number; y: number }
   /** yeni hamlelerin ve öfke evresinin genel efektleri (18 Aralık 2026) */
-  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'decoyPop' | 'squeeze' | 'skip' | 'shadow' | 'snare' | 'snared' | 'rally' | 'rallyBack'; x: number; y: number }
+  | { type: 'bossFx'; what: 'shieldUp' | 'shieldBreak' | 'summon' | 'quake' | 'vanish' | 'appear' | 'fury' | 'lunge' | 'pull' | 'swipe' | 'crush' | 'decoy' | 'decoyPop' | 'squeeze' | 'skip' | 'shadow' | 'snare' | 'snared' | 'rally' | 'rallyBack' | 'warnLow' | 'warnHigh'; x: number; y: number }
   /** gelgit birazdan değişecek: su yükselecek ya da çekilecek */
   | { type: 'tideUp' }
   | { type: 'tideDown' }

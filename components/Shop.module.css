@@ -772,3 +772,6 @@
   .list :global(.shop-card):has(> [role=img], > .figure) > .badges { position: static; order: 2; grid-column: 2; flex-direction: row; flex-wrap: wrap; }
   .list :global(.shop-card) > .badges span { font-size: 10px; padding: 0 5px; }
 }
+@media (pointer: coarse) {
+  .cats button { min-height: 38px; }
+}

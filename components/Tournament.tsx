@@ -294,7 +294,7 @@ export function TournamentHub({ mark, player, friends, onStart, onStartCity, onB
                   {t('Sıralama')}
                 </button>
                 <button className="flex-1" aria-pressed={view === 'road'} onClick={() => setView('road')}>
-                  {t('Yolda')} · {t('Üçünü bitirmeyenler')}
+                  {t('Yolda')} · {t('Üçünü Bitirmeyenler')}
                 </button>
               </div>
             )}

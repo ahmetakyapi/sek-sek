@@ -719,6 +719,14 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     }
   })
 
+  it('dokunmatikte arenanın zemini parmakların üstünde kalır: kadraj koşudaki çizgiye oturur', () => {
+    const w = new World(LEVELS[0])
+    w.boss!.state = 'move'
+    const mouse = bossFrame(w, 420, 200, 0)!
+    const touch = bossFrame(w, 420, 200, 0, 0, true)!
+    expect(touch[1], 'kamera aşağı iner, zemin ekranda yukarı çıkar').toBeGreaterThan(mouse[1])
+  })
+
   it('kalkan açıkken kadraj oyuncuyu ve plakayı birlikte gösterir (oyuncu plakayı ekran dışında aramaz)', () => {
     const w = new World(LEVELS[0])
     if (!w.boss) return
