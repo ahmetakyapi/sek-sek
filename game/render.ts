@@ -213,7 +213,7 @@ export class Renderer {
   /** son fizik adımından önceki konumlar: çizim adımlar arasında ara değerlenir */
   private prev = new WeakMap<object, { x: number; y: number; realX: number; realY: number }>()
   private moved: { x: number; y: number }[] = []
-  private layers: Layers | Pick<Layers, 'near'> | null = null
+  private layers: Layers | null = null
   private layerFor = ''
   private bk = 1
   /** bu karede süs resmi boyamaya giden süre (ms) */
@@ -641,11 +641,13 @@ export class Renderer {
     if (!this.atmo) return true
     if (this.layerFor !== key) {
       this.layerFor = key
+      this.layerJobs = []
+      // resimli şehirde katmanların hiçbiri çizilmez: kurulmaz da
+      if (this.art?.ready && this.art.name !== 'gok') return true
       const k = this.bk
       const mood = this.atmo.mood
-      const layers = buildLayers(this.city, k, !!this.art?.ready && this.art.name !== 'gok')
-      this.layerJobs = 'far' in layers ? [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k)] : []
-      this.layerJobs.push(() => paintLayer(layers.near, mood, 1, 37, k))
+      const layers = buildLayers(this.city, k)
+      this.layerJobs = [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k), () => paintLayer(layers.near, mood, 1, 37, k)]
       this.layers = layers
       if (stepwise) return false
     }
@@ -668,7 +670,7 @@ export class Renderer {
    */
   private parallaxStrips() {
     const L = this.layers
-    if (!L || !('far' in L)) return null
+    if (!L) return null
     if (this.strips?.of === L) return this.strips
     const sky = CITY[this.city].sky[2]
     const s = CITY[this.city]
@@ -1788,7 +1790,7 @@ export class Renderer {
     const painted = this.art?.ready && this.art.name !== 'gok'
     // Akıcı kademede resimsiz şehirde güneş, bulut ve paralaks katmanları ana tuvale ekran pikseline oturarak basılır
     // (`drawParallax`); İstanbul'un Boğaz şeridi uzak ile orta katman arasında tampona çizildiği için eski yolda kalır
-    const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers && 'far' in this.layers
+    const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers
     this.ctx.setTransform(1, 0, 0, 1, 0, 0)
     this.ctx.globalAlpha = 1
     this.ctx.globalCompositeOperation = 'source-over'
@@ -1860,10 +1862,13 @@ export class Renderer {
       b.restore()
     }
 
-    // parallax katmanlar
+    // parallax katmanlar. Resimli şehirde çizilmezler (%44 saydam basılınca resmin üstünde hayalet ev ve ağaç lekesi bırakıyordu,
+    // 13 Aralık 2026); manzara sonradan yüklendiyse tuvalleri bırak
+    if (painted) {
+      this.layers = null
+      this.layerJobs = []
+    }
     if (this.layers) {
-      // Manzara sonradan yüklendiyse görünmez olan tuvalleri bırak.
-      if (painted && 'far' in this.layers) this.layers = { near: this.layers.near }
       // katmanlar kesirli konuma, yumuşak örneklenerek çizilir: tam piksele yuvarlanınca kamera kesirli kayarken her
       // katman 4-5 ekran pikseli adımlarla ve farklı hızlarda zıplıyordu, zemin pürüzsüz aktığı için ekran sallanıyor
       // gibi görünüyordu (25 Kasım 2026). Tampon ekrana (hdX - cx) kadar ötelenerek basıldığından o pay eklenir.
@@ -1875,7 +1880,7 @@ export class Renderer {
       // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Tampon pikseline yuvarlamak da 3-4 px adım hatası bırakıyordu.
       // Paralaks turu (19 Aralık 2026): o kademede katmanlar, bulut ve güneş tampona değil ana tuvale, ekran pikseline
       // oturarak ve en yakın komşuyla basılır (`drawParallax`): adım hatası ≤ 1 px, örnekleme karışımı yok. Aşağıdaki yol
-      // zengin kademe, resimli şehir (yalnız yakın katman) ve İstanbul için
+      // zengin kademe ve İstanbul için
       if (hdSky) this.drawParallax(w, s, hdX, hdY, camRef, drop, offX, offY)
       const sub = this.tier === 2 && this.bk < this.scale
       b.imageSmoothingEnabled = sub
@@ -1888,11 +1893,11 @@ export class Renderer {
         let x = raw - LAYER_W * Math.ceil(raw / LAYER_W)
         for (; x < this.viewW; x += LAYER_W) b.drawImage(cv, x, y, LAYER_W, LAYER_H)
         if (y + LAYER_H < this.viewH) {
-          b.fillStyle = cv === this.layers!.near ? s.near : this.layers && 'mid' in this.layers && cv === this.layers.mid ? s.mid : s.far
+          b.fillStyle = cv === this.layers!.near ? s.near : cv === this.layers!.mid ? s.mid : s.far
           b.fillRect(0, y + LAYER_H, this.viewW, this.viewH - y - LAYER_H)
         }
       }
-      if (!painted && !hdSky && 'far' in this.layers) {
+      if (!hdSky) {
         drawLayer(this.layers.far, 0.12, 0.08, drop)
         // hava perspektifi: uzak katman gökyüzünün rengine yaslanır
         b.fillStyle = hexA(s.sky[2], 0.07)
@@ -1907,9 +1912,7 @@ export class Renderer {
         b.fillStyle = hexA(s.sky[2], 0.04)
         b.fillRect(0, 0, this.viewW, this.viewH)
       }
-      // Resimli şehirde yerel yakın katman çizilmez: %44 saydam basıldığında resmin üstünde hayalet ev ve ağaç lekesi
-      // bırakıyordu (13 Aralık 2026: İstanbul'da denizin üstünde evler, New York'ta nehrin üstünde yeşil leke)
-      if (!painted && !hdSky) drawLayer(this.layers.near, 0.45, 0.32, 0)
+      if (!hdSky) drawLayer(this.layers.near, 0.45, 0.32, 0)
       b.imageSmoothingEnabled = false
     }
 

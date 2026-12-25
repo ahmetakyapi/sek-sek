@@ -248,7 +248,7 @@ export default function Defter({ save, today, hero, sound, onClose, onModes, onM
             </button>
           ))}
         </div>
-        <ul key={book} className="stagger overlay-scroll mt-2 grid min-h-[120px] grid-cols-1 content-start gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+        <ul key={book} className="stagger overlay-scroll mt-2 grid min-h-[120px] grid-cols-1 content-start gap-2 overflow-y-auto pr-1 short:min-h-[90px] sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
           {listed.map((l) => {
             const idx = ALL_LEVELS.indexOf(l)
             const locked = !cityOpenAt(idx, save.unlocked, save.best)

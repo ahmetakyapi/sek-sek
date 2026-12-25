@@ -43,13 +43,13 @@ bütün defterlerin sayımı, Rahat Mod rekoru, bozuk kayıt, çıkış onayı, 
 İkinci paket: alçak tavanda baş, boss işaret sesi, boş köşe ve uzakta biten toslama, menü ile Mola'nın boş döngüsü, Co-op'ta oyun kolu, `/kosullar` ve `/destek`,
 parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
 Üçüncü paket: yavaş ağda ilk dokunuş, ağsız galeri ve kart, telefonda zafer ekranı, hız betiklerinin yanlış şehri ölçmesi.
+Dördüncü paket: yatay telefonda şehir süzgeci ve kartta eksikler, iki ses kapalıyken ses motoru uyur, resimli şehirde çizilmeyen katman kurulmaz.
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
 |---|---|---|
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
 | 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
-| 11 | iPhone yatayda eksik hatıralar görünmüyor | kayit-3 |
 | 12 | Tabelalar uzun (ortanca 19 söz) | arayuz-6 |
 | 13 | 36 şehirde düşman yok | dusman |
 | 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |

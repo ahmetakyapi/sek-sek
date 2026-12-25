@@ -167,7 +167,7 @@ export class Sound {
   private intense = false
   /** dövüş katmanının gücü (0-1): birden girmez, birkaç saniyede kabarır ve söner */
   private heat = 0
-  sfxOn = true
+  private _sfxOn = true
   private _musicOn = true
   private _musicVol = 1
   private _sfxVol = 1
@@ -330,7 +330,15 @@ export class Sound {
 
   /** Ses hangi nedenle durmuş olursa olsun açar (iOS'ta 'interrupted' da olur); sayfa gizliyken dokunmaz */
   private wake() {
-    if (this.ac && !this.hidden && this.ac.state !== 'running') void this.ac.resume().catch(() => {})
+    if (this.ac && !this.hidden && !this.silent && this.ac.state !== 'running') void this.ac.resume().catch(() => {})
+  }
+  /** efekt de müzik de kapalı: ses motoru çalışıp pil harcamasın, biri açılınca `wake` onu açar */
+  private get silent() {
+    return !this._sfxOn && !this._musicOn
+  }
+  private rest() {
+    if (this.silent) void this.ac?.suspend()
+    else this.wake()
   }
   private hidden = false
 
@@ -356,6 +364,16 @@ export class Sound {
   set musicOn(on: boolean) {
     this._musicOn = on
     this.applyMusicVol()
+    this.rest()
+  }
+
+  get sfxOn() {
+    return this._sfxOn
+  }
+
+  set sfxOn(on: boolean) {
+    this._sfxOn = on
+    this.rest()
   }
 
   /** ayarlardaki ses düzeyleri (0-1) */

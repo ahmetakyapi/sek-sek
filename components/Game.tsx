@@ -4240,6 +4240,14 @@ export default function Game() {
               <h2 className="font-display text-3xl text-cream short:text-2xl">{t("Şehirler")}</h2>
               {/* yolun özeti bir bakışta: geçilen, altın, hatıra, lider olunan şehir */}
               <CityStats save={save} ranks={cityRanks} filter={cityFilter} player={!!save.player} onFilter={setCityFilter} />
+              {/* yatay telefon: listenin üstünde yer yok, süzgeç başlık satırında */}
+              <div data-kisa-suzgec className="hidden min-w-0 flex-1 justify-center gap-1.5 overflow-x-auto short:flex" role="group" aria-label={t('Süzgeç')}>
+                {CITY_FILTERS.map(([k, label]) => (
+                  <button key={k} type="button" className="mode-filter shrink-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => setCityFilter(k)}>
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
               <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
                 {ic(t("← Geri"))}
               </button>
@@ -4431,7 +4439,7 @@ export default function Game() {
                       [t('Boss'), save.bosses[level.id] ? '✓' : '—', !!save.bosses[level.id]],
                     ] as const
                   ).map(([k, v, on]) => (
-                    <span key={k} className={`rounded-sm px-2 py-0.5 [@media(max-height:500px)]:hidden ${on ? 'bg-gold/15 text-gold' : 'bg-ink/60 text-muted'}`}>
+                    <span key={k} className={`rounded-sm px-2 py-0.5 ${on ? 'bg-gold/15 text-gold' : 'bg-ink/60 text-muted'}`}>
                       {k} {v}
                     </span>
                   ))}

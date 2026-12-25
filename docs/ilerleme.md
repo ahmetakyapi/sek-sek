@@ -56,6 +56,9 @@ destek sayfası herkese açık GitHub sayfasına yolluyor, App Store'dan önce e
 ağ yokken Topluluk Haritaları "Yüklenemedi, Yeniden Dene" der, Paylaş'ta kırık resim yok · telefonda zafer ekranında yolcu dans eder · hız betikleri istenen şehri açar,
 açamazsa düşer (85 yurt dışı şehri için eski sonuçlar Şırnak'ı ölçmüştü, geçersiz) · öbür sayfaların resimleri ana sayfada indirilmez.
 
+**Dördüncü paket (25 Aralık 2026).** Yatay telefonda Şehirler başlığında dört süzgeç; şehir kartında hatıra, pul, nazar ve boss durumu (874 ve 667 px genişlikte bakıldı) ·
+efekt ve müzik kapalıyken ses motoru durur, biri açılınca döner (tarayıcıda bağlam durumu ölçüldü) · resimli şehirde hiç çizilmeyen katmanlar kurulmaz · Defter'in Şehirler sekmesi yatayda taşmaz.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?

@@ -41,7 +41,7 @@ function summary(save: { best: Record<string, Best>; unlocked: number }, ranks: 
  * Şehirler ekranının başlık şeridi: geçilen şehir (ilerleme çubuğuyla), altın madalya, hatıra ve lider olunan şehir sayısı.
  * Her sayı bir düğmedir (1 Aralık 2026, kullanıcı isteği): basınca liste o eksiği gösteren süzgece geçer, altında ipucu şeridi
  * (`FilterHint`) neyin eksik olduğunu ve nasıl tamamlanacağını söyler; bir daha basınca süzgeç kalkar.
- * Dar ekranda yalnız yol ilerlemesi ve giriş yapıldıysa lider sayısı görünür. Yatay telefonda süzgeç yoktur.
+ * Dar ekranda yalnız yol ilerlemesi ve giriş yapıldıysa lider sayısı görünür. Yatay telefonda yerine başlıktaki süzgeç düğmeleri gelir.
  */
 export function CityStats({ save, ranks, filter, player, onFilter }: { save: { best: Record<string, Best>; unlocked: number }; ranks: Record<string, ListRank>; filter: CityFilter; /** giriş yapılmış mı (Lider süzgeci) */ player: boolean; onFilter: (f: CityFilter) => void }) {
   const t = useT()
