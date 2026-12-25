@@ -8375,7 +8375,9 @@ export class Renderer {
         const kind = w.tile(tx, ty)
         const start = ty
         while (ty < w.rows && w.tile(tx, ty) === kind && isWater(tx, ty)) ty++
-        const surface = start === 0 || !isWater(tx, start - 1)
+        // yanındaki su daha yüksekse burası taşın altındaki batık geçittir: yüzey değil, su taşa değer
+        const sunk = kind === SWIM && start > 0 && w.isSolid(tx, start - 1) && (isWater(tx - 1, start - 1) || isWater(tx + 1, start - 1))
+        const surface = !sunk && (start === 0 || !isWater(tx, start - 1))
         const g = kind === SWIM ? swim : tx >= thickA && tx < thickB ? thick : kill
         g.any = true
         const top = start * T + (surface ? 6 : 0)
@@ -9475,7 +9477,9 @@ export class Renderer {
       for (let ty = y0; ty <= y1; ty++) {
         if (w.tile(tx, ty) !== SWIM || w.isTide(tx, ty) || w.raw(tx, ty) === POOL) continue
         if (isl?.has(ty * w.cols + tx)) continue
-        const surface = w.tile(tx, ty - 1) !== SWIM
+        // taşın altındaki batık geçitte yüzey yok (bkz. su karosu çizimi)
+        const sunk = w.isSolid(tx, ty - 1) && (w.tile(tx - 1, ty - 1) === SWIM || w.tile(tx + 1, ty - 1) === SWIM)
+        const surface = !sunk && w.tile(tx, ty - 1) !== SWIM
         const top = ty * T + (surface ? 6 : 0)
         c.fillStyle = 'rgba(70,180,200,0.34)'
         c.fillRect((tx * T - cx) * sc, (top - cy) * sc, T * sc + 0.5, (ty * T + T - top) * sc + 0.5)

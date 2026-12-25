@@ -125,6 +125,51 @@ export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
     { props: ['bench', 'lantern', 'planter'], wall: ['banner', 'plaque'], hue: '#3c7cbc', hue2: '#c8cca8', density: 0.14 },
     { props: ['cairn', 'reeds', 'bale'], wall: ['vine'], accent: 'dust', hue: '#f8a43c', density: 0.16 },
   ],
+  // Ushuaia: pier bollards and crates -> shore cairns under blown snow -> drifts and ski-lamp posts -> bent reeds -> museum benches ->
+  // train sacks and barrels -> the lighthouse rail
+  ushuaia: [
+    { props: ['bollard', 'crate', 'barrel'], wall: ['stain', 'bracket'], accent: 'rust', hue: '#e0543c', density: 0.16 },
+    { props: ['cairn', 'mound', 'cairn'], wall: ['stain'], hue: '#8cc0d4', density: 0.15 },
+    { props: ['mound', 'lantern', 'mound'], wall: ['plaque'], hue: '#f0b03c', density: 0.14 },
+    { props: ['reeds', 'cairn', 'reeds'], wall: ['vine'], accent: 'dust', hue: '#d8a83c', density: 0.2 },
+    { props: ['bench', 'lantern', 'planter'], wall: ['plaque', 'poster'], hue: '#5c9484', hue2: '#d8b46c', density: 0.13 },
+    { props: ['sack', 'barrel', 'bale'], wall: ['bracket', 'vine'], accent: 'moss', hue: '#c8503c', density: 0.17 },
+    { props: ['railing', 'lantern', 'bollard'], wall: ['plaque', 'stain'], hue: '#f4ece0', density: 0.13 },
+  ],
+  // Harbin: sledges of straw and crates on the ice -> street benches and lamps -> quiet square with planters -> paper lanterns in the snow ->
+  // bathers' benches -> drifts between neon towers -> palace rail
+  harbin: [
+    { props: ['bale', 'crate', 'mound'], wall: ['bracket'], accent: 'wet', hue: '#e8503c', density: 0.16 },
+    { props: ['bench', 'lantern', 'planter'], wall: ['poster', 'plaque', 'bracket'], hue: '#3c8c94', hue2: '#8c5c54', density: 0.17 },
+    { props: ['planter', 'railing', 'mound'], wall: ['plaque', 'vine'], hue: '#4c9478', hue2: '#a8504c', density: 0.13 },
+    { props: ['paperLamp', 'mound', 'paperLamp'], wall: ['banner', 'bracket'], hue: '#f0583c', density: 0.18 },
+    { props: ['bench', 'railing', 'crate'], wall: ['stain', 'banner'], accent: 'wet', hue: '#48a8c0', density: 0.13 },
+    { props: ['mound', 'lantern', 'railing'], wall: ['banner', 'poster'], hue: '#e86cb8', density: 0.15 },
+    { props: ['railing', 'lantern', 'planter'], wall: ['plaque', 'banner'], hue: '#e8b84c', hue2: '#c4e4f4', density: 0.12 },
+  ],
+  // Chiang Mai: lotus jars by the gate -> bazaar lanterns and sacks -> river reeds and benches -> dye pots and straw -> wet ferny mounds ->
+  // temple-road planters -> lamps on the night terrace
+  chiangmai: [
+    { props: ['pot', 'planter', 'cairn'], wall: ['vine', 'stain'], accent: 'moss', hue: '#f07c9c', hue2: '#5c8c94', density: 0.16 },
+    { props: ['paperLamp', 'sack', 'crate'], wall: ['poster', 'banner', 'bracket'], hue: '#f0a03c', density: 0.2 },
+    { props: ['reeds', 'bench', 'barrel'], wall: ['vine'], accent: 'moss', hue: '#e8c85c', density: 0.17 },
+    { props: ['pot', 'bale', 'pot'], wall: ['banner'], accent: 'dust', hue: '#dc4c5c', hue2: '#3c94a0', density: 0.18 },
+    { props: ['mound', 'reeds', 'cairn'], wall: ['vine', 'stain'], accent: 'wet', hue: '#8ccc6c', density: 0.18 },
+    { props: ['planter', 'lantern', 'railing'], wall: ['plaque', 'bracket'], hue: '#f8c04c', hue2: '#b83c38', density: 0.14 },
+    { props: ['paperLamp', 'lantern', 'planter'], wall: ['banner', 'plaque'], hue: '#ffb850', hue2: '#6c5470', density: 0.17 },
+  ],
+  // Agra: marble tubs of roses -> river reeds and washing stones -> boat crates and oars' bollards -> fort lamps and spice sacks ->
+  // brass oil lamps under mirrors -> well-house pots and rope bales -> the garden's benches
+  agra: [
+    { props: ['planter', 'pot', 'planter'], wall: ['plaque'], hue: '#e06c8c', hue2: '#f0e4d8', density: 0.15 },
+    { props: ['reeds', 'cairn', 'reeds'], wall: ['vine'], accent: 'moss', hue: '#f0b04c', density: 0.18 },
+    { props: ['bollard', 'crate', 'bale'], wall: ['stain'], accent: 'dust', hue: '#e88c3c', density: 0.14 },
+    { props: ['sack', 'lantern', 'barrel'], wall: ['banner', 'bracket'], hue: '#f0a83c', density: 0.16 },
+    { props: ['lantern', 'pot', 'lantern'], wall: ['bracket'], hue: '#5cc0a0', hue2: '#d8a848', density: 0.13 },
+    { props: ['pot', 'bale', 'barrel'], wall: ['stain', 'vine'], accent: 'wet', hue: '#3c9c8c', hue2: '#c87850', density: 0.17 },
+    { props: ['railing', 'planter', 'lantern'], wall: ['plaque', 'banner'], hue: '#d85c4c', hue2: '#ecdcd0', density: 0.14 },
+    { props: ['bench', 'planter', 'railing'], wall: ['plaque'], hue: '#f08ca4', hue2: '#f4ece4', density: 0.14 },
+  ],
   // San José: theatre lamps and laurel tubs -> market crates and fruit sacks -> coffee sacks and baskets of straw -> sulphur-dusted cairns ->
   // wet ferns and a wooden rail -> cartwright's barrels under painted boards -> park benches by the old runway
   sanjose: [

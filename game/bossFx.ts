@@ -47,6 +47,14 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   karlovyvary: ['#e8a06c', '#fff8ec'],
   // Painter Frog: a glob of pink wall paint
   guanajuato: ['#f0608c', '#ffe48c'],
+  // Log Beaver: a cut billet, pale wood in dark bark
+  ushuaia: ['#8c5440', '#f0cc94'],
+  // Ice Lantern Carp: a snowball with a spark in it
+  harbin: ['#dcf2fc', '#ffb450'],
+  // Giant Paper Umbrella: a drop of red paint with a gold sheen
+  chiangmai: ['#e0503c', '#ffd070'],
+  // Marble Inlay Elephant: a marble ball with a red stone flower
+  agra: ['#f0e4d4', '#d04c34'],
   // Painted Oxcart Wheel: a burlap coffee sack
   sanjose: ['#c89058', '#fff0c8'],
   // Empty Spacesuit: glowing meteorite; Rusty Locomotive: salt lump with rust; Line Hummingbird: pebble and pale soil

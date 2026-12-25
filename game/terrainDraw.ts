@@ -73,7 +73,11 @@ type FairSheet = 'mural' | 'court' | 'fossil' | 'boards' | 'spice' | 'batik' | '
 /** logs = notched log walls (Oslo), balcony = closed coloured balconies (Valletta), arcade = lamp-lit arches under geranium windows, gears = clockwork
  *  (Bern), crystal = shelves of cut glass (Karlovy Vary) */
 type KeepSheet = 'logs' | 'balcony' | 'arcade' | 'gears' | 'crystal'
-type Sheet = FairSheet | KeepSheet |'net' | 'doors' | 'citrus' | 'papier' | 'shards' | 'lock' | 'lace' |'rust' | 'panel' | 'tile' | 'box' | 'truss' | 'books' | 'glyph' | 'glass' | 'pier' | 'frame' | 'blocks' | 'twist' | 'fish' | 'lattice' | 'namako' | 'komo' | 'dojo' | 'cast' | 'rammed' | 'yardang' | 'dune' | 'fresco' | 'scrolls' | 'coffer'
+/** inlay = marble with stone flowers and pierced screens, plinth = white marble with a net of rose stars, sheesh = mirror mosaic (Agra); ward = old prison gallery, bands = lighthouse limewash
+ *  (Ushuaia); sawn = river ice blocks, glowice = lamp-lit ice bricks (Harbin); weave = hill textiles, parasol = drying umbrellas, stencil = gold on
+ *  red lacquer (Chiang Mai) */
+type WonderSheet = 'inlay' | 'plinth' | 'sheesh' | 'ward' | 'bands' | 'sawn' | 'glowice' | 'weave' | 'parasol' | 'stencil'
+type Sheet = FairSheet | KeepSheet | WonderSheet |'net' | 'doors' | 'citrus' | 'papier' | 'shards' | 'lock' | 'lace' |'rust' | 'panel' | 'tile' | 'box' | 'truss' | 'books' | 'glyph' | 'glass' | 'pier' | 'frame' | 'blocks' | 'twist' | 'fish' | 'lattice' | 'namako' | 'komo' | 'dojo' | 'cast' | 'rammed' | 'yardang' | 'dune' | 'fresco' | 'scrolls' | 'coffer'
 type Look = { mat: Material; cap: Cap; sheet?: Sheet }
 
 // Toprak, kireçtaşı, ceviz ve yosun aynı görselde. Bir kez çözülür, yalnız kullanılan yüzeyler hazırlanır.
@@ -436,16 +440,16 @@ const LOOK: Record<CityKey, Look> = {
   karlovyvary: { mat: 'strata', cap: 'stone' },
   // Guanajuato: losero, the sage-green sandstone of its theatre and stairs, rough-coursed like the walls of the underground street
   guanajuato: { mat: 'cyclop', cap: 'stone' },
-  // TASLAK: Ushuaia zemin malzemesi ve örtüsü
-  ushuaia: { mat: 'rock', cap: 'grass' },
+  // Ushuaia: the blue-black slate of the channel's shore, a crust of blown snow
+  ushuaia: { mat: 'schist', cap: 'snow' },
   // San José: the red volcanic earth coffee grows in, under highland grass
   sanjose: { mat: 'earth', cap: 'grass' },
-  // TASLAK: Agra zemin malzemesi ve örtüsü
-  agra: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Harbin zemin malzemesi ve örtüsü
-  harbin: { mat: 'rock', cap: 'grass' },
-  // TASLAK: Chiang Mai zemin malzemesi ve örtüsü
-  chiangmai: { mat: 'rock', cap: 'grass' },
+  // Agra: big smooth blocks of the red sandstone every gate and fort wall is cut from, chevrons of black and white marble under the edge
+  agra: { mat: 'quadratum', cap: 'calcada' },
+  // Harbin: blue river ice under fresh snow (the sawn blocks are part 1's own sheet)
+  harbin: { mat: 'marble', cap: 'snow' },
+  // Chiang Mai: the old city wall, thin sun-red brick with dry grass along its crest
+  chiangmai: { mat: 'brick', cap: 'dry' },
 }
 
 /**
@@ -481,6 +485,14 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   karlovyvary: { mat: 'marble', cap: 'brass', sheet: 'crystal', pal: { tile: '#7c4c40', tileLight: '#f0bc8c', tileDark: '#28141c', tileTop: '#ffd898' } },
   // Inside the Juárez Theatre (Guanajuato): peacock-green Moorish lattice panels under a brass stage edge
   guanajuato: { mat: 'marble', cap: 'brass', sheet: 'lattice', pal: { tile: '#246c6c', tileLight: '#e0b464', tileDark: '#0c2834', tileTop: '#ffe2a0' } },
+  // The ice palace (Harbin): clear blocks with a gilded rail
+  harbin: { mat: 'marble', cap: 'brass', sheet: 'sawn', pal: { tile: '#78a8cc', tileLight: '#f0fcff', tileDark: '#20407c', tileTop: '#ffe09c' } },
+  // The lantern night (Chiang Mai): dusk-violet temple ashlar, warm along the edge
+  chiangmai: { mat: 'ashlar', cap: 'stone', pal: { tile: '#4c3c5c', tileLight: '#b88ca0', tileDark: '#160e24', tileTop: '#ffd498' } },
+  // The lighthouse at the end of the world (Ushuaia): brick under broad red and white limewash
+  ushuaia: { mat: 'brick', cap: 'stone', sheet: 'bands', pal: { tile: '#b46c5c', tileLight: '#ffd8c0', tileDark: '#3c1c28', tileTop: '#fff8ec' } },
+  // The long pool before the Taj (Agra): plain white marble, faintly blue where it holds the water's light
+  agra: { mat: 'marble', cap: 'stone', sheet: 'plinth', pal: { tile: '#d0d0d8', tileLight: '#ffffff', tileDark: '#545c80', tileTop: '#ffffff' } },
   // The cloud forest (San José): old trunks and roots laid together, deep moss on top
   sanjose: { mat: 'marble', cap: 'grass', sheet: 'logs', pal: { tile: '#6c5448', tileLight: '#b89c78', tileDark: '#1c1c22', tileTop: '#6cbc58' } },
   // The butterfly garden (Kuala Lumpur): dark forest loam under bright moss
@@ -715,6 +727,47 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'schist', cap: 'stone', pal: { tile: '#67627c', tileLight: '#c8c8dc', tileDark: '#1e1a30', tileTop: '#d8ccc4' }, chip: 1.3, dress: 1 },
     { mat: 'quadratum', cap: 'merlon', pal: { tile: '#a4a890', tileLight: '#f0f0d4', tileDark: '#3c4440', tileTop: '#fffae4' }, bw: 1.1, chip: 0.3, dress: 0.4 },
     { mat: 'canyon', cap: 'dry', pal: { tile: '#ac6a5c', tileLight: '#f4b894', tileDark: '#40202c', tileTop: '#d8b45c' }, chip: 1, dress: 1.2 },
+  ],
+  // Agra: the little tomb's ivory marble, stone flowers and pierced screens -> the dug-out earth of the moonlight garden -> the ghat's pale river
+  // stone -> the fort's dark battlemented ashlar -> the mirror palace -> the well house's thin old brick -> the great gate (the city's own look)
+  agra: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#ccae8c', tileLight: '#fff6e2', tileDark: '#5c3c40', tileTop: '#fffcf2' }, chip: 0, dress: 0.1, sheet: 'inlay' },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#7c5a48', tileLight: '#bc9474', tileDark: '#281a20', tileTop: '#5ca058' }, dress: 1.2 },
+    { mat: 'sand', cap: 'stone', pal: { tile: '#a88058', tileLight: '#f0cc98', tileDark: '#3c2828', tileTop: '#ffeccc' }, chip: 0.8, dress: 1.2 },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#80302c', tileLight: '#d8745c', tileDark: '#2c0e18', tileTop: '#ffc8a0' }, bw: 1.15, chip: 1.2, dress: 0.9 },
+    { mat: 'marble', cap: 'brass', pal: { tile: '#1c5c5c', tileLight: '#7cc4b8', tileDark: '#0a2430', tileTop: '#ffdc94' }, chip: 0, dress: 0, sheet: 'sheesh' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#b4683c', tileLight: '#f8b880', tileDark: '#40201c', tileTop: '#ffe6c0' }, bw: 1.6, bh: 0.72, chip: 0.8, dress: 1.2 },
+    null,
+  ],
+  // Harbin: river ice sawn into blocks, bubbles inside -> Central Street's loaf-shaped granite setts in snow -> the cathedral square's dark red brick -> packed snow
+  // and lamp-lit ice bricks -> green river ice full of cracks -> neon ice of the snow world
+  harbin: [
+    { mat: 'marble', cap: 'snow', chip: 0, dress: 0.2, sheet: 'sawn' },
+    { mat: 'quadratum', cap: 'snow', pal: { tile: '#7c7484', tileLight: '#c8bcc4', tileDark: '#2a2438', tileTop: '#fcfaff' }, bw: 0.7, bh: 0.7, chip: 0.4, dress: 0.6, capK: 0.7 },
+    { mat: 'brick', cap: 'snow', pal: { tile: '#94383c', tileLight: '#e47c64', tileDark: '#340e20', tileTop: '#fff6fa' }, chip: 0.5, dress: 0.5, capK: 0.8 },
+    { mat: 'marble', cap: 'snow', pal: { tile: '#b87c94', tileLight: '#ffe4dc', tileDark: '#4c2c54', tileTop: '#ffffff' }, chip: 0, dress: 0, capK: 1.6, sheet: 'glowice' },
+    { mat: 'granite', cap: 'snow', pal: { tile: '#3c9490', tileLight: '#a8ecdc', tileDark: '#0e3448', tileTop: '#f0fffc' }, bw: 1.5, bh: 1.3, chip: 0.7, dress: 0.5, capK: 0.5 },
+    { mat: 'marble', cap: 'snow', pal: { tile: '#6458c0', tileLight: '#d0c4ff', tileDark: '#1e1450', tileTop: '#f8f4ff' }, chip: 0, dress: 0, sheet: 'glowice' },
+  ],
+  // Chiang Mai: the brick wall (null) -> hill-tribe weaving along the night stalls -> the Ping's dark loam -> umbrellas drying in Bo Sang ->
+  // wet mossy steps of Mae Sa -> red lacquer and gold leaf under Doi Suthep
+  chiangmai: [
+    null,
+    { mat: 'marble', cap: 'pflaster', pal: { tile: '#3c3c68', tileLight: '#a49ccc', tileDark: '#14122c', tileTop: '#e8c8a0' }, chip: 0, dress: 0.1, sheet: 'weave' },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#80583c', tileLight: '#c89464', tileDark: '#2a181a', tileTop: '#78ac4c' }, dress: 1.2 },
+    { mat: 'sand', cap: 'stone', pal: { tile: '#c8a070', tileLight: '#ffe8b8', tileDark: '#50302c', tileTop: '#fff2d4' }, chip: 0, dress: 0.2, sheet: 'parasol' },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#546c60', tileLight: '#a0bc98', tileDark: '#142824', tileTop: '#58b45c' }, bw: 1.2, dress: 1.4, capK: 1.2 },
+    { mat: 'marble', cap: 'brass', pal: { tile: '#9c2c30', tileLight: '#f08858', tileDark: '#360c1c', tileTop: '#ffdc84' }, chip: 0, dress: 0, sheet: 'stencil' },
+  ],
+  // Ushuaia: salt-grey pier boards -> the channel's dark slate (null) -> blue glacier granite under deep snow -> wind-yellowed peat and grass ->
+  // the old prison's straw-coloured plaster and iron doors -> felled lenga logs under moss
+  ushuaia: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#74706c', tileLight: '#d0c8b8', tileDark: '#28242c', tileTop: '#f0e8d4' }, chip: 0, dress: 0.3, sheet: 'pier' },
+    null,
+    { mat: 'granite', cap: 'snow', pal: { tile: '#6890b0', tileLight: '#cce8f4', tileDark: '#1c3458', tileTop: '#ffffff' }, bw: 1.3, chip: 0.6, dress: 0.6, capK: 1.6 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#6c5044', tileLight: '#a88460', tileDark: '#221618', tileTop: '#ccac50' }, dress: 1.4 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c0a060', tileLight: '#fce4a0', tileDark: '#4c3428', tileTop: '#fff0c8' }, chip: 1.2, dress: 0.4, sheet: 'ward' },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#7c4c3c', tileLight: '#d08c5c', tileDark: '#2c1418', tileTop: '#c86038' }, dress: 0.8, sheet: 'logs' },
   ],
   // San José: the theatre's marble under a brass rail -> the market's plaster over brick -> the coffee slopes' red earth -> Poás's black cinder ->
   // La Paz's wet mossy stone -> Sarchí's painted boards -> La Sabana's pale runway slabs under grass
@@ -1183,7 +1236,7 @@ interface Region {
 }
 
 /** cities whose road is walked on the ceiling too: their slabs wear a soffit (`soffits`); Xi'an: roof edges under the overhangs */
-const CEILING_WALK: ReadonlySet<CityKey> = new Set<CityKey>(['pisa', 'houston', 'uyuni', 'sian', 'dunhuang'])
+const CEILING_WALK: ReadonlySet<CityKey> = new Set<CityKey>(['agra', 'pisa', 'houston', 'uyuni', 'sian', 'dunhuang'])
 
 /** half width of the ragged join between two parts, in tiles: the join column of each row moves within -RAG..+RAG (a keyed, toothed join like bonded masonry) */
 const RAG = 2
@@ -2318,6 +2371,7 @@ export class TerrainHD {
         else if (lk.sheet === 'net' || lk.sheet === 'doors' || lk.sheet === 'citrus' || lk.sheet === 'papier' || lk.sheet === 'shards' || lk.sheet === 'lock' || lk.sheet === 'lace') voyageSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet && isFair(lk.sheet)) fairSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet && isKeep(lk.sheet)) keepSheet(c, lk.sheet, ax, bx, my0, my1, pal)
+        else if (lk.sheet && isWonder(lk.sheet)) wonderSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet && this.city === 'dunhuang') dunhuangSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         else if (lk.sheet) kanazawaSheet(c, lk.sheet, ax, bx, my0, my1, pal)
         if (cut) c.restore()
@@ -6449,6 +6503,8 @@ const FAIR: Record<FairSheet, true> = { mural: true, court: true, fossil: true, 
 const isFair = (s: Sheet): s is FairSheet => s in FAIR
 const KEEP: Record<KeepSheet, true> = { logs: true, balcony: true, arcade: true, gears: true, crystal: true }
 const isKeep = (s: Sheet): s is KeepSheet => s in KEEP
+const WONDER: Record<WonderSheet, true> = { inlay: true, plinth: true, sheesh: true, ward: true, bands: true, sawn: true, glowice: true, weave: true, parasol: true, stencil: true }
+const isWonder = (s: Sheet): s is WonderSheet => s in WONDER
 
 /** built surfaces of Los Angeles, Montreal, Chongqing, Yogyakarta and Kuala Lumpur; world positions only, one fill per colour */
 function fairSheet(c: Ctx, kind: FairSheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
@@ -7414,6 +7470,326 @@ function keepSheet(c: Ctx, kind: KeepSheet, x0: number, x1: number, y0: number, 
         g.lineTo(X + d - 1.4, Y - 5.6)
         g.closePath()
       }
+    })
+  }
+  flush()
+}
+
+/** surfaces of Agra, Ushuaia, Harbin and Chiang Mai; all hang on world positions */
+function wonderSheet(c: Ctx, kind: WonderSheet, x0: number, x1: number, y0: number, y1: number, pal: Pal) {
+  const { on, flush } = colourBatch(c)
+  const W = x1 - x0
+  const base = (col: string) => {
+    c.fillStyle = col
+    c.fillRect(x0, y0, W, y1 - y0)
+  }
+  const dark = mix(pal.tile, pal.tileDark, 0.5)
+  const lit = mix(pal.tile, pal.tileLight, 0.5)
+  const cells = (w: number, h: number, shift: number, draw: (x: number, y: number, k: number, j: number) => void) => {
+    for (let j = Math.floor(y0 / h) - 1; j * h < y1; j++) for (let k = Math.floor(x0 / w) - 1; k * w < x1; k++) draw(k * w + (j & 1) * shift, j * h, k, j)
+  }
+  const dot = (col: string, x: number, y: number, rx: number, ry = rx) => {
+    const p = on(col)
+    p.moveTo(x + rx, y)
+    p.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+  }
+  const gem = (col: string, x: number, y: number, a: number, b: number) => {
+    const p = on(col)
+    p.moveTo(x, y - b)
+    p.lineTo(x + a, y)
+    p.lineTo(x, y + b)
+    p.lineTo(x - a, y)
+    p.closePath()
+  }
+  const under = (...cols: string[]) => cols.forEach((q) => on(q))
+  if (kind === 'inlay') {
+    // polished slabs 48 x 64: a flowering spray of coloured stones in one, a pierced lattice screen in the next
+    base(pal.tile)
+    const RED = mix('#b8402c', pal.tile, 0.12)
+    const JADE = mix('#2c7860', pal.tile, 0.14)
+    const LAPIS = mix('#2c549c', pal.tile, 0.14)
+    const HOLE = mix(pal.tile, pal.tileDark, 0.62)
+    const PANEL = mix(pal.tile, pal.tileLight, 0.34)
+    under(mix(pal.tile, pal.tileLight, 0.14), PANEL, HOLE, dark, JADE, RED, LAPIS)
+    cells(48, 64, 0, (x, y, k, j) => {
+      if ((k + j) & 1) on(mix(pal.tile, pal.tileLight, 0.14)).rect(x, y, 48, 64)
+      on('rgba(52,30,52,0.34)').rect(x, y, 0.9, 64)
+      on('rgba(52,30,52,0.34)').rect(x, y + 63, 48, 1)
+      on('rgba(255,250,236,0.55)').rect(x + 1, y + 0.4, 47, 1)
+      if ((k + j) & 1) {
+        on(PANEL).rect(x + 6, y + 7, 36, 50)
+        for (let q = 0; q < 8; q++) for (let i = 0; i < (q & 1 ? 4 : 5); i++) gem(HOLE, x + 10.4 + i * 6.8 + (q & 1 ? 3.4 : 0), y + 11.4 + q * 5.9, 2.5, 3.6)
+        return
+      }
+      const p = on(dark)
+      p.rect(x + 5, y + 6, 38, 0.9)
+      p.rect(x + 5, y + 57, 38, 0.9)
+      p.rect(x + 5, y + 6, 0.9, 51)
+      p.rect(x + 42.1, y + 6, 0.9, 51)
+      const f = hash(k, j, 861) < 0.5 ? RED : LAPIS
+      const g = f === RED ? LAPIS : RED
+      on(JADE).rect(x + 23.4, y + 22, 1.3, 30)
+      for (const s of [-1, 1]) {
+        const l = on(JADE)
+        l.moveTo(x + 24, y + 48)
+        l.quadraticCurveTo(x + 24 + s * 9, y + 45, x + 24 + s * 11, y + 34)
+        l.quadraticCurveTo(x + 24 + s * 5, y + 40, x + 24, y + 48)
+        l.moveTo(x + 24, y + 36)
+        l.quadraticCurveTo(x + 24 + s * 6, y + 34, x + 24 + s * 8, y + 25)
+        l.quadraticCurveTo(x + 24 + s * 3, y + 29, x + 24, y + 36)
+        for (let q = 0; q < 5; q++) dot(g, x + 24 + s * 11 + Math.cos(q * 1.257) * 2, y + 30 + Math.sin(q * 1.257) * 2, 1.5)
+      }
+      for (let q = 0; q < 6; q++) dot(f, x + 24 + Math.cos(q * 1.047) * 3.8, y + 17 + Math.sin(q * 1.047) * 3.8, 2.5)
+      dot('#f0c46c', x + 24, y + 17, 1.9)
+    })
+  } else if (kind === 'plinth') {
+    // the terrace of the long pool: broad white slabs, a net of slim rose stones drawing stars where the slabs meet
+    base(pal.tile)
+    const ROSE = mix('#c4746c', pal.tile, 0.4)
+    const VEIN = mix(pal.tile, pal.tileDark, 0.16)
+    under(mix(pal.tile, pal.tileLight, 0.5), mix(pal.tile, pal.tileDark, 0.07), VEIN, ROSE)
+    cells(64, 48, 0, (x, y, k, j) => {
+      const v = hash(k, j, 865)
+      if (v < 0.4) on(mix(pal.tile, pal.tileLight, 0.5)).rect(x, y, 64, 48)
+      else if (v > 0.74) on(mix(pal.tile, pal.tileDark, 0.07)).rect(x, y, 64, 48)
+      const p = on(VEIN)
+      const s = 14 + v * 24
+      p.moveTo(x + s, y + 3)
+      p.lineTo(x + s + 9, y + 18)
+      p.lineTo(x + s + 5, y + 31)
+      p.lineTo(x + s + 16, y + 45)
+      p.lineTo(x + s + 6.4, y + 31.4)
+      p.lineTo(x + s + 7.6, y + 18.4)
+      p.closePath()
+      on('rgba(60,60,100,0.3)').rect(x, y + 47, 64, 1)
+      on('rgba(60,60,100,0.3)').rect(x + 63, y, 1, 48)
+      on('rgba(255,255,255,0.7)').rect(x, y, 64, 1.2)
+      // a star on every joint
+      gem(ROSE, x, y, 3, 10)
+      gem(ROSE, x, y, 10, 3)
+      gem(ROSE, x + 32, y, 7, 2.2)
+      gem(ROSE, x, y + 24, 2.2, 7)
+      gem('#fffaf4', x, y, 3, 3)
+    })
+  } else if (kind === 'sheesh') {
+    // the mirror palace: gilt stems on deep green plaster, hundreds of small convex mirrors
+    base(mix(pal.tile, pal.tileDark, 0.24))
+    const GOLD = mix('#d0a04c', pal.tile, 0.2)
+    const GLASS = ['#c4dcd8', '#8cbcc0', '#ecd8a4']
+    under(pal.tile, GOLD, ...GLASS, 'rgba(255,255,255,0.75)')
+    cells(48, 48, 0, (x, y, k, j) => {
+      if ((k + j) & 1) on(pal.tile).rect(x, y, 48, 48)
+      on(GOLD).rect(x, y, 48, 1.2)
+      on(GOLD).rect(x, y, 1.2, 48)
+      const m = x + 24.6
+      const n = y + 24.6
+      for (let q = 0; q < 8; q++) {
+        const a = (q * Math.PI) / 4
+        const p = on(GOLD)
+        const u = Math.cos(a)
+        const v = Math.sin(a)
+        p.moveTo(m + u * 5 - v * 0.6, n + v * 5 + u * 0.6)
+        p.lineTo(m + u * 15 - v * 0.6, n + v * 15 + u * 0.6)
+        p.lineTo(m + u * 15 + v * 0.6, n + v * 15 - u * 0.6)
+        p.lineTo(m + u * 5 + v * 0.6, n + v * 5 - u * 0.6)
+        p.closePath()
+        const g = GLASS[(q + k + j * 3) & 1 ? 0 : 1]
+        gem(q & 1 ? g : GLASS[2], m + u * 16.6, n + v * 16.6, 3.4, 3.4)
+      }
+      dot(GLASS[Math.floor(hash(k, j, 871) * 3)], m, n, 6)
+      dot(mix(GLASS[0], pal.tileDark, 0.3), m + 1, n + 1.2, 3.8)
+      dot('rgba(255,255,255,0.75)', m - 2, n - 2.2, 1.7)
+      for (const [dx, dy] of [[4.4, 4.4], [44, 4.4], [4.4, 44], [44, 44]] as const) dot(GLASS[1], x + dx, y + dy, 2.1)
+    })
+  } else if (kind === 'ward') {
+    // the old prison, a museum now: warm lime plaster worn to the brick, green iron doors along a gallery rail
+    base(pal.tile)
+    const DOOR = mix('#5c7c74', pal.tile, 0.36)
+    const DOOR_L = mix(DOOR, pal.tileLight, 0.3)
+    const BRICK = mix('#a8604c', pal.tile, 0.4)
+    const HOLE = mix(pal.tileDark, DOOR, 0.4)
+    under(mix(pal.tile, pal.tileLight, 0.2), BRICK, lit, DOOR, DOOR_L, HOLE, dark)
+    cells(64, 96, 0, (x, y, k, j) => {
+      const v = hash(k, j, 881)
+      if (v > 0.6) on(mix(pal.tile, pal.tileLight, 0.2)).rect(x, y, 64, 78)
+      if (v < 0.42) {
+        const bx = x + 40
+        const by = y + 10 + Math.floor(v * 60)
+        for (let q = 0; q < 4; q++) on(BRICK).rect(bx + (q & 1) * 5 - (q === 3 ? -4 : 0), by + q * 5, 9, 4), on(BRICK).rect(bx + 10 + (q & 1) * 5, by + q * 5, q > 1 ? 4 : 8, 4)
+      }
+      on(lit).rect(x + 7, y + 25, 30, 53)
+      on(DOOR).rect(x + 10, y + 28, 24, 50)
+      on(DOOR_L).rect(x + 10, y + 28, 24, 1.4)
+      on(DOOR_L).rect(x + 10, y + 28, 1.4, 50)
+      on(HOLE).rect(x + 17, y + 35, 10, 8)
+      for (const d of [2, 4.6, 7.2]) on(DOOR_L).rect(x + 17 + d, y + 35, 1, 8)
+      on(HOLE).rect(x + 28.6, y + 54, 3, 5)
+      for (const q of [48, 66]) {
+        on(HOLE).rect(x + 10, y + q, 24, 1)
+        for (const d of [13, 19, 25, 31]) dot(DOOR_L, x + d, y + q + 3, 0.9)
+      }
+      on(dark).rect(x, y + 78, 64, 3)
+      on(lit).rect(x, y + 78, 64, 1)
+      on(dark).rect(x, y + 87, 64, 1.4)
+      for (let q = 0; q < 8; q++) on(dark).rect(x + q * 8 + 3, y + 81, 1.2, 15)
+    })
+  } else if (kind === 'bands') {
+    // the lighthouse: broad red and white limewash over its brick, thin enough that the courses still show
+    const RED = 'rgba(196,48,44,0.74)'
+    const WHITE = 'rgba(250,244,232,0.8)'
+    for (let j = Math.floor(y0 / 64); j * 64 < y1; j++) {
+      const r = ((j % 2) + 2) % 2 === 0
+      on(r ? RED : WHITE).rect(x0, j * 64, W, 64)
+      on('rgba(40,20,44,0.3)').rect(x0, j * 64 + 62.6, W, 1.4)
+      on('rgba(255,246,226,0.4)').rect(x0, j * 64, W, 1.2)
+    }
+    cells(56, 32, 28, (x, y, k, j) => {
+      const v = hash(k, j, 885)
+      if (v < 0.14) dot('rgba(120,60,56,0.13)', x + 12 + v * 200, y + 13 + v * 40, 6 + v * 30, 3)
+      if (v > 0.7) on('rgba(110,70,60,0.24)').rect(x + 8 + v * 20, y, 1.6, 20 * v)
+    })
+  } else if (kind === 'sawn') {
+    // blocks sawn out of the river: clear blue ice, rows of trapped bubbles, the saw's upright strokes, frosted joints
+    base(pal.tile)
+    const PALE = mix(pal.tile, pal.tileLight, 0.26)
+    const DEEP = mix(pal.tile, pal.tileDark, 0.24)
+    under(PALE, DEEP, 'rgba(236,250,255,0.24)', 'rgba(16,44,92,0.2)')
+    cells(80, 48, 40, (x, y, k, j) => {
+      const v = hash(k, j, 891)
+      if (v < 0.36) on(PALE).rect(x, y, 80, 48)
+      else if (v > 0.68) on(DEEP).rect(x, y, 80, 48)
+      const p = on('rgba(236,250,255,0.24)')
+      const s = 10 + v * 34
+      p.moveTo(x + s, y)
+      p.lineTo(x + s + 16, y)
+      p.lineTo(x + s - 6, y + 48)
+      p.lineTo(x + s - 18, y + 48)
+      p.closePath()
+      for (let q = 0; q < 9; q++) on('rgba(16,44,92,0.2)').rect(x + 5 + q * 8.6, y + 3 + hash(k * 9 + q, j, 892) * 8, 0.7, 16 + hash(k * 9 + q, j, 893) * 22)
+      for (let q = 0; q < 5; q++) dot('rgba(240,252,255,0.6)', x + 60 + ((q * 7) % 11) + v * 4, y + 10 + q * 7, 1 + ((q * 3) % 4) * 0.35)
+      on('rgba(244,252,255,0.8)').rect(x, y, 80, 1.7)
+      on('rgba(244,252,255,0.8)').rect(x, y, 1.7, 48)
+      on('rgba(12,36,84,0.4)').rect(x, y + 46.6, 80, 1.4)
+      on('rgba(12,36,84,0.4)').rect(x + 78.8, y, 1.2, 48)
+    })
+  } else if (kind === 'glowice') {
+    // ice bricks with lamps frozen inside: the colour drifts from field to field, every brick has a bright heart
+    base(mix(pal.tile, pal.tileDark, 0.2))
+    const HUES = ['#e85cb0', '#5ce0ec', '#f8c45c', '#8c7cf0', '#6ce0a0'].map((q) => mix(q, pal.tile, 0.42))
+    under(pal.tile, ...HUES, 'rgba(255,255,255,0.2)', 'rgba(255,255,255,0.34)')
+    cells(48, 24, 24, (x, y, k, j) => {
+      const f = Math.floor(hash(Math.floor((k + (j & 1) * 0.5) / 3), Math.floor(j / 3), 895) * 8)
+      const col = f < 5 ? HUES[f] : pal.tile
+      on(col).rect(x + 0.8, y + 0.8, 46.4, 22.4)
+      dot('rgba(255,255,255,0.2)', x + 24, y + 12, 18, 7.6)
+      dot('rgba(255,255,255,0.34)', x + 24, y + 12, 9, 3.6)
+      on('rgba(248,252,255,0.72)').rect(x + 0.8, y + 0.8, 46.4, 1.3)
+      on('rgba(248,252,255,0.72)').rect(x + 0.8, y + 0.8, 1.2, 22.4)
+      on('rgba(24,16,72,0.34)').rect(x + 0.8, y + 21.4, 46.4, 1.8)
+    })
+  } else if (kind === 'parasol') {
+    // paper umbrellas drying on the wall, seen from above: bamboo ribs, painted rings, a flower or two
+    base(mix(pal.tile, pal.tileDark, 0.3))
+    for (let k = Math.floor(x0 / 8); k * 8 < x1; k++) on(mix(pal.tile, pal.tileDark, 0.44)).rect(k * 8, y0, 1.2, y1 - y0)
+    flush()
+    const HUES = ['#d8483c', '#e8a03c', '#3c94a0', '#d86c94', '#5c9c5c', '#7c64b0'].map((q) => mix(q, pal.tile, 0.2))
+    // back row first: each cell paints whole circles, so its own batch keeps them overlapping
+    for (let j = Math.floor(y0 / 44) - 1; j * 44 < y1 + 30; j++) for (let k = Math.floor(x0 / 52) - 1; k * 52 < x1 + 30; k++) {
+      const x = k * 52 + (j & 1) * 26 + 26
+      const y = j * 44 + 22
+      if (x + 28 < x0 || x - 28 > x1 || y + 28 < y0 || y - 28 > y1) continue
+      const h = Math.floor(hash(k, j, 897) * 6)
+      const ring = (r: number, col: string) => {
+        c.beginPath()
+        c.arc(x, y, r, 0, Math.PI * 2)
+        c.fillStyle = col
+        c.fill()
+      }
+      ring(27.4, 'rgba(48,20,32,0.5)')
+      ring(26, HUES[h])
+      ring(18.6, mix(HUES[h], pal.tileLight, 0.44))
+      ring(16.6, HUES[h])
+      c.beginPath()
+      for (let q = 0; q < 8; q++) {
+        const a = (q * Math.PI) / 8 + 0.2
+        c.moveTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26)
+        c.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26)
+      }
+      c.lineWidth = 0.8
+      c.strokeStyle = 'rgba(48,20,32,0.36)'
+      c.stroke()
+      c.beginPath()
+      c.arc(x, y, 25, Math.PI * 0.95, Math.PI * 1.6)
+      c.lineWidth = 1.4
+      c.strokeStyle = 'rgba(255,244,214,0.6)'
+      c.stroke()
+      if (h % 2) for (let q = 0; q < 5; q++) {
+        c.beginPath()
+        c.arc(x + 9 + Math.cos(q * 1.257) * 2.8, y - 8 + Math.sin(q * 1.257) * 2.8, 2.1, 0, Math.PI * 2)
+        c.fillStyle = '#fff0dc'
+        c.fill()
+      }
+      ring(3, mix(pal.tileDark, HUES[h], 0.3))
+      ring(1.5, pal.tileLight)
+    }
+    return
+  } else if (kind === 'stencil') {
+    // Lanna lacquer: gold leaf stencilled on deep red, lotus lozenges between beaded bands
+    base(pal.tile)
+    const GOLD = mix('#f0b848', pal.tile, 0.14)
+    const DIM = mix('#d09038', pal.tile, 0.3)
+    under(mix(pal.tile, pal.tileDark, 0.22), DIM, pal.tile, GOLD)
+    cells(48, 64, 0, (x, y, k) => {
+      if (k & 1) on(mix(pal.tile, pal.tileDark, 0.22)).rect(x, y + 10, 48, 54)
+      on(DIM).rect(x, y, 48, 10)
+      on(GOLD).rect(x, y, 48, 1.4)
+      on('rgba(40,8,24,0.4)').rect(x, y + 9, 48, 1.4)
+      for (let q = 0; q < 6; q++) gem('rgba(96,20,28,0.8)', x + 4 + q * 8, y + 5.2, 2.6, 2.6)
+      const m = x + 24
+      const n = y + 37
+      gem(DIM, m, n, 18, 22)
+      gem(pal.tile, m, n, 16, 19.6)
+      for (const [dx, dy, a, b] of [[0, -4, 3.6, 11], [-6.4, 0, 3, 8], [6.4, 0, 3, 8], [0, 9, 9, 2.6]] as const) gem(GOLD, m + dx, n + dy, a, b)
+      dot(GOLD, m, n - 21, 1.6)
+      for (const s of [-1, 1]) for (const q of [-18, 18]) {
+        dot(DIM, x + 24 + s * 20, n + q, 2.6)
+        dot(GOLD, x + 24 + s * 20 - 0.6, n + q - 0.6, 1.2)
+      }
+    })
+  } else {
+    // hill weaving on the night stalls: indigo cloth crossed by bright bands, zigzags and small diamonds
+    base(pal.tile)
+    const PINK = mix('#e85888', pal.tile, 0.16)
+    const YEL = mix('#f4b840', pal.tile, 0.16)
+    const TEAL = mix('#3cb0a4', pal.tile, 0.2)
+    const RED = mix('#d8442c', pal.tile, 0.16)
+    under(dark, PINK, TEAL, YEL, RED)
+    for (let j = Math.floor(y0 / 64); j * 64 < y1; j++) {
+      const y = j * 64
+      on(dark).rect(x0, y, W, 5)
+      on(PINK).rect(x0, y + 6, W, 3)
+      on(YEL).rect(x0, y + 10, W, 1.4)
+      on(TEAL).rect(x0, y + 30, W, 2.4)
+      on(RED).rect(x0, y + 34, W, 6)
+      on(YEL).rect(x0, y + 41, W, 1.4)
+      on('rgba(20,10,40,0.34)').rect(x0, y + 62.4, W, 1.6)
+    }
+    cells(16, 64, 0, (x, y, k) => {
+      gem(YEL, x + 8, y + 20, 5, 6.4)
+      gem(k & 1 ? PINK : TEAL, x + 8, y + 20, 2.8, 3.8)
+      gem('#fff0d0', x + 8, y + 37, 3, 2.2)
+      const p = on(k & 1 ? TEAL : PINK)
+      p.moveTo(x, y + 58)
+      p.lineTo(x + 8, y + 47)
+      p.lineTo(x + 16, y + 58)
+      p.lineTo(x + 16, y + 54)
+      p.lineTo(x + 8, y + 43.4)
+      p.lineTo(x, y + 54)
+      p.closePath()
+    })
+    cells(96, 256, 0, (x) => {
+      on('rgba(20,10,40,0.24)').rect(x, y0, 2.4, y1 - y0)
+      on('rgba(255,240,220,0.18)').rect(x + 2.4, y0, 1.2, y1 - y0)
     })
   }
   flush()

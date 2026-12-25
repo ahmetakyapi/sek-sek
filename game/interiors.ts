@@ -21,7 +21,7 @@ import { BREATH_L, BREATH_R, DOOR, ECHO_GATE, EMPTY, MEM_FAKE, MEM_REAL, SOLID, 
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
-type Kind = 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
+type Kind = 'mirrorhall' | 'wellhouse' | 'rauzagate' | 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
 
 const T = 16
 export const PANEL_W = 320
@@ -61,6 +61,11 @@ const ROOMS: Partial<Record<CityKey, readonly Room[]>> = {
     { part: 2, kind: 'calle', span: 'roofed' },
     { part: 3, kind: 'silvermine', span: 'roofed' },
     { part: 'square', kind: 'morisco', span: 'hall', closed: true, porch: true, arenaOut: true },
+  ],
+  agra: [
+    { part: 4, kind: 'mirrorhall', span: 'roofed' },
+    { part: 5, kind: 'wellhouse', span: 'roofed' },
+    { part: 6, kind: 'rauzagate', span: 'roofed' },
   ],
   sanjose: [
     { part: 0, kind: 'operahouse', span: 'hall', closed: true, porch: true },
@@ -446,7 +451,188 @@ const dice = (i: number, k: number) => {
   return v - Math.floor(v)
 }
 
+/** cusped Mughal arch: springing line at y, half width q, foot at y + h */
+const mughal = (c: Ctx, x: number, y: number, q: number, h: number, col: string) => {
+  c.beginPath()
+  c.moveTo(x - q, y + h)
+  c.lineTo(x - q, y)
+  c.quadraticCurveTo(x - q, y - q * 0.8, x, y - q * 1.24)
+  c.quadraticCurveTo(x + q, y - q * 0.8, x + q, y)
+  c.lineTo(x + q, y + h)
+  c.closePath()
+  c.fillStyle = col
+  c.fill()
+}
+
 const PANEL: Record<Kind, (c: Ctx) => void> = {
+  // the mirror palace after dusk: rosy plaster, niches with a lamp in each, faint sprays of mirror glass between them
+  mirrorhall: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#7c6270')
+    const spray = (x: number, y: number, r: number, a: string) => {
+      for (let k = 0; k < 8; k++) {
+        const u = Math.cos((k * Math.PI) / 4)
+        const v = Math.sin((k * Math.PI) / 4)
+        line(c, [x + u * r * 0.3, y + v * r * 0.3, x + u * r * 0.78, y + v * r * 0.78], 0.9, '#98807c')
+        area(c, [x + u * r, y + v * r - 3, x + u * r + 3, y + v * r, x + u * r, y + v * r + 3, x + u * r - 3, y + v * r], k & 1 ? '#a89c9c' : '#a08c7c')
+      }
+      c.beginPath()
+      c.arc(x, y, r * 0.2, 0, Math.PI * 2)
+      c.fillStyle = a
+      c.fill()
+    }
+    for (let k = 0; k < 8; k++) {
+      spray(k * 40 + 20, 62, 13, '#b8acac')
+      spray(k * 40 + 20, 102, 13, '#a89c9c')
+    }
+    for (const y of [38, 122, 214]) {
+      rect(c, 0, y, PANEL_W, 5, '#988078')
+      rect(c, 0, y, PANEL_W, 1.4, '#b89c84')
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = i * 80 + 40
+      // upper lamp niches, three to a bay
+      for (const d of [-24, 0, 24]) {
+        mughal(c, x + d, 156, 9.6, 48, '#947a7c')
+        mughal(c, x + d, 157, 7.6, 46, '#624c60')
+        pool(c, x + d, 186, 13, 17, '255,206,130', 0.1)
+        rect(c, x + d - 1.4, 192, 2.8, 11, '#c8b08c')
+        area(c, [x + d - 1.5, 192, x + d, 185, x + d + 1.5, 192], '#f0cc88')
+      }
+      // the great arches below, one opening behind another
+      mughal(c, x, 252, 32, 64, '#a48c84')
+      mughal(c, x, 253, 28, 63, '#6a5266')
+      mughal(c, x, 266, 20, 50, '#7e6674')
+      mughal(c, x, 268, 17, 48, '#58445a')
+      for (const d of [-22, -12, 12, 22]) {
+        c.beginPath()
+        c.arc(x + d, 252 - (Math.abs(d) < 20 ? 22 : 9), 3.4, 0, Math.PI * 2)
+        c.fillStyle = '#a48c84'
+        c.fill()
+      }
+      pool(c, x, 290, 22, 26, '255,206,130', 0.06)
+    }
+    for (let i = 0; i <= 4; i++) {
+      const x = i * 80
+      rect(c, x - 5, 219, 10, 97, '#907878')
+      rect(c, x - 5, 219, 2.4, 97, '#ac9488')
+      for (let y = 228; y < 310; y += 13) area(c, [x, y - 4, x + 2.8, y, x, y + 4, x - 2.8, y], '#b4a4a0')
+      rect(c, x - 8, 310, 16, 6, '#ac9488')
+    }
+    rect(c, 0, 0, PANEL_W, 38, '#54424e')
+    for (let k = 0; k < 16; k++) area(c, [k * 20 + 10, 8, k * 20 + 18, 19, k * 20 + 10, 30, k * 20 + 2, 19], '#66525c')
+    rect(c, 0, 0, PANEL_W, 2, '#8c7474')
+    rect(c, 0, 316, PANEL_W, 70, '#483848')
+  },
+  // the house of the water lift: cool lime-washed vaults, a wooden gear wheel with its row of pots, a bright door to the ox path
+  wellhouse: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#8c9890')
+    for (let j = 0; j < 20; j++) for (let k = 0; k < 12; k++) {
+      const v = dice(k, j)
+      if (v > 0.62) rect(c, k * 26.67 + (j % 2) * 9, 30 + j * 14.6, 16, 5, v > 0.82 ? '#98a49a' : '#828e88')
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = i * 160 + 80
+      mughal(c, x, 128, 62, 188, '#a4b0a2')
+      mughal(c, x, 130, 55, 186, '#707c7c')
+      if (i) {
+        // open door: haze, a neem tree and the path the oxen walked down
+        mughal(c, x, 150, 42, 166, '#c0ccc0')
+        area(c, [x - 42, 316, x - 42, 276, x + 42, 262, x + 42, 316], '#b0b498')
+        for (const [dx, dy, q] of [[-14, 236, 13], [0, 222, 17], [15, 234, 14]] as const) {
+          c.beginPath()
+          c.arc(x + dx, dy, q, 0, Math.PI * 2)
+          c.fillStyle = '#a0b498'
+          c.fill()
+        }
+        line(c, [x, 238, x + 1, 270], 4, '#8c8878')
+      } else {
+        // the lifting wheel
+        const gear = (gx: number, gy: number, r: number, n: number) => {
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * Math.PI * 2
+            line(c, [gx + Math.cos(a) * r, gy + Math.sin(a) * r, gx + Math.cos(a) * (r + 6), gy + Math.sin(a) * (r + 6)], 3.4, '#8c7c6c')
+          }
+          c.beginPath()
+          c.arc(gx, gy, r - 2, 0, Math.PI * 2)
+          c.lineWidth = 6
+          c.strokeStyle = '#988878'
+          c.stroke()
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI + 0.3
+            line(c, [gx - Math.cos(a) * r, gy - Math.sin(a) * r, gx + Math.cos(a) * r, gy + Math.sin(a) * r], 3, '#988878')
+          }
+          c.beginPath()
+          c.arc(gx, gy, 5, 0, Math.PI * 2)
+          c.fillStyle = '#a89884'
+          c.fill()
+        }
+        gear(x, 194, 32, 18)
+        line(c, [x - 32, 196, x - 32, 316], 1.6, '#a89884')
+        line(c, [x + 32, 196, x + 32, 316], 1.6, '#a89884')
+        for (let k = 0; k < 4; k++) for (const s of [-1, 1]) area(c, [x + s * 32 - 6, 216 + k * 25, x + s * 32 + 6, 216 + k * 25, x + s * 32 + 4, 229 + k * 25, x + s * 32 - 4, 229 + k * 25], '#a08474')
+      }
+      rect(c, x + 72, 0, 16, 316, '#98a498')
+      rect(c, x + 72, 0, 3, 316, '#b4beb0')
+      rect(c, x + 84, 0, 4, 316, '#7c8884')
+    }
+    rect(c, 0, 0, 8, 316, '#98a498')
+    rect(c, 4, 0, 4, 316, '#7c8884')
+    rect(c, 0, 0, PANEL_W, 26, '#66726e')
+    rect(c, 0, 22, PANEL_W, 5, '#a4b0a2')
+    rect(c, 0, 0, PANEL_W, 2, '#8c9890')
+    rect(c, 0, 308, PANEL_W, 8, '#a4b0a2')
+    rect(c, 0, 316, PANEL_W, 70, '#525e5c')
+  },
+  // inside the great gate: a net of white ribs across the vault, bands of script-free geometry, one tall arch full of white daylight
+  rauzagate: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#aca0ac')
+    // ribbed net vault
+    for (let j = 0; j < 4; j++) for (let k = -2; k < 8; k++) {
+      const x = k * 40 + (j % 2) * 20
+      const y = 8 + j * 27
+      area(c, [x + 20, y, x + 40, y + 27, x + 20, y + 54, x, y + 27], (j + k) % 2 ? '#b4a8b2' : '#a498a6')
+    }
+    for (let k = -4; k < 12; k++) {
+      line(c, [k * 40, 8, k * 40 + 80, 116], 2, '#c8bcc0')
+      line(c, [k * 40 + 80, 8, k * 40, 116], 2, '#c8bcc0')
+    }
+    // chevron band
+    rect(c, 0, 116, PANEL_W, 18, '#bcb0b6')
+    for (let k = 0; k < 20; k++) line(c, [k * 16, 130, k * 16 + 8, 120, k * 16 + 16, 130], 2.4, '#8c8090')
+    for (const y of [114, 134]) rect(c, 0, y, PANEL_W, 2, '#d4c8c8')
+    for (let i = 0; i < 2; i++) {
+      const x = i * 160 + 80
+      rect(c, x - 58, 144, 116, 172, '#b8acb4')
+      rect(c, x - 58, 144, 116, 2, '#d4c8c8')
+      for (const s of [-1, 1]) rect(c, x + s * 55 - 1, 146, 2, 170, '#cfc3c6')
+      mughal(c, x, 210, 44, 106, '#d0c4c8')
+      if (i) {
+        mughal(c, x, 212, 39, 104, '#908494')
+        mughal(c, x, 226, 27, 90, '#a89ca8')
+        for (let j = 0; j < 7; j++) for (let k = -2; k < 3; k++) area(c, [x + k * 9 + (j % 2) * 4.5, 226 + j * 11, x + k * 9 + 3 + (j % 2) * 4.5, 231 + j * 11, x + k * 9 + (j % 2) * 4.5, 236 + j * 11, x + k * 9 - 3 + (j % 2) * 4.5, 231 + j * 11], '#8c8090')
+      } else {
+        mughal(c, x, 212, 39, 104, '#d0c8cc')
+        mughal(c, x, 216, 32, 100, '#dcd6d2')
+        pool(c, x, 262, 40, 52, '255,252,240', 0.16)
+      }
+      // flowers in the shoulders of the arch
+      for (const s of [-1, 1]) for (let k = 0; k < 6; k++) {
+        c.beginPath()
+        c.arc(x + s * 42 + Math.cos(k * 1.047) * 4, 164 + Math.sin(k * 1.047) * 4, 2.6, 0, Math.PI * 2)
+        c.fillStyle = k % 2 ? '#a08890' : '#90a09c'
+        c.fill()
+      }
+      rect(c, x + 70, 138, 20, 178, '#a498a6')
+      rect(c, x + 70, 138, 3, 178, '#c4b8be')
+      for (let y = 152; y < 306; y += 20) area(c, [x + 80, y - 7, x + 85, y, x + 80, y + 7, x + 75, y], '#c8bcc0')
+    }
+    rect(c, 0, 138, 10, 178, '#a498a6')
+    for (let y = 152; y < 306; y += 20) area(c, [0, y - 7, 5, y, 0, y + 7], '#c8bcc0')
+    for (let y = 152; y < 306; y += 20) area(c, [PANEL_W, y - 7, PANEL_W - 5, y, PANEL_W, y + 7], '#c8bcc0')
+    rect(c, 0, 0, PANEL_W, 8, '#8c8090')
+    rect(c, 0, 308, PANEL_W, 8, '#c4b8be')
+    rect(c, 0, 316, PANEL_W, 70, '#766a7c')
+  },
   // Royal Galleries: glass barrel vault on pale iron ribs, an upper floor of tall windows, shopfronts glowing below between pilasters
   arcade: (c) => {
     rect(c, 0, 0, PANEL_W, PANEL_H, '#c4b09e')
@@ -4424,6 +4610,9 @@ const TONE: Record<Kind, readonly [string, string, string, string]> = {
   calle: ['#5c6458', '#8c9680', '#b0b498', '#484e4a'],
   silvermine: ['#54424a', '#7c6058', '#a08470', '#3c3648'],
   morisco: ['#3c545c', '#a89070', '#d0bc90', '#38444c'],
+  mirrorhall: ['#54424e', '#907878', '#b89c84', '#483848'],
+  wellhouse: ['#66726e', '#98a498', '#b4beb0', '#525e5c'],
+  rauzagate: ['#8c8090', '#a498a6', '#d4c8c8', '#766a7c'],
   operahouse: ['#785c62', '#bca28e', '#d8c0a4', '#64444f'],
   mercado: ['#5c4c48', '#6c5850', '#a08870', '#54443f'],
   cloudforest: ['#486658', '#6c7c70', '#94a48c', '#40544c'],

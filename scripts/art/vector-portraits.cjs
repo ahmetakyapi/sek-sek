@@ -142,6 +142,54 @@ const SCENE = {
       for (const [y, d] of [[26, 26], [8, 18]]) for (let k = 0; k < 13; k++) { const x = k * 21 - 4; c.fillStyle = ['#f0809c', '#fcd068', '#78c4bc', '#f49860', '#b094d0'][k % 5]; c.fillRect(x, y + Math.sin((k / 12) * Math.PI) * d, 16, 15) }
     }`,
   },
+  ushuaia: {
+    fit: [110, 0.92],
+    sky: ['#4c7cac', '#a4c4d4', '#fcdcb8'],
+    light: 'rgba(255,238,206,0.5)',
+    back: `(c) => {
+      // broken snowy teeth, rust-red lenga, the red and white light on its rock
+      for (const [x, w, h] of [[20, 60, 90], [96, 70, 130], [176, 66, 104], [246, 60, 122]]) { c.fillStyle = '#8c98b0'; c.beginPath(); c.moveTo(x - w, 190); c.lineTo(x, 190 - h); c.lineTo(x + w, 190); c.fill(); c.fillStyle = '#fbf6f0'; c.beginPath(); c.moveTo(x, 190 - h); c.lineTo(x - w * 0.4, 190 - h * 0.6); c.lineTo(x - w * 0.16, 190 - h * 0.66); c.lineTo(x, 190 - h * 0.5); c.lineTo(x + w * 0.14, 190 - h * 0.68); c.lineTo(x + w * 0.4, 190 - h * 0.6); c.fill() }
+      for (let k = 0; k < 60; k++) { c.fillStyle = ['#b8745c', '#cc946c', '#a07c6c'][k % 3]; c.beginPath(); c.arc((k * 37) % 262, 180 + (k % 4) * 6, 9, 0, 7); c.fill() }
+      c.fillStyle = '#5c8ca4'; c.fillRect(0, 200, 256, 56); c.fillStyle = '#e0f0f0'; c.fillRect(0, 200, 256, 2)
+      c.fillStyle = '#54606c'; c.beginPath(); c.moveTo(176, 206); c.lineTo(192, 190); c.lineTo(238, 190); c.lineTo(256, 206); c.fill(); for (let k = 0; k < 3; k++) { c.fillStyle = k % 2 ? '#fbf4e8' : '#c84c40'; c.fillRect(204 + (2 - k), 88 + k * 34, 22 - 2 * (2 - k), 34) } c.fillStyle = '#ffe8a8'; c.fillRect(207, 72, 16, 16); c.fillStyle = '#b84038'; c.beginPath(); c.arc(215, 72, 10, Math.PI, 0); c.fill()
+    }`,
+  },
+  harbin: {
+    fit: [124, 0.88],
+    sky: ['#384c94', '#9c8cc0', '#fcc8b0'],
+    light: 'rgba(255,220,206,0.5)',
+    back: `(c) => {
+      // the green dome, towers of lamp-lit ice, fresh snow
+      c.fillStyle = '#ac7888'; c.fillRect(96, 116, 64, 90); c.fillRect(74, 146, 108, 60); c.fillStyle = '#e8c4b8'; for (const x of [84, 122, 160]) { c.beginPath(); c.arc(x + 6, 170, 8, Math.PI, 0); c.lineTo(x + 14, 206); c.lineTo(x - 2, 206); c.fill() }
+      c.fillStyle = '#5c9c90'; c.beginPath(); c.moveTo(98, 118); c.bezierCurveTo(74, 80, 108, 60, 128, 20); c.bezierCurveTo(148, 60, 182, 80, 158, 118); c.fill(); c.fillStyle = '#94ccb4'; c.beginPath(); c.moveTo(102, 118); c.bezierCurveTo(84, 84, 110, 64, 126, 30); c.bezierCurveTo(116, 70, 108, 90, 116, 118); c.fill()
+      const Q = ['#e890c4', '#7cd8ec', '#fcd08c', '#a898ec']; for (const [x, w, h, k] of [[4, 24, 104, 1], [32, 20, 74, 0], [198, 22, 84, 3], [226, 26, 116, 2]]) { c.fillStyle = Q[k]; c.fillRect(x, 206 - h, w, h); c.fillStyle = 'rgba(255,255,255,0.42)'; c.fillRect(x, 206 - h, w * 0.3, h); for (let y = 206 - h; y < 206; y += 10) c.fillRect(x, y, w, 1.4); c.fillStyle = Q[(k + 1) % 4]; c.beginPath(); c.moveTo(x - 3, 206 - h); c.lineTo(x + w / 2, 206 - h - 34); c.lineTo(x + w + 3, 206 - h); c.fill() }
+      c.fillStyle = '#e4e0f4'; c.fillRect(0, 204, 256, 52); c.fillStyle = '#ffffff'; c.fillRect(0, 204, 256, 3)
+    }`,
+  },
+  chiangmai: {
+    fit: [118, 0.86],
+    sky: ['#5c64a8', '#e0a0a4', '#ffdc9c'],
+    light: 'rgba(255,236,190,0.5)',
+    back: `(c) => {
+      // the mountain with its gold chedi, a swept temple roof, paper lanterns going up
+      c.fillStyle = '#9088b0'; c.beginPath(); c.moveTo(0, 170); c.quadraticCurveTo(60, 100, 116, 92); c.quadraticCurveTo(190, 84, 256, 160); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#f4c468'; c.beginPath(); c.moveTo(166, 98); c.quadraticCurveTo(178, 84, 180, 42); c.quadraticCurveTo(182, 84, 194, 98); c.fill()
+      for (const [x, y, k] of [[26, 52, 1.2], [62, 24, 0.8], [104, 58, 0.7], [222, 40, 1.1], [236, 92, 0.8], [140, 22, 0.6]]) { c.fillStyle = 'rgba(255,214,140,0.24)'; c.beginPath(); c.arc(x, y - 8, 22 * k, 0, 7); c.fill(); c.fillStyle = '#ffc484'; c.beginPath(); c.moveTo(x - 7 * k, y + 6 * k); c.bezierCurveTo(x - 16 * k, y - 14 * k, x - 8 * k, y - 24 * k, x, y - 24 * k); c.bezierCurveTo(x + 8 * k, y - 24 * k, x + 16 * k, y - 14 * k, x + 7 * k, y + 6 * k); c.fill(); c.fillStyle = '#fff0c0'; c.beginPath(); c.arc(x, y - 2, 5 * k, 0, 7); c.fill() }
+      c.fillStyle = '#c4705c'; for (const [y, w] of [[190, 118], [166, 84], [144, 52]]) { c.beginPath(); c.moveTo(70 - w, y); c.quadraticCurveTo(50, y - 20, 70, y - w * 0.5); c.quadraticCurveTo(90, y - 20, 70 + w, y); c.fill() }
+      c.fillStyle = '#7c8c6c'; c.fillRect(0, 204, 256, 52); c.fillStyle = '#d8c07c'; c.fillRect(0, 204, 256, 3)
+    }`,
+  },
+  agra: {
+    fit: [120, 0.86],
+    sky: ['#7898cc', '#d0c4d8', '#ffdcc0'],
+    light: 'rgba(255,236,210,0.5)',
+    back: `(c) => {
+      // the white dome and its four towers beyond the river, once more in the water
+      const T = (up) => { c.fillStyle = up ? '#fbf0e8' : '#dccedc'; const y = 176, s = up ? -1 : 1; c.fillRect(84, up ? y - 62 : y, 88, 62); c.beginPath(); c.moveTo(98, y + s * 60); c.bezierCurveTo(78, y + s * 100, 108, y + s * 112, 128, y + s * 138); c.bezierCurveTo(148, y + s * 112, 178, y + s * 100, 158, y + s * 60); c.fill(); for (const x of [34, 58, 194, 218]) c.fillRect(x, up ? y - 104 : y, 7, 104); for (const x of [96, 160]) { c.beginPath(); c.arc(x, y + s * 66, 10, 0, 7); c.fill() } c.fillStyle = up ? '#b8a0b8' : '#c4b4c8'; c.fillRect(114, up ? y - 44 : y, 28, 44) }
+      c.fillStyle = '#c4b4cc'; c.fillRect(0, 176, 256, 80); T(true); c.globalAlpha = 0.6; T(false); c.globalAlpha = 1
+      c.fillStyle = '#d49c90'; c.fillRect(0, 168, 256, 9)
+    }`,
+  },
   sanjose: {
     fit: [124, 0.86],
     sky: ['#4896c6', '#a4d8da', '#fff0cc'],
@@ -657,11 +705,19 @@ window.portrait = (city, state = 'move', move) => {
   c.fillStyle = v; c.fillRect(0, 0, 256, 256)
   return cv
 }
-/** 144×144 hatıra: saydam zemin, ortada büyük */
+/** 144×144 hatıra: saydam zemin, ortada büyük; 9,4 ölçekte kareye sığmayan önce ölçülür, sonra küçültülüp ortalanır */
 window.keepsake = (city) => {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 144
-  S.paintKeepsake(cv.getContext('2d'), city, 72, 74, 9.4)
-  return cv
+  const paint = (size, x, y, k) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = size
+    S.paintKeepsake(cv.getContext('2d'), city, x, y, k)
+    return cv
+  }
+  const px = paint(432, 216, 216, 9.4).getContext('2d').getImageData(0, 0, 432, 432).data
+  let x0 = 432, y0 = 432, x1 = 0, y1 = 0
+  for (let i = 0; i < 432 * 432; i++) if (px[i * 4 + 3] > 60) { const x = i % 432, y = (i / 432) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1) }
+  const f = Math.min(1, 138 / Math.max(x1 - x0, y1 - y0))
+  const [ox, oy] = [72 - ((x0 + x1) / 2 - 216) * f, 72 - ((y0 + y1) / 2 - 216) * f]
+  return paint(144, ox, oy, 9.4 * f)
 }
 /** inceleme föyü: her şehir bir sıra (hareketlerin işareti ve saldırısı, yorgun, uyku, portre, hatıra) */
 window.sheet = (list) => {

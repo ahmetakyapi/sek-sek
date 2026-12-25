@@ -80,3 +80,33 @@ Sütun, satır ve boşta kalan px (`tasma.cjs`, son harita):
 - Sonraki çizer için görüntüleyiciler `docs/devir/arac/` altında (`bak`, `zemin`, `sahne2`, `pano`, `tasma`). Depoda değiller, kap kapanınca silinirler; kalacaksa `scripts/art/`a alınmalı.
 
 Bu rapordaki bilgilerin hiçbiri hafızadan gelmedi. İşimi kendim onaylamıyorum, taze bir inceleme gerekir.
+
+# Agra, Ushuaia, Harbin, Chiang Mai (çizer, 25 Aralık 2026)
+
+Dört şehrin arka planı, parça kaplamaları ve süsleri, sokak sahneleri, boss'u, hatırası ve dostu kendi çizimiyle duruyor. `game/art.ts`, `terrainDraw.ts`, `bossDraw.ts`, `enemyDraw.ts` içinde TASLAK yorumu ve ödünç satır kalmadı.
+
+| Şehir | Arka plan | Boss | Hatıra | Dost |
+|---|---|---|---|---|
+| Agra | uzakta Tac Mahal, kale, nehir bahçesi | Kakma Fil | Nilüfer Kakmalı Kutu | tavus |
+| Ushuaia | karlı sivri dağlar, kırmızı beyaz fener, rüzgârda yatmış lenga | Kütük Kunduzu | Kunduz Oyması | penguen |
+| Harbin | yeşil kubbe, ışıklı buz kuleleri, dönme dolap | Buz Fenerli Sazan | Minik Buz Feneri | kaplan yavrusu |
+| Chiang Mai | dağda altın çedi, tuğla kapı, gök fenerleri | Dev Kâğıt Şemsiye | Khao Soi Kâsesi | fil yavrusu |
+
+- İç mekân paneli yalnız Agra'da var (aynalı salon, kuyu evi, kapı). Öteki üç şehirde panel çizilmedi; Ushuaia müzesi açık avlu olarak duruyor.
+- Manzara, kart, boss portresi ve hatıra görselleri `public/resimler/` altında üretildi, `game/sceneFocus.json` güncellendi.
+- Dar çıkıntılardaki sahneler `fitted(ölçek, kayma, çizim)` ile küçültüldü. Son haritada en büyük taşma 1 px (`tasma.cjs`). Harita değişirse yeniden ölçülmeli.
+- Harbin sahnelerinde ve fonunda gevşek buz bloğu itilen blokla karışıyordu: sahnedekiler kaldırıldı, fondakiler soldurulup maviden çekildi.
+
+## Kontroller
+- `tsc --noUnusedLocals --noUnusedParameters` temiz; `perf` 25 test, `groundLooks`, `terrainProps`, `cityLook`, `books`, `heroes`, `facing` 55 test geçti.
+- `city-check` dördünde de FAIL. Kalan maddeler: `SOLVER_TIME`, `BOSS_TIME` ve şehir kartı (`banners.cjs`).
+- Koşulmadı: `check.sh` (çözücü koşturuyor), `terrain.cjs --olc`, `verify-perf`, gerçek cihaz.
+
+## Açık kalanlar
+- Ushuaia'nın iki çizim isteği `harikaDraw.ts`'te, o dosyada başkasının commit'siz işi vardı, dokunulmadı: kaya altındaki yelken katlansın; havada duran horoz bir yere bağlansın.
+- Telefonda Chiang Mai boss'u kalkanla havadayken açılıştaki üç adımlı ipucu şeridi yüzünü örtüyor (arayüz işi).
+
+## Öğrenilen
+- `LOOK[şehir].sheet` bütün parçalara miras kalır, parça onu kapatamaz: tek parçaya ait dokuyu `PART_LOOKS`'a yaz.
+- `streetScenes.ts` `orb`, `box`, `poly` renkleri HEX ister; `rgb()` verilirse siyaha döner.
+- Hatıra görseli üreticisi (`vector-portraits.cjs`) çizimi sabit ölçekte kırpıyordu; artık sığdırıp ortalıyor. Yalnız bu dört şehir yeniden üretildi. Eski görsellerin elliyi aşkınında kenara değen çizim var (San José, Oslo, Bern, Guanajuato dahil); bir bölümü bilerek kenara taşan resim olabilir, bakıp seçerek üretilmeli.

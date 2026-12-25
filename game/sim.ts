@@ -4716,11 +4716,12 @@ export class World {
         }
         continue
       }
+      // buz önce kayar, altına SONRA bakılır: yoksa dolu bir yuvanın üstünden geçen blok eski sütuna geri çekilip takılır
+      if (c.ice) slideIce(this, c, dt)
       // ağırlık merkezinin altı boşsa düşer: bir karoluk boşluğa da tam oturur (sütuna hizalanır)
       const ctx = Math.floor((c.x + c.w / 2) / T)
       const below = Math.floor((c.y + c.h + 0.001) / T)
       const ground = (tx: number, ty: number) => this.isSolid(tx, ty) || this.tile(tx, ty) === ONEWAY || (!!c.ice && floatsOn(this, tx, ty))
-      if (c.ice) slideIce(this, c, dt)
       const onCrate = (y: number) => this.crates.find((o) => o !== c && o.sunk <= 0 && o.vy === 0 && Math.abs(o.x - c.x) < c.w / 2 && Math.abs(o.y - y) < 0.5)
       if (c.vy === 0 && (ground(ctx, below) || onCrate(c.y + c.h))) continue
       if (c.vy === 0) {
@@ -5500,15 +5501,17 @@ export class World {
       return
     }
 
+    // her adımda bütün hatıra ve bayraklar: kutu bir kez kurulur, karşılaştırma yerinde yapılır (çözücünün en sıcak döngüsü)
+    const { x: bx, y: by, w: bw, h: bh } = reach(p)
     for (const c of this.pickups) {
-      if (!c.taken && overlap(reach(p), c)) {
+      if (!c.taken && c.x < bx + bw && c.x + c.w > bx && c.y < by + bh && c.y + c.h > by) {
         c.taken = true
         this.events.push({ type: 'collect', index: c.index })
       }
     }
 
     for (const cp of this.checkpoints) {
-      if (!cp.active && overlap(reach(p), cp)) {
+      if (!cp.active && cp.x < bx + bw && cp.x + cp.w > bx && cp.y < by + bh && cp.y + cp.h > by) {
         cp.active = true
         for (const o of this.checkpoints) if (o.index < cp.index) o.active = true
         this.checkpointIndex = cp.index

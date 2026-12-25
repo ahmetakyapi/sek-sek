@@ -4,9 +4,9 @@
  * verify-levels (geçilebilir mi) ve audit-difficulty (ne kadar hassas oyun istiyor) kullanır.
  */
 import type { LevelDef } from '../game/types'
-import { BREATH, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
+import { BEAM_GATE, BREATH, CHIME_GATE, DOOR, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { bridgeEnd, poolMoving } from '../game/duzenek'
-import { CANNON, RIDE, RIDE_TURNS } from '../game/harika'
+import { CANNON, PAINT_WALL, RIDE, RIDE_TURNS, TWIN_GATE } from '../game/harika'
 import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/spor'
 import { T, emptyInput, type Input } from '../game/types'
 
@@ -154,6 +154,11 @@ export function runMacro(w: World, m: Macro, each: () => void) {
       if (m.repeat && air && t > 0.6) break
       if (!jumping && (t >= m.hold || air) && (air || Math.abs(w.player.vx) < 1)) break
     }
+  }
+  // göğe açık bacayı tırmanan makro haritanın üstünde, havada biter; bacada olan (çiçek, fener) inişle birlikte dala girsin
+  for (let left = 2.5; left > 0 && m.repeat && w.harika && !canBranch(w.player) && w.deaths === deaths && !w.complete; left -= DT) {
+    w.step(DT, emptyInput())
+    each()
   }
   // atılan topun sonucu beklenir (sayı ya da yerine dönüş): havadaki topun yolu durum uzayına girmez
   const flying = () => w.spor?.toplar.some((b) => b.s >= 2 && !w.spor!.sinavlar[b.sinav].robot)
@@ -580,6 +585,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       }
     }
   }
+  // buz bloğu (`Ō`) yerdeki yatay dash ister: olağan hamlelerin hepsi dash'ten önce zıplar, bir karoluk bloğun üstünden aşar
+  if (level.map.some((r) => r.includes('Ō'))) for (const dir of [-1, 1] as const) ms.push({ dir, hold: 0.3, jump: 0, jump2: 0, dashAt: 0.04, dashDir: [dir, 0], wait: 0 })
+  // ikizli haritada (`ĭ`) çiçeğin aynası çoğu kez bacanın içindedir: zıpla, yukarı dash ile ağza gir, sekerek tırman
+  if (level.map.some((r) => r.includes('ĭ'))) for (const dir of [-1, 0, 1] as const) for (const dashAt of [0.2, 0.3, 0.4]) for (const repeat of [0.27, 0.34]) ms.push({ dir, hold: dir === 0 ? 0 : 0.25, jump: 0.12, jump2: 0, dashAt, dashDir: [0, -1], wait: 0, repeat })
   // ilerleme yönü: Ayna Yolu'nda çıkış solda, arama da sola doğru ilerlemeyi öne alır
   const mx = (x: number) => (level.mirror ? w.cols * T - x : x)
   let far = { x: w.player.x, y: w.player.y }
@@ -616,6 +625,93 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   // (30 karoluk bölge başına sayılır, ceza sınırlıdır: uzun haritada arama en başa dönmez)
   const puzzle = (q: Snapshot) => `${Math.floor(q.player.x / (30 * T))}.${q.mirrors.map(Number).join('')}.${+q.hasKey}.${+q.switchOn}.${q.scales.map((d) => (Math.abs(d) > 2 ? Math.sign(d) : 0)).join('')}`
   const tilt = (q: Snapshot) => (w.hasScale ? Math.max(0, ...q.scales.map(Math.abs)) * 4 + (q.hasKey ? 25 * T : 0) - Math.min(spent.get(puzzle(q)) ?? 0, 200) * 6 : 0)
+  // gerçek yol uzaklığı: hedefin karosundan duvarların çevresinden bir kez yayılır. Açık havada (yanında duvar yokken) yükselmek `climb` kat sayılır
+  const fields = new Map<number, Int16Array>()
+  const wayTo = (x: number, y: number, q: Snapshot, climb = 1) => {
+    const at = Math.floor(y / T) * w.cols + Math.floor(x / T)
+    let f = fields.get(at * 100 + climb)
+    if (!f) {
+      f = new Int16Array(w.cols * w.rows).fill(-1)
+      const rings: number[][] = [[at]]
+      // bulmacayla açılan kapı, boyalı taş ve donan su yoldur
+      const solid = (c: number) => w.isSolid(c % w.cols, Math.floor(c / w.cols)) && ![BEAM_GATE, CHIME_GATE, TWIN_GATE, PAINT_WALL, DOOR, FROST].includes(w.raw(c % w.cols, Math.floor(c / w.cols)))
+      for (let d = 0; d < rings.length; d++) for (const c of rings[d] ?? []) {
+        if (f[c] >= 0) continue
+        f[c] = d
+        for (const step of [1, -1, w.cols, -w.cols]) {
+          const n = c + step
+          if (n < 0 || n >= f.length || f[n] >= 0 || Math.abs((n % w.cols) - (at % w.cols)) > 90 || solid(n)) continue
+          // geriye doğru yayılır: alttaki karodan üsttekine geçmek yolcu için tırmanıştır
+          const cost = step === w.cols && !solid(n - 1) && !solid(n + 1) && !solid(n - 2) && !solid(n + 2) ? climb : 1
+          ;(rings[d + cost] ??= []).push(n)
+        }
+      }
+      fields.set(at * 100 + climb, f)
+    }
+    const steps = f[Math.max(0, Math.floor((q.player.y + 10) / T)) * w.cols + Math.floor((q.player.x + 6) / T)] ?? -1
+    return (steps < 0 ? 300 : steps) * T
+  }
+  // alev (`ŋ`) ve fener (`Ŋ`): sağa koşmak hendeği yüzüp alevi söndürür, arama karşı kıyıda tükenir. Alevli yolcu ve yanındaki yanan fener
+  // öne geçer; aynı yerde uzun oyalanan dal (`hearth`) payını yitirir
+  const fiery = !!w.harika?.fires.length && !byTime
+  // buz bloğu ve yelkenli taş: yol çoğu kez geriden dolanır (bacanın üstünden, bloğun ardından)
+  const roam = !!w.harika && !byTime && (w.crates.some((c) => c.ice) || w.harika.vanes.length > 0)
+  const lamps = w.platforms.flatMap((f, i) => (f.axis === 'l' ? [i] : []))
+  /** 2 yanan fenerin üstünde, 1 yanan fenerin yakınında */
+  const lampUp = (q: Snapshot) => Math.max(0, ...lamps.map((i) => {
+    const f = q.platforms[i]
+    const dx = q.player.x - f.x
+    return !f.vs || Math.abs(dx) > 10 * T ? 0 : dx > -12 && dx < w.platforms[i].w && Math.abs(q.player.y + w.player.h - f.y) < 3 ? 2 : 1
+  }))
+  /** oyalanma sayacının yeri; bloğun yeri, aynalar değişince sayaç baştan başlar: bulmacanın yeni hâli yeniden denenir */
+  const hearth = (q: Snapshot) => `${Math.floor(q.player.x / (6 * T))}.${Math.floor(q.player.y / (3 * T))}.${+(q.player.flame > 0)}.${lampUp(q)}` +
+    (roam ? `.${q.player.onPlatform >= 0 ? q.harika!.vane : ''}.${q.mirrors.map(Number).join('')}.${q.crates.flatMap(([x, y], i) => (w.crates[i].ice && Math.abs(x - q.player.x) < 30 * T ? [`${Math.round(x / T)},${Math.round(y / T)}`] : [])).join('.')}` : '')
+  /** sıradaki bayrak (araya meydan kapısı giriyorsa kapı, bayrak kalmadıysa çıkış) */
+  const nextStop = (q: Snapshot) => {
+    const stop = w.checkpoints.reduce<{ x: number; y: number; index: number } | null>((a, c) => (c.index > q.checkpointIndex && (!a || c.index < a.index) ? c : a), null) ?? w.exit
+    return w.warp && q.player.x < w.warp.x && stop.x > w.warp.x ? w.warp : stop
+  }
+  const wicks = lamps.map((i) => ({ i, x: w.platforms[i].x + w.platforms[i].w / 2, y: w.platforms[i].y - 8 }))
+  /** çan panosu: çalınan her çan kalıcı kazançtır, sıradaki çan yakınken hedef odur (px) */
+  const peal = (q: Snapshot) => w.chimes.reduce((sum, g, i) => {
+    const [n, solved] = q.chimes[i]
+    if (solved) return sum + 200 * T
+    const bell = w.chimeBells[g.bells[g.order[n]]]
+    return Math.abs(q.player.x - bell.tx * T) > 40 * T ? sum : sum + n * 50 * T + Math.max(0, 30 * T - wayTo(bell.tx * T, bell.ty * T, q, 3) / 2)
+  }, 0)
+  // bayrağa gerçek yol uzaklığı; alevli yolcu yanmamış fenere, yanan fenerin yanındaki onun üstüne çekilir; oyalanılan yer payını yitirir
+  const journey = (q: Snapshot) => {
+    const stop = nextStop(q)
+    const up = lampUp(q)
+    const lamp = q.player.flame > 0 ? Math.min(...wicks.map((f) => (q.platforms[f.i].vs ? Infinity : wayTo(f.x, f.y, q)))) : Infinity
+    // yelkenli taşın üstünde: rüzgâr bayrağa doğru esiyorsa taş taşır
+    const sail = q.player.onPlatform >= 0 && w.platforms[q.player.onPlatform].axis === 's' && q.harika!.vane === Math.sign(stop.x - q.player.x) ? 25 * T : 0
+    return sail + (q.checkpointIndex + 1) * 600 * T - wayTo(stop.x + 4, stop.y + T, q, 8) + peal(q) + ((up ? 20 + up * 5 : lamp < 40 * T ? 30 - (lamp / T) * 0.7 : 0) - Math.min(spent.get(hearth(q)) ?? 0, 400) / 2) * T
+  }
+  // ikiz (`ĭ`): çiçeği (`ĩ`) yansı yakar, durulacak yer çoğu kez geride kalan aynasıdır. Kapısı kapalı takımın yanında öncelik sağa koşmak
+  // değil çiçek yakmak ve sıradaki çiçeğin aynasına yaklaşmaktır; aynı hâlde uzun süren arama bu payı yitirir
+  const twinning = !!w.harika?.twins.some((t) => t.gates.length && t.lotus.length) && !byTime
+  /** oyuncunun ikizini yürüten takım (en yakın çizgi), kapısı daha kapalıysa ve oyuncu kapının solundaysa */
+  const pondOf = (q: Snapshot) => {
+    const twins = w.harika!.twins
+    let i = -1
+    twins.forEach((t, k) => {
+      if (i < 0 || Math.abs(q.player.x - t.ax) < Math.abs(q.player.x - twins[i].ax)) i = k
+    })
+    const t = twins[i]
+    return t.gates.length && q.harika!.lit[i].some((l) => !l) && Math.abs(q.player.x - t.ax) < 24 * T && q.player.x < Math.max(...t.gates.map((g) => g % w.cols)) * T ? i : -1
+  }
+  const pond = (q: Snapshot, i: number) => `t${i}.${q.harika!.lit[i].map(Number).join('')}`
+  /** yanan takım kapısını açtı: o dal, çiçek arayan bütün dalların önünde kalır */
+  const gatesOpen = (q: Snapshot) => (twinning ? w.harika!.twins.reduce((a, t, i) => a + (t.gates.length && q.harika!.lit[i].every(Boolean) ? t.lotus.length * 12 + 60 : 0), 0) * T : 0)
+  const mirrorPull = (q: Snapshot): number => {
+    const i = twinning ? pondOf(q) : -1
+    if (i < 0) return NaN
+    const t = w.harika!.twins[i]
+    const lit = q.harika!.lit[i]
+    const off = Math.min(...t.lotus.flatMap((l, k) => (lit[k] ? [] : [wayTo(2 * t.ax - l.x, l.y, q) + (q.player.swim && l.y < q.player.y - 2 * T ? 10 * T : 0)])))
+    return t.ax + (lit.filter(Boolean).length * 12 - Math.min(30, (spent.get(pond(q, i)) ?? 0) / 20)) * T - off
+  }
   // bitmemiş spor sınavının 24 sütun yakınında öncelik kapıya koşmak değil sınavı sürdürmektir: ilerleme (vurulan hedef, basılan kare) önce,
   // sonra sınavda durulacak yere yakınlık; bitmiş sınav her zaman öndedir
   const sport = (q: Snapshot) => {
@@ -631,7 +727,17 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     }
     return base
   }
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + (w.spor ? sport(q) : target ? -Math.hypot(q.player.x - target.x, q.player.y - target.y) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
+  /** boyalı taşın ardındaki hedef: hedefe en yakın taşın rengine giren her doğru boya kazanç, yanlışı kayıptır (px) */
+  const dye = (q: Snapshot) => {
+    let near = 10
+    let want = 0
+    for (const [c, colour] of w.harika!.walls) {
+      const d = Math.hypot((c % w.cols) - target!.x / T, Math.floor(c / w.cols) - target!.y / T)
+      if (d < near) [near, want] = [d, colour]
+    }
+    return want ? [1, 2, 4].reduce((sum, bit) => sum + (q.player.paint & bit ? (want & bit ? 25 : -25) : 0), 0) * T : 0
+  }
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)
@@ -700,7 +806,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         if (s.time + toExit(s) >= best) break
         if (revisit === 1 && s.k !== undefined && earliest.get(s.k)![0] < s.time) continue
       }
-      if (w.hasScale && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
+      if ((w.hasScale || fiery || roam || twinning) && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
         push(s, false)
         continue
       }
@@ -711,6 +817,9 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       expanded++
       n++
       if (w.hasScale) spent.set(puzzle(s), (spent.get(puzzle(s)) ?? 0) + 1)
+      const nearPond = twinning ? pondOf(s) : -1
+      if (nearPond >= 0) spent.set(pond(s, nearPond), (spent.get(pond(s, nearPond)) ?? 0) + 1)
+      if (fiery || roam) spent.set(hearth(s), (spent.get(hearth(s)) ?? 0) + 1)
       for (const m of ms) {
         restore(w, s)
         if (opts.trace) holdPlates(w)

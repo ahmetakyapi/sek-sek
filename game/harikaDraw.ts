@@ -105,7 +105,7 @@ const mix = (a: string, b: string, k: number) => {
   return '#' + [1, 3, 5].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * k).toString(16).padStart(2, '0')).join('')
 }
 /** boya kodu (1 kırmızı, 2 sarı, 4 mavi; karışım toplamı) → renk; ilk üçü renk körü tablosunda karşılığı olan tonlardır */
-const HUES: Readonly<Record<number, string>> = { 1: '#ff5a4a', 2: '#e8a33d', 4: '#4aa8e0', 3: '#ee7a2c', 6: '#58a84a', 5: '#9460d0' }
+const HUES: Readonly<Record<number, string>> = { 1: '#ff5a4a', 2: '#e8a33d', 4: '#4aa8e0', 3: '#ee7a2c', 6: '#58a84a', 5: '#9460d0', 7: '#8a6248' }
 let paints: Record<number, Paint> | null = null
 let paintsFor: CbMode = 'yok'
 export function paintOf(n: number): Paint {
@@ -121,11 +121,12 @@ export function paintOf(n: number): Paint {
   return paints[n]
 }
 
-/** boyanın şekli: kırmızı üçgen, sarı daire, mavi kare; karışım iki şeklin birleşimi */
+/** boyanın şekli: kırmızı üçgen, sarı daire, mavi kare; karışım şekillerin birleşimi (7 çamur: üçü yan yana) */
 function sign(c: C, n: number, x: number, y: number, r: number, col: string, edge: string) {
-  const two = n === 3 || n === 5 || n === 6
-  const k = two ? r * 0.76 : r
-  let at = two ? x - r * 0.68 : x
+  const m = (n & 1) + ((n >> 1) & 1) + (n >> 2)
+  const k = r * [1, 0.76, 0.54][m - 1]
+  const step = r * [0, 1.36, 1.12][m - 1]
+  let at = x - (step * (m - 1)) / 2
   for (let bit = 1; bit <= 4; bit *= 2) {
     if (!(n & bit)) continue
     if (bit === 1) {
@@ -135,7 +136,7 @@ function sign(c: C, n: number, x: number, y: number, r: number, col: string, edg
     else rr(c, at - k * 0.88, y - k * 0.88, k * 1.76, k * 1.76, k * 0.2)
     stroke(c, edge, r * 0.5)
     fill(c, col)
-    at = x + r * 0.68
+    at += step
   }
 }
 /** suyun çizim rengi (çeşmenin damlası) */
@@ -633,7 +634,7 @@ function sphere(c: C, x: number, y: number, r: number, t: number, k: number, war
   arc(0.86, -0.7, 0.9, 'rgba(255,158,206,0.75)', r * 0.13)
   arc(0.87, 1.1, 2.6, 'rgba(120,226,232,0.75)', r * 0.13)
   arc(0.74, 0.1, 1.7, 'rgba(255,226,140,0.5)', r * 0.08)
-  oval(c, x, y, rx - 0.2, ry - 0.2)
+  oval(c, x, y, Math.max(0, rx - 0.2), Math.max(0, ry - 0.2))
   stroke(c, warn ? cbc('#ff9a4a') : 'rgba(255,255,255,0.92)', warn ? 1.3 : 0.9)
   c.beginPath()
   c.ellipse(x - rx * 0.44, y - ry * 0.5, r * 0.25, r * 0.13, -0.75, 0, TAU)

@@ -22,6 +22,8 @@ const only = process.argv[2]
 for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const w = new World(level)
   const solid = (x: number, y: number) => {
+    // boyalı taş: kendi rengindeki yolcu geçer, başkası üstünde durur
+    if (w.harika?.walls.has(y * w.cols + x)) return true
     const t = w.tile(x, y)
     return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE || t === BREATH_L || t === BREATH_R || t === MAGNET_RED || t === MAGNET_BLUE || t === MEM_REAL
   }
@@ -79,6 +81,8 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     for (const q of d.pools) for (let y = q.top; y <= q.bottom; y += T) tops.push({ x0: q.x0 * T, x1: (q.x1 + 1) * T, y })
     for (const q of d.pillars) tops.push({ x0: (q.tx - q.n) * T, x1: (q.tx + q.n + 1) * T, y: q.ty * T }, { x0: q.tx * T, x1: q.tx * T + T, y: (q.ty - q.n + 1) * T })
   }
+  // tramvay rayı: yolcu telin üstünde kayar
+  for (const r of w.harika?.rails ?? []) r.ys.forEach((y, i) => tops.push({ x0: r.x + i * T, x1: r.x + i * T + T, y }))
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 

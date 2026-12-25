@@ -170,5 +170,9 @@
   "valletta": [0.34, 0.45],
   "karlovyvary": [0.34, 0.45],
   "sanjose": [0.66, 0.45],
-  "guanajuato": [0.34, 0.45]
+  "guanajuato": [0.34, 0.45],
+  "agra": [0.34, 0.45],
+  "ushuaia": [0.66, 0.45],
+  "harbin": [0.32, 0.45],
+  "chiangmai": [0.32, 0.45]
 }

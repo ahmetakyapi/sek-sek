@@ -3828,6 +3828,147 @@ const FRIENDS: Record<string, FriendPainter> = {
     softEye(c, 5.6, -14.5 + hy, 0.85, p.happy)
     blush(c, 4.6, -12.8 + hy)
   },
+  // Magellanic penguin (Ushuaia): two black bands over a white bib, pink over the eye, little pink feet; rocks from foot to foot, flippers out when glad
+  penguin: (c, p) => {
+    const BK = '#3a4054'
+    const SH = '#161a2c'
+    const WH = '#fff8ee'
+    const w = Math.sin(p.t * 2.6) * 0.05 + (p.happy ? Math.sin(p.t * 10) * 0.12 : 0)
+    for (const x of [-2, 2.2]) ell(c, x + 0.6, -0.7, 2.1, 0.9, '#f0a8a4', '#9c5460')
+    c.save()
+    c.rotate(w)
+    poly(c, [-4.4, -4.4, -7, -1 + p.wag * 0.3, -3.4, -2], BK, SH)
+    const flap = p.happy ? 0.9 + Math.sin(p.t * 12) * 0.4 : 0.16 + p.sway * 0.05
+    c.save()
+    c.translate(3.4, -10)
+    c.rotate(-flap)
+    ell(c, 0.9, 3, 1.3, 3.8, BK, SH)
+    c.restore()
+    ell(c, 0, -6.4, 4.7, 5.9, BK, SH)
+    ell(c, 1, -5.7, 3.6, 4.9, WH, '#a8b0c8')
+    // the inverted horseshoe
+    line(c, [-1.8, -4, -1.5, -7.6, 1.2, -9, 3.6, -7.8, 4, -4.4], 0.95, BK, false)
+    for (const [x, y] of [[0.6, -4.4], [2, -3.2], [1.6, -6]] as const) dab(c, x, y, 0.24, 0.24, BK)
+    const hy = p.sway * 0.3 - p.tw2 * 0.4
+    ell(c, 0.6, -13.6 + hy, 3.8, 3.6, BK, SH)
+    lit(c, -0.6, -15.4 + hy, 1.6, 0.8)
+    shape(
+      c,
+      () => {
+        c.moveTo(3.2, -16 + hy)
+        c.quadraticCurveTo(-1.4, -17 + hy, -1, -12.8 + hy)
+        c.quadraticCurveTo(-0.4, -10 + hy, 3, -10.2 + hy)
+        c.quadraticCurveTo(0.8, -11.4 + hy, 0.8, -13.2 + hy)
+        c.quadraticCurveTo(1, -15 + hy, 3.2, -16 + hy)
+      },
+      WH,
+    )
+    const gap = p.happy ? 0.7 : Math.max(0, p.tw) * 0.4
+    poly(c, [3.8, -13 + hy, 7.6, -12.2 + hy + gap, 3.8, -11.6 + hy + gap * 0.6], '#54586c', SH)
+    poly(c, [3.6, -14.2 + hy, 7.8, -12.8 + hy, 3.8, -12.6 + hy], '#70788c', SH)
+    dab(c, 3.4, -13.2 + hy, 0.8, 0.5, '#f4a0a8')
+    softEye(c, 2.4, -14 + hy, 0.9, p.happy)
+    blush(c, 2.4, -11.7 + hy)
+    c.save()
+    c.translate(-3, -10)
+    c.rotate(flap)
+    ell(c, -0.9, 3.2, 1.5, 4.1, BK, SH)
+    dab(c, -1.2, 2.2, 0.5, 2.4, 'rgba(160,184,220,0.6)')
+    c.restore()
+    c.restore()
+  },
+  // Siberian tiger cub (Harbin): thick winter coat, cream ruff, black bars, enormous paws; sits, ringed tail curled round, bats at a snowflake when glad
+  tigerCub: (c, p) => {
+    const FUR = '#f4a04c'
+    const SH = '#a4542c'
+    const CR = '#fff4e0'
+    const BK = '#40303c'
+    const T = [-3.6, -1.4, -8, -1.4, -8.8, -5 - p.wag, -6.8, -8.4 - p.wag * 1.2]
+    line(c, T, 2, FUR)
+    for (const [x, y] of [[-6.6, -1.6], [-8.5, -3.6 - p.wag * 0.6], [-8, -6.6 - p.wag]] as const) dab(c, x, y, 0.6, 1, BK, 0.5)
+    dab(c, -6.8, -8.4 - p.wag * 1.2, 1.1, 1.1, BK)
+    ell(c, -1.2, -4.2, 4.7, 4.3, FUR, SH)
+    for (const [x, y] of [[-4.6, -5.4], [-3, -7.2], [-3.4, -3.6]] as const) line(c, [x, y - 0.8, x + 1.4, y + 0.6], 0.8, BK, false)
+    ell(c, 1.6, -4.6, 2.6, 3.6, CR)
+    ell(c, -2.6, -1, 2.4, 1.1, CR, SH)
+    const paw = p.happy ? 3 + Math.sin(p.t * 9) * 1.4 : 0
+    line(c, [2, -4.4, 1.8, -1.2], 2.1, FUR)
+    ell(c, 2.4, -0.9, 1.8, 1, CR, SH)
+    const hy = p.sway * 0.35 - p.tw2 * 0.3
+    for (const s of [-1, 1]) {
+      ell(c, 1.6 + s * 3.9, -14.4 + hy - (s < 0 ? p.tw * 0.5 : 0), 1.7, 1.7, FUR, SH)
+      dab(c, 1.6 + s * 3.8, -14.2 + hy, 0.9, 0.9, '#5c3c44')
+    }
+    // ruff, face
+    ell(c, 1.6, -10.2 + hy, 5.6, 4.7, CR, '#c09c8c')
+    ell(c, 1.6, -11 + hy, 4.7, 4, FUR, SH)
+    for (const x of [-0.2, 3.4]) ell(c, x + 0.4, -11.4 + hy, 1.5, 1.6, CR)
+    ell(c, 2.2, -9 + hy, 2.5, 1.7, CR)
+    for (const [x, y, x2, y2] of [[1.8, -15, 1.9, -13.4], [0.2, -14.6, 0.6, -13.4], [3.4, -14.6, 3.1, -13.4], [-3, -11.6, -1.7, -11.2], [-2.8, -9.8, -1.6, -9.8], [6.2, -11.6, 5, -11.2], [6, -9.8, 4.9, -9.8]] as const) line(c, [x, y + hy, x2, y2 + hy], 0.75, BK, false)
+    softEye(c, 0.3, -11.2 + hy, 0.95, p.happy)
+    softEye(c, 3.8, -11.2 + hy, 0.95, p.happy)
+    poly(c, [1.4, -9.8 + hy, 3, -9.8 + hy, 2.2, -8.8 + hy], '#e8707c', '#8c3c4c')
+    line(c, [0.8, -8.5 + hy, 1.6, -8 + hy, 2.2, -8.5 + hy, 2.8, -8 + hy, 3.6, -8.5 + hy], 0.5, SH, false)
+    if (p.happy) ell(c, 2.2, -7.8 + hy, 0.7, 0.8, '#f0808c')
+    blush(c, -0.8, -9.2 + hy)
+    blush(c, 5, -9.2 + hy)
+    line(c, [4, -5, 5.2 + paw * 0.5, -2.2 - paw * 1.2], 2.1, FUR)
+    ell(c, 5.7 + paw * 0.5, -1.2 - paw * 1.4, 1.8, 1.4, CR, SH)
+    if (p.happy) for (let k = 0; k < 3; k++) line(c, [9 + Math.cos(k * 1.047) * 1.3, -7 + Math.sin(k * 1.047) * 1.3, 9 - Math.cos(k * 1.047) * 1.3, -7 - Math.sin(k * 1.047) * 1.3], 0.4, '#e8f8ff', false)
+  },
+  // Elephant calf (Chiang Mai): soft grey, freckled pink ears, a tuft of red hair, a jasmine garland; no saddle, no chain. Squirts water when glad
+  elephantCalf: (c, p) => {
+    const G = '#a49cac'
+    const SH = '#5c546c'
+    const LT = '#ccc4cc'
+    const PK = '#f0b4ac'
+    line(c, [-6.4, -9.4, -8.6 - p.wag * 0.6, -7, -8.4 - p.wag, -4], 0.9, G)
+    dab(c, -8.4 - p.wag, -3.6, 0.6, 1, '#5c3c3c')
+    const step = p.happy ? Math.abs(Math.sin(p.t * 8)) * 0.9 : 0
+    for (const x of [-2.2, 4]) line(c, [x, -6, x, -1.4], 2.9, '#847c94')
+    ell(c, -0.6, -8, 6.3, 5, G, SH)
+    lit(c, -2.4, -10.8, 2.8, 1.2)
+    for (const [x, d] of [[-4.4, 0], [2, step]] as const) {
+      line(c, [x, -6, x, -1.5 - d], 3.2, G)
+      for (const q of [-0.8, 0.2, 1.2]) dab(c, x + q, -0.7 - d, 0.5, 0.4, '#fff0e4')
+    }
+    // garland
+    for (let k = 0; k < 6; k++) ell(c, 2 + k * 0.9 - (k > 3 ? (k - 3) * 0.3 : 0), -11.6 + k * 1.35, 0.95, 0.95, k % 3 === 1 ? '#f89c3c' : '#fffaf0', k % 3 === 1 ? '#a8542c' : '#a89c94')
+    const hy = p.sway * 0.4 - p.tw2 * 0.4
+    // trunk: hangs in a small curl, thrown up when glad
+    const tr = p.happy
+      ? [9.6, -12, 13, -12, 14, -16, 12.6 + Math.sin(p.t * 9) * 0.5, -18.4]
+      : [9.6, -11.6, 11.4, -8, 11, -4.6, 13.4 + p.sway * 0.7, -3.8]
+    line(c, tr.map((v, i) => (i % 2 ? v + hy * 0.5 : v)), 2.3, G)
+    for (const u of [2, 4]) dab(c, (tr[u] + tr[u - 2]) / 2 - 0.3, (tr[u + 1] + tr[u - 1]) / 2, 0.7, 0.4, LT)
+    ell(c, 6.4, -13 + hy, 4.5, 4.2, G, SH)
+    lit(c, 5.4, -15.4 + hy, 2, 0.9)
+    for (const [dx, h] of [[4.8, 2], [6, 2.7], [7.2, 2.1]] as const) line(c, [dx, -16.8 + hy, dx + 0.4 + p.sway * 0.2, -16.8 - h + hy], 0.7, '#a8643c', false)
+    line(c, [8, -9.8 + hy, 9.6, -9.8 + hy], 0.5, SH, false)
+    softEye(c, 8, -13.2 + hy, 0.95, p.happy)
+    blush(c, 7.4, -11.2 + hy)
+    c.save()
+    c.translate(3.6, -14.6 + hy)
+    c.rotate(0.14 + p.tw * 0.18 + Math.sin(p.t * 1.8) * 0.06 + (p.happy ? Math.sin(p.t * 10) * 0.16 : 0))
+    shape(
+      c,
+      () => {
+        c.moveTo(1, -1)
+        c.bezierCurveTo(-2.6, -3.4, -5.4, -1, -4.8, 2.4)
+        c.bezierCurveTo(-4.4, 5.6, -2, 7.4, -0.8, 6.2)
+        c.bezierCurveTo(0.8, 4.6, 1.4, 2, 1, -1)
+      },
+      G,
+      SH,
+    )
+    ell(c, -1.9, 2, 2.1, 3.1, PK)
+    for (const [x, y] of [[-2.8, 1], [-1.6, 3.4], [-2.6, 3.2], [-1.2, 1.4]] as const) dab(c, x, y, 0.3, 0.3, '#b47c80')
+    c.restore()
+    if (p.happy) for (let k = 0; k < 4; k++) {
+      const u = (p.t * 1.7 + k / 4) % 1
+      dab(c, 12.6 - u * 6 + k * 1.2, -19 - Math.sin(u * 3.1) * 3 + u * 2, 0.55, 0.8, `rgba(150,214,240,${(0.9 * (1 - u)).toFixed(2)})`)
+    }
+  },
   // Keel-billed toucan (San José): black coat, lemon bib, a boat of a bill in green, orange and red; on a mossy branch stub, tosses its head and flips up its tail
   toucan: (c, p) => {
     const BK = '#3c3648'
@@ -3906,7 +4047,7 @@ const unknownFriend: FriendPainter = (c, p) => {
 }
 
 /** dostların boyu (kalbin çıkacağı yer) */
-const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14, oryx: 26, malinois: 16, marmot: 15, beaver: 13, bactrian: 20, carabao: 16, zebu: 17, hummingbird: 14, reindeer: 22, shiba: 13, donkey: 18, fallowDeer: 20, heron: 20, sloth: 17, yardDog: 15, pelican: 20, snowyOwl: 17.5, panda: 18, rooster: 19, tapir: 16, moose: 22, pharaohHound: 22, bernese: 16, chamois: 22, toucan: 18, xolo: 21, penguin: 18, parakeet: 17, tigerCub: 16, elephantCalf: 19 }
+const FRIEND_TOP: Record<string, number> = { yak: 14.5, camel: 21, flamingo: 16, llama: 20, horse: 16, cow: 12.5, lion: 13, turtle: 10, highland: 13, honu: 10, poodle: 15.5, duck: 10.5, swan: 15, peacock: 15, sealion: 14, oryx: 26, malinois: 16, marmot: 15, beaver: 13, bactrian: 20, carabao: 16, zebu: 17, hummingbird: 14, reindeer: 22, shiba: 13, donkey: 18, fallowDeer: 20, heron: 20, sloth: 17, yardDog: 15, pelican: 20, snowyOwl: 17.5, panda: 18, rooster: 19, tapir: 16, moose: 22, pharaohHound: 22, bernese: 16, chamois: 22, toucan: 18, xolo: 21, penguin: 18, tigerCub: 16, elephantCalf: 19 }
 
 function heart(c: Ctx, x: number, y: number, s: number) {
   c.save()
@@ -9310,8 +9451,46 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     }
     c.restore()
   },
-  // TASLAK: artist ajanı Ushuaia hatırasını çizer
-  ushuaia: (c) => KEEPSAKES.guanajuato(c),
+  // Beaver Carving (Ushuaia): a chubby little beaver whittled from lenga wood, knife facets left showing, sitting up on a bark-edged slice
+  ushuaia: (c) => {
+    c.save()
+    c.translate(0, 0.6)
+    c.scale(0.56, 0.56)
+    const W = '#c87c44'
+    const D = '#6c3424'
+    const L = '#f0b878'
+    ell(c, 0, 10.6, 13, 3.4, '#8c5438', '#4c2824')
+    ell(c, 0, 9.4, 12, 2.7, '#f0cc94', '#a86c44')
+    // tail laid out to the left, cross-hatched with the knife
+    ell(c, -9.4, 5.6, 6.6, 3.2, '#9c5838', D, -0.4)
+    ell(c, 0, 3, 7.4, 7.4, W, D)
+    ell(c, 0.8, 4.6, 4.6, 5, L, '#b87440')
+    ell(c, -5.6, -9.6, 2, 2, W, D)
+    ell(c, 5.6, -9.6, 2, 2, W, D)
+    ell(c, 0, -5.4, 7.4, 6, W, D)
+    if (!halo) {
+      for (const [x, y] of [[-12.4, 6.4], [-9.8, 5], [-7.4, 4]] as const) {
+        line(c, [x - 0.8, y - 1.6, x + 1.6, y + 1.4], 0.6, D, false)
+        line(c, [x + 1.4, y - 2, x - 0.6, y + 1.8], 0.6, D, false)
+      }
+      for (const [x, y, q] of [[-4.6, -8, 0.6], [-5.6, 1.4, -0.4], [4.4, -8.4, 0.4], [-4, 6.4, 0.7]] as const) dab(c, x, y, 1.6, 0.6, '#f8cc94', -q)
+      ell(c, 0, -2.6, 4.2, 2.6, L)
+      dab(c, 0, -4.4, 1.7, 1.1, '#4c2828')
+      for (const s of [-1, 1]) {
+        dab(c, s * 3.6, -6.4, 1.15, 1.35, '#34202c')
+        dab(c, s * 3.6 - 0.4, -6.9, 0.4, 0.45, '#ffffff')
+        line(c, [s * 5.4, 0.6, s * 2, 3.2], 2, D)
+        line(c, [s * 5.4, 0.6, s * 2, 3.2], 1.2, W, false)
+        ell(c, s * 3.6, 9.6, 2.8, 1.3, '#9c5838', D)
+      }
+      poly(c, [-1.6, -1.4, 1.6, -1.4, 1.3, 1.6, -1.3, 1.6], '#fff8e4', '#a88c6c')
+      line(c, [0, -1.2, 0, 1.4], 0.4, '#a88c6c', false)
+      // the twig it holds
+      line(c, [-5, 4.4, 5.4, 2], 1.3, '#8c9c5c')
+      dab(c, 6.4, 1.2, 1.6, 0.8, '#e0683c', -0.5)
+    }
+    c.restore()
+  },
   // Chorreador: the little wooden coffee stand, a cloth filter hanging from its arm, one drop falling into a painted enamel cup
   sanjose: (c) => {
     c.save()
@@ -9349,12 +9528,130 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     }
     c.restore()
   },
-  // TASLAK: artist ajanı Agra hatırasını çizer
-  agra: (c) => KEEPSAKES.kualalumpur(c),
-  // TASLAK: artist ajanı Harbin hatırasını çizer
-  harbin: (c) => KEEPSAKES.agra(c),
-  // TASLAK: artist ajanı Chiang Mai hatırasını çizer
-  chiangmai: (c) => KEEPSAKES.harbin(c),
+  // Lotus Inlay Box: an eight-sided marble box, a pink stone lotus on the lid, a band of small flowers round the side
+  agra: (c) => {
+    c.save()
+    c.translate(0, 0.6)
+    c.scale(0.56, 0.56)
+    poly(c, [-13, -1, 13, -1, 11.4, 9.6, 6, 12.4, -6, 12.4, -11.4, 9.6], '#f4eadc', '#9c8ca4')
+    shape(
+      c,
+      () => {
+        c.moveTo(-14, -1.6)
+        c.lineTo(-8.4, -8.8)
+        c.quadraticCurveTo(0, -11.4, 8.4, -8.8)
+        c.lineTo(14, -1.6)
+        c.quadraticCurveTo(0, 3, -14, -1.6)
+      },
+      '#fff8ea',
+      '#a898ac',
+    )
+    if (!halo) {
+      line(c, [-13.4, -0.8, -6, 1.2, 0, 1.6, 6, 1.2, 13.4, -0.8], 1.1, '#d8a040', false)
+      line(c, [-10.8, 8.6, -5.8, 11, 5.8, 11, 10.8, 8.6], 0.8, '#d8a040', false)
+      line(c, [-9.8, 6.4, -5, 4.6, 0, 7.4, 5, 4.6, 9.8, 6.4], 0.9, '#2c8c70', false)
+      for (const [x, y, col] of [[-7.6, 4.4, '#cc4a34'], [0, 5.6, '#3464b0'], [7.6, 4.4, '#cc4a34']] as const) {
+        for (let k = 0; k < 5; k++) dab(c, x + Math.cos(k * 1.257) * 1.4, y + Math.sin(k * 1.257) * 1.4, 0.95, 0.95, col)
+        dab(c, x, y, 0.7, 0.7, '#ffe08c')
+      }
+      // the lotus, seen a little from above
+      for (const [dx, r] of [[-5.4, -1.1], [5.4, 1.1], [-3, -0.6], [3, 0.6], [0, 0]] as const) dab(c, dx, -4.6 - (Math.abs(dx) < 1 ? 1.4 : Math.abs(dx) < 4 ? 0.8 : 0), 1.7, 3.2, Math.abs(dx) === 3 ? '#f8b0c4' : '#e86c90', r)
+      dab(c, 0, -2.6, 2.2, 0.9, '#ffd45c')
+      for (const s of [-1, 1]) dab(c, s * 7.6, -3, 2.4, 0.8, '#2c8c70', s * 0.3)
+      dab(c, -8.4, -6.2, 1.8, 0.7, 'rgba(255,255,255,0.95)', -0.7)
+    } else dab(c, 0, -8, 4, 3, '#e86c90')
+    c.restore()
+  },
+  // Little Ice Lantern (Harbin): a hollow drum of clear ice, a candle standing in it, red berries frozen in the wall, a red cord to carry it by
+  harbin: (c) => {
+    c.save()
+    c.translate(0, 0.4)
+    c.scale(0.56, 0.56)
+    line(c, [-8, -7, -6, -13, 0, -15, 6, -13, 8, -7], 1.5, '#d8443c')
+    shape(
+      c,
+      () => {
+        c.moveTo(-9.4, -8)
+        c.lineTo(9.4, -8)
+        c.quadraticCurveTo(12, 1, 9.4, 10)
+        c.quadraticCurveTo(0, 13.4, -9.4, 10)
+        c.quadraticCurveTo(-12, 1, -9.4, -8)
+      },
+      '#a8dcf0',
+      '#4c84b8',
+    )
+    if (!halo) {
+      ell(c, 0, 1.6, 7.4, 8.4, '#ffd890')
+      dab(c, 0, 1.4, 5, 6.4, '#ffecb4')
+      poly(c, [-2, 9.4, -2, 3, 2, 3, 2, 9.4], '#fff6e4', '#d8a880')
+      shape(
+        c,
+        () => {
+          c.moveTo(0, -5.4)
+          c.quadraticCurveTo(3.4, -0.6, 1.6, 1.8)
+          c.quadraticCurveTo(0, 3, -1.6, 1.8)
+          c.quadraticCurveTo(-3, -0.6, 0, -5.4)
+        },
+        '#ff9c3c',
+        '#e0602c',
+      )
+      dab(c, 0, 0.4, 0.8, 1.6, '#fffbe0')
+      // frozen twig of berries
+      line(c, [-8.4, 8.4, -7.8, 1, -8.6, -4], 0.7, '#6c5054', false)
+      for (const [x, y] of [[-7, -3.4], [-8.8, 0.6], [-6.8, 4], [7.4, 5.6], [8.4, 2.4]] as const) {
+        dab(c, x, y, 1.35, 1.35, '#e0383c')
+        dab(c, x - 0.4, y - 0.4, 0.4, 0.4, '#ffd0c8')
+      }
+      line(c, [6.4, -5.6, 7.6, 0], 1.3, 'rgba(255,255,255,0.8)', false)
+      dab(c, 7.4, 8, 0.7, 0.7, 'rgba(255,255,255,0.8)')
+    }
+    ell(c, 0, -8, 9.6, 2.6, '#ecfaff', '#6ca4cc')
+    ell(c, 0, -7.8, 6.6, 1.5, halo ? '#a8dcf0' : '#f8c878')
+    ell(c, 0, 10.8, 9.8, 2, '#d4f0fa', '#5c94c4')
+    c.restore()
+  },
+  // Khao Soi Bowl (Chiang Mai): golden curry in a rooster-blue bowl, a nest of crisp noodles, lime, red onion, coriander, chopsticks across
+  chiangmai: (c) => {
+    c.save()
+    c.translate(0, 0.2)
+    c.scale(0.56, 0.56)
+    for (const d of [0, 2.6]) line(c, [3 + d, -5, 13.6 + d * 0.6, -14 + d * 0.8], 1.3, '#a8583c')
+    shape(
+      c,
+      () => {
+        c.moveTo(-13.4, -3)
+        c.quadraticCurveTo(-12, 8.4, -5, 10.6)
+        c.lineTo(5, 10.6)
+        c.quadraticCurveTo(12, 8.4, 13.4, -3)
+      },
+      '#f8f4ea',
+      '#8c94b4',
+    )
+    poly(c, [-5, 10, 5, 10, 4.4, 12.8, -4.4, 12.8], '#e4e4ec', '#8c94b4')
+    ell(c, 0, -3, 13.6, 4.6, '#fffaf0', '#98a0bc')
+    ell(c, 0, -2.6, 11.6, 3.5, '#f0a03c', '#b8602c')
+    if (!halo) {
+      line(c, [-12.2, 3, -6, 6, 0, 6.8, 6, 6, 12.2, 3], 1.1, '#3464b0', false)
+      for (const x of [-7, 0, 7]) {
+        for (const [dx, dy] of [[-1.3, 0], [1.3, 0], [0, -1.3], [0, 1.3]] as const) dab(c, x + dx, 2.4 + (x ? 0 : 1) + dy, 1, 1, '#3c74c0')
+        dab(c, x, 2.4 + (x ? 0 : 1), 0.7, 0.7, '#f0b43c')
+      }
+      dab(c, -5, -1.4, 4, 1, '#ffc860')
+      // the crisp nest
+      for (let k = 0; k < 9; k++) {
+        const x = -5 + k * 1.3
+        line(c, [x - 2.6, -4 - (k % 3), x + 0.6, -8.4 - ((k * 2) % 4), x + 3, -4.4 - (k % 2)], 1, k % 2 ? '#e8b04c' : '#c8803c', false)
+      }
+      line(c, [-3, -8.4, 0.6, -10.6, 4, -8], 0.9, '#ffdc84', false)
+      // lime wedge, onion, coriander
+      ell(c, -8.8, -4, 2.6, 1.9, '#7cb83c', '#3c6c2c', -0.4)
+      ell(c, -8.6, -4.3, 1.7, 1.1, '#e0f0a0', '#7cb83c', -0.4)
+      for (const [x, y] of [[8.4, -3.8], [9.4, -2.4], [7, -2.4]] as const) dab(c, x, y, 1.1, 0.8, '#b83c70', 0.3)
+      for (const [x, y] of [[-1.4, -9.8], [0.6, -11], [2.2, -9.6]] as const) dab(c, x, y, 1.25, 0.95, '#4c9c44', x)
+      dab(c, -10.8, 1, 0.9, 2.2, 'rgba(255,255,255,0.9)', 0.2)
+    }
+    c.restore()
+  },
 }
 
 /** bilinmeyen şehir: altın yıldız */

@@ -11,7 +11,7 @@ import { solve } from './solver'
 let failed = false
 const only = process.argv[2]
 for (const level of LEVELS.filter((l) => !only || l.id === only)) {
-  const { world: w, won, stamp, charm, gotKey, picks, cps, expanded, ms, far } = solve(level, { budget: Number(process.env.BUDGET ?? 15000) })
+  const { world: w, won, stamp, charm, gotKey, picks, cps, expanded, ms, far } = solve(level, { budget: Number(process.env.BUDGET ?? 20000) })
   const ok = won && stamp && charm && gotKey && picks.size === w.pickups.length && cps.size === w.checkpoints.length
   if (!ok) failed = true
   const missing = w.pickups.filter((p) => !picks.has(p.index)).map((p) => `C@${Math.floor(p.x / T)},${Math.floor(p.y / T)}`)

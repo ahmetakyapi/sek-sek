@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { bornAt } from '../scripts/dogus'
 import { solve } from '../scripts/solver'
 import { BUBBLE, CANNON, FLAME, HARIKA_CHARS, RAIL, cannonDir, railY, twinOf } from '../game/harika'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { restore, snapshot, type World } from '../game/sim'
 import { mk, step } from './yardim/dunya'
 
@@ -170,6 +171,19 @@ describe('buz bloğu', () => {
     expect(play(w, 0.2)).toContain('reset')
     expect([c.x / T, c.y / T]).toEqual([7, 6])
   })
+  it('dolu yuvanın üstünden geçen blok takılmaz, sonraki deliğe düşer', () => {
+    const floor = `${'#'.repeat(11)}^${'#'.repeat(6)}  ${'#'.repeat(20)}`
+    const w = mk([...Array<string>(6).fill(row({})), row({ 1: 'P', 6: 'Ō', 9: 'Ō', 38: 'E' }), floor, `${'#'.repeat(18)}^^${'#'.repeat(20)}`, G, G])
+    const [far, near] = [...w.crates].sort((a, b) => b.x - a.x)
+    Object.assign(w.player, { x: 8 * T + 1, y: 7 * T - w.player.h, vx: 0, vy: 0 })
+    play(w, 0.1, dash)
+    play(w, 1.5)
+    expect([far.x / T, far.y / T]).toEqual([11, 7])
+    Object.assign(w.player, { x: 5 * T + 1, y: 7 * T - w.player.h, vx: 0, vy: 0, dashTime: 0 })
+    play(w, 0.1, dash)
+    play(w, 2.5)
+    expect(near.x / T).toBe(18)
+  })
 })
 
 it('dilek feneri: ateş taşınır, dash söndürür; yanan fener yolcusuyla yükselir, iner ve söner', () => {
@@ -215,3 +229,8 @@ it('çözücü top, kanca ve boya zincirini kendisi bulur', () => {
   ]
   expect(solve({ ...LEVELS[0], map, wind: 0 }, { exitOnly: true, budget: 60_000 }).won).toBe(true)
 }, 20_000)
+
+it.each([['agra', 4, 'ikiz'], ['chiangmai', 6, 'fener'], ['harbin', 2, 'buz bloğu']] as const)('%s, %i. bayrak: çözücü %s odasını dar bütçeyle geçer', (id, n, _oda) => {
+  const level = ALL_LEVELS.find((l) => l.id === id)!
+  expect(solve(level, { segment: { extra: 0 }, budget: 200, start: snapshot(bornAt(level, n)) }).arrivals.length).toBeGreaterThan(0)
+}, 60_000)

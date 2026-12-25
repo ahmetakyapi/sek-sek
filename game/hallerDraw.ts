@@ -54,6 +54,14 @@ const SKINS: Partial<Record<CityKey, Skin>> = {
   karlovyvary: { body: '#ac7460', dark: '#3a1c24', light: '#f8d8bc', inlay: '#3c64b0' },
   // sage sandstone with cut-paper pink
   guanajuato: { body: '#74886a', dark: '#26322c', light: '#dce4bc', inlay: '#ec6088' },
+  // bleached lenga planks with lighthouse red
+  ushuaia: { body: '#8c7c74', dark: '#2a2030', light: '#e4d8cc', inlay: '#e05444' },
+  // river ice with lantern gold
+  harbin: { body: '#7cb0d0', dark: '#1c3864', light: '#ecfaff', inlay: '#ffc05c' },
+  // red lacquer with gold leaf
+  chiangmai: { body: '#a43c38', dark: '#3c101c', light: '#f09468', inlay: '#f8c454' },
+  // white marble with red stone inlay
+  agra: { body: '#c8b8bc', dark: '#4c3448', light: '#fff6ea', inlay: '#c8442c' },
   // red cart wood with the painters' teal
   sanjose: { body: '#a85438', dark: '#3c1820', light: '#f8bc84', inlay: '#2ca898' },
 }

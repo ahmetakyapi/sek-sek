@@ -34,12 +34,12 @@ const w = (s: string) => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'u')
 
 /** mekanik sözcükleri ve haritadaki karşılıkları (lejant: .claude/rules/bolumler.md) */
 export const MECHS: Mech[] = [
-  { name: 'rüzgâr', re: /rüzg[âa]r|esinti/, flag: (l) => !!l.wind },
+  { name: 'rüzgâr', re: /rüzg[âa]r|esinti/, flag: (l) => !!l.wind || l.map.some((r) => r.includes('ŵ')) },
   { name: 'gelgit', re: /gelgit|med[- ]cezir/, chars: 'A' },
   { name: 'halat', re: /halat/, chars: 'LRöÖ' },
   { name: 'teleferik', re: /teleferik/, chars: 'RMNOB' },
   { name: 'derin su', re: /yüzerek|yüzülür|kulaç|derin su|nefes(in|ini)? (tut|bit|kes)/, chars: 'WAZyU"+' },
-  { name: 'buz / kaygan', re: w('buz|buzu|buzda|buzlu|kaygan|ıslak taş'), chars: 'IiZ', flag: (l) => !!l.slippery },
+  { name: 'buz / kaygan', re: w('buz|buzu|buzda|buzlu|kaygan|ıslak taş'), chars: 'IiZŌ', flag: (l) => !!l.slippery },
   { name: 'donan su', re: /don(an|ar|up) su|donup eri/, chars: 'Z' },
   { name: 'yükselen hava', re: /termal(?! otel)|yükselen (sıcak )?hava|sıcak hava(?! balon)/, chars: 'V' },
   { name: 'yüzen ada', re: /yüzen ada|ada(lar)? bat/, chars: '+' },
@@ -78,7 +78,7 @@ export const MECHS: Mech[] = [
   { name: 'nöbet taşı', re: /nöbet taş|nöbetçi taş|nöbet değiş|(kalkanlı|baklavalı) taş/, chars: 'éÉ' },
   { name: 'çan sırası', re: /çan sırası|çanlara? (sırayla|o sırayla|doğru sırayla)|doğru çan|yanlış çan|çan kapısı|çanları(n)? (sıra|çal)/, chars: 'ßŠø' },
   { name: 'tahterevalli', re: /tahterevalli/, chars: 'ëïÏ' },
-  { name: 'terazi', re: /terazi|kefe(?!n)/, chars: 'â' },
+  { name: 'terazi', re: /terazi|kefe(?!n)/, chars: 'âëÏ' },
   { name: 'ters yerçekimi', re: /ters yerçekim|yerçekimi (ters|dön)|tavana düş|baş aşağı/, chars: 'à' },
   { name: 'küçülme', re: /küçülme|küçül(ünce|ür|üp|en|dü)|fare deli/, chars: 'òó' },
   { name: 'mıknatıs', re: /mıknatıs taş|mıknatıs(lar)? (it|çek)|kutup kapı/, chars: 'íÍìÌ' },

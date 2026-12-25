@@ -75,6 +75,11 @@ alçak, koşu %8 yavaş) ayrı yürünür. Tam harita çözümü yerine bayrak b
 zincirine ancak oyunun gerçekten koyduğu yerlerden (başlangıç, bayrak doğuşu) hizalanır; rastgele bir sütundan ayakta başlamak
 güvenilmez. Bölüm kuralları değişmez, yalnız harita parçalara bölünerek çözülür.
 
+**Tek bacak** (25 Aralık 2026): `BUDGET=1500 node scripts/kos.mjs scripts/bacak.ts <id> <bayrak> [--zayif]` yalnız o bayraktan sonrakine çözer; zincirin
+başını beklemez, bacaklar yan yana koşar. Takılan parçada ilk bakılacak araç budur. Bacak çözülmüyorsa haritayı kolaylaştırmadan önce `parca-lab --oyna` ile elle
+geç: geçiliyorsa kusur aramadadır. Çözücünün önceliği (`solver.ts` `journey`, `mirrorPull`, `peal`, `dye`) hedefe duvarların çevresinden yol uzaklığıyla (`wayTo`)
+bakar; yeni bir bulmaca kapısı `wayTo`nun `solid` listesine eklenir, kalıcı ilerlemesi (yanan çiçek, çalan çan) öncelikte pay alır.
+
 ## Bölüm laboratuvarı (`parca-lab`, 24 Aralık 2026)
 
 `verify-parca` "geçilir mi" der, `node scripts/kos.mjs scripts/parca-lab.ts <id> [n|hepsi]` "neden, nasıl" der:

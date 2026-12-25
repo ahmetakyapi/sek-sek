@@ -131,7 +131,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 - **Boss motoru yükseltmesi (18 Aralık 2026, kullanıcı: boss'ların görseli, mekaniği, yapay zekâsı ve gövde hareketi çok daha iyi olsun; "hep silah ateşi olmasın").**
   Kural aynı (işaret → saldırı → yorgunluk → üstüne bas); aşağıdakilerin hiçbiri bir süreyi eskisinin altına indirmez.
   - **Yapay zekâ (bütün boss'larda, kayıt değişmeden).** Hamle artık `list[(hp_max - hp) % len]` değil (düşük canda hamle atlanıyordu): `pickMove`
-    tohumlu "torba". Dövüşün ilk hamlesi hep `moves[0]` (arena/sahanlık ona bağlı); sonrası torbadan: listedeki her hamle bir tur boyunca bir kez
+    tohumlu "torba". Dövüşün ilk hamlesi hep `moves[0]` (arena/sahanlık ona bağlı); `shield` ilk sıraya konmaz (oyuncu geçer ama `bossbot` boss'u uyandırmaz, kanıt çıkmaz); sonrası torbadan: listedeki her hamle bir tur boyunca bir kez
     oynanır (hiçbiri atlanmaz, öfkede eklenen `fury` hamlesi hemen sıraya girer), turun içinde olağan hareket eden oyuncuda kayıttaki sıra baskındır (eski `hp_max - hp` formülü: tasarımcının dizilimi ve `BOSS_TIME` ölçüsü korunur);
     oyuncu uzakta kamp yapıyorsa (>220 px, kesintisiz 1,8 sn) ya da 2,2 sn durmuşsa sıra yalnız tercihtir (2 kat): oynanmamış hamle ve bağlama uyan
     hamle (menzilli: `throw rain volley pull sweep`; cezalandıran: `rain quake volley lunge teleport pull`) 1,5 kat öne çıkar; kısa listede (2-3 hamle)

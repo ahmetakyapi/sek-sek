@@ -6,6 +6,7 @@
  *
  *   node scripts/kos.mjs scripts/verify-parca.ts <city> [n | hepsi]      (default: every part; prints one OK/FAIL line per part)
  *   node scripts/kos.mjs scripts/verify-parca.ts --sure <city>            (also print the solver time of each part and their sum)
+ *   IZ=1      print every leg as it is solved (a long run shows where it is; the summary comes only at the end)
  *   BUDGET=n  solver expansions per flag-to-flag solve (default 9000)
  *
  * Checking part n re-walks parts 1..n-1 first (their flags carry the puzzle state part n needs); a failing part stops the walk, the
@@ -76,7 +77,9 @@ export function walk(level: LevelDef, before: number, stop: number | null, fast:
   for (;;) {
     // first path found: pass / fail and which flag comes next
     const w0 = new World(level)
+    const t0 = Date.now()
     let r = solve(level, { segment: { extra: 0 }, budget, start: cur })
+    if (process.env.IZ) console.log(`  iz · bayrak ${stage} → ${r.won ? 'çıkış' : r.arrivals.map((x) => stageOfIndex(x.index, before)).join(',') || 'yok'} · uzak @${Math.floor(r.far.x / T)},${Math.floor(r.far.y / T)} · ${Date.now() - t0} ms`)
     if (r.won) {
       const t = fast ? solve(level, { segment: { extra: 0 }, budget, start: cur, order: 'time', speed: 285 }) : r
       segments.push({ from: stage, to: before + 2, time: Math.min(r.best, t.won ? t.best : Infinity) - cur.time })

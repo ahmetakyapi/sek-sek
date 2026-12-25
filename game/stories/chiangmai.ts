@@ -1,23 +1,23 @@
 import { talk, type Talk } from './types'
 
-/** Chiang Mai: ilk iki şehir insanının Hikâye Gezisi konuşması. TASLAK (yeni-sehir: metin ajanı yazar; ad levels.ts ile aynı). */
+/** Chiang Mai: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_CHIANGMAI: Record<string, Talk> = {
-  'Chiang Mai Ustası (TASLAK)': talk(
-    ['TASLAK: Chiang Mai Ustası selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Master of Chiang Mai greets you and sums up their trade in a sentence.'],
+  'Çiçekçi Buakham': talk(
+    ['Hoş geldin {rol}! Ben Buakham. Kapının dibinde çiçek satarım. Turist fotoğraf çeker, arı alışveriş eder.', 'Welcome, {rol}! I’m Buakham. I sell flowers by the gate. The tourists take photos; the bees do the shopping.'],
     [
-      [['TASLAK: Chiang Mai Ustası için merak sorusu', 'TASLAK: curious question for person 1'], ['TASLAK: Chiang Mai Ustası merak sorusuna cevap verir.', 'TASLAK: person 1 of Chiang Mai answers the curious question.']],
-      [['TASLAK: Chiang Mai Ustası için şaka sorusu', 'TASLAK: joking question for person 1'], ['TASLAK: Chiang Mai Ustası şakaya şakayla karşılık verir.', 'TASLAK: person 1 of Chiang Mai answers the joke with a joke.']],
-      [['TASLAK: Chiang Mai Ustası için saygı sorusu', 'TASLAK: respectful question for person 1'], ['TASLAK: Chiang Mai Ustası saygılı soruya içten cevap verir.', 'TASLAK: person 1 of Chiang Mai answers the respectful question warmly.']],
+      [['Bugün en çok ne gitti?', 'Which flower sells best?'], ['Yasemin. Sabah tapınağa gider, akşam birinin saçına. Bir çiçeğin iki kez işe yaraması güzel şey.', 'Jasmine. In the morning it goes to the temple, in the evening into someone’s hair. It is a fine thing for a flower to be useful twice.']],
+      [['Khao soi çok mu acı?', 'Is khao soi very spicy?'], ['Yok canım, hafif. Bir kaşık alırsın, iki bardak su içersin, üçüncü kaşıkta eski hatalarını hatırlarsın.', 'Oh no, it is mild. You take one spoonful, drink two glasses of water, and at the third spoonful you remember your old mistakes.']],
+      [['Neden hep bu köşede duruyorsunuz?', 'Why do you always stand in this corner?'], ['Annem de buradaydı. Çiçekçi yer değiştirmez; değiştirirse, dönen müşteri kapıyı bulur ama kokuyu bulamaz.', 'My mother stood here too. A flower seller does not move; if she did, people who came back would find the gate but not the scent.']],
     ],
-    [['TASLAK: 1. defter sayfası', 'TASLAK: notebook page 1'], ['TASLAK: Chiang Mai Ustası deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 1 of Chiang Mai has you write a saying in the notebook.']],
+    [['Buakham’ın sepeti', 'Buakham’s basket'], ['Aleve de çiçeğe de aynı şey iyi gelir: telaşsız bir el.', 'A flame and a flower like the same thing: a hand that is not in a hurry.']],
   ),
-  'Chiang Mai Teyzesi (TASLAK)': talk(
-    ['TASLAK: Chiang Mai Teyzesi selam verir, kendini ve işini bir cümleyle anlatır.', 'TASLAK: The Auntie of Chiang Mai greets you and sums up their trade in a sentence.'],
+  'Balıkçı Inthorn': talk(
+    ['Selam {rol}. Ben Inthorn. Ağı sabah atarım, akşama kadar düşünürüm. Balık gelirse o da misafirimdir.', 'Hello, {rol}. I’m Inthorn. I cast my net in the morning and think until evening. If a fish comes, it is my guest.'],
     [
-      [['TASLAK: Chiang Mai Teyzesi için merak sorusu', 'TASLAK: curious question for person 2'], ['TASLAK: Chiang Mai Teyzesi merak sorusuna cevap verir.', 'TASLAK: person 2 of Chiang Mai answers the curious question.']],
-      [['TASLAK: Chiang Mai Teyzesi için şaka sorusu', 'TASLAK: joking question for person 2'], ['TASLAK: Chiang Mai Teyzesi şakaya şakayla karşılık verir.', 'TASLAK: person 2 of Chiang Mai answers the joke with a joke.']],
-      [['TASLAK: Chiang Mai Teyzesi için saygı sorusu', 'TASLAK: respectful question for person 2'], ['TASLAK: Chiang Mai Teyzesi saygılı soruya içten cevap verir.', 'TASLAK: person 2 of Chiang Mai answers the respectful question warmly.']],
+      [['Köprüyü kim örüyor?', 'Who weaves the bridge?'], ['Ben örerdim, sonra köprü öğrendi, kendi örüyor. Ustalık budur: işin seni aratmaması.', 'I used to. Then the bridge learned, and now it weaves itself. That is mastery: when the work no longer needs you.']],
+      [['Bugün balık var mı?', 'Any fish today?'], ['Var! Ama onlar da bana aynısını soruyor: “Bugün balıkçı var mı?” Karşılıklı bakışıyoruz.', 'There are! But they ask me the same thing: “Any fishermen today?” So we sit and look at each other.']],
+      [['Nehir değişti mi?', 'Has the river changed?'], ['Çocukken bu kıyıda kardeşimle yarışırdık. Kıyı biraz kaydı, kardeşim uzağa gitti. Ama su aynı sesi çıkarıyor, telefonda ona dinletiyorum.', 'As a boy I raced my brother along this bank. The bank has shifted a little and my brother has moved away. But the water makes the same sound, and I let him listen to it on the phone.']],
     ],
-    [['TASLAK: 2. defter sayfası', 'TASLAK: notebook page 2'], ['TASLAK: Chiang Mai Teyzesi deftere şehre özgü bir söz yazdırır.', 'TASLAK: person 2 of Chiang Mai has you write a saying in the notebook.']],
+    [['Inthorn’un ağı', 'Inthorn’s net'], ['Geri dönmek için bazen önce karşıya geçmek gerekir.', 'Sometimes, to go back, you must first cross to the other side.']],
   ),
 }

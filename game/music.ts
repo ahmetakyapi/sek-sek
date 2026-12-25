@@ -399,18 +399,18 @@ export const SCALES: Record<CityKey, Makam> = {
   bern: { root: 53, steps: [0, 4, 7, 9, 12, 14, 16, 19] },
   // Karlovy Vary: A flat major with a leading seventh, a slow waltz under a white colonnade (effects only)
   karlovyvary: { root: 56, steps: [0, 2, 4, 7, 9, 11, 12, 16] },
-  // TASLAK: Guanajuato makamı (yalnız efektler; .claude/rules/ses.md)
-  guanajuato: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Ushuaia makamı (yalnız efektler; .claude/rules/ses.md)
-  ushuaia: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Guanajuato: G major with a sixth and a flat seventh, a night serenade coming down the steps (effects only)
+  guanajuato: { root: 55, steps: [0, 4, 7, 9, 10, 12, 16, 19] },
+  // Ushuaia: E minor pentatonic with wide gaps, wind in a ship’s rigging (effects only)
+  ushuaia: { root: 52, steps: [0, 3, 7, 10, 12, 15, 19, 22] },
   // San José: D major with the sixth over an open octave, marimba bars on a cool morning (effects only)
   sanjose: { root: 50, steps: [0, 4, 7, 9, 11, 12, 16, 19] },
-  // TASLAK: Agra makamı (yalnız efektler; .claude/rules/ses.md)
-  agra: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Harbin makamı (yalnız efektler; .claude/rules/ses.md)
-  harbin: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
-  // TASLAK: Chiang Mai makamı (yalnız efektler; .claude/rules/ses.md)
-  chiangmai: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },
+  // Agra: C sharp with a raised fourth and a leading seventh, water drops answering each other in a marble hall (effects only)
+  agra: { root: 49, steps: [0, 2, 4, 6, 7, 9, 11, 12] },
+  // Harbin: D pentatonic high up, ice bells in still air (effects only)
+  harbin: { root: 62, steps: [0, 2, 4, 7, 9, 12, 14, 16] },
+  // Chiang Mai: B flat, an open five-note scale, soft gongs under floating lanterns (effects only)
+  chiangmai: { root: 58, steps: [0, 2, 5, 7, 9, 12, 14, 17] },
 }
 
 /** bestenin perdeleri (Re hicaz ve minörü): efektler bu notaların dışına çıkmaz */

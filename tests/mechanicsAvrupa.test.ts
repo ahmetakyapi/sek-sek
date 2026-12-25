@@ -161,6 +161,8 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
         for (let x = car.min / T; x < (car.max + car.w) / T; x++) {
           // hattın baca sağında biten yolu: kirişin hemen önü en az 8 karo yukarı açık bacaysa yolcu orada iner (Montreal metrosu)
           if (w.isSolid(x, row - 2) && w.isSolid(x, row - 8) && [...Array(8).keys()].every((up) => !w.isSolid(x - 2, row - 1 - up))) break
+          // topla aşılan dalgakıran (Valletta): önündeki 6 karoda top (č) varsa yolcu kayıktan topa zıplar, duvarı atışla geçer
+          if (w.isSolid(x, row - 2) && l.map.some((r) => r.slice(Math.max(0, x - 6), x).includes('č'))) break
           // hattı bilerek kesenler: nöbet perdesi (é É, yolcu zıplayarak açar), yankı kapısı (Á, önceden bırakılan yankı açar),
           // yolda basılan düğmenin kaldırdığı renkli bloklar ([), ritim perdesi ({ }, binmeden sayılır),
           // fare deliği (ó, yalnız küçülmüş yolcu sığar; üstü katı kalır),

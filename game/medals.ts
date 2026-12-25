@@ -139,13 +139,13 @@ export const SOLVER_TIME: Record<string, number> = {
   tiflis: 130.5, // npx tsx scripts/solver-time.ts tiflis (road 110.3 + square road 20.2)
   kualalumpur: 122.9, // npx tsx scripts/solver-time.ts kualalumpur (road 102.4 + square road 20.5)
   oslo: 85.7, // node scripts/kos.mjs scripts/solver-time.ts oslo (road 66.5 + square road 19.2)
-  valletta: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts valletta
+  valletta: 133.8, // node scripts/kos.mjs scripts/solver-time.ts valletta (road 110.5 + square road 23.3)
   bern: 102.4, // node scripts/kos.mjs scripts/solver-time.ts bern (road 80.9 + square road 21.5)
-  karlovyvary: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts karlovyvary
-  guanajuato: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts guanajuato
-  ushuaia: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts ushuaia
+  karlovyvary: 102.7, // node scripts/kos.mjs scripts/solver-time.ts karlovyvary (road 81.2 + square 21.5)
+  guanajuato: 105.8, // solver-time.ts guanajuato (path total incl. the square road)
+  ushuaia: 107.3, // solver-time.ts ushuaia (path total incl. the square road)
   sanjose: 102.5, // node scripts/kos.mjs scripts/solver-time.ts sanjose (road 83.8 + square road 18.7)
-  agra: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts agra
+  agra: 104.2, // solver-time.ts agra (path total incl. the square road)
   harbin: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts harbin
   chiangmai: 60, // TASLAK: node scripts/kos.mjs scripts/solver-time.ts chiangmai
 }
@@ -288,15 +288,15 @@ export const BOSS_TIME: Record<string, number> = {
   tiflis: 44, // npx tsx scripts/bossbot.ts tiflis (human pace 44, weak 30)
   kualalumpur: 18, // npx tsx scripts/bossbot.ts kualalumpur (human pace 18, weak 21)
   oslo: 24, // node scripts/kos.mjs scripts/bossbot.ts oslo (human pace 24, weak 26, no falls)
-  valletta: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts valletta ("insan paylı")
+  valletta: 42, // node scripts/kos.mjs scripts/bossbot.ts valletta (human pace 42 with one fall)
   bern: 29, // node scripts/kos.mjs scripts/bossbot.ts bern (human pace 29, weak 26, no falls)
-  karlovyvary: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts karlovyvary ("insan paylı")
-  guanajuato: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts guanajuato ("insan paylı")
-  ushuaia: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts ushuaia ("insan paylı")
+  karlovyvary: 30, // node scripts/kos.mjs scripts/bossbot.ts karlovyvary (human pace 30, weak 45, one fall)
+  guanajuato: 22,
+  ushuaia: 23,
   sanjose: 31, // node scripts/kos.mjs scripts/bossbot.ts sanjose ("insan paylı")
-  agra: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts agra ("insan paylı")
-  harbin: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts harbin ("insan paylı")
-  chiangmai: 40, // TASLAK: node scripts/kos.mjs scripts/bossbot.ts chiangmai ("insan paylı")
+  agra: 27,
+  harbin: 26,
+  chiangmai: 22,
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5
