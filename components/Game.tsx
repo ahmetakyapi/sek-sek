@@ -757,6 +757,7 @@ export default function Game() {
           return
         }
         renderer.pads = touchOnRef.current
+        renderer.bigText = !!saveRef.current?.bigText
         // hız kuralındır (Hızlı Dünya %120) ya da Rahat Mod'un (%60-90)
         const mode = modeRef.current
         if (rahatKosu()) rahatIziRef.current = true
@@ -986,8 +987,26 @@ export default function Game() {
               if (mode?.kind === 'daily') clockRef.current.extra += DAILY_RULES[mode.run.rule].dashCost ?? 0
               haptic(6)
               break
+            case 'spring':
+              haptic(12)
+              break
+            case 'key':
+              haptic([12, 30, 12])
+              break
+            case 'chest':
+              haptic([20, 40, 30])
+              break
+            // boss'un ağır vuruşları elde de duyulur
+            case 'bossSlam':
+              haptic(28)
+              break
+            case 'bossFx':
+              if (e.what === 'quake' || e.what === 'crush') haptic(32)
+              else if (e.what === 'fury') haptic([24, 40, 24])
+              break
             case 'jump':
             case 'walljump':
+              if (e.type === 'walljump') haptic(6)
               statRef.current.jumps++
               tutRef.current.jumped = true
               break
@@ -3422,7 +3441,7 @@ export default function Game() {
     <>
       <Toggle label={t('Dash Göstergesi')} hint={t('Dolu halka hazır, boş halka bekliyor.')} on={!!save.dashMeter} onChange={() => patch({ dashMeter: !save.dashMeter })} />
       <Toggle label={t('Basılı Tut Zıplama')} hint={t('Basılı tutunca her inişte yeniden zıplar.')} on={!!save.holdJump} onChange={() => patch({ holdJump: !save.holdJump })} />
-      <Toggle label={t('Büyük Yazı')} hint={t('Arayüzdeki yazılar büyür.')} on={!!save.bigText} onChange={() => patch({ bigText: !save.bigText })} />
+      <Toggle label={t('Büyük Yazı')} hint={t('Menüler, tabelalar ve konuşmalar büyür.')} on={!!save.bigText} onChange={() => patch({ bigText: !save.bigText })} />
     </>
   )
   /**
@@ -4986,9 +5005,9 @@ export default function Game() {
       {screen === 'gezgin' && <GezginHub best={save.challenges} totals={save.gezgin} onStart={startGezgin} onBack={() => setScreen('modes')} />}
       {screen === 'calmSetup' && <CalmSetup startLevel={levelIdx} open={save.unlocked} onStart={startCalm} onBack={() => setScreen('modes')} />}
       {screen === 'storySetup' && <StorySetup startLevel={levelIdx} open={save.unlocked} story={save.story} onStart={startStory} onBack={() => setScreen('modes')} />}
-      {/* biten görevler: kendi listesi olmayan bitiş ekranlarında altta kısa bir şerit (bölüm sonu "earned" listesinde gösterir) */}
+      {/* biten görevler: kendi listesi olmayan bitiş ekranlarında kısa bir şerit; yatay telefonda üstte, alttaki düğmeleri örtmez (bölüm sonu "earned" listesinde gösterir) */}
       {taskNote && screen !== 'play' && screen !== 'complete' && (
-        <div key={taskNote.at} className="rise pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom,0px)+12px)] z-50 flex justify-center px-4" role="status">
+        <div key={taskNote.at} className="rise pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom,0px)+12px)] z-50 flex justify-center px-4 short:bottom-auto short:top-[calc(var(--safe-top)+6px)]" role="status">
           <ul className="game-note max-w-[min(92vw,520px)] px-3.5 py-2 text-[14px] font-semibold leading-snug text-cream">
             {taskNote.done.map((d, i) => (
               <li key={i} className="flex items-baseline gap-1.5">

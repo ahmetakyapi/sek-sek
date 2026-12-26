@@ -28,7 +28,7 @@ altında doğa sesi (kuş, rüzgâr, su). Ses ~−18 LUFS, dinamik aralığı da
   ~3 kHz alçak geçiren + kısa oda. Yeni efekt sert ve kuru olmasın; sık çalanı (zıplama, iniş) çok kısık.
 - **Kesinti (iPhone):** arama, Siri ya da kulaklık çıkınca bağlam `interrupted` / `suspended` olur; `audio.ts` `wake` her dokunuşta ve durum
   değişince yeniden açar, durmuşken efekt biriktirmez. Dinleyici `once` olmaz.
-- **Perde ve düzey:** efektin notası `effectScale` ile şehrin dizisine oturur; boss vuruşunda telefon hoparlörünün verdiği orta gövde (`body`)
+- **Perde ve düzey:** efektin notası `effectScale` ile şehrin dizisine oturur; yedi basamak bitince `effectNote` yükselmeyi sürdürür (zincir hiçbir şehirde düşmez) ve aynı perdeli şehirler `cityBell` ile ayrı çan tınısı alır; boss vuruşunda telefon hoparlörünün verdiği orta gövde (`body`)
   bulunur; doğa sesi müziğin ~20 dB altındadır. Ritim karosunun vuruşu yalnız 14 karo yakındayken çalar.
 - **Kanıt:** `PORT=3100 node scripts/audio-render.cjs <klasör>` (ortam-* parçaları doğa sesini de çalar) →
   `python3 scripts/audio-render-analiz.py <klasör>`; spektrumda kuş cıvıltısı 2-4 kHz'de seyrek çizgiler, rüzgâr alt-ortada

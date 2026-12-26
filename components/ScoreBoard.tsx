@@ -804,7 +804,7 @@ export default function ScoreBoard({
     tab === 'city' || (tab === 'speedrun' && !sort)
       ? displayName(lv)
       : tab === 'genel'
-        ? t('Genel Sıralama')
+        ? `${t('Genel Sıralama')} · ${t('Türkiye')}`
         : tab === 'arkadaslar'
           ? t('Arkadaşların')
           : tab === 'speedrun'

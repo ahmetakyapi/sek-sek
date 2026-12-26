@@ -1772,6 +1772,8 @@ export class Renderer {
   private coachLast = 0
   private dlgKey = ''
   /** konuşma baloncuğunun satır düzeni ve kelime genişlikleri: söz ve yazı ölçüsü değişmedikçe bir kez ölçülür (`drawDialog`) */
+  /** kolaylık "Büyük Yazı": tabela ve konuşma balonu da büyür (sığmazsa yine bir basamak iner) */
+  bigText = false
   private dlgLayout: DlgLayout | null = null
   /** tabela balonu gecikmeli açılır: yanında geçen sakin süre ve bir kez okunmuş tabelalar (boss tabelası her doğuşta göz yormasın) */
   private dlgWait = 0
@@ -13130,11 +13132,12 @@ export class Renderer {
     const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
     // okunaklı: gövde 13/15 px, satır aralığı geniş, satır en çok ~42 harf
     // Uzun tabela kısa ekrana sığmazsa önce genişler, sonra yazısı bir basamak iner (alt satırlar ekranın dışında kalıyordu)
+    const big = this.bigText ? 1.2 : 1
     const dims = (fit: number) => {
-      const size = Math.round((small ? [14, 14, 13, 13, 12] : [16, 16, 15, 14, 13])[fit] * u)
+      const size = Math.round((small ? [14, 14, 13, 13, 12] : [16, 16, 15, 14, 13])[fit] * u * big)
       return { size, lh: Math.round(size * 1.4), maxW: Math.min(W - 24 * u, (small ? [290, 370, 430, 500, 560] : [400, 480, 540, 600, 640])[fit] * u) }
     }
-    const nameSize = Math.round((small ? 11.5 : 13) * u)
+    const nameSize = Math.round((small ? 11.5 : 13) * u * big)
     const pad = Math.round((small ? 10 : 13) * u)
     const sign = d.kind === 'sign'
     const loc = this.lang === 'en' ? 'en' : 'tr'
@@ -13144,7 +13147,7 @@ export class Renderer {
     // Satır düzeni ve her kelimenin genişliği söz ile yazı ölçüsü değişmedikçe aynıdır: bir kez ölçülür. Her karede kelime kelime
     // `measureText` (yazı tipi değiştirip) yüzlerce çağrı yapıyordu, balon açıkken kare başına 5-14 ms (18 Aralık 2026 profili).
     // Yazı tipi yüklenirken ölçü değişir: anahtara `document.fonts.status` girer, yüklenince bir kez yeniden ölçülür.
-    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${W}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
+    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${big}|${W}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
     let L = this.dlgLayout
     // dokunmatikte sağ alttaki düğmeler yazıyı örtmesin
     const floorY = this.canvas.height - (this.pads && small ? 86 * u : 0)

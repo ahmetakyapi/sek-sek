@@ -1,5 +1,5 @@
 import type { CityKey, GameEvent } from './types'
-import { effectScale, danceTheme, titleTheme, type Inst, type NoteEvent, type Song } from './music'
+import { cityBell, effectNote, danceTheme, titleTheme, type Inst, type NoteEvent, type Song } from './music'
 import { CITY } from './art'
 import { Ambience, MENU_BED, bedOf, type Bed } from './ambience'
 
@@ -587,7 +587,7 @@ export class Sound {
 
   /** şehrin makamından derece → MIDI (efektler şehrin dizisinde çalar) */
   private scaleNote(d: number, oct = 1) {
-    return effectScale(this.city)[((d % 7) + 7) % 7] + 12 * oct + 12 * Math.floor(d / 7)
+    return effectNote(this.city, d) + 12 * oct
   }
 
   /** boss'un ağır vuruşlarına orta gövde: 48-82 Hz telefon hoparlöründe yok, kısa ve yumuşak bir tok ses onu taşır */
@@ -597,9 +597,11 @@ export class Sound {
   }
 
   /** müzikteki elektrik piyanoyla aynı tınıda kısa çan: efektler müzikle karışır, kulağı yormaz */
-  private chime(midi: number, vol: number, at?: number, dur = 0.5) {
+  private chime(midi: number, vol: number, at?: number, dur0 = 0.5) {
     if (!this.ac || !this.sfxBus) return
     const ac = this.ac
+    const bell = cityBell(this.city)
+    const dur = dur0 * bell.ring
     const t = at ?? ac.currentTime
     const f = mtof(midi)
     const g = ac.createGain()
@@ -615,14 +617,14 @@ export class Sound {
     const o2 = ac.createOscillator()
     o2.setPeriodicWave(this.wave('rhodes'))
     o2.frequency.value = f
-    o2.detune.value = 7
+    o2.detune.value = bell.detune
     const og = ac.createGain()
     og.gain.value = 0.55
     const b = ac.createOscillator()
     b.type = 'sine'
-    b.frequency.value = f * 4.01
+    b.frequency.value = f * bell.ratio
     const bg = ac.createGain()
-    bg.gain.setValueAtTime(0.12, t)
+    bg.gain.setValueAtTime(bell.top, t)
     bg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.2, dur))
     o.connect(g)
     o2.connect(og)
@@ -682,6 +684,10 @@ export class Sound {
         return this.tone(520 * vary, 0.12, 'sine', 0.04, -180)
       case 'land':
         return this.tone(140 * vary, 0.07, 'sine', 0.07, -40)
+      case 'respawn':
+        // bayrakta uyanış: kısık, yükselen iki nota (ölümün inen ikilisinin karşılığı)
+        this.chime(this.scaleNote(2, 0), 0.03, now, 0.3)
+        return this.chime(this.scaleNote(4, 0), 0.035, now + 0.09, 0.4)
       case 'death':
         // yumuşak, inen iki nota: ceza gibi değil, "olsun, yeniden"
         this.chime(this.scaleNote(4, 0), 0.07, now, 0.35)
@@ -939,15 +945,17 @@ export class Sound {
         return this.noise(0.4, 0.018, 520, now + 0.3, 0.5, 'lowpass')
       case 'harika:rail':
         // raya iniş: kısa bir kar hışırtısı
-        return this.noise(0.22, 0.022, 2400 * vary, now, 0.5, 'bandpass')
+        return this.noise(0.22, 0.045, 2400 * vary, now, 0.5, 'bandpass')
       case 'harika:railOff':
         this.noise(0.18, 0.018, 1500 * vary, now, 0.6, 'bandpass')
         return this.chime(this.scaleNote(5, 1), 0.026, now + 0.03, 0.4)
       case 'harika:cannon':
         // topun içine düşüş: boğuk tunç
+        this.body(0.016, now)
         return this.tone(150 * vary, 0.14, 'sine', 0.05, -30, now)
       case 'harika:shot':
         // atış: alçak ve yumuşak bir puf, patlama değil
+        this.body(0.022, now)
         this.tone(110 * vary, 0.2, 'sine', 0.07, -50, now)
         return this.noise(0.2, 0.03, 420, now, 0.6, 'lowpass')
       case 'harika:bubble':
@@ -956,8 +964,9 @@ export class Sound {
       case 'harika:pop':
         return this.tone(760 * vary, 0.05, 'sine', 0.04, -320, now)
       case 'harika:hook':
-        // ip gerilir
-        return this.noise(0.1, 0.022, 1900 * vary, now, 1.1, 'bandpass')
+        // ip gerilir: hışırtı ve kısa tahta tık
+        this.tone(620 * vary, 0.07, 'triangle', 0.035, -180, now)
+        return this.noise(0.1, 0.045, 1900 * vary, now, 1.1, 'bandpass')
       case 'harika:fling':
         this.noise(0.22, 0.018, 1200 * vary, now, 0.6, 'bandpass')
         return this.chime(this.scaleNote(7, 1), 0.03, now + 0.02, 0.45)
@@ -965,7 +974,7 @@ export class Sound {
         this.tone(300 * vary, 0.09, 'sine', 0.035, 160, now)
         return this.chime(this.scaleNote(3, 1), 0.03, now + 0.05, 0.5)
       case 'harika:wash':
-        return this.noise(0.35, 0.02, 1300 * vary, now, 0.5, 'bandpass')
+        return this.noise(0.35, 0.042, 1300 * vary, now, 0.5, 'bandpass')
       case 'harika:vane':
         this.noise(0.5, 0.02, 700 * vary, now, 0.5, 'bandpass')
         return this.tone(520 * vary, 0.06, 'triangle', 0.018, -60, now)
@@ -988,7 +997,7 @@ export class Sound {
       case 'harika:flameWarn':
         return this.chime(this.scaleNote(6, 1), 0.022, now, 0.25)
       case 'harika:flameOut':
-        return this.noise(0.25, 0.018, 1800 * vary, now, 0.5, 'lowpass')
+        return this.noise(0.25, 0.042, 1800 * vary, now, 0.5, 'lowpass')
       case 'harika:lantern':
         this.chime(this.scaleNote(2, 1), 0.034, now, 0.6)
         return this.chime(this.scaleNote(6, 1), 0.034, now + 0.14, 0.9)

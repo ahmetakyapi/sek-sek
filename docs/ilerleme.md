@@ -570,3 +570,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 154 | final `final` | - | - | - | - |
 | 155 | yaris daveti `yaris-daveti` | - | - | - | - |
 <!-- ekranlar:bitti -->
+
+**Tur 2 düzeltmeleri, ikinci paket (26 Aralık 2026, 9fb7fc6 üstünde).** Ses, titreşim, ödül şeridi, Büyük Yazı, uçurum işareti, yeni oyuncuya imkânsız iki görev, vitrin indiriminin
+buluttan her yolcuya dönmesi. Haritalar ve `PHYS` değişmedi. Kanıt: 64 dosya, 2.049 test · derleme · TR ve EN menü turunda taşma 0 (seçilmiş ekranlar) · tabela Büyük Yazı ile ekranda bakıldı.
+Yeni ses düzeyleri ölçülmedi, yalnız kazançtan hesaplandı; titreşim cihazda denenmedi. Alan puanları yeniden ölçülünce yazılır.

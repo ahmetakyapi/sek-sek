@@ -1,4 +1,4 @@
-import { forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
+import { HEROES, forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
 import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '@/game/levels'
 import { draftCity } from './draft'
@@ -91,9 +91,10 @@ export interface TaskDef {
 }
 
 const city = (r: RunReport) => r.kind === 'sehir'
-/** ikinci defterin şehirleri (FIRST_BOOK'tan sonrası) */
-const SECOND_BOOK = new Set(LEVELS.slice(FIRST_BOOK).map((l) => l.id))
-const secondBook = (r: RunReport) => city(r) && !!r.levelId && SECOND_BOOK.has(r.levelId)
+/** ilk defterin şehirleri. İkinci defter 31. şehirde açılır, yurt dışı defterlerinin ilk şehri herkese açıktır: görev ikisini de sayar,
+ *  yeni oyuncu da günün bonusunu ve sandığı alabilir */
+const FIRST = new Set(LEVELS.slice(0, FIRST_BOOK).map((l) => l.id))
+const beyondFirst = (r: RunReport) => city(r) && !!r.levelId && !FIRST.has(r.levelId)
 const kum = (r: RunReport) => (r.kind === 'kumsaati' ? (r.segments ?? 0) : 0)
 /** Güç kuralıyla (Kanatlı, Hızlı Koşu, Süzülüş) biten kurallı koşu */
 const power = (r: RunReport) => (r.kind === 'gunluk' || r.kind === 'kural' || r.kind === 'etkinlik') && !!r.rule && (POWER_RULES as DailyRule[]).includes(r.rule)
@@ -115,12 +116,13 @@ export const DAILY_TASKS: TaskDef[] = [
   { id: 'gumus', text: 'Bir Şehirde Gümüş Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal >= 2) },
   // 4 Aralık 2026: Kum Saati ve ikinci defter
   { id: 'kum', text: 'Kum Saati’nde {n} Kesit Bitir', target: 3, count: kum },
-  { id: 'defter2', text: 'İkinci Defterden Bir Şehir Bitir', target: 1, count: (r) => Number(secondBook(r)) },
+  { id: 'defter2', text: 'İkinci Defterden ya da Yurt Dışından Bir Şehir Bitir', target: 1, count: (r) => Number(beyondFirst(r)) },
   { id: 'temizm', text: 'Bir Mücadeleyi Hiç Düşmeden Bitir', target: 1, count: (r) => Number(r.kind === 'mucadele' && r.deaths === 0) },
   // 5 Aralık 2026: güç kuralları (seçime 7 Aralık'tan girer: DAILY_GROWTH)
   { id: 'guc', text: 'Güç Kuralıyla Bir Koşu Bitir', target: 1, count: (r) => Number(power(r)) },
   // 5 Aralık 2026: Haftanın Şehri ve ölçülen sayılar (seçime 8 Aralık'tan girer: DAILY_GROWTH)
-  { id: 'haftasehir', text: 'Haftanın Şehrini Bitir', target: 1, count: (r, day) => Number(weekCityRun(r, day)) },
+  // Haftanın Şehri yeni oyuncuda kilitli olabilir: ikinci seçenek herkese açık (26 Aralık 2026)
+  { id: 'haftasehir', text: 'Haftanın Şehrini ya da Günlük Meydan Okuma’yı Bitir', target: 1, count: (r, day) => Number(weekCityRun(r, day) || r.kind === 'gunluk') },
   { id: 'altin', text: 'Bir Şehirde Altın Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal === 3) },
   { id: 'uchatira', text: 'Bir Şehirde Üç Hatırayı da Topla', target: 1, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 40, count: (r) => r.dashes },
@@ -141,11 +143,11 @@ export const WEEKLY_TASKS: TaskDef[] = [
   // 4 Aralık 2026: Kum Saati ve ikinci defter
   { id: 'kumtek', text: 'Kum Saati’nde Tek Koşuda {n} Kesit Bitir', target: 6, count: (r) => (kum(r) >= 6 ? 6 : 0) },
   { id: 'kum', text: 'Kum Saati’nde {n} Kesit Bitir', target: 20, count: kum },
-  { id: 'defter2', text: 'İkinci Defterden {n} Şehir Bitir', target: 4, count: (r) => Number(secondBook(r)) },
+  { id: 'defter2', text: 'İkinci Defterden ya da Yurt Dışından {n} Şehir Bitir', target: 4, count: (r) => Number(beyondFirst(r)) },
   // 5 Aralık 2026: güç kuralları (seçime 7 Aralık haftasından girer: WEEKLY_GROWTH)
   { id: 'guc', text: 'Güç Kurallarıyla {n} Koşu Bitir', target: 3, count: (r) => Number(power(r)) },
   // 5 Aralık 2026: Haftanın Şehri ve ölçülen sayılar (seçime 14 Aralık haftasından girer: WEEKLY_GROWTH)
-  { id: 'haftasehir', text: 'Haftanın Şehrinde Altın Madalya Al', target: 1, count: (r, day) => Number(weekCityRun(r, day) && r.medal === 3) },
+  { id: 'haftasehir', text: 'Haftanın Şehrinde ya da Bir Mücadelede Altın Madalya Al', target: 1, count: (r, day) => Number((weekCityRun(r, day) || r.kind === 'mucadele') && r.medal === 3) },
   { id: 'uchatira', text: '{n} Şehirde Üç Hatırayı da Topla', target: 3, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 250, count: (r) => r.dashes },
   { id: 'zipla', text: '{n} Kez Zıpla', target: 900, count: (r) => r.jumps },
@@ -189,7 +191,7 @@ export interface TaskProgress {
 export type Rewards = Record<string, number>
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
-const KEY_RE = /^(g:\d{4}-\d{2}-\d{2}|h:\d{4}-\d{2}-\d{2}|e:\d{4}-\d{2}-\d{2}|t:\d{4}-\d{2}-\d{2}|s:\d{4}-\d{2}-\d{2}|v:\d{4}-\d{2}-\d{2}:(uktun|memo))$/
+const KEY_RE = new RegExp(`^([ghets]:\\d{4}-\\d{2}-\\d{2}|v:\\d{4}-\\d{2}-\\d{2}:(${HEROES.join('|')}))$`)
 const bits = (n: number) => {
   let c = 0
   for (let x = n; x; x &= x - 1) c++

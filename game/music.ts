@@ -448,6 +448,43 @@ export function effectScale(city: CityKey): number[] {
   return out
 }
 
+/**
+ * Dizinin `d`. perdesi, sonuna gelince de yükselerek: yedi basamak tükenince dizinin seslerinden bir üstteki gelir. (Oktavı aşan
+ * beş sesli dizilerde "başa dön, bir oktav ekle" yükselen halka ve hatıra zincirini düşürüyordu.)
+ */
+export function effectNote(city: CityKey, d: number): number {
+  const sc = effectScale(city)
+  if (d < sc.length) return sc[Math.max(0, d)]
+  const tones = new Set(sc.map(pc))
+  let m = sc[sc.length - 1]
+  for (let k = sc.length; k <= d; k++) do m++; while (!tones.has(pc(m)))
+  return m
+}
+
+/** Çanın tınısı: üst sesin oranı ve payı, iki telin akort farkı, sönüş çarpanı. Hepsi yumuşak; hiçbiri ötekinden yüksek değildir */
+export const BELLS = [
+  { ratio: 4.01, top: 0.12, detune: 7, ring: 1 }, // elektrik piyano
+  { ratio: 2.76, top: 0.1, detune: 4, ring: 1.25 }, // tunç çan
+  { ratio: 3.93, top: 0.17, detune: 0, ring: 0.7 }, // tahta çubuk
+  { ratio: 5.4, top: 0.07, detune: 3, ring: 1.4 }, // cam
+  { ratio: 2, top: 0.16, detune: 11, ring: 0.85 }, // iki telli saz
+] as const
+let bells: Map<CityKey, number> | undefined
+/** Aynı perdeleri paylaşan şehirler sırayla ayrı tını alır: iki komşu şehrin hatırası aynı ses değildir */
+export function cityBell(city: CityKey): (typeof BELLS)[number] {
+  if (!bells) {
+    bells = new Map()
+    const seen = new Map<string, number>()
+    for (const c of Object.keys(SCALES) as CityKey[]) {
+      const key = effectScale(c).join()
+      const n = seen.get(key) ?? 0
+      seen.set(key, n + 1)
+      bells.set(c, n % BELLS.length)
+    }
+  }
+  return BELLS[bells.get(city) ?? 0]
+}
+
 // ── ortak araçlar ─────────────────────────────────────────────────────────
 
 /** tohumdan küçük rastgele üreteç: aynı tohum, aynı beste (insan eli de buradan: her döngüde aynı) */

@@ -193,4 +193,20 @@ describe('efekt perdeleri', () => {
       sc.forEach((m, i) => expect(Math.abs(m - SCALES[city].root - SCALES[city].steps[i]), `${city} ${sc}`).toBeLessThanOrEqual(2))
     }
   })
+
+  it('yükselen zincir hiçbir şehirde düşmez; aynı perdeli ve aynı doğa sesli şehirlerin çoğu ayrı tınıda', async () => {
+    const { SCALES, cityBell, effectNote, effectScale } = await import('../game/music')
+    const groups = new Map<string, Set<number>>()
+    const sizes = new Map<string, number>()
+    for (const city of Object.keys(SCALES) as (keyof typeof SCALES)[]) {
+      for (let d = 1; d <= 16; d++) {
+        expect(effectNote(city, d), `${city} ${d}`).toBeGreaterThan(effectNote(city, d - 1))
+        expect(D_HICAZ.has(effectNote(city, d) % 12), `${city} ${d}`).toBe(true)
+      }
+      const key = effectScale(city).join()
+      groups.set(key, (groups.get(key) ?? new Set()).add(cityBell(city).ratio))
+      sizes.set(key, (sizes.get(key) ?? 0) + 1)
+    }
+    for (const [key, set] of groups) expect(set.size, key).toBe(Math.min(5, sizes.get(key)!))
+  })
 })

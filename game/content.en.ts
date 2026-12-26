@@ -357,7 +357,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       text: "Maiden's Tower stands on a tiny islet at the mouth of the Bosphorus. For centuries it was used as a lighthouse and a watchtower.",
     },
     hints: [
-      'Walk with ← →, jump with ↑ or JUMP. Hold it longer to jump higher.',
+      'Walk on and jump over the gaps. Hold the jump longer to go higher.',
       "The Bosphorus is cold, don't fall in! Stomp on the Gökçekuş birds to chase them off.",
       'Touch the flag: if you fall, you pick up from here. You can jump up through thin platforms and land on top.',
       'Basilica Cistern: this water is safe, you can swim! Hop across the column tops or jump in: press jump to stroke.',

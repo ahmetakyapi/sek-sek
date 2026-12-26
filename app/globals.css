@@ -2970,6 +2970,9 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   zoom: 1.12;
   max-height: calc((100dvh - 32px) / 1.12) !important;
 }
+@media (min-width: 640px) {
+  :root[data-big-text='on'] .hud-root { zoom: 1.12; }
+}
 @media (max-width: 639px) {
   .pf-fit .pf-side {
     gap: 6px;

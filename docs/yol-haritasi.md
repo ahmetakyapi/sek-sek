@@ -22,10 +22,13 @@ doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan
 
 ### Tur 2'den kalanlar (26 Aralık 2026)
 
-- **Ses:** birçok şehir aynı doğa sesi ve notayı paylaşıyor (`game/music.ts`); kanca, alev, ray ve yıkama efektleri zayıf (`game/audio.ts`); boss vuruşu, anahtar, sandık, iniş ve yayda titreşim yok.
-- **Arayüz:** ödül şeridi Modlar düğmesini örtüyor; Büyük Yazı oyunun içine geçmiyor; yeni oyuncuya Çok Zor günlük, zorluğu yazmadan öneriliyor; telefonda ilk tabela klavye tuşu söylüyor.
-- **Kayıt:** takvim ve sandık ödülü bazı günlerde alınamıyor (kayit-10); haritası değişen yarım koşuda haber yok; eski yolun hayaleti için söz yok.
-- **His ve ekran:** uçurum işareti dört yerde eksik (Bingöl, Bergen, Nazca, Harbin), 5 sütunluk çizgi koşarak düşene dar; dokunmatik çemberin açıları eşit değil; döndürünce Mola açılmıyor.
+Düzelenler (Tur 2, ikinci paket): şehir çanlarının tınısı ve hiç düşmeyen yükselen zincir, zayıf efektler, doğuş sesi, eksik titreşimler · ödül şeridi (yatay telefonda üstte) · Büyük Yazı tabelada,
+konuşmada ve oyun göstergesinde · günlük kartında zorluk · yeni oyuncuya imkânsız iki görev · yedi yolcunun da vitrin indirimi buluttan döner · uçurum işareti 8 sütun, kenarın ucunda da çıkar
+(Nazca'da hafıza taşı olduğu için bilerek yok, Harbin'de diken zaten görünüyor).
+
+- **Ses:** aynı kümedeki şehirler hâlâ aynı doğa sesini paylaşıyor (yalnız çanın tınısı ayrıldı).
+- **Kayıt:** haritası değişen yarım koşuda haber yok; eski yolun hayaleti için söz yok.
+- **His ve ekran:** dokunmatik çemberin açıları eşit değil; döndürünce Mola açılmıyor.
 - **Performans:** Defter, Modlar ve Skorlar arkada saniyede 15 kez dünyayı çiziyor; uzun oturumda küçük bellek artışı şüphesi.
 - **Doğuş güvenliği:** üç nokta (Valparaíso, Bakü, Bern).
 

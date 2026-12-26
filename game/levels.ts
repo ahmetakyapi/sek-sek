@@ -1480,7 +1480,7 @@ export const LEVELS: LevelDef[] = [
     ],
     secret: { title: 'Kız Kulesi', text: 'Kız Kulesi, Boğaz’ın girişinde küçük bir adacığın üzerindedir. Yüzyıllar boyunca deniz feneri ve gözetleme kulesi olarak kullanıldı.' },
     hints: [
-      '← → ile yürü, ↑ ya da ZIPLA ile atla. Uzun basılı tutarsan daha yükseğe çıkarsın.',
+      'Yürü ve boşlukların üstünden zıpla. Zıplarken basılı tutarsan daha yükseğe çıkarsın.',
       'Boğaz’ın suyu soğuk, düşme! Gökçekuşların üstüne basarak onları uzaklaştırabilirsin.',
       'Bayrağa dokun: düşersen buradan devam edersin. İnce platformların altından geçip üstüne zıplayabilirsin.',
       'Yerebatan Sarnıcı: bu su öldürmez, yüzülür! Sütun başlarından sek ya da suya gir: zıpla, kulaç at.',

@@ -1,4 +1,5 @@
 import { tournamentFor, tournamentIds } from '../lib/extras'
+import { HEROES } from '../game/accessories'
 import { describe, expect, it } from 'vitest'
 import { walletOf } from '../game/accessories'
 import { FIRST_BOOK, LEVELS, ALL_LEVELS } from '../game/levels'
@@ -276,6 +277,8 @@ describe('yeni görevler (4 Aralık 2026)', () => {
     expect(d('kum').count(run({ kind: 'mucadele' }))).toBe(0)
     expect(d('defter2').count(run({ levelId: LEVELS[FIRST_BOOK].id }))).toBe(1)
     expect(d('defter2').count(run({ levelId: LEVELS[0].id }))).toBe(0)
+    // ikinci defteri kapalı yeni oyuncu yurt dışından bitirir
+    expect(d('defter2').count(run({ levelId: 'atina' }))).toBe(1)
     expect(d('defter2').count(run({ kind: 'kural', levelId: LEVELS[FIRST_BOOK].id }))).toBe(0)
     expect(d('temizm').count(run({ kind: 'mucadele', deaths: 1 }))).toBe(0)
     expect(w('kumtek').count(run({ kind: 'kumsaati', segments: 5 }))).toBe(0)
@@ -381,6 +384,8 @@ describe('Günün Vitrini', () => {
     const day = '2026-12-03'
     const [deal] = vitrinFor(day, 'uktun')
     const owned = { [`uktun:${deal.kind === 'acc' ? deal.id : ''}`]: true }
+    // indirim izi buluttan her yolcuda döner (yalnız ilk ikisi dönüyordu: fark öbür cihazda geri alınıyordu)
+    for (const h of HEROES) expect(cleanRewards({ [`v:${day}:${h}`]: 1 })).toEqual({ [`v:${day}:${h}`]: 1 })
     const odul = { [`v:${day}:uktun`]: 1 }
     expect(dealBought(odul, day, 'uktun', 0)).toBe(true)
     expect(dealBought(odul, day, 'uktun', 1)).toBe(false)
@@ -536,6 +541,9 @@ describe('Haftanın Şehri ve yeni görevler (5 Aralık 2026)', () => {
     expect(d('haftasehir').count(run({ levelId: c }), shiftDay(day, 7))).toBe(cityOfWeek(shiftDay(mondayOf(day), 7)) === c ? 1 : 0)
     expect(d('haftasehir').count(run({ levelId: c }))).toBe(0)
     expect(d('haftasehir').count(run({ kind: 'kural', levelId: c }), day)).toBe(0)
+    // Haftanın Şehri kilitliyse günlük ya da mücadele altını da sayar
+    expect(d('haftasehir').count(run({ kind: 'gunluk', levelId: 'istanbul' }), day)).toBe(1)
+    expect(w('haftasehir').count(run({ kind: 'mucadele', medal: 3 }), day)).toBe(1)
     expect(w('haftasehir').count(run({ levelId: c, medal: 2 }), day)).toBe(0)
     expect(w('haftasehir').count(run({ levelId: c, medal: 3 }), day)).toBe(1)
     expect(d('altin').count(run({ medal: 3 }))).toBe(1)

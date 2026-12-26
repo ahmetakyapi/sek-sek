@@ -814,7 +814,7 @@ export function ModesHub({
                           <span className="truncate">{t('Günlük Meydan Okuma')}</span>
                           {streak > 0 && <span className="shrink-0 tabular-nums text-cream/85">🔥 {streak}</span>}
                         </p>
-                        <p className="font-display text-[24px] leading-tight text-cream short:text-lg">{lv.name}</p>
+                        <p className="font-display text-[24px] leading-tight text-cream short:text-lg">{lv.name} <span className="font-sans text-[13px] font-semibold text-cream/85">{t(lv.difficulty)}</span></p>
                         <p className="flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-cream/85" title={ruleFull}>
                           <span className="shrink-0 text-accent-2">
                             <RuleIcon rule={daily.rule} size={15} />

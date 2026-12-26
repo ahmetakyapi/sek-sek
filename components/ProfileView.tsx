@@ -231,8 +231,9 @@ export default function ProfileView({ data, fit = false, actions, headingLevel =
   const [filter, setFilter] = useState<Filter>('hepsi')
   /** tablodaki defter: Türkiye ya da oyuncunun şehir bitirdiği bir yurt dışı defteri */
   const books = WORLD_BOOKS.filter((b) => b.levels.some((l) => data.world[l.id]))
-  const [bookId, setBookId] = useState('')
-  const book = books.find((b) => b.id === bookId)
+  const [bookId, setBookId] = useState<string | null>(null)
+  // Türkiye'de şehir bitirmemiş yolcunun tablosu, şehir bitirdiği ilk defterle açılır
+  const book = books.find((b) => b.id === (bookId ?? (done ? '' : books[0]?.id)))
   const levels = book?.levels ?? LEVELS
   const cities = book ? data.world : data.cities
   const played = useMemo(() => levels.flatMap((l) => (cities[l.id] ? [cities[l.id]] : [])), [levels, cities])

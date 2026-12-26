@@ -41,7 +41,7 @@ export function edgeHints(w: World, camX: number, camY: number, vw: number, vh: 
 }
 
 /** uçurum işaretinin genişliği (sütun) ve kenarın aranacağı uzaklık (karo) */
-const DROP = { width: 5, reach: 3 }
+const DROP = { width: 8, reach: 3 }
 
 /**
  * Uçurumun kadraja sığmayan dibi: kenarda durup bakınca önündeki sütunlar, düşerken (`feet`: son basılan yükseklik, px) altındakiler.
@@ -49,7 +49,7 @@ const DROP = { width: 5, reach: 3 }
  */
 export function dropHints(w: World, camY: number, vh: number, feet = 0): EdgeRun[] {
   const p = w.player
-  if (p.dead || p.inv || p.hang || p.ride || p.swim || p.onPlatform) return []
+  if (p.dead || p.inv || p.hang || p.ride || p.swim) return []
   const cx = Math.floor((p.x + p.w / 2) / T)
   const row = Math.floor((p.y + p.h + 1) / T)
   const edge = Math.floor((camY + vh - 1) / T)
@@ -58,7 +58,8 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0): EdgeRun
     if (Math.abs(p.vx) > PHYS.run * 0.5) return []
     const mem = (tx: number) => w.tile(tx, row) === MEM_REAL || w.tile(tx, row) === MEM_FAKE
     const open = (tx: number) => !mem(tx) && tx >= 0 && tx < w.cols && !w.isSolid(tx, row) && !w.isSolid(tx, row - 1) && w.tile(tx, row) !== ONEWAY
-    let tx = cx + p.facing
+    // kenarın ucunda gövdenin ortası boşluğun üstüne geçmiş olabilir: o sütun da sayılır
+    let tx = open(cx) ? cx : cx + p.facing
     while (!open(tx) && Math.abs(tx - cx) < DROP.reach && !w.isSolid(tx, row - 1) && !mem(tx)) tx += p.facing
     for (; open(tx) && cols.length < DROP.width; tx += p.facing) cols.push(tx)
   } else if (p.vy > 0 && p.y + p.h > feet + T) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
