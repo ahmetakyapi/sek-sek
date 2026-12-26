@@ -11,10 +11,10 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 75,
   hints: [
-    'Antik Havuz’a hoş geldin. Sütun başlığındaki plakaya bas: turuncu kapak açılır, öbür havuzda mavi basamak belirir. Duvarın altındaki çukur dikenli, geçerken kulaç at.',
+    'Sütun başlığındaki plakaya bas: turuncu kapak açılır, öbür havuzda mavi basamak belirir. Duvarın altındaki çukur dikenli, geçerken kulaç at.',
   ],
   hintsEn: [
-    'Welcome to the Antique Pool. Step on the plate on the column capital: the orange gate opens and a blue step appears in the next pool. The pit under the wall is spiky, so keep stroking as you pass.',
+    'Press the plate on the column capital: the orange gate opens and a blue step appears in the next pool. The pit under the wall is spiky, so keep stroking.',
   ],
   npcs: [{ name: 'Cankurtaran Tarık', look: 'eg3scR', text: 'Bu havuza Kleopatra da girmiş derler; suyu hep ılık, sütunlarını bir deprem devirmiş. İkinci havuzda duvarın altından geçerken dibe sarkma, diken var. Ama hemen ötesinde iki devrik sütunun arasında bir şey parlıyor.' }],
   npcsEn: [{ name: 'Tarık the Lifeguard', text: 'They say Cleopatra herself bathed in this pool; the water is always warm, and an earthquake toppled its columns. In the second pool, do not sink too low as you pass under the wall, there are spikes. But just beyond it, something shines between two fallen columns.' }],

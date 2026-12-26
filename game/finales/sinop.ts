@@ -8,13 +8,13 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 75,
   hints: [
-    'Tarihî Sinop Cezaevi. Plakaya basınca mavi kapılar açılır; bir daha basılınca kapanır. İlk kapı için bas.',
+    'Tarihî cezaevinde plakaya basınca mavi kapılar açılır, bir daha basınca kapanır. İlk kapı için bas.',
     'Her plakaya basılmaz. Öndeki kapı zaten açıksa plakanın üstünden atla; yanlış bastıysan inip yeniden bas.',
     'Mavi köprü, mavi kapılar kapalıyken durur. Plakaya bas, köprüden geç; karşıdaki plaka kapıyı açar, köprüyü çeker.',
     'Kırmızı köprü şimdi sağlam. Yerdeki plakayı da, köprünün ortasındakini de atla: basarsan köprü altından kayar.',
   ],
   hintsEn: [
-    'The historic Sinop Prison. Step on a plate and the blue doors open; step again and they shut. Press for the first door.',
+    'In the historic prison, step on a plate and the blue doors open; step again and they shut. Press for the first door.',
     'Not every plate wants pressing. If the door ahead is already open, hop over the plate; if you pressed by mistake, step off and press again.',
     'The blue bridge holds while the blue doors are shut. Press the plate and cross; the plate on the far side opens the door and pulls the bridge away.',
     'The red bridge is solid now. Hop over the plate on the floor and the one in the middle of the bridge: press either and the bridge slips from under you.',

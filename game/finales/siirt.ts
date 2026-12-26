@@ -10,8 +10,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Işık Kubbesi: evren kapısından geçince Gün Evreni ile Gölge Evreni yer değiştirir. Güneş taşı Gün’de, gölge taşı Gölge’de katıdır; kapının üstünden atlarsan evren dönmez.'],
-  hintsEn: ['The Dome of Light: pass through a realm gate and the Sun Realm and the Shadow Realm swap. Sun stones are solid in the Sun, shadow stones in the Shadow; jump over a gate and the realm stays as it is.'],
+  hints: ['Işık Kubbesi: evren kapısı Gün ile Gölge’yi değiştirir, her taş yalnız kendi evreninde katıdır. Kapının üstünden atlarsan evren dönmez.'],
+  hintsEn: ['The Dome of Light: the realm gate swaps Sun and Shadow, and each stone is solid only in its own realm. Jump over the gate and nothing changes.'],
   npcs: [
     {
       name: 'Kandilci Ziynet Nine',

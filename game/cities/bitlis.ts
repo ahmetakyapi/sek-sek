@@ -5,7 +5,7 @@ import type { CityRoad } from './types'
  *  1. Dere kenarı taş evler: damdan dama; ilk aralık kuru yerde, sonrakiler derenin üstünde. Taş köprüde bir bekçi.
  *  2. Bitlis Kalesi: kayadan sarkan ilk halatın altı kuru yer (tutun, tırman, kayaya atla); sonra dikenli çukurun
  *     üstünde halattan halata. Kalenin tepesindeki burca dördüncü halatla çıkılır: Ferit Usta'nın tabağı orada (C).
- *  3. Ahlat mezar taşları: önce kuru yerde taştan taşa, sonra gömülü dikenlerin üstünde; son aralık zıpla + dash.
+ *  3. Ahlat mezar taşları: önce kuru yerde taştan taşa (biri çatlak), sonra gömülü dikenlerin üstünde art arda iki çatlak taş; son aralık zıpla + dash.
  *  4. Nemrut krater gölü: yamaçtan çık, derin suda kulaç kulaç karşı kıyıya. Gizli pul gölün ortasındaki kayanın
  *     dibindeki girintide (dalan bulur); kayanın yanındaki derin kuyudan inilir.
  */
@@ -78,13 +78,13 @@ export const road: CityRoad = {
       '                                            ',
       '                                C           ',
       '                                            ',
-      '                        ##  ##     ###      ',
-      '                ##  ##  ##  ##     ###      ',
-      '            ##  ##  ##  ##  ##     ###      ',
-      '        ##  ##  ##  ##  ##  ##     ###      ',
-      '        ##  ##  ##  ##  ##  ##     ###      ',
-      '  n  ?  ##  ##  ##  ##  ##  ##     ###   F  ',
-      '##################^^##^^##^^##^^^^^#########',
+      '                        XX  ##     ###      ',
+      '                ##  XX      ##     ###      ',
+      '            XX  ##          ##     ###      ',
+      '        ##      ##          ##     ###      ',
+      '        ##      ##          ##     ###      ',
+      '  n  ?  ##      ##          ##     ###   F  ',
+      '##################^^^^^^^^^^##^^^^^#########',
       '############################################',
       '############################################',
       '############################################',

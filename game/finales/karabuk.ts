@@ -15,13 +15,13 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Cinci Han’ın kapıları. Plakaya bas: turuncu kapılar açılır, mavi kapılar kapanır; bir daha basarsan geri döner. Kapıdan geçince arkandan kapanır.',
-    'Her kapı kendi renginde açılır: önündeki kapı maviyse plaka onu açmalı. İki plaka art arda geliyorsa birine bas, ötekinin üstünden atla: ikisine de basarsan hiçbir şey değişmez.',
+    'Cinci Han’da plakaya bas: turuncu kapılar açılır, mavi kapılar kapanır, bir daha basarsan geri döner. Geçtiğin kapı arkandan kapanır.',
+    'Her kapı kendi renginde açılır: önündeki maviyse plaka onu açmalı. İki plaka art ardaysa birine bas, ötekinin üstünden atla.',
     'Son kapı mavi: son plakaya bas, turuncular kapanır, maviler açılır. Kapıdan önce başını kaldır: avlunun üst sedirleri görünür.',
   ],
   hintsEn: [
-    'The gates of Cinci Han. Step on a plate: the orange gates open and the blue gates close; step again and they swap back. Once you pass a gate it closes behind you.',
-    'Each gate opens in its own colour: if the gate ahead is blue, the plate must open it. When two plates come in a row, step on one and hop over the other: press both and nothing changes.',
+    'At Cinci Han, step on a plate: orange gates open and blue gates close, and another step swaps them back. Once you pass a gate it closes behind you.',
+    'Each gate opens in its own colour: if the next is blue, the plate must open it. With two plates in a row, press one and hop over the other.',
     'The last gate is blue: press the last plate, the orange ones close and the blue ones open. Before the gate, look up: the upper benches of the courtyard come into view.',
   ],
   npcs: [{ name: 'Hancı Tahsin Efendi', look: 'ey3tgBw', text: 'Cinci Han’ın kapıları dört yüz yıla yakındır arkandan kapanır evlat; biri açılırsa öbürü kapanır, han böyle çalışır. İki plaka yan yanaysa ikisine basmak boşunadır. Son kapıya varınca yukarı bak: avlunun sedirlerinde bir göz parlar.' }],

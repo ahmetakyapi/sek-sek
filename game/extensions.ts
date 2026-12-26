@@ -338,7 +338,7 @@ export const EXTENSIONS: Record<string, Extension> = {
     mode: 'append',
     base: 20,
     medal: 55,
-    hints: ["Gök Medrese bilmecesi: turuncu duvar da turuncu basamak da aynı plakayla gelir gider. İçeri gir, kapıyı ardından kapat, anahtarı al; çıkmadan bir daha düşün."],
+    hints: ["Gök Medrese bilmecesi: turuncu duvarla basamak aynı plakayla gelir gider. İçeri gir, kapıyı ardından kapat, anahtarı al."],
     chunks: [
       [
         '',
@@ -421,7 +421,7 @@ export const EXTENSIONS: Record<string, Extension> = {
     at: 106,
     base: 20,
     medal: 60,
-    hints: ["Baksı avlusu: plaka mavi taşları getirir. Basamak da mavi, duvar da, köprü de: hepsi birlikte gelir, birlikte gider. Koç ünlem verince kenara çekil."],
+    hints: ["Baksı avlusu: plaka mavi basamağı, duvarı ve köprüyü birlikte getirir, birlikte götürür. Koç ünlem verince kenara çekil."],
     chunks: [
       [
         '',

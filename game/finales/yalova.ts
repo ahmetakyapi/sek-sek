@@ -10,8 +10,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 35, // ölçüldü: meydan yolu çözücüde 13,9 sn × 1,2 + boss 15 sn
-  hints: ['Tarihi hamam: soğuklukta havuza dal, duvarın altından yüz. Ilıklıkta buhar seni yüksek kapıya taşır. Sıcaklıkta sandığı göbek taşına dek it, üstüne çık!'],
-  hintsEn: ['The historic bathhouse: in the cold room dive into the pool and swim under the wall. In the warm room the steam carries you to the high doorway. In the hot room push the crate up to the big marble slab and climb on!'],
+  hints: ['Tarihi hamam: havuza dalıp duvarın altından yüz, buharla yüksek kapıya çık. Sandığı göbek taşına dek itip üstüne çık.'],
+  hintsEn: ['The historic bathhouse: dive into the pool, swim under the wall and ride the steam to the high doorway. Push the crate to the marble slab and climb on.'],
   npcs: [
     {
       name: 'Natır Ruhsar Hanım',

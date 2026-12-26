@@ -13,11 +13,11 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 50,
   hints: [
-    'Halı tezgâhı: iki renk çözgü var, kırmızı ve lacivert. Pedala (plakaya) her basış birini indirir, öbürünü kaldırır. Kırmızı çözgü yolunu keserse bas.',
+    'Halı tezgâhı: pedala her basış kırmızı ve lacivert çözgüden birini indirir, öbürünü kaldırır. Kırmızı çözgü yolunu keserse bas.',
     'Lacivert çözgü yolunu keserse bu pedala bas: kırmızı atkı köprüsü gelir. Köprüden düşersen aşağıda dikenli tarak var.',
   ],
   hintsEn: [
-    'The carpet loom: there are warp threads of two colours, red and dark blue. Every step on a treadle (plate) lowers one and raises the other. If the red warp blocks your way, press.',
+    'The carpet loom: every step on a treadle lowers one warp, red or dark blue, and raises the other. If the red warp blocks your way, press.',
     'If the dark blue warp blocks your way, press this treadle: the red weft bridge appears. Fall from the bridge and a spiked comb waits below.',
   ],
   npcs: [{ name: 'Dokumacı Dudu Nine', look: 'ky2ywH', text: 'Bu tezgâhta altmış yıldır halı dokurum kuzum. Çözgüyü bilmeyen motifi tutturamaz: pedal bir rengi indirir, öbürünü kaldırır. Köprüyü geçip son pedala basınca köprünün yerine bir bak; tepede bir göz sana bakıyor.' }],

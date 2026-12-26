@@ -9,12 +9,12 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Dua bayrağı geçidi: beş renk gökten toprağa dizilir, kapılar da öyle: mavi gök, kırmızı ateş, sarı toprak. Dua gökten toprağa iner, sonuncunun kapısından gir. Yanlış kapı seni bir odaya atar, geri yürürsün.',
+    'Dua bayrağı geçidi: mavi gök, kırmızı ateş, sarı toprak. Dua gökten toprağa iner: sonuncunun kapısından gir.',
     'Mavi oda: gökyüzü boştur, burası da. Bir yak gelmiş, otlayacak ot bulamayıp geri dönmüş.',
     'Kırmızı oda: ateşin yanında ısındın mı? Sağdaki basamaklardan çık, tepede bir göz parlıyor.',
   ],
   hintsEn: [
-    'The prayer-flag passage: five colours run from sky to earth, and so do the doors: blue sky, red fire, yellow earth. A prayer falls from sky to earth, so enter through the last colour. A wrong door drops you in a room; just walk back.',
+    'The prayer-flag passage: blue sky, red fire, yellow earth. A prayer falls from sky to earth: enter through the last one’s door.',
     'The blue room: the sky is empty, and so is this room. A yak came by, found no grass and went back.',
     'The red room: warm by the fire? Climb the steps on the right, an eye is glowing at the top.',
   ],

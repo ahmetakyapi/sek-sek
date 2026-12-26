@@ -6,6 +6,7 @@ import type { CityRoad } from './types'
  *     hendekte ilk dash (dibi düz, düşen yürüyüp çıkar). Guadalupe Teyze yıkık duvarın önünde; duvarın sağındaki karanlık
  *     oyukta (%) gizli pul.
  *  2. Xochimilco: iki kanal; trajinera iskelede bekler, üstüne inince karşıya taşır, düşen yüzer. Ördek dost (k).
+ *     İkinci kanalda üç alçak köprü: tekne altından geçer, yolcu her birinin üstünden zıplar.
  *  3. Coyoacán: Mavi Ev'in kemerinin altından geçilir; karşıdaki yüksek duvar iki duvar arasında seke seke tırmanılır.
  *     İkinci alebrije birinci evin çatısında. Jakaranda dalları, küçük dikenli çukur, uçan f.
  *  4. Teotihuacan: Güneş Piramidi'nin altı basamağı; üçüncü alebrije tepede. Dikenli çukurda zıpla + dash.
@@ -59,7 +60,7 @@ export const road: CityRoad = {
       '                                                                                                    ',
       '                                                                                                    ',
       '                                                                                                    ',
-      '   ?   n                                      k   F                                   F    e        ',
+      '   ?   n                                      k   F             ##     ##     ##      F    e        ',
       '##############---WWWWWWWWWWWWWWWWWWWWWWWWW##############---WWWWWWWWWWWWWWWWWWWWWWWWW################',
       '##############WWWWWWWWWWWWWWWWWWWWWWWWWWWW##############WWWWWWWWWWWWWWWWWWWWWWWWWWWW################',
       '##############WWWWWWWWWWWWWWWWWWWWWWWWWWWW##############WWWWWWWWWWWWWWWWWWWWWWWWWWWW################',

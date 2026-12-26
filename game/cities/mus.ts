@@ -6,8 +6,8 @@ import type { CityRoad } from './types'
  *  1. Muş Ovası: Kilimci Mihriban Usta'nın tezgâhı başta, yanında at. Dash önce dibi kuru, sığ bir çukurda öğretilir,
  *     sonra dikenli çukurda. Lale tarlasının sekileri basamak basamak yükselir (kurt); en üst sekide bayrak ve ilk lale.
  *     Murat Köprüsü'nün tahta yolu sekiden başlar, ortası yıkık: zıpla, havada dash at. Düşen nehirde yüzüp kıyıya çıkar.
- *  2. Malazgirt Meydanı: tüyü al, anıtın tepesine uç (ikinci lale), basamaklardan in. Eski hendeğin dikenini kanat
- *     halkalarıyla aş (bayrak). Kalenin dikenli hendeğinde kalas gidip gelir: üstüne bin. İnişte kuzgun ve kurt.
+ *  2. Malazgirt Meydanı: tüyü al, anıtın tepesine uç (ikinci lale), basamaklardan in. Eski hendek iki aşamalı: ilk
+ *     halkadan çatlak taşa, dağılmadan ikinci halkadan burca (bayrak). Kalenin dikenli hendeğinde kalas gidip gelir: üstüne bin. İnişte kuzgun ve kurt.
  *  3. Haspet: kayanın altından bacaya girilir, duvardan duvara sekilerek kaya düzlüğüne çıkılır (bayrak). Kayadan inip
  *     dönen, kayanın dibinde karanlık bir ağzın (%) ardında pulu bulur. Dikenli yarığın üstünde çoban halatları:
  *     halattan halata geç. İnişte kuzgun.
@@ -55,16 +55,16 @@ export const road: CityRoad = {
       '                                                                                            ',
       '                         C                                                                  ',
       '                      ######                                                                ',
-      '                      ######                                                                ',
-      '                      ######                                                f               ',
-      '                      ######                                                                ',
-      '                      ##########                                                            ',
-      '                      ##########                                                            ',
-      '                      ##########          9   9                                             ',
-      '                      ##############                                                        ',
-      '                      ##############                                                        ',
-      '  F  ?  n       4     ##############                F                               e       ',
-      '########################################^^^^^^^^##########MMM        #######################',
+      '                      ######                         F                                      ',
+      '                      ######                       ####                     f               ',
+      '                      ######                     9 ####                                     ',
+      '                      ##########                      #                                     ',
+      '                      ##########                      #                                     ',
+      '                      ##########             XX       ###                                   ',
+      '                      ##############      9           ###                                   ',
+      '                      ##############                  ###                                   ',
+      '  F  ?  n       4     ##############                  ###                           e       ',
+      '########################################^^^^^^^^^^^^^^####MMM        #######################',
       '##########################################################^^^^^^^^^^^#######################',
       '############################################################################################',
       '############################################################################################',

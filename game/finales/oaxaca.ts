@@ -8,8 +8,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Guelaguetza Tepesi: Tüy Dansı. Tüyü al, zıplamayı basılı tut: havalanırsın. Her basamağın üstünde bir tüy daha var; tüy yeniden büyür, düşersen yeniden dene. En üst basamakta nazar boncuğu asılı.'],
-  hintsEn: ['Guelaguetza Hill: the Feather Dance. Grab the feather and hold jump to take off. Every tier has another feather, and feathers grow back, so if you fall try again. The evil eye bead hangs on the top tier.'],
+  hints: ['Guelaguetza Tepesi: tüyü al, zıplamayı basılı tutunca havalanırsın. Her basamakta bir tüy daha var, en üstte nazar boncuğu asılı.'],
+  hintsEn: ['Guelaguetza Hill: grab the feather and hold jump to take off. Every tier has another feather, and the evil eye bead hangs on the top one.'],
   npcs: [{ name: 'Tüy Ustası Teodora', look: 'ko4usL', text: 'Temmuzda bu tepede Guelaguetza kutlanır, Tüy Dansı’nı da buradan seyrederler. Tüyü al ve havalan: her basamak bir sonraki tüye çıkar. En yukarıda, dansçıların başlıklarının hizasında bir nazar boncuğu asılı kalmış.' }],
   npcsEn: [{ name: 'Teodora the Headdress Maker', text: 'Every July the Guelaguetza is held on this hill and the Feather Dance is watched from here. Grab the feather and take off: each tier leads to the next feather. At the very top, level with the dancers’ headdresses, an evil eye bead has stayed hanging.' }],
   chunks: [

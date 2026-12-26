@@ -10,6 +10,7 @@ import type { CityRoad } from './types'
  *     nehirden yükselen kayada bayrak. Karşı kıyıda kayısı ağacının dallarından tepeye: ikinci kayısı en üst dalda.
  *  4. Iğdır Ovası pamuk tarlaları ve çırçır: sağa bant düz zeminde öğretir; sağa banttan üç karoluk dikenli arkı atla, sola
  *     banttan iki karoluk arkı atla. Pamuk balyası yığınının doğu yüzünde karanlık ağız (%): inip dönüp bakan gizli pulu bulur.
+ *     Çırçırdan çıkınca Ağrı'nın buzu başlar: kısa buz ve ilk buzlu yarık.
  *  5. Ağrı Dağı'nın Iğdır yüzü: buzda kayma, buzlu yarık; tüyle on karoluk dikenli buzul yarığının ötesindeki yüksek yamaca uç.
  *     Buzul duvarının altındaki bacanın dibi dikenli: sekerek Küçük Ağrı sırtına, üçüncü kayısı orada. Meydan kapısı eteğinde.
  */
@@ -113,8 +114,8 @@ export const road: CityRoad = {
       '                                            f         ##########                ',
       '                                                      ##########                ',
       '                                                      %        %                ',
-      '  F  ?  n                                             %    $   %   F            ',
-      '###########77777777####777777777^^^####88888888^^###############################',
+      '  F  ?  n                                             %    $   %   F  ?         ',
+      '###########77777777####777777777^^^####88888888^^########################IIII^^#',
       '################################################################################',
       '################################################################################',
       '################################################################################',
@@ -139,7 +140,7 @@ export const road: CityRoad = {
       '                                                      F           ##   #########                ',
       '                                                  IIIIIIIII       ##   #########                ',
       '                                                  #########            #########                ',
-      '  F  ?  n                            4            #########   e        #########          E     ',
+      '  F   n                              4            #########   e        #########          E     ',
       '###########IIIIIIIIII##IIIIIIIII^^IIIII#^^^^^^^^^^##################^^##########################',
       '################################################################################################',
       '################################################################################################',

@@ -10,14 +10,14 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 50,
   hints: [
-    'Arkeoloji Müzesi. Plakaya bas: turuncu taşlar kalkar, mavi taşlar yerine oturur. Bir daha basarsan geri döner.',
+    'Müzede plakaya bas: turuncu taşlar kalkar, mavi taşlar yerine oturur. Bir daha basarsan geri döner.',
     'Mavi köprünün başındaki plakanın üstünden atla. Köprü kaybolursa plakadan inip tekrar bas.',
-    'Dikenli salon. Turuncu taşlara bas, adaya çık. Adadaki plaka sıradaki mavi taşı getirir.',
+    'Dikenli salonda turuncu taşlara basarak adaya çık. Adadaki plaka sıradaki mavi taşı getirir.',
   ],
   hintsEn: [
-    'The Archaeology Museum. Step on the plate: the orange stones lift away and the blue ones settle into place. Step again and they swap back.',
+    'In the museum, step on the plate: the orange stones lift away and the blue ones settle into place. Step again and they swap back.',
     'Jump over the plate at the start of the blue bridge. If the bridge disappears, step off the plate and back on.',
-    'The hall of spikes. Cross on the orange stones and climb onto the island. The plate there brings the next blue stone.',
+    'Cross the hall of spikes on the orange stones and climb onto the island. The plate there brings the next blue stone.',
   ],
   npcs: [{ name: 'Müze Bekçisi Mustafa', look: 'eo3ccA', text: 'Bu salonlarda Roma’dan kalma mozaikler yatar evlat; Okeanos ile Tethys bile burada. Taşlar renk renk dizilir, her plaka resmi değiştirir. Köprünün başındaki plakaya bir kez bilerek bas, sonra başını kaldır: tavana çıkan turuncu taşlar bir şey saklıyor.' }],
   npcsEn: [{ name: 'Mustafa the Museum Guard', text: 'Roman mosaics lie in these halls, my child; even Oceanus and Tethys are here. The stones are laid colour by colour, and every plate changes the picture. Step on the plate at the head of the bridge once on purpose, then look up: the orange stones climbing to the ceiling are hiding something.' }],

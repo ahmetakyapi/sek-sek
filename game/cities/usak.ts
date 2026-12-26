@@ -1,10 +1,11 @@
 import type { CityRoad } from './types'
 
 /**
- * Uşak ana yolu, dört parça (Orta: bir dash yeter; halat L, derin su W, teleferik R, yükselen hava V, sandık + gizli köprü 5/6).
+ * Uşak ana yolu, dört parça (Orta: bir dash yeter; sarkaç halat ö, derin su W, teleferik R, yükselen hava V, sandık + gizli köprü 5/6).
  *  1. Uşak çarşısı ve boyahane: Halı Ustası Binnaz'ın tezgâhı başta, yanında kedi. Basamaktan dokuma evinin damına, çatı katının
- *     üstünde ilk seccade. Küçük boya kazanı (W) yüzerek geçilir (öğretir); bayrak, kertenkele; büyük kazanın üstünde kurutma
- *     sırığından sarkan dört ip çilesi (halat): çileden çileye zıpla, düşen yüzer.
+ *     üstünde ilk seccade. Küçük boya kazanı (W) yüzerek geçilir (öğretir); bayrak, kertenkele; büyük kazanın taş ağzına
+ *     (3 karo) atla, kurutma sırığında sallanan ip çilesini yakala, karşı sekiye giderken bırak (11 karo). Büyük kazan kaynar (~):
+ *     düşen bayraktan döner, ip çilesi zorunludur.
  *  2. Clandras Köprüsü (Banaz Çayı): dash önce dibi düz, sığ, kuru bir çukurda öğretilir. Köprünün tabliyesi zemin hizasında,
  *     altında çay (~). İlk kırık kemer 3 karo (zıpla), tabliyede kertenkele, ikinci kırık kemer 5 karo (zıpla + dash). Bayrak
  *     köprünün üstünde. Kıyı kayasının üstünden geçilir; inince kayanın doğu yüzünde karanlık ağız (%), içinde pul.
@@ -29,18 +30,18 @@ export const road: CityRoad = {
       '                                                                                    ',
       '                                                                                    ',
       '                                                                                    ',
-      '                                                     =================              ',
-      '                                                       L   L   L   L                ',
-      '                           C                           L   L   L   L                ',
-      '                          ###                          L   L   L   L                ',
-      '                          ###                          L   L   L   L                ',
-      '                   ############                        L   L   L   L                ',
-      '                   ############                                                     ',
-      '                 ##############                                                     ',
-      '  P  ?  n s  k   ##############             F  e                                    ',
-      '###################################WWWWW############WWWWWWWWWWWWWWWWWWW#############',
-      '###################################WWWWW############WWWWWWWWWWWWWWWWWWW#############',
-      '###################################WWWWW############WWWWWWWWWWWWWWWWWWW#############',
+      '                                                             =========              ',
+      '                                                                 ö                  ',
+      '                           C                                     ö                  ',
+      '                          ###                                    ö                  ',
+      '                          ###                                    ö                  ',
+      '                   ############                                  ö                  ',
+      '                   ############                                  ö                  ',
+      '                 ##############                                  ö     ####         ',
+      '  P  ?  n s  k   ##############             F  e                       ####         ',
+      '###################################WWWWW############WWW#####~~~~~~~~~~~#############',
+      '###################################WWWWW############WWW#####~~~~~~~~~~~#############',
+      '###################################WWWWW############WWW#####~~~~~~~~~~~#############',
       '####################################################################################',
     ],
     [

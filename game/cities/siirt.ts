@@ -1,14 +1,15 @@
 import type { CityRoad } from './types'
 
 /**
- * Siirt ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; derin su W, halat L, ışınlanma 1 2, yükselen hava V,
+ * Siirt ana yolu, beş parça (Zor: dash + duvar sekmesi + zamanlama; derin su W, gelgit A, halat L, ışınlanma 1 2, yükselen hava V,
  * kanat halkası 9, uçuş tüyü 4, tünel ağzı %).
  *  1. Siirt çarşısı ve fıstık bahçeleri: Büryancı Şeyhmus Usta'nın tezgâhı başta. Dash önce dibi düz çukurda öğretilir, sonra
  *     dikenli çukurun üstünde (zıpla + dash). Bahçe duvarının altından girilen düz dipli bacada duvardan duvara sekilir; sekide
  *     bayrak ve ilk fıstık. İkinci duvarın altından iki karoluk dikenin üstünden atlanır, dibi dikenli bacada sekilerek yüksek sekiye.
  *  2. Botan Vadisi: dibi derin su olan tek halat öğretir (düşen yüzer). Botan'ın yeşil suyunda yüzülür, suya inen kayanın altından
- *     dalılır (iki karo). Bayraktan sonra coşkun suyun (~) üstünde halattan halata; ikinci fıstık sudan yükselen kaya iğnesinin
- *     tepesinde, halatın ortasında.
+ *     dalılır (iki karo). Bayraktan sonra kanyonun suyu bir kabarır bir çekilir (A): göğe çıkan kayanın altından çekilince yürü,
+ *     kabarınca dal; kaya iğnesiyle arasındaki bacadan sekerek tepeye (ikinci fıstık). Son havuzun dibi dikenli: iğnenin
+ *     omzunda bekle, su kabarınca yüzüp geç.
  *  3. Tillo: göğe dek yükselen sırtın önündeki ışık kapısı (1) tepeye çıkarır. Tepede dört karoluk dikenli yarık (zıpla + dash).
  *     Işık kuyusuna atlanır, dibindeki kapı (2) duvarın ardındaki türbe sekisine çıkarır (kuyudan sekerek geri çıkılır, kapan yok).
  *     Sekinin doğu yüzünde karanlık ağız (%): inip dönüp bakan gizli pulu bulur.
@@ -46,29 +47,29 @@ export const road: CityRoad = {
       '############################################################################',
     ],
     [
-      '              #####              ##                 ###############################         ',
-      '              #####              ##                 ###############################         ',
-      '              #####              ##                     L   L   L   L   L   L               ',
-      '              #####              ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   C   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   L   L   L   L               ',
-      '                L                ##                     L   L   #   L   L   L               ',
-      '                L                ##                     L   L   #   L   L   L               ',
-      '                L                ##                     L   L   #   L   L   L               ',
-      '                L                ##                             #                           ',
-      '                                 ##                             #                           ',
-      '                                 ##                             #                           ',
-      '  F  ?  n                        ##           F                 #                     e     ',
-      '#############WWWWWWW####WWWWWWWWW##WWWWWWWWW########~~~~~~~~~~~~#~~~~~~~~~~~~~~~############',
-      '#############WWWWWWW####WWWWWWWWWWWWWWWWWWWW########~~~~~~~~~~~~#~~~~~~~~~~~~~~~############',
-      '#############WWWWWWW####WWWWWWWWWWWWWWWWWWWW################################################',
+      '              #####              ##                      ##                                 ',
+      '              #####              ##                      ##                                 ',
+      '              #####              ##                      ##                                 ',
+      '              #####              ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##                                 ',
+      '                L                ##                      ##    C                            ',
+      '                L                ##                      ##   ###                           ',
+      '                L                ##                      ##   ###                           ',
+      '                L                ##                      ##   ###                           ',
+      '                L                ##                      ##   ###                           ',
+      '                                 ##                      ##   #####AAAAAAAAA####            ',
+      '                                 ##                      ##   #####AAAAAAAAA####            ',
+      '  F  ?  n                        ##           F          ##   #####AAAAAAAAA####      e     ',
+      '#############WWWWWWW####WWWWWWWWW##WWWWWWWWW########AAAAA##AAA#####AAAAAAAAA################',
+      '#############WWWWWWW####WWWWWWWWWWWWWWWWWWWW########AAAAAAAAAA#####AAAAAAAAA################',
+      '#############WWWWWWW####WWWWWWWWWWWWWWWWWWWW########AAAAAAAAAA#####^^^^^^^^^################',
       '############################################################################################',
     ],
     [

@@ -13,8 +13,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Metro haritası: Tower Hill sarı Circle hattında. Bu haritada sarı hatta yalnız açık mavi Victoria hattından aktarılır; kırmızı Central seni Bank’a götürür. Mind the gap!'],
-  hintsEn: ['The Tube map: Tower Hill is on the yellow Circle line. On this map you can only change to yellow from the light blue Victoria line; the red Central line takes you to Bank. Mind the gap!'],
+  hints: ['Metro haritası: Tower Hill sarı hatta, oraya yalnız açık mavi hattan aktarılır. Kırmızı hat seni Bank’a götürür.'],
+  hintsEn: ['The Tube map: Tower Hill is on the yellow line, and you can only change to it from the light blue one. The red line takes you to Bank.'],
   npcs: [{ name: 'Makinist Alfie', look: 'eg2kuD', text: 'Yirmi yıldır bu tünellerde tren sürerim; Londra Metrosu dünyanın en eski metrosudur. Kırmızı hatta binen Bank’ta iner, ama kızma: Bank’ta tünelin ağzına bir bak, eskilerin bıraktığı bir uğur orada durur.' }],
   npcsEn: [{ name: 'Alfie the Train Driver', text: 'I’ve driven trains through these tunnels for twenty years; the London Underground is the oldest metro in the world. Take the red line and you’ll end up at Bank, but don’t be cross: at Bank, peek into the tunnel mouth; the old-timers left a charm there.' }],
   chunks: [

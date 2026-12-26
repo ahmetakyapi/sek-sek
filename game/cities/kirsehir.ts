@@ -2,14 +2,15 @@ import type { CityRoad } from './types'
 
 /**
  * Kırşehir ana yolu, dört parça (Orta: dash ve bir duvar sekmesi bacası; ritim taşı { }, derin su W, yükselen hava V,
- * halat L, tünel ağzı %).
+ * çatlak taş X, tünel ağzı %).
  *  1. Ahi Evran çarşısı: Bakırcı Zeynel Usta'nın tezgâhı başta. Dash önce dibi kuru, sığ bir çukurda öğretilir (5 karo).
  *     Arasta dükkânının tentelerinden türbenin saçağına: ilk usturlap saçakta. Kertenkele. Dikenli çukur (zıpla + dash), bayrak.
  *  2. Bozlak: dikenli arığın üstünde bağlama çaldıkça yer değiştiren ritim taşları; aralarında sağlam taşlar (ritim taşında
  *     beklenmez). Bayrak. Neşet Ertaş evinin yamacına çık, inince dönüp bak: yamacın doğu yüzünde karanlık ağız (%), içinde pul.
  *  3. Seyfe Gölü: flamingo kıyıda. Gölü yüzerek geç, karşı kıyıda yükselen hava kuş gözlem sırtına taşır, ikinci usturlap
  *     sırtta. Basamaklarla iniş, güvercin, kertenkele, bayrak.
- *  4. Kesikköprü: baraj gölünün üstünde köprünün kesik kemerinden sarkan dört halat (düşen yüzer, kıyıya çıkar). Bayrak.
+ *  4. Kesikköprü: baraj gölünün üstünde köprünün çöken kemer taşları (X): dizilmiş taşta durma, ortadaki sağlam ayakta
+ *     soluklan. Ayak suyu ikiye böler: ayaktan önce düşen geldiği kıyıya, sonra düşen ileri kıyıya yüzer. Bayrak.
  *     Kervansarayın göğe dek çıkan duvarının altından 3 karoluk bacaya gir, duvardan duvara sekerek dama çık (bayrak damda,
  *     üçüncü usturlap damın ucunda). İniş, kertenkele, güvercin, son tabela, Cacabey'e açılan meydan kapısı.
  */
@@ -105,18 +106,18 @@ export const road: CityRoad = {
       '                                            ##   ############                                       ',
       '                                            ##   ############                                       ',
       '                                            ##   ############                                       ',
-      '               =================            ##   ################                                   ',
-      '                 L   L   L   L              ##   ################                                   ',
-      '                 L   L   L   L              ##   ################                  f                ',
-      '                 L   L   L   L              ##   ####################                               ',
-      '                 L   L   L   L              ##   ####################                               ',
-      '                 L   L   L   L              ##   ####################                               ',
-      '                                            ##   ########################                           ',
-      '                                                 ########################                           ',
-      '   ?  n                             F            ########################     e         ?      E    ',
-      '############WWWWWWWWWWWWWWWWWWW#####################################################################',
-      '############WWWWWWWWWWWWWWWWWWW#####################################################################',
-      '############WWWWWWWWWWWWWWWWWWW#####################################################################',
+      '                                            ##   ################                                   ',
+      '                                            ##   ################                                   ',
+      '                                            ##   ################                  f                ',
+      '                     ####                   ##   ####################                               ',
+      '                      ##                    ##   ####################                               ',
+      '                  XX  ##   XX               ##   ####################                               ',
+      '                      ##                    ##   ########################                           ',
+      '              XX      ##                         ########################                           ',
+      '   ?  n               ##            F            ########################     e         ?      E    ',
+      '############WWWWWWWWWW##WWWWWWW#####################################################################',
+      '############WWWWWWWWWW##WWWWWWW#####################################################################',
+      '############WWWWWWWWWW##WWWWWWW#####################################################################',
       '####################################################################################################',
     ],
   ],

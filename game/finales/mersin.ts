@@ -9,8 +9,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 45,
-  hints: ['Mamure Kalesi’nin hendeğine deniz dolar. Su kapısını açan plaka ortadaki yüksek taşta: su yükselince yüz, sıçra, bas. Su çekilince kapıdan yürü.'],
-  hintsEn: ['The sea fills the moat of Mamure Castle. The plate that opens the water gate sits on the tall stone in the middle: when the water rises, swim, leap and press it. When the water ebbs, walk through the gate.'],
+  hints: ['Hendekte su yükselince yüz, yüksek taşa sıçra ve plakaya bas: su kapısı açılır. Su çekilince kapıdan yürü.'],
+  hintsEn: ['When the water rises in the moat, swim, leap onto the tall stone and press the plate: the water gate opens. When it ebbs, walk through.'],
   npcs: [{ name: 'Kayıkçı Sevgül', look: 'ko3hcE', text: 'Çocukluğumdan beri bu hendekte kürek çekerim. Su kapısı yalnız suyla yükselene açılır. Kapıdan geçince arkana dön: surun dibinde, suyun altında bir göz parlar.' }],
   npcsEn: [{ name: 'Sevgül the Boatwoman', text: 'I have rowed this moat since I was a child. The water gate opens only for those who rise with the water. Once through the gate, look back: at the foot of the wall, under the water, an eye glints.' }],
   chunks: [

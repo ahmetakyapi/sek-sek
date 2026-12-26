@@ -11,8 +11,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 55,
-  hints: ['Qorikancha: plakaya basınca gündüz ile gece yer değiştirir. Inti’nin altın taşları gündüz, Killa’nın gümüş taşları gece sağlamdır: önündeki taşın rengine bak, sonra plakaya bas.'],
-  hintsEn: ['Qorikancha: stepping on a plate swaps day and night. Inti’s gold stones are solid by day, Killa’s silver stones by night: look at the colour of the stones ahead, then step on the plate.'],
+  hints: ['Qorikancha: plaka gündüzle geceyi değiştirir. Altın taşlar gündüz, gümüş taşlar gece sağlamdır: önündeki taşa bak, sonra bas.'],
+  hintsEn: ['Qorikancha: the plate swaps day and night. Gold stones are solid by day, silver stones by night: look at the stones ahead, then step on it.'],
   npcs: [{ name: 'Tapınak Bekçisi Florentino', look: 'ey5kgP', text: 'Qorikancha İnkaların Güneş Tapınağı’ydı; duvarları altın levhalarla kaplıydı, Ay’ın odası gümüşle. Gece olunca taş adanın üstünde gümüş basamaklar belirir: güne dönmeden en tepedekine çık, yıldızların arasında mavi bir parıltı görürsün.' }],
   npcsEn: [{ name: 'Florentino the Temple Keeper', text: 'Qorikancha was the Temple of the Sun of the Incas; its walls were covered in sheets of gold, and the Moon’s chamber in silver. When night falls, silver steps appear above the stone island: climb to the highest one before you bring back the day, and you will see a blue glint among the stars.' }],
   chunks: [

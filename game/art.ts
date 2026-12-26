@@ -2659,7 +2659,7 @@ export const CITY: Record<CityKey, CityStyle> = {
     water: ['#1ec0c0', '#0a7c94', '#d8f6f0'],
     spike: ['#32262a', '#160e12'],
     weather: 'petals',
-    enemyGround: 'monkey',
+    enemyGround: 'crab',
     enemyFly: 'mosquito',
     animal: 'flamingo',
   },
@@ -2926,7 +2926,7 @@ export const CITY: Record<CityKey, CityStyle> = {
     water: ['#6a8aa0', '#3a5870', '#f2cfa0'],
     spike: ['#403028', '#201410'],
     weather: 'petals',
-    enemyGround: 'monkey',
+    enemyGround: 'goat',
     enemyFly: 'pigeon',
     animal: 'peacock',
   },
@@ -20057,15 +20057,23 @@ function valparaisoLayers(_s: CityStyle, B: number): LayerPlan {
 /* ── Düşmanlar: tür adları (çizimleri enemyDraw.ts) ───────────── */
 const SNOWY: CityKey[] = ['sivas', 'ardahan', 'bayburt', 'erzurum', 'quebec', 'montreal', 'oslo', 'harbin']
 
+/** Sıçrayan ve toslayan düşmanın şehre özgü hayvanı, yürüyenden farklı (tests/enemies*: oyuncu türü hayvanından tanır); listede olmayan şehirde kurbağa (karlı şehirde tavşan) ve koç */
+const HOPPERS: Partial<Record<CityKey, string>> = {
+  agra: 'monkey', guanajuato: 'hare', ushuaia: 'hare', oaxaca: 'hare', sevilla: 'hare', edinburgh: 'hare', dublin: 'hare', kanazawa: 'hare', krakov: 'hare',
+  montevideo: 'hare', kito: 'hare', kopenhag: 'hare', bergen: 'hare', neworleans: 'hare', zurih: 'squirrel', vancouver: 'squirrel',
+}
+const CHARGERS: Partial<Record<CityKey, string>> = {
+  dubai: 'goat', salzburg: 'goat', taipei: 'goat', tunceli: 'boar', toronto: 'coyote',
+}
+
 /** Haritadaki düşman türünün o şehirdeki hayvanı (enemyDraw ve rehber aynı adı kullanır). */
 export function enemySpecies(kind: 'ground' | 'fly' | 'hopper' | 'charger' | 'bat' | 'spiky' | 'magpie' | 'shark' | 'piranha' | 'aunt', city: CityKey): string {
   if (kind === 'aunt') return 'aunt'
   if (kind === 'magpie') return 'magpie'
   if (kind === 'shark') return 'shark'
   if (kind === 'piranha') return city === 'manila' ? 'pleco' : city === 'siemreap' ? 'snakehead' : 'piranha'
-  // Guanajuato's boss is a frog: the hopping enemy there is a hare too
-  if (kind === 'hopper') return city === 'agra' ? 'monkey' : SNOWY.includes(city) || city === 'guanajuato' || city === 'ushuaia' ? 'hare' : 'frog'
-  if (kind === 'charger') return 'ram'
+  if (kind === 'hopper') return HOPPERS[city] ?? (SNOWY.includes(city) ? 'hare' : 'frog')
+  if (kind === 'charger') return CHARGERS[city] ?? 'ram'
   if (kind === 'bat') return 'bat'
   if (kind === 'spiky') return 'hedgehog'
   return kind === 'ground' ? CITY[city].enemyGround : CITY[city].enemyFly

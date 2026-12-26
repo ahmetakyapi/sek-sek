@@ -8,12 +8,12 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/kamera-sahne'
 import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
-import { edgeHints, targetHint } from '../game/edgeHints'
+import { dropHints, edgeHints, targetHint } from '../game/edgeHints'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
-import { World } from '../game/sim'
+import { MEM_FAKE, MEM_REAL, World } from '../game/sim'
 import { platePoints } from '../game/boss'
 import { T, emptyInput } from '../game/types'
 
@@ -946,8 +946,9 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
         // 3,4 sn'ye indi, üç girişin üç dönüşü dakikaya vurulunca 52 görünüyordu; ziyaret başına ilk dönüş dışı 0)
         if (hz === 60) expect(shaftSwings(f, hz), `${name} baca`).toBeLessThan(45)
         // düşüşte dikey sarsıntı: eski kamera masaüstünde ~17 bin; iniş kuralının çekişi basamak gibi girince 33 bin oldu
-        // (inceleme), zamana bağlı rampayla ~17 bin
-        if (hz === 60 && name === 'masaustu') expect(measure(f, hz, view, 'dusus').jerkY95, `${name} düşüş`).toBeLessThan(20000)
+        // (inceleme), zamana bağlı rampayla ~17 bin. 26 Aralık 2026: Uludere yenilendi, çözücünün yolu artık başka yerlerden
+        // düşüyor; kamera aynıyken 21 bin (sınır 20 → 25 bin, yakaladığı hata 33 bindi)
+        if (hz === 60 && name === 'masaustu') expect(measure(f, hz, view, 'dusus').jerkY95, `${name} düşüş`).toBeLessThan(25000)
         // hızlı dönüşte uzaklık eşiğiyle yaya karışma Hz'e göre 17 px farklı yola sapıyordu (eski kamera 12/6,5/3)
         expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 16 : hz === 60 ? 8 : 4.5)
       }
@@ -1380,5 +1381,44 @@ describe('ters yerçekiminde kadraj', () => {
     expect(up.map((r) => [r.a, r.danger])).toEqual([[36, false], [47, true], [50, false], [57, false]])
     const flat = new World(LEVELS[0])
     expect(edgeHints(flat, flat.player.x - 200, flat.player.y - 90, 390, 180)).toEqual([])
+  })
+
+  it('uçurumun kadraja sığmayan dibi kenarda gösterilir: diken tehlike, zemin basılacak yer; koşarken ve dibi görünürken yok', () => {
+    const cliff = (floor: string) => {
+      const air = '#####' + ' '.repeat(25)
+      const map = [...Array(6).fill(' '.repeat(30)), '   P' + ' '.repeat(26), ...Array(16).fill(air), '#####' + floor.repeat(25), '#'.repeat(30)]
+      const w = new World({ ...LEVELS[0], map })
+      for (let i = 0; i < 60; i++) w.step(STEP, emptyInput())
+      Object.assign(w.player, { facing: 1, vx: 0 })
+      return w
+    }
+    const deadly = cliff('^')
+    expect(deadly.player.grounded).toBe(true)
+    expect(dropHints(deadly, 0, 180)).toEqual([{ side: 'down', danger: true, a: 5, b: 9 }])
+    expect(dropHints(cliff(' '), 0, 180)).toEqual([{ side: 'down', danger: false, a: 5, b: 9 }])
+    expect(dropHints(deadly, 0, 24 * T)).toEqual([])
+    deadly.player.vx = 150
+    expect(dropHints(deadly, 0, 180)).toEqual([])
+    // düşerken altındaki sütunlar; sıradan zıplayışta (son basılan yerin üstünde) işaret yok
+    Object.assign(deadly.player, { x: 8 * T, y: 9 * T, vx: 0, vy: 200, grounded: false })
+    expect(dropHints(deadly, 0, 180, 7 * T).some((r) => r.danger)).toBe(true)
+    expect(dropHints(deadly, 0, 180, 12 * T)).toEqual([])
+  })
+
+  it('hafıza taşının sahtesini ele vermez: Dunhuang ve Kanazawa taşlarının önünde durunca işaret yok', () => {
+    const seen = new Set<string>()
+    for (const id of ['dunhuang', 'kanazawa']) {
+      const w = new World(ALL_LEVELS.find((l) => l.id === id)!)
+      for (let ty = 1; ty < w.rows; ty++) for (let tx = 1; tx < w.cols - 5; tx++) {
+        const mem = [0, 1, 2, 3, 4].some((d) => [MEM_REAL, MEM_FAKE].includes(w.tile(tx + 1 + d, ty)))
+        if (!mem || !w.isSolid(tx, ty) || w.isSolid(tx, ty - 1)) continue
+        seen.add(id)
+        Object.assign(w.player, { x: tx * T + 2, y: ty * T - w.player.h, vx: 0, vy: 0, grounded: true, facing: 1 })
+        const marked = dropHints(w, 0, (ty + 1) * T).flatMap((r) => Array.from({ length: r.b - r.a + 1 }, (_, i) => r.a + i))
+        const fake = (x: number) => { for (let y = ty; y < w.rows; y++) if (w.tile(x, y) !== 0) return w.tile(x, y) === MEM_FAKE || w.tile(x, y) === MEM_REAL; return false }
+        expect(marked.filter(fake), `${id} ${tx},${ty}`).toEqual([])
+      }
+    }
+    expect([...seen]).toEqual(['dunhuang', 'kanazawa'])
   })
 })

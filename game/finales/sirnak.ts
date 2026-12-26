@@ -9,8 +9,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 80, // ölçüldü: meydan yolu çözücüde 12,8 sn × 1,2 + boss 62 sn
-  hints: ['Cudi’nin zirvesi: bacada duvardan duvara sek, tepede tüyü al ve zıplamayı basılı tutup doruğa uç. Doruktan halkaların içinden geç, her halkada havada bir kez daha zıpla. Rüzgâr arkandan eser.'],
-  hintsEn: ['The summit of Cudi: wall-jump up the chimney, grab the feather at the top and hold jump to fly to the peak. From the peak pass through the rings and jump once more in the air at each. The wind blows at your back.'],
+  hints: ['Cudi’nin zirvesi: bacada sek, tepedeki tüyü al ve zıplamayı basılı tutup doruğa uç. Halkalardan geçerken her birinde havada yeniden zıpla.'],
+  hintsEn: ['The summit of Cudi: wall-jump up the chimney, grab the feather and hold jump to fly to the peak. Then jump again in the air at each ring.'],
   npcs: [
     {
       name: 'Çoban Azime',

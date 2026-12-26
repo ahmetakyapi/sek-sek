@@ -5,7 +5,8 @@ import type { CityRoad } from './types'
  * akıntı ~, düşman e f).
  *  1. Lapa: Brigadeirocu Arlindo Usta'nın tezgâhı başta. Zilda Teyze eski evin önünde; evin damına basamaktan çıkılır,
  *     sağdaki kapı aralığı (%) içinde gizli pul. Küçük dikenli çukurdan sonra Selarón Merdiveni'nin çini basamakları
- *     yaylaya çıkar; ilk brigadeiro yaylanın üstündeki tek yönlü rafta.
+ *     yaylaya çıkar; ilk brigadeiro yaylanın üstündeki tek yönlü rafta. Yaylada samba ritmi:
+ *     kuru hendeğin üstünde ikişer karoluk ritim taşları ({ }), düşen basamaktan çıkar.
  *  2. Arcos da Lapa: kemerlerin üstündeki yolda iki bondinho (tramvay) durağı. İlki güvenli bir çukurun, ikincisi dikenli
  *     bir yarığın üstünden geçirir; Vatman Wanderley ilk durakta. Kemer gözleri aşağıda, sokak sonunda iner.
  *  3. Şeker Somunu: istasyondan Urca tepesine teleferik teli (R), oradan Şeker Somunu'na ikinci tel; aradaki koylar derin
@@ -31,9 +32,9 @@ export const road: CityRoad = {
       '                                                                                    ====                ',
       '                                                                                                        ',
       '                                                                                                  F     ',
-      '                                                                                ########################',
-      '                                                      f                       ##########################',
-      '                                                                            ############################',
+      '                                                                                ########{{}}{{}}########',
+      '                                                      f                       ##########        ########',
+      '                                                                            #############      #########',
       '                                      #############                       ##############################',
       '                                    ######        %                     ################################',
       '  P   n s  ?                  n     ######   $    %             F     ##################################',

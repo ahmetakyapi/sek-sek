@@ -1,8 +1,8 @@
 import type { CityRoad } from './types'
 
 /**
- * Osmaniye ana yolu, beş parça (Orta: Karatepe'de bir dash, Hemite'de duvar sekmesi; yürüyen bant 7 8, derin su W, halat L,
- * kanat halkası 9).
+ * Osmaniye ana yolu, beş parça (Orta: Karatepe'de bir dash, Hemite'de duvar sekmesi; yürüyen bant 7 8, derin su W, yükselen
+ * hava V, kanat halkası 9).
  *  1. Yer fıstığı tarlaları: Fıstıkçı Kadriye Usta'nın kavurma tezgâhı başta, yanında at. Tarla sekilerinden tepeye, ilk
  *     fıstık en üstte. Yılan. Harman bandı sağa taşır (öğretir), sığ çukurun üstünden atlanır; bayrak. Ayıklama bandı sola
  *     akar: üstünde banda karşı yürünür.
@@ -10,8 +10,9 @@ import type { CityRoad } from './types'
  *     terasına çık, kapı aslanının yanından geç; terasın yıkık gözü (5 karo) zıpla + dash ister, düşen destek taşından sol
  *     ağza döner. Bayrak sağ terasta. Terastan inince arkana bak: taşın altında karanlık ağız (%), içinde pul. Ceyhan
  *     baraj gölü yüzerek geçilir, ortada kaya.
- *  3. Zorkun Yaylası: kuru yerin üstünde iki halat (öğretir), çam göletinin üstünde dört halat. Halatın tepesine tırmanıp
- *     kirişe çıkan ikinci fıstığı alır. Arı. Düşen yüzer, ileri kıyıya çıkar.
+ *  3. Zorkun Yaylası: yerden kalkan sıcak hava kayanın tepesine taşır (öğretir); kanat halkasından geçip havada bir kez
+ *     daha zıplayan göletin üstündeki tahtaya varır. Göletten kalkan ikinci sıcak hava solunda ikinci fıstığa, sağında
+ *     yaylanın kayasına çıkarır. Arı. Göle düşen de bu havaya yüzer.
  *  4. Hemite Kalesi: basamaklardan sonra göğe dek çıkan surun altından burçla arasındaki 3 karoluk bacaya girilir, duvardan
  *     duvara sekilir (zorunlu). Bayrak burçta. Yılan.
  *  5. Kastabala: sütunlu yol, dikenli hendek (3 karo, gömülü). İki kanat halkası yüksek sütuna taşır (üçüncü fıstık tepede).
@@ -79,19 +80,19 @@ export const road: CityRoad = {
       '                                                                                    ',
       '                                                                                    ',
       '                                                                                    ',
-      '                                                                                    ',
-      '                                                                                    ',
-      '                                                                                    ',
-      '                                        C                                           ',
-      '                =========       =================                                   ',
-      '                  L   L           L   L   L   L                                     ',
-      '                  L   L           L   L   L   L                                     ',
-      '                  L   L           L   L   L   L                                     ',
-      '                  L   L           L   L f L   L                                     ',
-      '                  L   L           L   L   L   L                                     ',
-      '                                                                                    ',
-      '                                                                                    ',
-      '  F  ?  n                                                   F           e           ',
+      '                                           VVV                                      ',
+      '                                      C    VVV                                      ',
+      '                                     ===   VVV                                      ',
+      '                                           VVV                                      ',
+      '              VVV                          VVV                                      ',
+      '              VVV               9          VVV                                      ',
+      '              VVV                          VVV   #####                              ',
+      '              VVV#############       ====  VVV    ####                              ',
+      '              VVV#############             VVV    ####                              ',
+      '              VVV#############    f        VVV    #######                           ',
+      '              VVV#############             VVV    #######                           ',
+      '              VVV#############             VVV    #######                           ',
+      '  F  ?  n     VVV#############             VVV    #######   F           e           ',
       '##############################WWWWWWWWWWWWWWWWWWWW##################################',
       '##############################WWWWWWWWWWWWWWWWWWWW##################################',
       '##############################WWWWWWWWWWWWWWWWWWWW##################################',

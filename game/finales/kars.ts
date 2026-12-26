@@ -14,11 +14,11 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 70,
   hints: [
-    'Ani surları. Plakaya bas: turuncu taşlar açılır, mavi taşlar kapanır. Bir daha basarsan geri döner.',
+    'Ani surlarında plakaya bas: turuncu taşlar açılır, mavi taşlar kapanır. Bir daha basarsan geri döner.',
     'Halattan halata sur yoluna çık. Mavi kapı kapalıysa öbür plaka hendeğin dibinde; basınca turuncu perde arkandan kapanır.',
   ],
   hintsEn: [
-    'The walls of Ani. Step on a plate: the orange stones open and the blue stones close. Step again and they swap back.',
+    'At the walls of Ani, step on a plate: the orange stones open and the blue stones close. Step again and they swap back.',
     'Rope to rope up to the wall walk. If the blue gate is shut, the other plate is at the bottom of the moat; press it and the orange curtain closes behind you.',
   ],
   npcs: [{ name: 'Duvarcı Vahit Dayı', look: 'ey2kwPw', text: 'Ani’nin surlarını bin yıl önce ören ustalar taşa aslan oymuş evlat; kapıyı kim açarsa aslan ona bakar. Halata asılınca aşağı bakmayı unutma: hendeğin dibinde de bir taş var. Mavi taşlar kalkınca son halatın yanındaki oyuk parlar.' }],

@@ -12,7 +12,7 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Kaldığımız yer (25 Aralık 2026; yeni oturum buradan başlar)
+## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
 Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamalar, görev kâğıtları) ve [ilerleme dosyası](ilerleme.md) (puanlar, iPhone listesi).
 
@@ -38,15 +38,14 @@ parmakla oynarken odak çerçevesi, telefonda Co-op önerisi.
 Dördüncü paket: yatay telefonda şehir süzgeci ve kartta eksikler, iki ses kapalıyken ses motoru uyur, resimli şehirde çizilmeyen katman kurulmaz.
 Beşinci paket (arayüz): telefonda skor tablosu 4 satır (2,5'ti), kademe ve düğmelerde büyüyen dokunma alanı, kartı taşan mühür rozeti, altın rengin yalnız ana eylemde kalması, yazım ve sayı biçimleri.
 Altıncı paket: menüde "Yol Defteri" ve "Hakkında" ekranla aynı adı taşır, skor süzgeci "Yalnız Arkadaşlar".
+Yedinci paket (26 Aralık 2026): uçurum kenarında dip işareti (`game/edgeHints.ts` `dropHints`: kırmızı diş diken, açık çizgi basılacak yer) · 674 tabela kısaldı (en çok 22 söz ve iki cümle,
+boss'ta 28 ve üç; `tests/checkText.test.ts` korur) · düşmansız 36 şehirden 35'ine düşman (Guanajuato'nun kendi final düşmanı var) · en zayıf şehirlerden 23'ünde kopya ya da boş parça yenilendi ·
+iOS'ta kenar hareketi ilk çekişte oyundan çıkarmaz (`SceneDelegate.swift`, cihazda denenmedi) · düşman botunda `--dusmanli` kipi.
 Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma kodu (üretim veritabanında göç ister); şifre değişince öbür cihazların oturumu kapansın mı.
 
 | # | İş | Rapor |
 |---|---|---|
 | 4 | Şehirler listesinin sağ kenarını çentikli gerçek iPhone'da denetle (kodda düzeldi) | ekran-1 |
-| 9 | Dibi 10 karodan derin düşüş görünmüyor (kenar kamerası 7-10 karoyu çözdü) | his-4 |
-| 12 | Tabelalar uzun (ortanca 19 söz) | arayuz-6 |
-| 13 | 36 şehirde düşman yok | dusman |
-| 14 | Kopya parçalar ve boş koridorlar: en zayıf 25 şehir, şehir başına tek değişiklik | zorluk |
 | 17 | Engellenen oyuncu sunucuya bildirilmiyor (kullanıcı kararı: gizlilik sayfası "adlar yalnız cihazında tutulur" diyor) | magaza |
 
 ### 3. Metin turundan kalanlar (`devir/metin/`)
@@ -56,7 +55,7 @@ Kullanıcı kararı bekleyen: oturumu kapalıyken şifresini unutana kurtarma ko
 **Kullanıcıya sorulacak saygı kararları:** Iğdır anıtı, Şırnak'ta Nuh'un gemisi boss'u, Tunceli'de kutsal keçi ve gözeler, Konya boss'unun sikkesi (çizim),
 Honolulu'nun Tiki'si, Bangkok'un Yakşa'sı, Jaipur'un tavusu, Singapur'da Merlion'un izni, Çorum, Malatya ve Bayburt takma adları.
 
-### 4. Sonra
+### 4. Sonra (sıradaki iş)
 
 Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli sorun çıkarmazsa ve her alan en az 9,5 alırsa iş biter.
 

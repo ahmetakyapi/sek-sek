@@ -8,7 +8,7 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 50,
   hints: ['Teatro Juárez: Çıkış yeşil perde, ama mavi boya sahnenin altında. Önce düşeceğin kapağın rengini ol, sonra düşmeyeceğin rengi.'],
-  hintsEn: ['Teatro Juárez: The way out is the green curtain, but the blue paint is under the stage. First become the colour of the trapdoor you want to fall through, then a colour that will not let you down too soon.'],
+  hintsEn: ['Teatro Juárez: The way out is the green curtain, but the blue paint is under the stage. Take the trapdoor’s colour to fall through, then one that will not let you down too soon.'],
   npcs: [{ name: 'Estudiantina Çalgıcısı Tino', look: 'eg3msG', text: 'Geceleri şarkı söyleyerek sokak sokak dolaşırız, kapımızın önü hep sahnedir. Bu tiyatroda oyuncular iki kez çıkar: ilkinde düşmek için, ikincisinde alkış için. Kırmızı perdeli küçük bir loca var; başka renk sürünmeden arkasına bakanı bekler.' }],
   npcsEn: [{ name: 'Tino the Estudiantina Player', text: 'At night we walk from street to street singing, so our doorstep is always a stage. In this theatre the players come on twice: the first time to fall, the second for the applause. There is a small box with a red curtain; it waits for those who look behind them before any other colour touches them.' }],
   chunks: [

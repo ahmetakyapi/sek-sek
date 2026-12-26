@@ -7,6 +7,7 @@ import type { CityRoad } from './types'
  *     Kanyonun duvarları arasında (3 karo) duvardan duvara sek; üst uçtaki sur omzunda hatıra, oradan yana inilir.
  *  3. Bulak Mencilis Mağarası: tavandan sarkıtlar (v) iner. Gölet iki yarı: kaya perdenin altından dal (havasız ~2 sn), arada hava.
  *     Pirana yalnız sağ yarıda. Gölün ardındaki kayanın üstünden aşıp sağ yüzündeki tünel ağzından (%) girilir: gizli pul.
+ *     Çıkışta kuru oluğun üstünde ritim blokları ({ }) güvenle öğrenilir.
  *  4. Karabük Demir Çelik: haddehanenin tokmakları (Y) tavandan iner; ardında bayrak. Dökümhane çukurunun üstünde ritim
  *     blokları ({ }: sırayla belirir, kaybolmadan önce yanıp söner); sonra raylı platform (M) ikinci çukuru geçirir.
  */
@@ -70,9 +71,9 @@ export const road: CityRoad = {
       '                ######WWWWWWWW##WWWWWWWWW###         ##########           ',
       '              ########WWWWWWWW##WWWWWWWWW######   ########    %           ',
       '  F  ?  n     ########WWWWWWWW##WWWUWWWWW###### F ######## $  %           ',
-      '######################WWWWWWWWWWWWWWWWWWW#################################',
-      '######################WWWWWWWWWWWWWWWWWWW#################################',
-      '######################WWWWWWWWWWWWWWWWWWW#################################',
+      '######################WWWWWWWWWWWWWWWWWWW#########################{{{ }}}#',
+      '######################WWWWWWWWWWWWWWWWWWW#########################       #',
+      '######################WWWWWWWWWWWWWWWWWWW##########################     ##',
       '##########################################################################',
     ],
     [

@@ -7,7 +7,7 @@ import type { CityRoad } from './types'
  *  2. Tokat Kalesi: kayalıktan sarkan halat (dibi güvenli), tırman; ikinci halat dikenli yarığın üstünde, kayanın
  *     yüzünde. Tepede sarkan sur duvarıyla burç arasında baca: duvardan duvara sek, burcun üstünde hatıra.
  *  3. Yazma atölyesi: tahta baskı kalıpları (tokmak Y) tavandan iner. Önce kapının dibinde tek kalıp, sonra üçerli iki
- *     sıra; aralarda durulacak yer var. Son kalıbın ardında tezgâhlara çık: tavandaki kirişin (=) üstü boştur (%),
+ *     sıra; aralarda durulacak yer var. İkinci sıranın ilk iki kalıbının altı çatlak taş (X, altı dikenli): durmadan geçilir. Son kalıbın ardında tezgâhlara çık: tavandaki kirişin (=) üstü boştur (%),
  *     tavan arasına çıkılır. Orada hatıra, en dipte gizli pul; tavan arasının öbür ucundaki aralıktan atölyeye inilir.
  *  4. Zile Kalesi: surdan sura zıpla (3 karo, sonra yukarı), dikenli hendeği zıpla + dash ile geç (5 karo), avludan
  *     sarkan surla kule arasındaki bacada duvardan duvara sek, kuleden inip raylı platformla dikenli hendeği aş.
@@ -87,9 +87,9 @@ export const road: CityRoad = {
       '          ##                                       ######             ## ',
       '                                                 ##########              ',
       ' F ?  n                                          ##########              ',
-      '#########################################################################',
-      '#########################################################################',
-      '#########################################################################',
+      '########################################XXXXXX###########################',
+      '########################################      ###########################',
+      '########################################^^^^^^###########################',
       '#########################################################################',
     ],
     [

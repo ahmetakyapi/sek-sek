@@ -8,8 +8,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['MRT Kapıları: bu boşluklar atlanmaz, aynı renkli iki kapı birbirine çıkar. Soldaki kapı bir yan durağa, sağdaki ana hatta gider. Kapıdan çıkınca dur, sonraki kapının rengine bak.'],
-  hintsEn: ['MRT Gates: these gaps cannot be jumped; two gates of the same colour lead to each other. The left gate goes to a side stop, the right one to the main line. Stop when you come out and check the colour of the next gate.'],
+  hints: ['MRT Kapıları: aynı renkli iki kapı birbirine çıkar; soldaki yan durağa, sağdaki ana hatta gider. Çıkınca dur, sonraki rengi oku.'],
+  hintsEn: ['MRT Gates: two gates of the same colour are joined; the left goes to a side stop, the right to the main line. Stop outside and check the next colour.'],
   npcs: [{ name: 'Kontrolör Bay Kuo', look: 'eo3CsPg', text: 'Bizim metroda yemek içmek yasaktır, sakız bile! O yüzden pırıl pırıldır. Soldaki kapı yan durağa çıkar, orada bir şey parlıyor; ana hat sağdaki kapıdan başlar. Kapıdan çıkınca dur, yoksa hız seni kıyıdan atar.' }],
   npcsEn: [{ name: 'Inspector Mr. Kuo', text: 'No food or drink on our metro, not even chewing gum! That is why it shines. The left gate leads to a side stop where something glints; the main line starts at the right gate. Stop when you step out, or your speed throws you off the edge.' }],
   chunks: [

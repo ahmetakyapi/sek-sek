@@ -245,7 +245,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Tramvay: sokağın (zeminin) bir üst satırına yaz; güverte sokaktan 10 px yukarıda (üstüne zıplanarak binilir, yürüyerek
   değil); çizim hattın boyunca havai tel, iki uçta direk ve rayı da çizer. Ölçü (`tests/mechanics*.test.ts` "binilen araç"):
   hat en çok **30 karo** (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca **2 karo** boş (tabela,
-  kişi, köprü, tavan yok: üstündeki taşa çarparsa araçtan kayar). Teknenin iki ucundaki kıyı (`#`) teknenin satırındadır:
+  kişi, köprü, tavan yok: üstündeki taşa çarparsa araçtan kayar; bilinçli istisna Meksiko'nun ikinci kanalı: 1 karo yüksek, 2 karo geniş alçak köprülerin
+  üstünden yolcu atlar, tekne altından geçer; düşen yüzer). Teknenin iki ucundaki kıyı (`#`) teknenin satırındadır:
   kıyının üst yüzü güvertenin 1 px üstü, yürüyerek inilir; tramvaydan sokağa 10 px inilir. Zorunlu yol olabilir (çözücü
   biner ve bekler); öldüren suyun (`~`) üstünde kullanılırsa düşen bayraktan doğar ve araç durağındadır: bayrağı durağa yakın
   koy. Tek araca zorunlu yolda iki kez binmek gerekmesin (dönüşü 2,5 + hat/6 sn bekletir). Çözücü aracın yerini, durumunu ve

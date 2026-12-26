@@ -11,12 +11,12 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Karnaval gecesi: güneş taşı yalnız gündüz, gölge taşı yalnız gece katıdır. Adadaki kapıdan geçince gündüz ile gece yer değiştirir; gece ekran mora çalar. Atlamadan önce önündeki taşa bak.',
+    'Karnaval gecesi: güneş taşı yalnız gündüz, gölge taşı yalnız gece katıdır. Adadaki kapı gündüzle geceyi değiştirir; atlamadan önce önündeki taşa bak.',
     'İkinci ada: gece taşları buradan yukarı merdiven gibi çıkıyor, tepede bir göz parlıyor. Kapıya girmeden çık, dönüp sonra gir.',
     'Önündeki direk güneş taşı: gündüz duvardır, gece içinden geçilir. Son adanın kapısı hangisini getirecek, atlamadan önce düşün.',
   ],
   hintsEn: [
-    'Carnival night: sun stones are solid only by day, shadow stones only by night. The gate on the island swaps day and night; at night the screen turns purple. Check the stone ahead before you jump.',
+    'Carnival night: sun stones are solid only by day, shadow stones only by night. The gate on the island swaps the two; check the stone ahead before you jump.',
     'The second island: from here the night stones climb like a stair, and an eye glows at the top. Climb before you enter the gate, then come back and go in.',
     'The pillar ahead is sun stone: a wall by day, open at night. Before you jump, work out which one the last island’s gate will bring.',
   ],

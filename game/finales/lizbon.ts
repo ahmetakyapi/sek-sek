@@ -9,8 +9,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Belém Kulesi’nin burcu: Tejo gelir gider. Su çekilince nehrin dibinden yürü, kemerin altından geç. Karşı kıyının kayası yüksek: su yükselince yüz, yüzeyden sıçrayıp çık.'],
-  hintsEn: ['The bastion of Belém Tower: the Tagus comes and goes. When the water ebbs, walk along the riverbed and under the arch. The far bank’s rock is high: when the water rises, swim and leap out from the surface.'],
+  hints: ['Belém Kulesi’nin burcu: su çekilince dipten yürü, kemerin altından geç. Su yükselince yüz, yüksek kayaya yüzeyden sıçra.'],
+  hintsEn: ['The bastion of Belém Tower: when the water ebbs, walk along the bottom and under the arch. When it rises, swim and leap from the surface onto the high rock.'],
   npcs: [{ name: 'Fenerci Tomás', look: 'ey3vgE', text: 'Kırk yıldır nehrin ağzındaki feneri yakarım; Tejo burada okyanusa karışır, gelip gitmesi hiç durmaz. Su yükselince nehrin ortasındaki taşa bak: yüzeyden sıçrayan, üstündeki mavi parıltıyı alır.' }],
   npcsEn: [{ name: 'Tomás the Lighthouse Keeper', text: 'For forty years I have lit the lamp at the river mouth; here the Tagus meets the ocean and never stops coming and going. When the water rises, look at the stone in the middle of the river: whoever leaps from the surface takes the blue glint on top of it.' }],
   chunks: [

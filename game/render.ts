@@ -40,7 +40,7 @@ import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrain
 import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, paintLayer } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
-import { drawEdgeHints, drawTargetHint, edgeHints, targetHint, type EdgeRun } from './edgeHints'
+import { drawEdgeHints, drawTargetHint, dropHints, edgeHints, targetHint, type EdgeRun } from './edgeHints'
 import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
@@ -2136,8 +2136,10 @@ export class Renderer {
     }
     if (this.dark) this.drawDarkness(w, hdX, hdY)
     // ekrana bağlı işaret: vinyet ve karanlık onu soldurmaz
-    if (w.stateGates.length) {
-      const hints = edgeHints(w, hdX, hdY, this.viewW, this.viewH)
+    // Görünmez Dikenler ve Hayalet Zemin'de kuralın sakladığını göstermez
+    if (!this.hiddenSpikes && !this.ghostGround && !this.photo) {
+      const flips = w.stateGates.length ? edgeHints(w, hdX, hdY, this.viewW, this.viewH) : []
+      const hints = flips.length ? flips : dropHints(w, hdY, this.viewH, this.cam.feet)
       if (hints.length) this.edgeRuns = hints
       this.edgeK = approach(this.edgeK, hints.length ? 1 : 0, dt, 0.0005)
       if (this.edgeK > 0.02) drawEdgeHints(this.ctx, this.edgeRuns, hdX, this.scale, this.canvas.height, this.edgeK)

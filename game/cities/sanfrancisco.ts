@@ -11,8 +11,9 @@ import type { CityRoad } from './types'
  *     Hattın sonunda tramvay müzesinin (eski depo) basamaklarından dama çık; damdan inince arka yüzdeki karanlık ağızda (%)
  *     gizli pul (Gripman söyler: inince arkana bak).
  *  3. Lombard Sokağı: çiçekli dönemeçler (= ) bir sağa bir sola, zikzak tırmanılır; Russian Hill'in tepesinde dikenli gül
- *     tarhı zıpla + dash ile aşılır, ikinci somun tarhın ötesinde. Basamaklardan inilir, uçan düşman f.
- *  4. Chinatown: Ejderha Kapısı'nın çatısının altından geçilir. Pagoda kuleli binanın karanlık kapısından (%) girilir, içindeki
+ *     tarhı zıpla + dash ile aşılır, ikinci somun tarhın ötesinde. Basamaklardan inilir, uçan düşman f. Düzlükte sis düdüğünün
+ *     ilk kalasları ({ }) kuru oluğun üstünde: ritim güvenli yerde öğrenilir.
+ *  4. Chinatown: Ejderha Kapısı'nın çatısının altından geçilir; ardında iki takım kalas dikenli kazıyı örter (ritim sınavı). Pagoda kuleli binanın karanlık kapısından (%) girilir, içindeki
  *     üç karoluk merdiven boşluğunda duvar sekmesiyle tepeye çıkılır: üçüncü somun tepede, sağdaki pencereden çıkılır.
  *     Grant Avenue'da dikenli kazının üstünde fenerden fenere (=) atlanır, uçan düşman f. Meydan kapısı en sonda.
  */
@@ -91,9 +92,9 @@ export const road: CityRoad = {
       '                     t            ##################################                                ',
       '                  =======         ##################################                                ',
       '  F  ?  n                         ##################################    F                           ',
-      '####################################################################################################',
-      '####################################################################################################',
-      '####################################################################################################',
+      '###############################################################################{{{  }}}#############',
+      '###############################################################################        #############',
+      '################################################################################      ##############',
       '####################################################################################################',
     ],
     [
@@ -117,9 +118,9 @@ export const road: CityRoad = {
       '                                        ##   ##                                                               ',
       '                                        %%   ##                                                               ',
       '  F ?  n                                %%   ##                ==   ==      F         e             E         ',
-      '############################################################             #####################################',
-      '############################################################^^^^^^^^^^^^^#####################################',
-      '##############################################################################################################',
+      '#########################  {{{  }}}  #######################             #####################################',
+      '#########################            #######################^^^^^^^^^^^^^#####################################',
+      '#########################^^^^^^^^^^^^#########################################################################',
       '##############################################################################################################',
     ],
   ],

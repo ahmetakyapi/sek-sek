@@ -8,8 +8,9 @@ import type { CityRoad } from './types'
  *     ilk fide. İskelenin ucundan kumsala; kumsalda yengeç, iskelede martı, iki karoluk dikenli arık.
  *  2. Karaca Arboretumu: göletin ortasındaki taştan geçilir (2 + 2 karo; düşen yüzer). Çınarın dalları basamaktır. Dev
  *     sekoyanın yanındaki sarmaşığa (L) zıplayıp tutun, tırman, tepedeki dala çık: ikinci fide orada. Gölde dost kedi, havada martı.
- *  3. Termal kaplıcaları: önce küçük buhar sütunu (V) üç karoluk Roma hamamı kalıntısına taşır (öğretir); sonra büyük sütun
- *     Kurşunlu hamamın kubbesine (üçüncü fide kubbede). Hamamın arka (sağ) yüzünde karanlık kapı (%): içinde pul.
+ *  3. Termal kaplıcaları: önce küçük buhar sütunu (V) üç karoluk Roma hamamı kalıntısına taşır (öğretir); sonra iki büyük
+ *     sütun Kurşunlu hamamın kubbesine: buharda asılı bekle, ters evreli mermer basamak ({, sonra }) belirince üstünden
+ *     geç; düşen buhara geri döner (üçüncü fide kubbede). Hamamın arka (sağ) yüzünde karanlık kapı (%): içinde pul.
  *  4. Erikli Şelalesi (Sudüşen): gölette basamak taşları (2 karoluk aralıklar), ikinci aralığa şelale düşer (koşarak zıpla;
  *     düşen yüzüp kıyıya çıkar). Derede yengeç; Yürüyen Köşk'ün damı ve yanındaki çınarın dalları; son tabela ve meydan kapısı.
  */
@@ -80,14 +81,14 @@ export const road: CityRoad = {
       '                                                                f         ',
       '                                     VVV                                  ',
       '                                     VVV       C                          ',
-      '                                     VVV   ##########                     ',
-      '                                     VVV   ##########                     ',
-      '                                     VVV################                  ',
-      '              VVV                    VVV################                  ',
-      '              VVV                    VVV################                  ',
-      '              VVV########            VVV################  ###             ',
-      '              VVV########            VVV###########    %  ###             ',
-      '  F  ?  n     VVV########            VVV########### $  %  ###             ',
+      '                            VVV      VVV}}}##########                     ',
+      '                            VVV      VVV   ##########                     ',
+      '                            VVV{{{######   #############                  ',
+      '              VVV           VVV   ######################                  ',
+      '              VVV           VVV   ######################                  ',
+      '              VVV########   VVV   ######################  ###             ',
+      '              VVV########   VVV   #################    %  ###             ',
+      '  F  ?  n     VVV########   VVV   ################# $  %  ###             ',
       '##########################################################################',
       '##########################################################################',
       '##########################################################################',

@@ -1,6 +1,12 @@
 import UIKit
 import Capacitor
 
+/// Oyun kenardan kenara oynanır: joystick alt kenara yakın. Sistem hareketi (ana ekrana dönüş, Denetim Merkezi) ilk itişte
+/// yalnız çubuğunu gösterir, ikinci itişte çalışır; yukarı dash oyundan çıkarmaz.
+class GameViewController: CAPBridgeViewController {
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+}
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
@@ -8,7 +14,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = GameViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

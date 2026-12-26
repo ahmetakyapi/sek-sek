@@ -6,8 +6,8 @@ import type { CityRoad } from './types'
  *  1. Çankırı Kalesi: Tuzcu Dürdane Usta'nın tezgâhı başta. Dash önce dibi kuru, sığ bir çukurda öğretilir (5 karo), sonra
  *     dikenli çukurda (zıpla + dash). Basamaktan kalenin suruna çıkılır; surun ortasındaki burçta ilk tuz lambası, bayrak
  *     surda. Surdan inince sıçan.
- *  2. Yaren gecesi ve Taş Mektep: dikenli arığın üstünde saz çaldıkça yer değiştiren ritim taşları; aralarında sağlam taşlar
- *     (ritim taşında beklenmez, üstünden geçilir). Taş Mektep'in göğe dek çıkan cephesinin altından Yaren evine yaslanan
+ *  2. Yaren gecesi ve Taş Mektep: dikenli arığın üstünde iki katlı yaren köprüsü: üst kat ile alt kat saz çaldıkça sırayla
+ *     belirir. Üst katın ucuna koş, kat sönünce alttakine düş, oradan ortadaki sağlam taşa atla; ikinci bölmede katların sırası ters. Taş Mektep'in göğe dek çıkan cephesinin altından Yaren evine yaslanan
  *     3 karoluk bacaya girilir, duvardan duvara sekilerek konağın damına çıkılır (bayrak damda). Damdan inince dönüp bakan
  *     konağın doğu yüzünde karanlık ağzı (%) görür, içinde pul.
  *  3. Tuz Mağarası: karanlık ağızdan tuz galerisine girilir. Önce güvenli tuz kabuğu (çatlak taş, bir karo çöker), sonra
@@ -64,11 +64,11 @@ export const road: CityRoad = {
       '                                                #####   ################                    ',
       '                                                #####   ################                    ',
       '                                                #####   ################                    ',
-      '                                                        ##########     %                    ',
+      '               {{{{          }}}                        ##########     %                    ',
       '  F  ?  n                                               ########## $   %            e       ',
-      '#############  {{  ##  }}  ##  {{  #########################################################',
-      '#############      ##      ##      #########################################################',
-      '#############^^^^^^##^^^^^^##^^^^^^#########################################################',
+      '#############    }}}}}   ##   {{{{ #########################################################',
+      '#############            ##        #########################################################',
+      '#############^^^^^^^^^^^^##^^^^^^^^#########################################################',
       '############################################################################################',
     ],
     [

@@ -15,11 +15,11 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 50,
   hints: [
-    'Rize Çay Fabrikası. Plakaya bas: turuncu bloklar açılır, mavi bloklar kapanır. Kazanda yüz, kulaçla kenara çık.',
+    'Çay fabrikasında plakaya bas: turuncu bloklar açılır, mavi bloklar kapanır. Kazanda yüz, kulaçla kenara çık.',
     'Bu kazanın kapağı kapalı: üstünden yürü. Kapağı açan plaka öbür uçta; bas, açılan kazana atla, duvarın altından dal.',
   ],
   hintsEn: [
-    'Rize Tea Factory. Step on a plate: the orange blocks open and the blue blocks close. Swim across the vat and stroke your way up onto the edge.',
+    'At the tea factory, step on a plate: the orange blocks open and the blue blocks close. Swim across the vat and stroke up onto the edge.',
     'This vat’s lid is shut: walk across it. The plate that opens it is at the far end; press it, jump into the open vat and dive under the wall.',
   ],
   npcs: [{ name: 'Harman Ustası Şevket Dayı', look: 'eo3gcDm', text: 'Yaş yaprak buraya gelir evlat: yıkanır, soldurulur, kıvrılır, mayalanır. Kazanların kapağı plakaya bağlıdır; acele eden kapağı arkasından kapatır. İkinci kazanın duvarının altından geçerken başını kaldır: taşın içinde bir hava cebi var, orada bir şey parlar.' }],

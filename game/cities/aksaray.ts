@@ -3,7 +3,8 @@ import type { CityRoad } from './types'
 /**
  * Aksaray ana yolu, dört parça (Orta: kanyonda bir duvar sekmesi yeter; şehrin şeyi kervan yükü `p`, tuzlu ıslak kabuk `i`).
  *  1. Sultanhanı Kervansarayı: Halıcı Güllü Usta'nın tezgâhı başta. Kervan yükünü (sandık) yürüyerek taç kapının üç karoluk
- *     sekisine it, üstüne basıp sekiye çık. Avluda köşk mescidin kemerli damında ilk halı; avlunun sonunda Kervancı Asım Amca.
+ *     sekisine it, üstüne basıp sekiye çık. Avluda köşk mescidin kemerli damında ilk halı; avlunun sonunda Kervancı Asım Amca. Ardında
+ *     peribacası: asılı kaya ile peribacasının arasında (3 karo) duvardan duvara sekilir, dibi düz zemin.
  *  2. Tuz Gölü: bembeyaz kabuk tuzlu suyla ıslak (i: kaygan). Önce düz ıslak kabukta kaymayı öğren. Kabuğun sonunda kırmızı
  *     nitro tüpü (T, isteğe bağlı): ardından üç tuz havuzu (5 karo geniş, 2 karo derin, dibi güvenli). Nitrosuz oyuncu havuza
  *     iner, çıkar; nitroyla koşan setten sete (2 karo) uzun atlayışla havuzları hiç inmeden geçer. Sonra kabuğun iki karoluk
@@ -19,26 +20,26 @@ import type { CityRoad } from './types'
 export const road: CityRoad = {
   chunks: [
     [
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                                                        ',
-      '                                          C                             ',
-      '                                       =======                          ',
-      '                      ########                                          ',
-      '                      ########       ==                                 ',
-      '  P  ?  n s        p  ########                    e     n               ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##           ',
+      '                                                           ##   ####    ',
+      '                                                           ##   ####    ',
+      '                                                           ##   ####    ',
+      '                                                           ##   ####    ',
+      '                                          C                ##   ######  ',
+      '                                       =======             ##   ######  ',
+      '                      ########                                  ######  ',
+      '                      ########       ==                         ######  ',
+      '  P  ?  n s        p  ########                    e     n       ######  ',
       '########################################################################',
       '########################################################################',
       '########################################################################',

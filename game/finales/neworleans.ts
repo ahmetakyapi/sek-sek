@@ -11,8 +11,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Bayou: yüzen adalar bir saniye sonra batar, durma. Adadan nilüfer yapraklarına çık: üçüncü yaprağın üstündeki plaka kapıyı açar. Kaideden alçak ok uçar, zıplayarak geç.'],
-  hintsEn: ['The bayou: the floating islands sink after a second, so keep moving. Climb from the island onto the lily pads: the plate on the third pad opens the gate. A low arrow flies from the stand, so jump it.'],
+  hints: ['Bayou: yüzen adalar bir saniye sonra batar, durma. Üçüncü nilüfer yaprağındaki plaka kapıyı açar; kaideden gelen alçak oku zıplayarak geç.'],
+  hintsEn: ['The bayou: the floating islands sink after a second, so keep moving. The plate on the third lily pad opens the gate; jump the low arrow from the stand.'],
   npcs: [{ name: 'Kayıkçı Landry Dede', look: 'ey2vgCw', text: 'Bu bataklığın her dönemecini bilirim; timsahlar bana selam verir, ben başımı çevirmem. Nilüferler sağlam görünür ama ayağının altında batar: durma. En yüksek yaprağa bak, orada mavi bir göz asılı.' }],
   npcsEn: [{ name: 'Old Landry the Boatman', text: 'I know every bend of this bayou by pirogue; the gators nod at me and I never look back. The lily pads look firm but sink under your feet: do not stop. Look to the highest pad, a blue eye is hanging there.' }],
   chunks: [

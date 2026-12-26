@@ -9,10 +9,10 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Ali Kapu’nun müzik odası: plaka perdeleri çevirir. Birinci perde bir basışta açılır, ikincisi basışı geri alınca, üçüncüsü yine bir basışta. Yan yana iki plaka varsa yalnız birine bas, ikisi birbirini siler.',
+    'Ali Kapu’nun müzik odası: plaka perdeleri çevirir, ikinci basış ilkini geri alır. Yan yana iki plaka varsa yalnız birine bas.',
   ],
   hintsEn: [
-    'Ali Qapu’s music room: the plates flip the curtains. The first curtain opens on one press, the second when the press is undone, the third on a press again. If two plates sit side by side, step on only one: they cancel each other.',
+    'Ali Qapu’s music room: a plate flips the curtains, and a second press undoes the first. If two plates sit side by side, step on only one.',
   ],
   npcs: [{ name: 'Santurcu Farhad', look: 'ey3VwGg', text: 'Santurda iki sese birden vurursan ezgi karışır, plakalar da öyle: biri perdeyi açar, yanındaki geri kapatır. Yan yana iki plaka görürsen yalnız birine bas. Üç perdeden sonra yukarıda, basamakların ucunda bir göz parlıyor.' }],
   npcsEn: [{ name: 'Santur Player Farhad', text: 'Strike two notes of a santur at once and the tune blurs, and the plates are the same: one opens the curtain, its neighbour shuts it again. When you see two side by side, step on only one. Past the three curtains, up at the end of the steps, an eye is glowing.' }],

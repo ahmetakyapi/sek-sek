@@ -193,3 +193,5 @@ yoksa 3101 (ortak sunucu) sonra 3100 denenir. Kopyalanan kare boşsa (düz renk)
 (sunucu derliyordur, bir kez daha çalıştır). Next aynı klasörde tek geliştirme sunucusuna izin verir: açık olanı kullan, durdurma.
 
 - Denetimi süreyle sınırlarken `timeout <sn> node --import tsx scripts/<ad>.ts` yaz: `timeout … npx tsx` yalnız sarmalayıcıyı durdurur, asıl süreç çalışmayı sürdürür. Uzun `verify-all`ı `ADIMLAR` ile bölerek koş (ENEMIES ayrı): kap yeniden başlarsa yalnız o parça yinelenir.
+- **Yalnız düşman eklenen şehir** (26 Aralık 2026; harita, ok ve platform aynı): `TOHUM=7 node scripts/kos.mjs scripts/verify-enemies.ts <id> --dusmanli --ayrinti`.
+  Bot yalnız bir düşmanın bir dakikada gezdiği yerden geçen parçaları oynar; `--liste` seçimi yazar, `PARCA=3,5` daraltır (Manisa 28 sn; bütün şehir yük altında 15 dakikayı aşıyordu). Çözücü düşmanı görmez, öbür adımlar yinelenmez.

@@ -3,7 +3,8 @@ import type { CityRoad } from './types'
 /**
  * Denizli ana yolu, dört parça:
  *  1. Horozlu meydan (çarşı): düz ve güvenli. Tabelanın yanında nitro tüpü (T): düz çarşı yolunda kapıp koşulur, zorunlu
- *     değil. Horoz heykelinin kaidesine iki kademe çıkılır, havlu (C) horozun başında. Sonda gömülü dikenli tek çukur.
+ *     değil. Horoz heykelinin kaidesine iki kademe çıkılır, havlu (C) horozun başında. Sonda çarşı kemerinin altında
+ *     iki tokmak (Y); ikincisi dikenli çukuru örten çatlak taşların (X) üstüne iner: kalkınca durmadan geç.
  *  2. Laodikeia: sütun tepeleri iki karo; yükselen sütunlar arası 2-3 karo, devrik sütunda nefes, sonra 4 karoluk
  *     aralık (zıpla + dash), havlu (C) o sütunun tepesinde. Gizli pul: son sütunun dibindeki çatlak taş (X) kırılınca
  *     altındaki saklı odaya düşülür; oda sağa uzanır, basamaklı bir bacayla yola çıkar (kapan yok).
@@ -16,29 +17,29 @@ import type { CityRoad } from './types'
 export const road: CityRoad = {
   chunks: [
     [
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
-      '                                                            ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                          ###########       ',
+      '                                           Y    Y           ',
       '                                                            ',
       '                                                            ',
       '                                 C     ====                 ',
       '                                ###                         ',
       '                                ###                         ',
       ' P  ?  T  n      s      s     #######               e    F  ',
-      '#############################################   ############',
-      '#############################################^^^############',
-      '############################################################',
+      '#############################################XXXXX##########',
+      '#############################################     ##########',
+      '#############################################^^^^^##########',
       '############################################################',
     ],
     [

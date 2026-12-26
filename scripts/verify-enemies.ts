@@ -12,6 +12,8 @@
  *
  * Ölçüt: bölüm biter · bayraklar arası bir parçada en çok MAX_SEG ölüm · aynı yerde en çok MAX_SPOT ölüm.
  * Kullanım: node scripts/kos.mjs scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
+ *   --dusmanli: yalnız düşman bulunan parçalar (bayraktan bayrağa) oynanır; ok tuzağı değişmeyen haritaya düşman eklenince yeter, kat kat hızlıdır
+ *   --liste: --dusmanli --ayrinti ile yalnız seçilen parçaları yazar, oynamaz
  *   --ayrinti: her koşunun ölümleri, dar pencereleri · --dusmansiz: karşılaştırma koşusu (düşman ve ok yok)
  *   TOHUM=3 tek tohumla koşar · YOL_ONBELLEK=0 çözücü yolunu yeniden arar (yoksa $TMPDIR/seksek-yol altında saklanır; anahtar
  *   harita + fizik + makro özeti olduğundan dizin koşular ve ajanlar arasında paylaşılır, verify-all'ın OUT'una bağlı değildir)
@@ -57,6 +59,10 @@ const ESCAPES = MACROS.filter((m) => m.wait > 0 || (m.wait === 0 && m.dashAt ===
 
 /** karşılaştırma koşusu: aynı bot, düşmansız ve oksuz. Burada da görülen dar pencere ya da ölüm düşmandan değil zeminden gelir. */
 const BASELINE = process.argv.includes('--dusmansiz')
+/** yalnız düşmanlı parçalar: her biri çözücünün o bayrağa vardığı durumdan başlar */
+const ONLY_ENEMY = process.argv.includes('--dusmanli')
+/** `PARCA=3,5`: `--dusmanli` içinde yalnız bu parçalar */
+const PARTS = process.env.PARCA?.split(',').map(Number)
 const WAIT = MACROS.find((m) => m.wait === 0.5)!
 /** çıkışa kadar yeniden aranan yoldan harfiyen oynanan en çok makro (ize kavuşan kısa yol baştan sona oynanır) */
 const EXACT = 8
@@ -167,10 +173,13 @@ function legs(level: LevelDef, start?: Snapshot): Macro[] | null {
   return path
 }
 
+/** çözücü düşmanı görmez: haritaya düşman eklemek saklanan yolu geçersiz kılmaz */
+const mapKey = (level: LevelDef) => level.map.map((r) => r.replace(/[efhcuxj]/g, ' '))
+
 /** Çözücüden yol ister ve iz çıkarır. rejoin: çıkışa değil, eldeki ize yeniden kavuşulan ilk yere kadar (kısa ve ucuz arama). */
 function plan(level: LevelDef, tag: string, start?: Snapshot, rejoin?: { x: number; y: number; reached: (w: World) => boolean; aim?: boolean; budget?: number }): Plan | null {
   const dir = process.env.YOL_DIZIN ?? join(tmpdir(), 'seksek-yol')
-  const hash = createHash('sha1').update(JSON.stringify([[...HARIKA_CHARS].some((c) => level.map.some((r) => r.includes(c))) ? 3 : 2, level.map, PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y, ...(rejoin.budget === LEG_TRY ? [LEG_TRY] : [])] : null])).digest('hex').slice(0, 16)
+  const hash = createHash('sha1').update(JSON.stringify([[...HARIKA_CHARS].some((c) => level.map.some((r) => r.includes(c))) ? 3 : 2, mapKey(level), PHYS, macros('all'), start ?? null, rejoin ? [rejoin.x, rejoin.y, ...(rejoin.budget === LEG_TRY ? [LEG_TRY] : [])] : null])).digest('hex').slice(0, 16)
   const file = join(dir, `${level.id}-${tag}-${hash}.json`)
   const cache = process.env.YOL_ONBELLEK !== '0'
   if (cache && existsSync(file)) {
@@ -272,9 +281,74 @@ interface RunResult {
   replans: number
 }
 
-function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: string) => void): RunResult {
+interface Leg {
+  seg: number
+  /** yol bir düşmanın gezdiği yerden geçiyor */
+  met: boolean
+  /** çözücünün bayrağa vardığı durum */
+  start: Snapshot
+  goal: { x: number; y: number; aim: boolean; reached: (w: World) => boolean; budget: number }
+}
+
+/** Her düşmanın bir dakikada gezdiği kutu (yolcu başlangıçta durur) */
+function patrols(level: LevelDef) {
+  const w = new World(level)
+  w.boss = null
+  const box = w.enemies.map((e) => ({ x0: e.x, x1: e.x, y0: e.y, y1: e.y }))
+  for (let i = 0; i < 60 / DT; i++) {
+    w.step(DT, emptyInput())
+    w.events.length = 0
+    w.enemies.forEach((e, k) => {
+      const b = box[k]
+      b.x0 = Math.min(b.x0, e.x)
+      b.x1 = Math.max(b.x1, e.x)
+      b.y0 = Math.min(b.y0, e.y)
+      b.y1 = Math.max(b.y1, e.y)
+    })
+  }
+  return box
+}
+
+/** Yolu bir düşmanın gezdiği yerden (6 karo pay) geçen parçalar; yola hiç yaklaşmayan düşman en yakın parçaya yazılır. Zayıf oyuncu da tam oyuncunun bayrağa vardığı durumdan başlar. */
+function enemyLegs(level: LevelDef): Leg[] {
+  const path = plan(level, 'full')?.path
+  if (!path) return []
+  const boxes = patrols(level)
+  const near = boxes.map(() => ({ d: Infinity, seg: -1 }))
+  const w = bare(level)
+  const out: Leg[] = []
+  let start = snapshot(w)
+  let from = { ...w.spawn }
+  let seg = 0
+  let met = false
+  const note = () => {
+    w.events.length = 0
+    boxes.forEach((b, k) => {
+      const { x, y } = w.player
+      const d = Math.max(b.x0 - x, x - b.x1, b.y0 - y, y - b.y1, 0)
+      if (d < near[k].d) near[k] = { d, seg }
+      met ||= d < 6 * T
+    })
+  }
+  for (const m of path) {
+    restore(w, snapshot(w))
+    holdPlates(w)
+    runMacro(w, m, note)
+    if (!w.complete && w.spawn.x === from.x && w.spawn.y === from.y) continue
+    const { x, y } = from
+    const to = w.complete ? w.exit : w.spawn
+    out.push({ met, seg, start, goal: { x: to.x, y: to.y, aim: false, reached: (q) => q.complete || q.spawn.x !== x || q.spawn.y !== y, budget: 6000 } })
+    start = snapshot(w)
+    from = { ...w.spawn }
+    met = false
+    seg++
+  }
+  return out.filter((l) => (l.met || near.some((n) => n.seg === l.seg)) && (!PARTS || PARTS.includes(l.seg + 1)))
+}
+
+function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: string) => void, leg?: Leg): RunResult {
   const res: RunResult = { done: false, segs: 0, segTotal: 0, deaths: [], tight: [], exact: 0, stuck: '', seconds: 0, replans: 0 }
-  const first = plan(level, tag)
+  const first = plan(level, tag, leg?.start, leg?.goal)
   const w = new World(level)
   w.boss = null
   if (BASELINE) {
@@ -288,6 +362,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
   }
   let samples = first.samples
   /** takılınca: yeniden aranan yolun ilk makroları, bulunduğu durumdan harfiyen (gecikmesiz) oynanır */
+  if (leg) restore(w, leg.start)
   let exact = null as { plan: Plan; i: number; waits: number; rejoin: boolean } | null
   const rand = rng(seed)
   const p = w.player
@@ -310,7 +385,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     return w.crumbles.size === 0 && !w.enemies.some((e) => e.alive && near(e.x)) && !w.projectiles.some((q) => near(q.x)) && !w.turrets.some((t) => near(t.tx * T)) && !w.platforms.some((pl) => near(pl.x)) && !w.hammers.some((h) => near(h.x))
   }
 
-  let seg = 0
+  let seg = leg?.seg ?? 0
   let segDeaths = 0
   let spawn = { ...w.spawn }
   /** izde son kez ilerlenen an (adım): sabır buradan sayılır */
@@ -348,7 +423,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
       return true
     }
     // uzun bulmacalı şehir: yalnız sıradaki bayrağa aranır, oradan asıl ize dönülür. O da yoksa oyuncu gibi "Checkpoint’e Dön" (R) der; ölüm sayılır
-    if (w.harika) {
+    if (w.harika || leg) {
       if (segReplans <= 4 && legAhead(LEG_TRY)) return true
       res.deaths.push({ tx: Math.floor(p.x / T), ty: Math.floor(p.y / T), why: 'bayraktan başladı', seg, window: 0 })
       segDeaths++
@@ -381,7 +456,7 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     log(`  parça ${seg} geçildi @${Math.floor(p.x / T)},${Math.floor(p.y / T)} · ${(steps * DT).toFixed(0)} sn`)
   }
 
-  while (!w.complete) {
+  while (!w.complete && !(leg && seg > leg.seg)) {
     if (steps * DT > 1500) {
       res.stuck = 'süre doldu'
       break
@@ -551,6 +626,13 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
       log(`  yeniden yol arandı @${Math.floor(p.x / T)},${Math.floor(p.y / T)}`)
     }
   }
+  if (leg) {
+    res.done = !res.stuck
+    res.segs = res.stuck ? 0 : 1
+    res.segTotal = 1
+    res.seconds = steps * DT
+    return res
+  }
   res.done = w.complete
   res.segs = w.complete ? seg + 1 : seg
   if (w.complete) res.segTotal = seg + 1
@@ -582,6 +664,9 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const t0 = Date.now()
   const parts: string[] = []
   let ok = true
+  const legsOf: Array<Leg | undefined> = ONLY_ENEMY ? enemyLegs(level) : [undefined]
+  if (ONLY_ENEMY && detail) console.log(`${level.name} · düşmanlı parçalar: ${legsOf.map((l) => l!.seg + 1).join(',')}`)
+  if (process.argv.includes('--liste')) continue
   for (const tag of ['full', 'weak'] as const) {
     if (tag === 'weak') Object.assign(phys, { jumpV: base.jumpV * 0.95, wallJumpVY: base.wallJumpVY * 0.95, run: base.run * 0.92, dashSpeed: base.dashSpeed * 0.92 })
     // her tohum ayrı bir koşu: ölçüt en kötü koşuya uygulanır
@@ -593,9 +678,11 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     let exact = 0
     let hot: ReturnType<typeof hotspot> = null
     const stuck: string[] = []
-    for (const seed of seeds) {
+    const runs = seeds.flatMap((seed) => legsOf.map((leg) => ({ seed, leg })))
+    if (!runs.length) stuck.push('düşmanlı parça yok')
+    for (const { seed, leg } of runs) {
       const lines: string[] = []
-      const r = play(level, tag, seed, (s) => lines.push(s))
+      const r = play(level, tag, seed, (s) => lines.push(s), leg)
       const perSeg = new Map<number, number>()
       for (const d of r.deaths) perSeg.set(d.seg, (perSeg.get(d.seg) ?? 0) + 1)
       worstSeg = Math.max(worstSeg, ...perSeg.values())
@@ -607,7 +694,7 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
       exact += r.exact
       if (r.stuck) stuck.push(r.stuck)
       if (detail) {
-        console.log(`${level.name} · ${tag} · tohum ${seed} · ${r.seconds.toFixed(0)} sn oyun · yeniden yol ${r.replans}`)
+        console.log(`${level.name} · ${tag} · tohum ${seed}${leg ? ` · parça ${leg.seg + 1}` : ''} · ${r.seconds.toFixed(0)} sn oyun · yeniden yol ${r.replans}`)
         for (const l of lines) console.log(l)
         for (const t of r.tight) console.log(`  dar pencere @${t.tx},${t.ty}`)
       }
@@ -626,6 +713,6 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
     )
   }
   if (!ok) failed = true
-  console.log(`${ok ? 'OK  ' : 'FAIL'} ${level.name.padEnd(10)} ${BASELINE ? '(düşmansız) ' : ''}${parts.join('  |  ')} · ${seeds.length} koşu · ${Date.now() - t0} ms`)
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${level.name.padEnd(10)} ${BASELINE ? '(düşmansız) ' : ''}${parts.join('  |  ')} ${ONLY_ENEMY ? '· yalnız düşmanlı parçalar ' : ''}· ${seeds.length} koşu · ${Date.now() - t0} ms`)
 }
 process.exit(failed ? 1 : 0)

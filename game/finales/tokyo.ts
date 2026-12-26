@@ -11,8 +11,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Shinjuku: kızıl kapıdan geçince gündüzle gece yer değiştirir. Neon tabelalar yalnız gece yanar ve sağlamdır, dükkân tenteleri yalnız gündüz; kapının üstünden atlarsan değişmez. Önündeki taşa bak, sonra kapıdan geç.'],
-  hintsEn: ['Shinjuku: walk through a red gate and day and night swap. The neon signs only light up and hold you at night, the shop awnings only by day; jump over a gate and nothing changes. Look at the stones ahead, then walk through the gate.'],
+  hints: ['Shinjuku: kızıl kapıdan geçince gündüzle gece değişir, üstünden atlarsan değişmez. Neon tabelalar yalnız gece, tenteler yalnız gündüz sağlamdır.'],
+  hintsEn: ['Shinjuku: walking through a red gate swaps day and night, jumping over it does not. Neon signs hold you only at night, awnings only by day.'],
   npcs: [{ name: 'Neon Tamircisi Masaru', look: 'eo3fsEg', text: 'Shinjuku’da gece olunca binlerce neon tabela yanar; kırk yıldır onları ben onarırım. Gündüz sönük tabelaya basılmaz, tenteye basılır; gece tersi. Gece sokağı geçince son tabeladan yukarı bak: neonlar göğe bir merdiven kurar, en tepede mavi bir parıltı var. Adadaki kapıdan geçersen gündüz olur, merdiven söner.' }],
   npcsEn: [{ name: 'Masaru the Neon Repairman', text: 'When night falls in Shinjuku thousands of neon signs light up; I have repaired them for forty years. By day you can’t step on a dark sign, only on an awning; at night it’s the other way round. Once you have crossed the street at night, look up from the last sign: the neon builds a stair to the sky, and at the very top there is a blue glint. Walk through the gate on the island and it turns to day, and the stair goes dark.' }],
   chunks: [

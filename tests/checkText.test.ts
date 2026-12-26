@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { BOSSES } from '../game/boss'
 import { LEVELS_EN } from '../game/content.en'
 import { localize } from '../lib/i18n'
 import { loadEnglish } from '../lib/english'
@@ -88,5 +89,20 @@ describe('check-text: metin ve harita uyumu', () => {
   it('oyunda olmayan mekaniğin kuralı çalışmaz (karosu sim.ts\'te yoksa)', () => {
     expect(live({ name: 'yok', re: /x/, chars: '\u0001' })).toBe(false)
     expect(live(MECHS.find((m) => m.name === 'gelgit')!)).toBe(true)
+  })
+})
+
+describe('tabela uzunluğu', () => {
+  it('tabela koşarken okunur: en çok iki cümle ve 22 söz, boss tabelası üç cümle ve 28 söz (İngilizcesi artikellerle uzar: 38 ve 40)', () => {
+    const words = (t: string) => t.trim().split(/\s+/).length
+    const sentences = (t: string) => (t.match(/[.!?…]+(\s|$)/g) ?? []).length
+    const long = ALL_LEVELS.flatMap((l) => {
+      const en = localize(l, 'en').hints
+      return l.hints.flatMap((t, i) => {
+        const [w, s, e] = t === BOSSES[l.city].taunt ? [28, 3, 40] : [22, 2, 38]
+        return words(t) > w || sentences(t) > s || words(en[i]) > e || sentences(en[i]) > s ? [`${l.id} ${i}: ${words(t)} söz, EN ${words(en[i])}/${sentences(en[i])}`] : []
+      })
+    })
+    expect(long).toEqual([])
   })
 })

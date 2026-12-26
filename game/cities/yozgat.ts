@@ -6,15 +6,16 @@ import type { CityRoad } from './types'
  *  1. Yozgat Çamlığı: Aşçı Kezban Usta'nın arabaşı tezgâhı başta, yanında at. Mesire yerinin taş sekilerinden tepeye, ilk
  *     arabaşı en üstte. Kurt. Kuru yerin üstünde iki halat (öğretir), bayrak; çamlık göletinin üstünde dört halat: halattan
  *     halata zıpla, düşen yüzer, ileri kıyıya çıkar.
- *  2. Kerkenes surları: dash önce dibi düz, sığ, kuru bir çukurda öğretilir (5 karo). Kurt. Rampadan surun yürüyüş yoluna
- *     çık (üstünde kurt); yıkık gedik (5 karo) zıpla + dash ister, düşen kayaya çıkıp gediğin ağzına döner. Bayrak surun
+ *  2. Kerkenes surları: göğe dek çıkan iki sur kapısı, düğmeleri plaka. İlk plaka kırmızı kapıyı indirir, ileride laciverti
+ *     kaldırır. Rampadan surun yürüyüş yoluna çık; lacivert kapının önünde iki plaka var: birine bas, öbürünün üstünden
+ *     atla (ikisine basan kapıyı geri kapatır, dönüp yine basar). Kapının ardında kurt; yıkık gedik (5 karo) zıpla + dash ister, düşen kayaya çıkıp gediğin ağzına döner. Bayrak surun
  *     üstünde. Surun bittiği yerde inince arkana bak: taşın doğu yüzünde karanlık ağız (%), içinde pul.
  *  3. Saray kapısının kulesi: göğe dek çıkan duvarla taş blok arasındaki 3 karoluk bacada duvardan duvara sekilir (zorunlu).
  *     Kurt, kuzgun, bayrak. Sorgun'un ilk sıcak buharı düz yerden kalkar (öğretir), yamacın tepesine taşır.
  *  4. Sorgun kaplıcaları: yamaçtan inince 12 karoluk kaplıca havuzu (yüzerek), Sorgunlu Hamit Amca; ikinci buhar travertenin
  *     tepesine taşır, ikinci arabaşı orada. Basamaklarla iniş, bayrak, kuzgun, kurt.
  *  5. Saat kulesi ve Çapanoğlu Camii: kulenin basamaklarından tepeye, tepede tüy; 8 karoluk dikenli hendeğin üstünden
- *     caminin avlusuna uçulur. Avluda ikinci tüy minareye taşır (üçüncü arabaşı tepede, isteğe bağlı). Kurt, son tabela, kapı.
+ *     caminin avlusuna uçulur (karşı kıyıda kuleden görünen iniş sekisi). Avluda ikinci tüy minareye taşır (üçüncü arabaşı tepede, isteğe bağlı). Kurt, son tabela, kapı.
  */
 export const road: CityRoad = {
   chunks: [
@@ -45,28 +46,28 @@ export const road: CityRoad = {
       '############################################################################################',
     ],
     [
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                                                                            ',
-      '                                              e                   F                         ',
-      '                              ##########################     #######################        ',
-      '                              ##########################     #######################        ',
-      '                          ########       ###         ####    ###      ###     ###  %        ',
-      '  F ?  n              e   ########       ###         ####    ###      ###     ###$ %        ',
-      '#############     ##########################################################################',
-      '#############     ##########################################################################',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                            ]]                                            ',
+      '                [[                    _   _   ]]     e            F                         ',
+      '                [[            ##########################     #######################        ',
+      '                [[            ##########################     #######################        ',
+      '                [[        ########       ###         ####    ###      ###     ###  %        ',
+      '  F ?  n     _  [[    e   ########       ###         ####    ###      ###     ###$ %        ',
+      '############################################################################################',
+      '############################################################################################',
       '############################################################################################',
       '############################################################################################',
     ],
@@ -134,7 +135,7 @@ export const road: CityRoad = {
       '                                                  ##                                ',
       '                        4                         ##                                ',
       '                      ####                        ##                                ',
-      '                      ####                        ##                                ',
+      '                      ####        ====            ##                                ',
       '                   #######                        ##                                ',
       '                   #######                        ##                                ',
       '                ##########                        ##                                ',

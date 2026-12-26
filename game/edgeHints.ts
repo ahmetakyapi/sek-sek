@@ -2,9 +2,10 @@
  * Kenar işareti (23 Aralık 2026, kullanıcı: "aşağıda düşülecek yer, geçilecek yer belli olmuyor"): ters yerçekiminde yolcu bir
  * yüzeyden karşıdakine düşer; ikisinin arası çoğu yerde ekrandan yüksektir (Houston 1. parça: 19 karo, ekran 15). Kadrajın
  * dışında kalan karşı yüzey, düşülen kenarda sütun sütun gösterilir: diken/boşluk kırmızı diş, basılacak yer açık çizgi.
+ * 26 Aralık 2026: aynı işaret uçurumda da (`dropHints`). Telefonda kenarda bakan yolcu 10 karodan derin çukurun dibini göremiyordu.
  */
 import { sportTargets } from './camera'
-import { ONEWAY, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { MEM_FAKE, MEM_REAL, ONEWAY, PHYS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { T } from './types'
 
 /** kapıya bu kadar karo kala işaret görünür (ters yürürken hep) */
@@ -39,11 +40,46 @@ export function edgeHints(w: World, camX: number, camY: number, vw: number, vh: 
   return out
 }
 
+/** uçurum işaretinin genişliği (sütun) ve kenarın aranacağı uzaklık (karo) */
+const DROP = { width: 5, reach: 3 }
+
+/**
+ * Uçurumun kadraja sığmayan dibi: kenarda durup bakınca önündeki sütunlar, düşerken (`feet`: son basılan yükseklik, px) altındakiler.
+ * Koşarken ve sıradan zıplayışta işaret yoktur; dibi görünen çukurda da.
+ */
+export function dropHints(w: World, camY: number, vh: number, feet = 0): EdgeRun[] {
+  const p = w.player
+  if (p.dead || p.inv || p.hang || p.ride || p.swim || p.onPlatform) return []
+  const cx = Math.floor((p.x + p.w / 2) / T)
+  const row = Math.floor((p.y + p.h + 1) / T)
+  const edge = Math.floor((camY + vh - 1) / T)
+  const cols: number[] = []
+  if (p.grounded) {
+    if (Math.abs(p.vx) > PHYS.run * 0.5) return []
+    const mem = (tx: number) => w.tile(tx, row) === MEM_REAL || w.tile(tx, row) === MEM_FAKE
+    const open = (tx: number) => !mem(tx) && tx >= 0 && tx < w.cols && !w.isSolid(tx, row) && !w.isSolid(tx, row - 1) && w.tile(tx, row) !== ONEWAY
+    let tx = cx + p.facing
+    while (!open(tx) && Math.abs(tx - cx) < DROP.reach && !w.isSolid(tx, row - 1) && !mem(tx)) tx += p.facing
+    for (; open(tx) && cols.length < DROP.width; tx += p.facing) cols.push(tx)
+  } else if (p.vy > 0 && p.y + p.h > feet + T) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
+  const out: EdgeRun[] = []
+  for (const tx of cols.sort((a, b) => a - b)) {
+    const danger = beyond(w, tx, row, edge, 1)
+    const last = out[out.length - 1]
+    if (danger === null) continue
+    if (last && last.danger === danger && last.b === tx - 1) last.b = tx
+    else out.push({ side: 'down', danger, a: tx, b: tx })
+  }
+  return out
+}
+
 /** Yolcunun hizasından düşünce değilecek ilk yüzey tehlikeli mi; o yüzey kadrajda görünüyorsa (ya da kenar taşın içindeyse) null */
 function beyond(w: World, tx: number, row: number, edge: number, step: number): boolean | null {
   // yolcunun hizası bu sütunda taşsa (sarkan duvar) kenardan bakılır
   for (let ty = w.isSolid(tx, row) ? edge : row; ty >= 0 && ty < w.rows; ty += step) {
     const t = w.tile(tx, ty)
+    // hafıza taşlarının gerçeği ve sahtesi ayırt edilmez: işaret bulmacanın cevabını vermez
+    if (t === MEM_REAL || t === MEM_FAKE) return null
     const spike = t === SPIKE_UP || t === SPIKE_DOWN || t === WATER
     if (spike || w.isSolid(tx, ty) || t === SWIM || (t === ONEWAY && step > 0)) return (ty - edge) * step <= 0 ? null : spike
   }

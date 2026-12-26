@@ -14,11 +14,11 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 75,
   hints: [
-    'İshak Paşa Sarayı: turuncu kapılar selamlığın, mavi kapılar haremin. Plakaya bas: biri açılır, öbürü kapanır. Üst kata halattan çık.',
+    'İshak Paşa Sarayı: plakaya basınca turuncu ve mavi kapılardan biri açılır, öbürü kapanır. Üst kata halattan çık.',
     'Bu turuncu kapının plakası yukarıda, mavi perdenin ardında. Basınca perde arkandan kapanır: aşağı inmenin yolu çatlak döşeme.',
   ],
   hintsEn: [
-    'İshak Pasha Palace: the orange doors belong to the selamlık, the blue ones to the harem. Step on a plate: one opens, the other shuts. Climb the rope to the upper floor.',
+    'İshak Pasha Palace: a plate opens one set of doors, orange or blue, and shuts the other. Climb the rope to the upper floor.',
     'This orange door’s plate is upstairs, past the blue curtain. Once you press it, the curtain shuts behind you: the way down is the cracked floor.',
   ],
   npcs: [{ name: 'Saray Kâhyası Ferzende', look: 'eo4tsBm', text: 'Sarayın selamlığına konuk girer, haremine aile; iki kanadın kapısı bir arada açılmaz. Yukarıdaki galeriye çıkınca hemen plakaya koşma: sol uçta, turuncu perdenin ardında bir nazar boncuğu asılıdır.' }],

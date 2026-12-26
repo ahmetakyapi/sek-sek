@@ -10,8 +10,8 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 75, // ölçüldü: meydan yolu çözücüde 16,3 sn × 1,2 + boss 54 sn
-  hints: ['Ahora Vadisi: sıcak havaya gir, seni yukarı taşır; tepede yana atla. Dar boğazda duvardan duvara sek. Rüzgâr arkandan eser, atlayışın uzar.'],
-  hintsEn: ['The Ahora Valley: step into the warm air and it carries you up; jump sideways at the top. In the narrow gorge, bounce from wall to wall. The wind blows from behind, so your jumps go further.'],
+  hints: ['Ahora Vadisi: sıcak hava seni yukarı taşır, tepede yana atla. Dar boğazda duvardan duvara sek; arkadan esen rüzgâr atlayışını uzatır.'],
+  hintsEn: ['The Ahora Valley: warm air carries you up, so jump sideways at the top. Bounce between the walls of the gorge; the wind behind you lengthens your jumps.'],
   npcs: [
     {
       name: 'Çoban Vasfi',

@@ -12,7 +12,7 @@ import type { CityRoad } from './types'
  *     karanlık bir ağız (%): kayadan inip dönüp bakan gizli pulu bulur.
  *  4. Cilo zirveleri (uçuş tüyü 4, kanat halkası 9): dibi düz zeminde halkadan geçip havada yeniden zıplayarak dört karoluk
  *     sete çık (öğretir); setteki tüyle dibi güvenli aralığın ötesindeki Uludoruk'a uç. Tepedeki ikinci tüyle on karoluk
- *     dikenli uçurumu uçarak Suppa Durek'e geç (bayrak tepede); oradan iki halkayla dikenli yamacın üstünden süzülerek in.
+ *     dikenli uçurumu uçarak Suppa Durek'e geç (bayrak tepede); oradan iki halkayla dikenli yamacın ortasındaki kayaya süzül, kayadan yere in.
  *  5. Cilo Dağları buzulu: önce düz buzda kayma, sonra buzlu yarığın üstünden atlayış; buzul kütlesinin altındaki alçak
  *     tünelde iki kısa dikenli yarık. Tünelden çıkınca bayrak, geniş buzul yarığı (zıpla + dash), dibi dikenli bacada
  *     duvar sekmesiyle buzulun sırtına; üçüncü kilim orada. Meydan kapısı buzulun eteğinde.
@@ -111,14 +111,14 @@ export const road: CityRoad = {
       '                      ####          ###      9  ',
       '                      ####          ###         ',
       '                      ####          ###         ',
-      '                      ####          ###         ',
-      '                      ####          ###         ',
-      '                 4    ####          ###         ',
-      '              #####   ####          ###         ',
-      '            9 #####   ####          ###         ',
-      '              #####   ####          ###         ',
-      '  F  ?        #####   ####          ###         ',
-      '##########################^^^^^^^^^^###^^^^^^^^#',
+      '                      ####          ###      ###',
+      '                      ####          ###      ###',
+      '                 4    ####          ###      ###',
+      '              #####   ####          ###      ###',
+      '            9 #####   ####          ###      ###',
+      '              #####   ####          ###      ###',
+      '  F  ?        #####   ####          ###      ###',
+      '##########################^^^^^^^^^^###^^^^^^###',
       '################################################',
       '################################################',
       '################################################',

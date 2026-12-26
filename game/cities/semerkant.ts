@@ -13,7 +13,8 @@ import type { CityRoad } from './types'
  *     deve dikenli vadiyi geçer. Kervansarayın balkonlarından (=) çatıya, kubbenin tepesinde ikinci nan; balkonların yanında arı.
  *  4. Uluğ Bey Rasathanesi: tepenin basamaklarından ilk saat dişlisine (ç, sekstantın kadranı) binilir, güvenli çukurun üstünde
  *     öğretir (düşen dipteki tepsiye zıplar). İkinci dişli dikenli çukurun üstünde: tepsi tepedeyken kulenin galerisine zıpla.
- *     Üçüncü nan kulenin tepesinde; basamaklarla inilir, sokakta akrep.
+ *     Üçüncü nan kulenin tepesinde; basamaklarla inilir, sokakta akrep. Çarşı
+ *     kemerinin altında ters evreli iki tokmak (Y), ikincinin hemen ardında iki karoluk dikenli çukur.
  *  5. Bibi Hanım Camii: Çinici Anvar Amca. Dev taç kapının sarkan kemer ayağı ile taç kapı arasındaki bacada duvar sekmesi;
  *     tepede bayrak. Avlunun dikenli dibinin üstünde çatlak tuğlalı köprü (X: basınca dökülür, koşarak geçilir), minareden
  *     basamaklarla inilir. Meydan kapısı yolun sonunda.
@@ -110,17 +111,17 @@ export const road: CityRoad = {
       '                                                    C                                           ',
       '                                                                                                ',
       '                                            ##############                                      ',
-      '                                                ##########                                      ',
-      '                                                ##########                                      ',
-      '                                                ############                                    ',
-      '                                                ############                                    ',
+      '                                                ##########                        ############  ',
+      '                                                ##########                        ############  ',
+      '                                                ############                      ############  ',
+      '                                                ############                        Y    Y      ',
       '                          çç              çç    ############                                    ',
       '                  ####          ######          ##############                                  ',
       '                ######          ######          ##############                                  ',
       '              ########          ######          ##############                                  ',
       '  F  ?      ##########          ######          ##############          F         e             ',
-      '######################          ######          ################################################',
-      '######################          ######          ################################################',
+      '######################          ######          ###########################################  ###',
+      '######################          ######          ###########################################^^###',
       '######################################^^^^^^^^^^################################################',
       '################################################################################################',
     ],

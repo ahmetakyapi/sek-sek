@@ -16,12 +16,12 @@ import type { Prelude } from './types'
 export const prelude: Prelude = {
   medal: 55,
   hints: [
-    'Makine dairesi. Vanaya (plakaya) bas: kırmızı kapaklar açılır, mavi kapaklar kapanır. Bir daha basarsan geri döner.',
+    'Makine dairesinde vanaya (plakaya) bas: kırmızı kapaklar açılır, mavi kapaklar kapanır. Bir daha basarsan geri döner.',
     'Bu vana mavi kapağı açar, kırmızı köprüyü getirir. Köprüden düşersen kuyudaki mavi basamaklardan karşıya çık.',
     'Pistonlar: biri inerken öbürü kalkar. Yanıp sönen pistondan öbürüne atla; altta dikenli karter var.',
   ],
   hintsEn: [
-    'The engine room. Step on the valve (plate): red hatches open, blue hatches close. Step again and it switches back.',
+    'In the engine room, step on the valve (plate): red hatches open, blue hatches close. Step again and it switches back.',
     'This valve opens the blue hatch and brings the red bridge. If you fall from the bridge, climb the blue steps in the well to the far side.',
     'The pistons: as one sinks, the other rises. Jump from the blinking piston to the other one; below lies the spiked crankcase.',
   ],
