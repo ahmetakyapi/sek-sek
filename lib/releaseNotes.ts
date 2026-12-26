@@ -1,7 +1,11 @@
 import type { BookId } from '@/game/types'
 
-/** Kartın resmi (`public/resimler/yenilik/<ad>.webp`, oyunun içinden 640×300 kare) ve basınca gidilen yer */
-export type NoteGo = 'modes' | 'shop' | BookId
+/** Basınca gidilen yer: ekran, defter ya da doğrudan şehir */
+export type NoteGo = 'modes' | 'shop' | BookId | `sehir:${string}`
+/**
+ * `art`: `public/resimler/yenilik/<ad>.webp`, oyunun içinden kare. `sehir:` notlarında ayrıca `<ad>-klip.webp` vardır: mekaniğin
+ * üç saniyelik hareketli görüntüsü (`npx tsx scripts/oyna.ts <şehir> <dizin> --anlar`, sonra `--klip=<sn>-<sn>`).
+ */
 export type ReleaseNote = [title: string, body: string, art?: string, go?: NoteGo]
 
 /** Yeni şehirle gelen yenilikler: "Yolda Neler Değişti" notunda o şehir yeni görünürken anlatılır (başlık, bir cümle, isteğe bağlı resim ve yer) */
@@ -99,9 +103,16 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
   ],
   oslo: [
-    ['On Şehir, On Yeni Mekanik', 'Avrupa’da Oslo, Valletta, Bern ve Karlovy Vary; Amerika’da Guanajuato, Ushuaia ve San José; Asya’da Agra, Harbin ve Chiang Mai. Hepsi Çok Zor.'],
-    ['Kay, Atıl, Savrul', 'Oslo’da kayak rayında hızlan, Valletta’da toptan fırla, San José’de dash ile kancaya asıl, Karlovy Vary’de baloncukla yüksel.'],
-    ['Önce Düşün', 'Bern’de zaman sen kıpırdayınca akar, Agra’da yansın seninle yürür, Guanajuato’da taşıdığın renk taşı açar. Harbin’de buz bloğu, Ushuaia’da rüzgâr, Chiang Mai’de alev yolu kurar.'],
+    ['Kayak Rayı', 'Rayın başına atla, hız kesmeden boşluğun üstünden kay.', 'oslo', 'sehir:oslo'],
+    ['Top Atışı', 'Namluya gir, nişan dönerken doğru anda atıl.', 'valletta', 'sehir:valletta'],
+    ['Duran Zaman', 'Sen kıpırdamazsan zaman da akmaz; önce bak, sonra yürü.', 'bern', 'sehir:bern'],
+    ['Baloncuk', 'Kaynağın baloncuğuna bin, tam yükselince patlat ve sıçra.', 'karlovyvary', 'sehir:karlovyvary'],
+    ['Boyalı Taş', 'Taşıdığın renk, aynı renkteki taşı açar.', 'guanajuato', 'sehir:guanajuato'],
+    ['Rüzgâr Gülü', 'Gülü çevir, rüzgâr seni öbür yakaya taşısın.', 'ushuaia', 'sehir:ushuaia'],
+    ['Işık Kancası', 'Dash ile kancaya asıl, sapan gibi fırla.', 'sanjose', 'sehir:sanjose'],
+    ['Suda Yansıma', 'Yansın seninle yürür; ikiniz de doğru taşa basın.', 'agra', 'sehir:agra'],
+    ['Buz Bloğu', 'Bloğu it, kayıp durduğu yer basamağın olur.', 'harbin', 'sehir:harbin'],
+    ['Dilek Feneri', 'Alevi taşı, feneri yak ve onunla yüksel.', 'chiangmai', 'sehir:chiangmai'],
   ],
   napoli: [
     ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],

@@ -49,7 +49,7 @@ const STEP_MS = Number(process.env.STEP_MS) || 4000
 const NOW = process.env.NOW ? Date.parse(process.env.NOW) : 0
 /** Bölge Kupası ayağı: koşan ayağı bitirir; kupa ekranı açıldıysa (bölgede beşten az ayak) bir şey yapmaz */
 const KUPA_LEG = `eval:document.querySelector('.kupa-win')||${FINISH.slice(5)}`
-// adım adı: düğmenin erişilebilir adının parçası; `^` ile başlayan ad yalnız baştan eşleşir ('^Defter': "Türkiye Defteri" kartına değil Yol Defteri'ne)
+// adım adı: düğmenin erişilebilir adının parçası; `^` ile başlayan ad yalnız baştan eşleşir ('^Yol Defteri': "Türkiye Defteri" kartına değil Yol Defteri'ne)
 /** AUDIT_LANG=en: oyun İngilizce açılır, Türkçe yazılmış adım adları sözlükten çevrilir (parça ad: onu içeren bütün metinlerin karşılığı) */
 const EN = process.env.AUDIT_LANG === 'en' ? JSON.parse(require('node:child_process').execSync(`npx tsx -e "import { UI_EN } from './lib/ui.en'; console.log(JSON.stringify(UI_EN))"`, { encoding: 'utf8', maxBuffer: 1 << 24 })) : null
 // Sözlük dışında, kendi kaynağında çift dilli duran adlar: Mağaza sekmeleri, eşya türleri ve hazır kombinler aynı dosyalardan okunur
@@ -89,10 +89,10 @@ const SCREENS = {
   'ana-menu-en': [{ ...ALL, stamps: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), charms: Object.fromEntries(LEVEL_IDS.map((id) => [id, true])), lang: 'en', player: { id: 'x', name: 'ahmet', token: 't' } }, []],
   'guncelleme-notu': [NEWS, []],
   sehirler: [SAVE, ['Türkiye Defteri']],
-  defter: [SAVE, ['^Defter']],
-  'defter-profil-yeni': [null, ['^Defter']],
-  'defter-profil-tam': [{ ...ALL, best: { ...ALL.best, ...EU_DONE.best } }, ['^Defter']],
-  'defter-sehirler': [SAVE, ['^Defter', 'tab:Şehirler']],
+  defter: [SAVE, ['^Yol Defteri']],
+  'defter-profil-yeni': [null, ['^Yol Defteri']],
+  'defter-profil-tam': [{ ...ALL, best: { ...ALL.best, ...EU_DONE.best } }, ['^Yol Defteri']],
+  'defter-sehirler': [SAVE, ['^Yol Defteri', 'tab:Şehirler']],
   'avrupa-defteri': [SAVE, ['Avrupa Defteri']],
   'amerika-defteri': [SAVE, ['Amerika Defteri']],
   'asya-defteri': [SAVE, ['Asya Defteri']],
@@ -150,8 +150,8 @@ const SCREENS = {
   'hikaye-kur': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi']],
   'hikaye-konus': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
   'hikaye-tanisma': [null, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600', 'key:1', 'wait:2800']],
-  'hikaye-defter': [STORY, ['^Defter', 'tab:Tanıştık']],
-  'hikaye-defter-bos': [null, ['^Defter', 'tab:Tanıştık']],
+  'hikaye-defter': [STORY, ['^Yol Defteri', 'tab:Tanıştık']],
+  'hikaye-defter-bos': [null, ['^Yol Defteri', 'tab:Tanıştık']],
   'sinir-bozucu': [SAVE, ['Modlar', 'Sinir Bozucu', 'Sinir Bozucu']],
   // Çarkıfelek: çark, çevrilmiş sonuç (dönüş biter), çarkın koşusu bitince bölüm sonu
   cark: [SAVE, ['Modlar', 'Kurallı Koşu', 'Çarkıfelek']],
@@ -195,8 +195,8 @@ const SCREENS = {
   'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler']],
   'mucadele-sonu-siradaki': [ALL, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları', 'eval:document.querySelector(".pixel-btn.primary").click()', 'wait:900', FINISH, 'wait:900']],
   'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler', 'Madalyaya Yakın', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
-  'defter-basarim': [SAVE, ['^Defter', 'tab:Başarımlar']],
-  'defter-album': [SAVE, ['^Defter', 'tab:Albüm']],
+  'defter-basarim': [SAVE, ['^Yol Defteri', 'tab:Başarımlar']],
+  'defter-album': [SAVE, ['^Yol Defteri', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
   // Günün Çeşitleri (21 Aralık 2026'dan): NOW=2026-12-23T12:00:00+03:00 ile koş. `cesitler-sonu` ilk kart (parkur), Hasat bitişi: beşinci kartın (Hasat) Oyna düğmesi
   cesitler: [SAVE, ['Modlar', 'Günün Çeşitleri']],
@@ -461,9 +461,31 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
           }
           return out
         })
+        // altın düğme komşusuyla iç içe durmaz: odak halkası 6 px'tir, arada en az 8 px kalır (26 Aralık 2026, kullanıcı: "Başla
+        // butonuyla üstteki seçenekler çok iç içe giriyor"). Hata sayılmaz, listelenir.
+        const tight = await page.evaluate(() => {
+          const seen = (el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 8 && r.height > 8 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+          }
+          const all = [...document.querySelectorAll('button, a, input, select, summary')].filter(seen)
+          const out = []
+          for (const el of all.filter((e) => e.matches('.pixel-btn.primary'))) {
+            const r = el.getBoundingClientRect()
+            for (const o of all) {
+              if (o === el || o.contains(el) || el.contains(o)) continue
+              const q = o.getBoundingClientRect()
+              const dx = Math.max(q.left - r.right, r.left - q.right)
+              const dy = Math.max(q.top - r.bottom, r.top - q.bottom)
+              const gap = Math.max(dx, dy)
+              if (gap > -2 && gap < 7.5) out.push(`${(el.textContent || '').trim().slice(0, 16)} ↔ ${(o.getAttribute('aria-label') || o.textContent || '').trim().slice(0, 16)} ${Math.round(gap)}px`)
+            }
+          }
+          return out
+        })
         if (shotDir && (!process.env.SHOT_SIZE || process.env.SHOT_SIZE.split(',').includes(size))) await page.screenshot({ path: `${shotDir}/${name}-${size}.png` })
         const ok = over <= TOLERANCE && !note
-        console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}${cut.length ? `  · kesik ${cut.length}: ${cut.slice(0, 4).join(' | ')}` : ''}`)
+        console.log(`${ok ? 'OK  ' : 'FAIL'} ${name.padEnd(16)} ${size.padEnd(9)} taşma:${over}px${note}${cut.length ? `  · kesik ${cut.length}: ${cut.slice(0, 4).join(' | ')}` : ''}${tight.length ? `  · sıkışık: ${tight.slice(0, 3).join(' | ')}` : ''}`)
         if (!ok) bad.push(`${name}/${size}`)
       }
       await ctx.close()

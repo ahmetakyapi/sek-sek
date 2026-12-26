@@ -173,7 +173,7 @@ export default function Bestiary({ level, only }: { level: LevelDef; /** canlıl
   return (
     <div className={only === 'help' ? 'mt-3' : 'mt-4'}>
       <SectionTitle title={only === 'help' ? t('Yolda Ne Var') : t('Bu Şehirde')} note={only === 'help' ? t('Ne işe yarar') : t('Dostlar ve düşmanlar')} tone={only === 'help' ? 'var(--color-accent-2)' : 'var(--color-coral)'} />
-      <ul className={`mt-1.5 grid ${only === 'help' ? 'gap-1' : 'gap-2 sm:grid-cols-2'}`}>
+      <ul className={`mt-1.5 ${only === 'help' ? 'grid gap-1' : 'bst-cards'}`}>
         {list.map((e) =>
           only === 'help' ? (
             // yetenek: tek satır (simge, ad, ne yaptığı); sol sütuna sığar
@@ -195,5 +195,22 @@ export default function Bestiary({ level, only }: { level: LevelDef; /** canlıl
         )}
       </ul>
     </div>
+  )
+}
+
+/** Defter sayfasının altındaki resimli yol şeridi: yolda karşılaşılacak yetenek ve engellerin çizimi ve adı */
+export function BestiaryStrip({ level }: { level: LevelDef }) {
+  const t = useT()
+  const list = useMemo(() => helpEntries(level).slice(0, 6), [level])
+  if (!list.length) return <p className="intro-page-route pt-2.5 text-[13px] leading-snug text-[#5a4632]">{level.intro}</p>
+  return (
+    <ul className="bst-strip" aria-label={t('Yolda Ne Var')}>
+      {list.map((e) => (
+        <li key={e.id} title={t(e.note)}>
+          <Icon entry={e} />
+          <span>{t(e.name)}</span>
+        </li>
+      ))}
+    </ul>
   )
 }

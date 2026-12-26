@@ -71,7 +71,7 @@ export default function Ending({
           {page === 0 && (
             <div className="flex h-full flex-col items-center">
               <h2 className="font-display text-3xl text-cream short:text-2xl">{t('Bütün Yol, Bir Bakışta')}</h2>
-              <div className="mt-2 w-full max-w-xl short:max-w-sm">
+              <div className="mt-2 w-full max-w-xl short:max-w-[min(24rem,62vh)]">
                 <TurkeyMap unlocked={Math.max(0, lit - 1)} selected={Math.max(0, lit - 1)} />
               </div>
               <p className="mt-2 text-[13px] text-muted">

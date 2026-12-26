@@ -1,5 +1,6 @@
 'use client'
 
+import { useBackPause } from '@/lib/useBackPause'
 import { useEffect, useRef, useState } from 'react'
 import { ItemIcon, Key } from '@/components/HudBits'
 import HeroPicker from '@/components/HeroPicker'
@@ -371,6 +372,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
   const overlay = useRef<HTMLCanvasElement>(null)
   const [count, setCount] = useState(3)
   const [paused, setPaused] = useState(false)
+  useBackPause(paused)
   // Mola'da müzik kısılır; ekrandan çıkınca dövüş katmanı ve kısıklık kalmaz
   useEffect(() => {
     sound?.duck(paused)
@@ -474,6 +476,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', blur)
+    window.addEventListener('popstate', blur)
     document.addEventListener('visibilitychange', hide)
 
     /**
@@ -730,6 +733,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
+      window.removeEventListener('popstate', blur)
       document.removeEventListener('visibilitychange', hide)
     }
     // co-op bir kez kurulur; yeniden başlatmak için bileşen yeniden bağlanır (key)

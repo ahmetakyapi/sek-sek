@@ -1,24 +1,22 @@
 'use client'
 
 import { useState } from 'react'
-import HeroMini from '@/components/HeroMini'
+import NewsStage from '@/components/NewsStage'
 import { fitName, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
 import type { CharacterId } from '@/game/characters'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace } from '@/game/levels'
-import { cityThumb } from '@/game/paintings'
+import { cityImage, cityThumb } from '@/game/paintings'
 import type { BookId } from '@/game/types'
-import { scarfFor } from '@/lib/extras'
 import { useLang, useT } from '@/lib/i18n'
-import { RELEASE_NOTES, type NoteGo, type ReleaseNote } from '@/lib/releaseNotes'
-import { kitOf, scarfIdOf, type mapNews, type Save } from '@/lib/storage'
+import { RELEASE_NOTES, type NoteGo } from '@/lib/releaseNotes'
+import type { mapNews, Save } from '@/lib/storage'
 import styles from './NewsSheet.module.css'
 
 type Tab = 'yenilik' | BookId | 'turkiye' | 'yenilenen'
 
 /**
- * "Yolda Neler Değişti": sekmeli yol defteri sayfası. İlk sekmede bu sürümün yenilikleri oyunun içinden resimleriyle (basınca
- * ilgili ekrana gider), ötekilerde defter defter yeni ve yenilenen şehirler resimli kart olarak durur. Açık şehir karttan
+ * "Yolda Neler Değişti": sekmeli yol defteri sayfası. İlk sekmede bu sürümün yenilikleri vitrinde (`NewsStage`), ötekilerde defter defter yeni ve yenilenen şehirler resimli kart olarak durur. Açık şehir karttan
  * doğrudan oynanır; kilitli dünya şehri defterinin haritasını açar.
  */
 export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, onGo }: {
@@ -31,8 +29,9 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
   onGo: (to: NoteGo) => void
 }) {
   const t = useT()
-  const releases = [...news.added, ...news.world].map((id) => RELEASE_NOTES[id]).filter((r) => !!r).reverse()
-  const [latest = [], ...older] = releases
+  // en yeni sürümün bütün notları; daha eskilerden resmi olanlar ve sürümü özetleyen ilk not
+  const releases = [...news.added, ...news.world].filter((id) => RELEASE_NOTES[id]).reverse()
+  const notes = releases.flatMap((id, r) => RELEASE_NOTES[id].filter((n, k) => r === 0 || n[2] || k === 0).map((n) => [id, n] as const)).slice(0, 24)
   const tabs = (
     [
       ['yenilik', t('Yenilikler'), 0],
@@ -82,58 +81,29 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
             ))}
           </div>
         )}
-        <div key={tab} className={`overlay-scroll ${styles.body}`} role="tabpanel" aria-labelledby={tabs.length > 1 ? `not-${tab}` : 'harita-notu'}>
+        <div key={tab} className={styles.body} data-stage={tab === 'yenilik' || undefined} role="tabpanel" aria-labelledby={tabs.length > 1 ? `not-${tab}` : 'harita-notu'}>
           {tab === 'yenilik' ? (
-            <>
-              <ul className={styles.notes}>
-                {latest.filter((n) => n[2]).map((n) => <NoteCard key={n[0]} note={n} save={save} hero={hero} onGo={onGo} />)}
-              </ul>
-              {[latest.filter((n) => !n[2]), ...older].map((list, i) => list.length > 0 && (
-                <ul key={i} className={styles.lines}>
-                  {list.map(([title, body]) => (
-                    <li key={title}><strong>{t(title)}</strong>{t(body)}</li>
-                  ))}
-                </ul>
-              ))}
-            </>
+            <NewsStage notes={notes.map(([, n]) => n)} fallback={notes.map(([id]) => id)} save={save} hero={hero} onGo={onGo} />
           ) : (
             <>
               {tab === 'yenilenen' && <p className={styles.tip}>{t('Rekorun ve sıralaman duruyor; yeni yolu görmek için yeniden oyna')}</p>}
-              <ul className={styles.cities}>
-                {cities.map((id) => <CityCard key={id} id={id} save={save} onPlay={onPlay} onBook={onBook} />)}
+              <ul className={styles.cities} data-few={cities.length <= 4 ? cities.length : undefined}>
+                {cities.map((id) => <CityCard key={id} big={cities.length <= 4} id={id} save={save} onPlay={onPlay} onBook={onBook} />)}
               </ul>
             </>
           )}
         </div>
-        <button className={`pixel-btn primary justify-center text-base ${styles.close}`} autoFocus onClick={onClose}>
-          {t('Tamam, Menüye Dön')}
-        </button>
+        <footer className={styles.foot}>
+          <button className="pixel-btn primary justify-center text-base" autoFocus onClick={onClose}>
+            {t('Tamam, Menüye Dön')}
+          </button>
+        </footer>
       </div>
     </div>
   )
 }
 
-function NoteCard({ note: [title, body, art, go], save, hero, onGo }: { note: ReleaseNote; save: Save; hero: CharacterId; onGo: (to: NoteGo) => void }) {
-  const t = useT()
-  const scarf = scarfFor(scarfIdOf(save, hero))
-  const inner = (
-    <>
-      <span className={styles.art}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/resimler/yenilik/${art}.webp`} alt="" width={640} height={300} decoding="async" />
-        {art === 'dans' && <HeroMini id={hero} dancing scarf={scarf.id === 'al' ? null : scarf} kit={kitOf(save, hero)} className={styles.dancer} />}
-      </span>
-      <span className={styles.text}>
-        <strong>{t(title)}</strong>
-        <span>{t(body)}</span>
-        {go && <em>{go === 'modes' ? t('Modlara Bak') : go === 'shop' ? t('Mağazaya Git') : t('Deftere Git')} ›</em>}
-      </span>
-    </>
-  )
-  return <li>{go ? <button type="button" className={styles.note} onClick={() => onGo(go)}>{inner}</button> : <div className={styles.note}>{inner}</div>}</li>
-}
-
-function CityCard({ id, save, onPlay, onBook }: { id: string; save: Save; onPlay: (index: number) => void; onBook: (id: BookId) => void }) {
+function CityCard({ id, big, save, onPlay, onBook }: { id: string; big: boolean; save: Save; onPlay: (index: number) => void; onBook: (id: BookId) => void }) {
   const t = useT()
   const en = useLang() === 'en'
   const index = ALL_LEVELS.findIndex((l) => l.id === id)
@@ -156,7 +126,7 @@ function CityCard({ id, save, onPlay, onBook }: { id: string; save: Save; onPlay
       >
         <span className={styles.photo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cityThumb(id)} alt="" loading="lazy" decoding="async" />
+          <img src={big ? cityImage(id) : cityThumb(id)} alt="" loading="lazy" decoding="async" />
           <span className="plate" data-code={at?.book.strip} data-book={at?.book.id}><span>{place ? place.code : String(level.plate).padStart(2, '0')}</span></span>
           <strong style={fitName(name)}>{name}</strong>
         </span>

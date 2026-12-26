@@ -1,4 +1,5 @@
 'use client'
+import { useBackPause } from '@/lib/useBackPause'
 import { ic } from '@/components/ui'
 
 import { useEffect, useRef, useState } from 'react'
@@ -92,6 +93,7 @@ export default function Race({
   const phase = useRef<'count' | 'run' | 'pause' | 'over'>('count')
   const [count, setCount] = useState(3)
   const [paused, setPaused] = useState(false)
+  useBackPause(paused)
   // Mola'da müzik kısılır; ekrandan çıkınca kısıklık kalmaz
   useEffect(() => {
     sound?.duck(paused)
@@ -183,6 +185,7 @@ export default function Race({
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', blur)
+    window.addEventListener('popstate', blur)
     document.addEventListener('visibilitychange', hide)
 
     const sample = (i: number): Input => {
@@ -291,6 +294,7 @@ export default function Race({
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
+      window.removeEventListener('popstate', blur)
       document.removeEventListener('visibilitychange', hide)
     }
     // yarış bir kez kurulur; tur değişince bileşen yeniden bağlanır (key)

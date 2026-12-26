@@ -31,8 +31,14 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   (zamanla 4-8 Hz'de dalgalanır, dikeyi yarı genlikte, üstel söner, olaylarda `CAM.shakeGain` ile kısık: düşük kortizol; boss kadrajı
   zıplayan ya da atılan boss'un yayını izlemez, zemini ve oyuncuyu çerçeveler, 21 Aralık 2026). Kare başına `Math.random()` ile titreme ya da `Math.random() < p` ile olasılık yazma: yüksek Hz'de
   daha çok titrer, daha çok parçacık yağar. Olasılık için `this.chance(p)` (60 Hz karşılığı, saniyede aynı sıklık).
+- **Harekette kasma ve bulanıklık (26 Aralık 2026, kullanıcı: "kamera kasıyor, hareket ederken buğulu").** Ölçüldü: kamera adımı düzgün
+  (60 Hz'de 8-9 px, yolcu ekranda ±0,6 px), koşuda kodun yarattığı uzun kare yok. Bulunan ve düzeltilen dört şey: (1) yarı hız kilidi tek
+  düzensiz iki saniyede kapanıp oturum boyunca açılmıyordu → `FramePace` art arda iki ölçüm ister ve tam hızı yeniden dener; (2) dakikalar
+  arayla iki kısa yavaşlama çözünürlüğü kalıcı düşürüyordu → `SlowTwice`; (3) resimli manzara tam piksele yuvarlanıp saniyede 2-3 kez
+  atlıyordu → zengin kademede kesirli kayar; (4) süsler 2 kat tamponda keskin zeminin yanında bulanıktı → 3 kat. Kalıcı kalite düşüşü ya da
+  yarı hız ekleyen her yeni kural geri dönüş yolunu da taşır. Gerçek GPU'da kare süresi ölçülmedi (kapta yazılımla çizilir).
 - **Kare temposu ve göz yorgunluğu (26 Kasım 2026).** Yüksek Hz ekranda (≥90 Hz) kareler düzensizse çizim sabit yarı hıza iner
-  (`Game.tsx` kare temposu kilidi; fizik etkilenmez). Tam ekran beyaz parıltı en çok %4, sarsıntı varsayılan kapalı, alt kenarda
+  (`game/graphics.ts` `FramePace`; fizik etkilenmez). Tam ekran beyaz parıltı en çok %4, sarsıntı varsayılan kapalı, alt kenarda
   ön plan otu yok, koşu sekmesi boyun ~%6'sı (`heroDraw.ts` `RUN`), dash izi iki karakter için ayrı ayrı, atkı renginde sivrilen bir şerit.
   Otomatik ayarda `probeTier` yazılımla çizimi algılar. Cihazın özelliklerine ve kare ölçümüne göre ayrıntı azalabilir.
 - **Oynanışta React az çizilir (30 Kasım 2026, profil).** Oyun döngüsü HUD durumunu yalnız gösterilen bir şey değişince yazar

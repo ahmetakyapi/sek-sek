@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
-import { Coverage, fitSurface, FramePressure, ScreenBeat } from '../game/graphics'
+import { Coverage, fitSurface, FramePace, FramePressure, ScreenBeat, SlowTwice } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt, moodOf, warmTint } from '../game/atmosphere'
 import { CITY } from '../game/art'
@@ -14,6 +14,7 @@ import { drawEnemy } from '../game/enemyDraw'
 import { TerrainHD } from '../game/terrainDraw'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { IndoorWalls, wallRuns } from '../game/interiors'
+import { Renderer } from '../game/render'
 import { World } from '../game/sim'
 import { Sound } from '../game/audio'
 
@@ -94,6 +95,55 @@ describe('tuval piksel bütçesi', () => {
     for (let i = 0; i < 40; i++) screen.add(i % 4 ? 16.7 : 50)
     expect(screen.beat).toBeCloseTo(1 / 60, 3)
     expect(runs(screen.beat, 1 / 30)).toBe(true)
+  })
+  it('Düşük Güç Modu oyun sırasında açılınca düşen kalite, tempo anlaşılınca geri gelir', () => {
+    const r = Object.assign(Object.create(Renderer.prototype), { beat: 1 / 60, drops: 2, graphics: 'auto', light: true, tier: 1, t: 9 })
+    r.setBeat(1 / 60)
+    expect(r.light).toBe(true)
+    r.setBeat(1 / 30)
+    expect([r.light, r.resizeNextFrame, r.drops, r.beat]).toEqual([false, true, 0, 1 / 30])
+    // temel kademede başlayan cihaz tek düşüşte hafife iner: o da geri gelir
+    const low = Object.assign(Object.create(Renderer.prototype), { beat: 1 / 60, drops: 1, graphics: 'auto', light: true, tier: 1, t: 9 })
+    low.setBeat(1 / 30)
+    expect(low.light).toBe(false)
+    // gerçekten yavaşlayıp yeniden düşen cihaz her ölçümde yükselip inmez
+    Object.assign(r, { drops: 2, light: true })
+    r.setBeat(1 / 30)
+    expect(r.light).toBe(true)
+  })
+
+  it('120 Hz ekranda tek takılma yarı hıza kilitlemez; süren düzensizlik indirir, düzelince tam hız geri gelir', () => {
+    // [saniye, kare düzensiz mi] dilimleri; her saniye sonunda çizilen kare oranı
+    const run = (secs: number, rough: (s: number) => boolean) => {
+      const pace = new FramePace()
+      const rate: number[] = []
+      let now = 1
+      for (let s = 0; s < secs; s++) {
+        let drawn = 0
+        for (let i = 0; i < 120; i++) {
+          now += rough(s) && !pace.half && i % 8 === 0 ? 16.6 : 8.33
+          if (pace.draw(now)) drawn++
+        }
+        rate.push(drawn)
+      }
+      return rate
+    }
+    // bölüm başında iki saniyelik düzensizlik: eskiden oturum boyunca 60 kare
+    expect(run(20, (s) => s < 2).every((n) => n === 120)).toBe(true)
+    // yirmi saniye süren düzensizlik: iner, bitince geri döner
+    const long = run(60, (s) => s < 20)
+    expect(Math.min(...long.slice(4, 20))).toBe(60)
+    expect(long.slice(-10).every((n) => n === 120)).toBe(true)
+    // hiç düzelmeyen cihaz çoğunlukla sabit yarı hızda kalır (denemeler seyrekleşir)
+    const never = run(240, () => true)
+    expect(never.slice(60).filter((n) => n <= 61).length / 180).toBeGreaterThan(0.9)
+  })
+
+  it('dakikalar arayla iki kısa yavaşlama çözünürlüğü düşürmez, art arda gelen düşürür', () => {
+    const slow = new SlowTwice()
+    expect(slow.hit(10)).toBe(false)
+    expect(slow.hit(120)).toBe(false)
+    expect(slow.hit(122)).toBe(true)
   })
 
   it('grafik tercihi cihazda kalır, bozuk değerde otomatik ayara dönülür', () => {

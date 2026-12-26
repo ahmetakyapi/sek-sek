@@ -826,7 +826,7 @@ export function ModesHub({
                         </p>
                       </div>
                     </div>
-                    <div className="relative mt-auto flex items-center gap-1.5">
+                    <div className="relative mt-auto flex items-center gap-3">
                       <button className={`pixel-btn primary hit flex-1 justify-center px-4 ${dailyUsed ? '' : 'cta'}`} onClick={onDaily} disabled={dailyUsed} autoFocus={!dailyUsed} title={dailyUsed ? undefined : ruleFull}>
                         {dailyUsed ? t('Yarın Yeni Şehir') : ic(t('▶ Oyna'))}
                       </button>
@@ -1821,7 +1821,7 @@ export function DuelSetup({ initial, unlocked, finished, canSide, onStart, onBac
             </section>
           </div>
         </div>
-        <div className="mt-4 flex shrink-0 flex-col gap-2 short:mt-2 wide:flex-row wide:items-center wide:gap-5">
+        <div className="mt-4 flex shrink-0 flex-col gap-2 short:mt-3 wide:flex-row wide:items-center wide:gap-5">
           <p className="min-w-0 flex-1 text-[13px] leading-snug text-muted short:hidden">{t('Düşüşler süre ekler. Hatıra ve avantaj süreyi kısaltır. En düşük skor kazanır.')}</p>
           <button className="pixel-btn primary w-full justify-center py-2.5 text-base short:py-2 wide:w-[320px] wide:shrink-0" disabled={!ready} onClick={() => (rememberCity(LEVELS[v.level].id), onStart({ ...v, names: [v.names[0].trim(), v.names[1].trim()], terms: v.course ? { ...terms, itemBonus: 0 } : terms }))}>
             {ic(t('▶ Düelloyu Başlat'))}

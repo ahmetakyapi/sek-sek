@@ -14,6 +14,7 @@ import Portrait, { PortraitFace, PortraitTile } from '@/components/Portrait'
 import TurkeyMap from '@/components/TurkeyMap'
 import { BossFigure } from '@/components/Figures'
 import PortraitCard from '@/components/PortraitCard'
+import CityMarks from '@/components/CityMarks'
 import CityBanner, { Choice, CompactToggles, Level, Toggle } from '@/components/CityBanner'
 import VakitPicker from '@/components/VakitPicker'
 import NameForm from '@/components/NameForm'
@@ -22,7 +23,7 @@ import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
 import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
-import { About, Bestiary, CarkScreen, ChainEnd, ChainSetup, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
+import { About, Bestiary, BestiaryStrip, CarkScreen, ChainEnd, ChainSetup, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
 import Defter, { RUSH_NEEDS } from '@/components/Defter'
 import { recommend } from '@/lib/modeHints'
 import { erkenDokunus } from '@/lib/erkenDokunus'
@@ -91,7 +92,7 @@ import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckH
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
-import { ScreenBeat, type Graphics } from '@/game/graphics'
+import { FramePace, ScreenBeat, type Graphics } from '@/game/graphics'
 import type { CbMode } from '@/game/colorBlind'
 import CbPreview from '@/components/CbPreview'
 import { World } from '@/game/sim'
@@ -111,7 +112,7 @@ import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/
 import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/kumsaati'
 import { chainBroken, chainCourses, chainDeath, chainDone, chainMark, chainNext, isChainRecord, startChain as newChain, type ChainRun, type ChainTier } from '@/lib/chain'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
-import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, yuzde, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
+import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, yuzde, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, freshSplits, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
 /** zorluk rozeti: metin ve ton birlikte değişir */
 const DIFF_TONE: Record<string, string> = {
@@ -674,16 +675,8 @@ export default function Game() {
     let acc = 0
     let hudTimer = 0
     let respawned = false
-    // kare temposu kilidi (26 Kasım 2026): yüksek tazeleme hızlı ekranda (≥90 Hz) çizim her kareye yetişemiyorsa
-    // kareler 8 ve 16 ms arasında gidip gelir, hareket doğru hesaplansa da göz takılma görür. İki saniyede bir bakılır:
-    // kare aralığının ortancası 11 ms'den kısa ve karelerin %8'inden fazlası ortancanın 1,5 katını aşıyorsa çizim
-    // sabit yarı hıza (120 Hz'de 60) iner; fizik etkilenmez (dt toplanır). Ekran 60 Hz’e dönerse kilit kalkar.
-    const gaps: number[] = []
-    let lastRaf = 0
+    const pace = new FramePace()
     let lastMenu = 0
-    let half = false
-    let flip = 0
-    let slowRefresh = 0
     let lastIdle = 0
     const beat = new ScreenBeat()
     // Boşta ekran (menü, Mola, kendi tuvali olan ekranlar) dinlenir: bekleyen her requestAnimationFrame tarayıcıya bütün sayfayı
@@ -717,37 +710,20 @@ export default function Game() {
       // Arkada kalan şehir menülerde saniyede en çok 30 kez çizilir. Oyun ve fotoğraf modunun
       // saatine, yüksek Hz ölçümüne ya da sabit fizik adımına menü örneği girmez.
       const active = screenRef.current === 'play' || screenRef.current === 'photo'
-      if (screenRef.current === 'title' && !slept) beat.add(now - lastIdle)
+      if (!active && !slept && (screenRef.current === 'title' || !renderer.warming)) beat.add(now - lastIdle)
       lastIdle = now
-      renderer.beat = beat.beat
+      renderer.setBeat(beat.beat)
       if (!active) {
-        lastRaf = 0
+        pace.pause()
         // açılış önbellekleri kurulurken her kare bir basamak: ısınma kareye bölündüğü için 30 Hz'de şehir geç görünürdü
         if (!renderer.warming && now - lastMenu < 1000 / 30 - 0.8) return
         lastMenu = now
-      }
-      if (active && half && lastRaf) {
-        slowRefresh = now - lastRaf >= 13 ? slowRefresh + 1 : 0
-        if (slowRefresh >= 8) {
-          half = false
-          slowRefresh = 0
-        }
-      }
-      if (active && !half && lastRaf) {
-        gaps.push(now - lastRaf)
-        if (gaps.length >= 240) {
-          const med = [...gaps].sort((a, b) => a - b)[gaps.length >> 1]
-          const late = gaps.filter((g) => g > med * 1.5).length / gaps.length
-          if (med < 11 && late > 0.08) half = true
-          gaps.length = 0
-        }
       }
       if (active && lastMenu) {
         last = now
         lastMenu = 0
       }
-      if (active) lastRaf = now
-      if (active && half && ++flip % 2) return
+      if (active && !pace.draw(now)) return
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
       last = now
       const w = worldRef.current
@@ -2073,7 +2049,10 @@ export default function Game() {
   /** Tek Can / Bayraksız: checkpoint yok (R ve moladaki düğme kapalı; düşünce zaten şehrin başına dönülür) */
   const noCheckpoint = modeRef.current?.kind === 'daily' && !!(DAILY_RULES[modeRef.current.run.rule].oneLife || DAILY_RULES[modeRef.current.run.rule].noFlags)
   noCheckpointRef.current = noCheckpoint
+  /** şehir kartında "Baştan Başla" bir kez basılan şehir: yarım koşu ancak ikinci basışta silinir */
+  const [silAsk, setSilAsk] = useState<string | null>(null)
   useEffect(() => {
+    if (screen !== 'intro') setSilAsk(null)
     if (screen === 'play' && !history.state?.oyun) history.pushState({ oyun: true }, '')
   }, [screen])
   useEffect(() => {
@@ -3170,8 +3149,8 @@ export default function Game() {
         },
         ...(fullBest ? { full: { ...prev.full, [w.level.id]: timeMs } } : {}),
         ...(ustaNew ? { ustalar: { ...prev.ustalar, [w.level.id]: true } } : {}),
-        // rekor koşunun bayrak süreleri: bir sonraki koşunun ara süreleri bunlarla kıyaslanır
-        ...(newBest && splitRef.current.rec.length ? { splitTimes: { ...prev.splitTimes, [w.level.id]: { v: cityVersion(w.level.id), t: [...splitRef.current.rec] } } } : {}),
+        // rekor koşunun (yol yenilendiyse yeni yoldaki ilk koşunun) bayrak süreleri: bir sonraki koşunun ara süreleri bunlarla kıyaslanır
+        ...((newBest || (!run.relaxed && freshSplits(prev.splitTimes?.[w.level.id], w.level.id))) && splitRef.current.rec.length ? { splitTimes: { ...prev.splitTimes, [w.level.id]: { v: cityVersion(w.level.id), t: [...splitRef.current.rec] } } } : {}),
       }
       writeSave(next)
       setResumeIdx(resumeFor(next, istanbulDay(new Date())))
@@ -3288,10 +3267,11 @@ export default function Game() {
     </figure>
   )
   /** geniş kartın defter sayfası: not ve yolun özeti; sütunda boş yer kalırsa sayfa uzar, köşede şehrin pulu */
+  const introVakit = <VakitPicker value={save.vakit?.[level.id] ?? 'gunduz'} onChange={(v) => (ui(), patch({ vakit: { ...save.vakit, [level.id]: v } }))} />
   const introPage = (
     <figure className="notebook intro-page relative mt-1 flex flex-1 flex-col rotate-[-0.6deg] px-4 py-3">
       <figcaption className="text-[14px] font-semibold text-[#8a3a24]">{t("GEZGİN’İN DEFTERİNDEN")}</figcaption>
-      <blockquote className="mt-1 text-[14px] italic leading-relaxed">“{level.note}”</blockquote>
+      <blockquote className="mt-1 text-[14px] italic leading-relaxed">{/[“”]/.test(level.note) ? level.note : `“${level.note}”`}</blockquote>
       {/* sayfanın ortası: aranan hatıranın üç çizimi (bulunanlar renkli, kalanlar kurşun kalem soluğu) */}
       <div className="intro-page-finds flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 py-2">
         <span className="flex items-end gap-3">
@@ -3301,7 +3281,8 @@ export default function Game() {
           {t('Aranan: {item}', { item: level.item })} · {introBest ? introBest.items.filter(Boolean).length : 0}/3
         </span>
       </div>
-      <p className="intro-page-route pt-2.5 text-[13px] leading-snug text-[#5a4632]">{level.intro}</p>
+      {/* yolun özeti yazı yerine resimle: karşılaşılacak yetenek ve engeller (ne yaptığı üstüne gelince) */}
+      <BestiaryStrip level={level} />
       <span aria-hidden className="intro-page-stamp">{plateOf(level).text}</span>
     </figure>
   )
@@ -3361,10 +3342,10 @@ export default function Game() {
   )
   const introFacts = (
     <>
-      {/* boss bir afiş: portresi sağda, adı ve kuralı solda; ortadaki boşluğu o doldurur */}
-      <div className="intro-boss relative flex min-h-[124px] flex-1 overflow-hidden rounded-2xl">
-        <BossFigure city={level.city} className="intro-boss-art absolute inset-y-0 right-0 h-full w-auto max-w-[62%] !rounded-none !ring-0" />
-        <div className="relative z-[1] mt-auto max-w-[64%] px-4 pb-3.5 pt-6">
+      {/* boss bir afiş: portre hiçbir ekranda kırpılmaz, çevresini şehrin manzarası doldurur; yazı portrenin üstüne binmez */}
+      <div className="intro-boss relative flex min-h-[132px] flex-1 overflow-hidden rounded-2xl" style={{ '--manzara': `url(${cityThumb(level.id)})` } as React.CSSProperties}>
+        <BossFigure city={level.city} className="intro-boss-art !rounded-none !ring-0" />
+        <div className="intro-boss-text">
           <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-gold/90">{t('Şehrin Boss’u')}</p>
           <p className="font-display text-[26px] leading-[1.05] text-cream [text-shadow:0_2px_0_#0c142b]">{lang === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name}</p>
           <p className="mt-1 text-[13px] leading-snug text-cream/80">{t('İşaretini bekle, yorulunca üstüne bas.')}</p>
@@ -3920,7 +3901,7 @@ export default function Game() {
           onClose={() => (ui(), persist(ackMapNews))}
           onPlay={(i) => (ui(), persist(ackMapNews), loadLevel(i))}
           onBook={(id) => (ui(), persist(ackMapNews), openBook(id))}
-          onGo={(to) => (ui(), persist(ackMapNews), (shopBackRef.current = 'title'), to === 'modes' || to === 'shop' ? setScreen(to) : openBook(to))}
+          onGo={(to) => (ui(), persist(ackMapNews), (shopBackRef.current = 'title'), to === 'modes' || to === 'shop' ? setScreen(to) : to.startsWith('sehir:') ? loadLevel(ALL_LEVELS.findIndex((l) => l.id === to.slice(6))) : openBook(to as BookId))}
         />
       )}
 
@@ -4364,7 +4345,7 @@ export default function Game() {
                             {!best && i === save.unlocked && (
                               <span className="absolute inset-x-0 top-0 bg-gold px-1 py-px text-center text-[11px] font-bold tracking-[0.06em] text-ink">{t('SIRADAKİ')}</span>
                             )}
-                            {/* haritası yenilenen şehir: rekor sıfırlandı, yeniden oynanınca rozet kalkar */}
+                            {/* haritası yenilenen şehir: rekor yerinde kalır, yeniden oynanınca rozet kalkar */}
                             {!locked && isRenewed(best, l.id) && (
                               <span className="absolute left-0 top-1 bg-gold px-1.5 py-px text-[12px] font-bold tracking-[0.06em] text-ink shadow-[0_2px_0_rgba(0,0,0,0.35)]">{t('YENİLENDİ')}</span>
                             )}
@@ -4417,9 +4398,15 @@ export default function Game() {
                 skorlar üçüncü sütun, daha darda defter notunun yerinde */}
             <div className="intro-columns wide:grid wide:grid-cols-[1.1fr_1fr] wide:gap-7 min-[1280px]:wide:grid-cols-[1.05fr_1fr_0.9fr] min-[1280px]:wide:gap-6">
               <div className="min-w-0 wide:flex wide:flex-col">
-                <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden tall:max-sm:text-[13px]">{level.subtitle}</p>
+                <div className="flex items-center justify-between gap-3 wide:-mt-1">
+                  <p className="-mt-1 text-[15px] font-semibold text-cream/80 [@media(max-height:500px)]:hidden tall:max-sm:text-[13px] wide:mt-0">{level.subtitle}</p>
+                  <span className="hidden shrink-0 wide:block">{introVakit}</span>
+                </div>
+                <div className="hidden wide:block">
+                  <CityMarks level={level} best={introBest} stamp={!!save.stamps?.[level.id]} charm={!!save.charms?.[level.id]} boss={!!save.bosses[level.id]} />
+                </div>
                 {/* bu şehrin durumu bir bakışta: geçildi mi, rekor, madalya, hatıra, pul, nazar, boss */}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold tabular-nums [@media(max-height:500px)]:mt-0 max-sm:gap-1 max-sm:text-[11px] max-sm:[&>span]:px-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold tabular-nums wide:hidden [@media(max-height:500px)]:mt-0 max-sm:gap-1 max-sm:text-[11px] max-sm:[&>span]:px-1.5">
                   {introBest ? (
                     <span className="rounded-md bg-teal/15 px-2 py-0.5 text-teal">{t('✓ Geçildi')}</span>
                   ) : (
@@ -4443,7 +4430,7 @@ export default function Game() {
                       {k} {v}
                     </span>
                   ))}
-                  <VakitPicker value={save.vakit?.[level.id] ?? 'gunduz'} onChange={(v) => (ui(), patch({ vakit: { ...save.vakit, [level.id]: v } }))} />
+                  {introVakit}
                   {/* skor listesi kartta açık durur; yalnız alçak ekranda (yatay telefon) özet çip çekmeceyi açar */}
                   <span className="hidden [@media(max-height:500px)]:block">
                     <CityScoreChip level={level.id} me={save.player?.name ?? ''} onOpen={() => (ui(), setIntroScores(true))} />
@@ -4474,10 +4461,10 @@ export default function Game() {
                   <div className="relative mt-1 min-h-[168px] flex-1 min-[1280px]:hidden">
                     <div className="absolute inset-0 flex flex-col">{introBoard()}</div>
                   </div>
-                  <div className="intro-hazards overlay-scroll min-h-0 overflow-y-auto"><Bestiary level={level} only="help" /></div>
+                  <div className="intro-hazards overlay-scroll min-h-0 overflow-y-auto min-[1280px]:[@media(min-height:810px)]:hidden"><Bestiary level={level} only="help" /></div>
                   {/* sağdaki "Yolcu" öbeğinin eşi: başlıklı kutu, iki sütunun dibi aynı hizada */}
                   {/* 1280 px'ten dar ve alçak pencerede tuşlar gizli (Ayarlar'da var): yer skor listesine kalır */}
-                  <div className="intro-bindings wide:mt-auto max-[1279px]:[@media(max-height:759px)]:hidden">
+                  <div className="intro-bindings wide:mt-auto min-[1280px]:[@media(min-height:810px)]:hidden max-[1279px]:[@media(max-height:759px)]:hidden">
                     <SectionTitle title={t('Kontroller')} note={t('Tuşlar Ayarlar’dan değişir')} tone="var(--color-accent-2)" className="mt-3" />
                     <div className="intro-keys mt-2 [&>*:first-child]:mt-0">{introGoals}</div>
                   </div>
@@ -4485,7 +4472,7 @@ export default function Game() {
               </div>
               <div className="hidden min-h-0 min-w-0 wide:flex wide:flex-col">
                 <div className="intro-guide overlay-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">{introFacts}</div>
-                {introHero}
+                <div className="contents min-[1280px]:hidden">{introHero}</div>
               </div>
               <div className="hidden min-h-0 min-w-0 min-[1280px]:wide:flex min-[1280px]:wide:flex-col">
                 <div className="relative min-h-[150px] flex-1">
@@ -4516,7 +4503,11 @@ export default function Game() {
             <div className="intro-actions sticky bottom-0 z-10 -mx-6 mt-3 grid grid-cols-[1fr_auto] wide:-mx-8 wide:mt-5 wide:flex wide:justify-end wide:px-8 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2 gap-3 border-t-2 border-line bg-panel/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))]">
               {/* alçak ekranda (yatay telefon) yolcu seçici çubukta, düğmelerin üstünde tek sıra (yedi kart Başla'yı sıkıştırmasın) */}
               <span className="col-span-2 hidden [@media(max-height:500px)]:block">
-                <HeroPicker size="sm" row best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+                <HeroPicker size="sm" row faces best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+              </span>
+              {/* geniş ekranda yolcu seçici çubuğun boş solunu doldurur: yedi yolcu tek sırada, orta sütun boss'a ve canlılara kalır */}
+              <span className="intro-bar-party mr-auto hidden min-w-0 flex-1 min-[1280px]:wide:block">
+                <HeroPicker size="lg" row faces best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
               {introYarim ? (
                 <span className="grid grid-cols-[1fr_auto] gap-3 wide:min-w-[360px]">
@@ -4524,7 +4515,9 @@ export default function Game() {
                     {ic(t('▶ Bayraktan Sür'))}
                     <span className="ml-1 text-[13px] font-semibold tabular-nums opacity-80">{introYarim.flag}/{introYarim.flags} · {formatTime(introYarim.timeMs)}</span>
                   </button>
-                  <button className="pixel-btn" onClick={() => (yarimSil(level.id), beginPlay())}>{t('Baştan Başla')}</button>
+                  <button className="pixel-btn" onClick={() => (silAsk === level.id ? (yarimSil(level.id), setSilAsk(null), beginPlay()) : (ui(), setSilAsk(level.id)))}>
+                    {silAsk === level.id ? t('Koşu Silinsin') : t('Baştan Başla')}
+                  </button>
                 </span>
               ) : (
                 <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>

@@ -2,8 +2,8 @@ import { ALL_LEVELS } from '@/game/levels'
 
 /**
  * Şehir başına harita sürümü: bölümün birleşmiş haritasının (ana yol + final + kolaylık yamaları) kısa özeti.
- * Bir şehrin haritası değişince yalnız o şehrin rekorları ve skor tablosu yeni sayfadan başlar; ötekiler olduğu
- * gibi kalır. Elle artırılan bir sayı yok: harita değişirse özet kendiliğinden değişir.
+ * Haritası değişen şehrin rekoru, hatırası ve sıralaması yerinde kalır; sürüm yalnız "Yenilendi" rozeti, eski hayalet
+ * ve yarım koşu için kullanılır. Elle artırılan bir sayı yok: harita değişirse özet kendiliğinden değişir.
  */
 function digest(s: string) {
   let h = 2166136261

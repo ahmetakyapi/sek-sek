@@ -1,4 +1,4 @@
-import { Coverage, fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, type Graphics } from './graphics'
+import { Coverage, fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, SlowTwice, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
 import { dropMechCache, drawDancers, drawDeck, drawFrostWater, drawIsland, drawPlates, drawPoisonWater, drawRail, drawSignposts, drawSwitchTiles, drawTalkMark, drawTidePools, drawTray, drawUpdraft, drawWaterfall, paintTideBed, type View } from './mechDraw'
 import { dropSpaCache, SpaRoom } from './spaDraw'
@@ -361,8 +361,9 @@ export class Renderer {
   private resizeNextFrame = false
   private surface: [number, number, number] | null = null
   private pressure = new FramePressure()
+  private slow = new SlowTwice()
   /** ekranın boştaki temposu (sn), oyun döngüsü yazar (`ScreenBeat`) */
-  beat = 1 / 60
+  private beat = 1 / 60
 
   constructor(canvas: HTMLCanvasElement, mode: Graphics = 'auto', private readonly split = false) {
     loadSurfaces()
@@ -619,11 +620,11 @@ export class Renderer {
 
   /**
    * Arka tampon `bk` katı çözünürlükte tutulur: katmanlar o katta çizilir (`buildLayers(city, k)`), ekrana basarken bulanmaz.
-   * Zengin kademede 2 kat (ölçüm, yazılımla boyamada: 3 kat p99'u ~3 ms, 2 kat ~1 ms artırıyor), zayıf kademede 1 kat
-   * (eski maliyet). Kademe oyun içinde düşerse tampon da küçülür.
+   * Zengin kademede 3 kat (26 Aralık 2026: 2 katta tezgâh ve saksılar keskin zeminin yanında bulanık duruyordu; ekrana artık
+   * yalnız dolu yer basılır, `Coverage`), zayıf kademede 1 kat. Katmanlar en çok 2 katta boyanır (kuruluş süresi). Kademe oyun içinde düşerse tampon da küçülür.
    */
   private fitBack() {
-    const bk = this.tier === 2 ? Math.min(2, this.scale) : 1
+    const bk = this.tier === 2 ? Math.min(3, this.scale) : 1
     if (bk === this.bk && this.buf.width === this.viewW * bk && this.buf.height === this.viewH * bk) return
     if (bk !== this.bk) {
       this.bk = bk
@@ -647,7 +648,7 @@ export class Renderer {
       this.layerJobs = []
       // resimli şehirde katmanların hiçbiri çizilmez: kurulmaz da
       if (this.art?.ready && this.art.name !== 'gok') return true
-      const k = this.bk
+      const k = Math.min(2, this.bk)
       const mood = this.atmo.mood
       const layers = buildLayers(this.city, k)
       this.layerJobs = [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k), () => paintLayer(layers.near, mood, 1, 37, k)]
@@ -1895,7 +1896,11 @@ export class Renderer {
     if (!hdSky) this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
     if (painted) {
       const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-      const pan = Math.round((backdrop.width - this.canvas.width) * trip)
+      // zengin kademede kesirli kayar: manzara koşuda saniyede iki üç tam piksel ilerler, yuvarlanınca bütün arka plan
+      // o sıklıkta "tık tık" atlıyordu (26 Aralık 2026)
+      const far = (backdrop.width - this.canvas.width) * trip
+      const pan = this.tier === 2 ? far : Math.round(far)
+      this.ctx.imageSmoothingEnabled = true
       this.ctx.drawImage(backdrop, -pan, 0)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
@@ -1978,7 +1983,8 @@ export class Renderer {
       // zengin kademe ve İstanbul için
       if (hdSky) this.drawParallax(w, s, hdX, hdY, camRef, drop, offX, offY)
       const sub = this.tier === 2 && this.bk < this.scale
-      b.imageSmoothingEnabled = sub
+      // katman en çok 2 kat boyanır: 3 katlık tampona yumuşak büyür
+      b.imageSmoothingEnabled = sub || this.bk > 2
       const sc = this.scale
       const bk = this.bk
       const drawLayer = (cv: HTMLCanvasElement, f: number, fy: number, dy: number) => {
@@ -2155,13 +2161,33 @@ export class Renderer {
     this.unblend()
     setPainted(true)
     // Menüler, ilk yükleme ve vuruş anındaki bilinçli yavaşlama performans örneği değildir.
-    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat)) {
+    if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat) && this.slow.hit(this.t)) {
+      this.drops++
       if (this.tier === 2) this.tier = 1
       else {
         this.light = true
         this.resizeNextFrame = true
       }
     }
+  }
+
+  /** ölçümün düşürdüğü kademe sayısı */
+  private drops = 0
+
+  /** Ekranın temposu. Düşük Güç Modu oyun sırasında açıldıysa 30 Hz önce yavaşlık sanılıp kalite düşmüştür: tempo mola ya da
+   * şehir kartında anlaşılınca düşen kademeler geri verilir. */
+  setBeat(beat: number) {
+    if (beat > 1 / 45 && this.beat <= 1 / 45 && this.drops && this.graphics === 'auto') {
+      // hafif kipte ölçüm yapılmaz: düşen kademe varken hafifse onu ölçüm düşürmüştür
+      if (this.light) {
+        this.light = false
+        this.resizeNextFrame = true
+      }
+      this.tier = Renderer.probed ?? this.tier
+      this.drops = 0
+      this.levelAt = this.t
+    }
+    this.beat = beat
   }
 
   /** 1 temel ışık, 2 tam çözünürlükte ışık ve çift çözünürlüklü dekor. */

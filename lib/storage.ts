@@ -589,6 +589,9 @@ export function mergeSaves(local: Save, cloud: Save): Save {
   }
 }
 
+/** Yol yenilendiyse eldeki ara süreler başka yolundur: eski rekor geçilmese de yeni yolun ilk koşusu yazılır; aynı yolda yalnız rekor koşu yazar */
+export const freshSplits = (old: { v: string; t: number[] } | undefined, id: string) => !!old && old.v !== cityVersion(id)
+
 /** Şehrin haritası, oyuncunun rekorundan sonra yenilendi mi (rekor durur; listede "Yenilendi" rozeti çıkar) */
 export const isRenewed = (b: Best | undefined, id: string) => !!b && !b.stale && b.v !== cityVersion(id)
 
@@ -605,7 +608,7 @@ export const WORLD_NEWS = ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'l
 export function mapNews(s: Save): { renewed: string[]; added: string[]; world: string[] } {
   if (s.unlocked === 0 && !Object.keys(s.best).length) return { renewed: [], added: [], world: [] }
   const seen = new Set(s.seen ?? ALL_LEVELS.map((l) => l.id))
-  const renewed = LEVELS.filter((l) => {
+  const renewed = ALL_LEVELS.filter((l) => {
     const b = s.best[l.id]
     return isRenewed(b, l.id) && b!.ack !== cityVersion(l.id)
   }).map((l) => l.id)

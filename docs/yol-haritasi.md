@@ -20,6 +20,15 @@ Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamal
 doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan, iş akışı (Workflow) yok. Önce en son eklenen şehirler, 81 il en sonda.
 İlk sürüm ücretsiz ve reklamsız, bölge kilidi v1.1'in işi. Her iş doğrulanınca sormadan canlıya çıkar.
 
+### Tur 2'den kalanlar (26 Aralık 2026)
+
+- **Ses:** birçok şehir aynı doğa sesi ve notayı paylaşıyor (`game/music.ts`); kanca, alev, ray ve yıkama efektleri zayıf (`game/audio.ts`); boss vuruşu, anahtar, sandık, iniş ve yayda titreşim yok.
+- **Arayüz:** ödül şeridi Modlar düğmesini örtüyor; Büyük Yazı oyunun içine geçmiyor; yeni oyuncuya Çok Zor günlük, zorluğu yazmadan öneriliyor; telefonda ilk tabela klavye tuşu söylüyor.
+- **Kayıt:** takvim ve sandık ödülü bazı günlerde alınamıyor (kayit-10); haritası değişen yarım koşuda haber yok; eski yolun hayaleti için söz yok.
+- **His ve ekran:** uçurum işareti dört yerde eksik (Bingöl, Bergen, Nazca, Harbin), 5 sütunluk çizgi koşarak düşene dar; dokunmatik çemberin açıları eşit değil; döndürünce Mola açılmıyor.
+- **Performans:** Defter, Modlar ve Skorlar arkada saniyede 15 kez dünyayı çiziyor; uzun oturumda küçük bellek artışı şüphesi.
+- **Doğuş güvenliği:** üç nokta (Valparaíso, Bakü, Bern).
+
 ### 1. On yeni şehir: bitti (25 Aralık 2026)
 
 Bern, San José, Oslo, Karlovy Vary, Agra, Guanajuato, Valletta, Ushuaia, Harbin, Chiang Mai. Mekanikleri `game/harika.ts`, testleri `tests/mechanicsHarika.test.ts`,

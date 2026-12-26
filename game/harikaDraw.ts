@@ -1070,9 +1070,9 @@ function drawLotus(c: C, x: number, y: number, o: number, near: number, t: numbe
     c.setLineDash([])
   }
   if (o > 0) {
-    oval(c, x, y - 1, 15 * o + Math.sin(t * 2.6) * 0.7)
+    oval(c, x, y - 1, (15 + Math.sin(t * 2.6) * 0.7) * o)
     fill(c, 'rgba(255,220,130,0.22)')
-    oval(c, x, y - 1, 10 * o + Math.sin(t * 2.6) * 0.7)
+    oval(c, x, y - 1, (10 + Math.sin(t * 2.6) * 0.7) * o)
     fill(c, 'rgba(255,220,130,0.22)')
   }
   stamp(c, 'yaprak', x, y, 11, 2, 11, 11, (g) => {

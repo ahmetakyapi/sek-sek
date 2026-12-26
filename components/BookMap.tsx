@@ -15,7 +15,7 @@ import { ALL_LEVELS, bookOpen, type BookPlace, type WorldBook } from '@/game/lev
 import type { BookId } from '@/game/types'
 import { CITY_FILTERS, cityMatches, type CityFilter } from '@/lib/cityFilter'
 import { localize, useLang, useT } from '@/lib/i18n'
-import { formatTime, type Best, type Save } from '@/lib/storage'
+import { formatTime, isRenewed, type Best, type Save } from '@/lib/storage'
 import styles from './Atlas.module.css'
 
 type State = 'done' | 'open' | 'locked' | 'soon'
@@ -406,6 +406,8 @@ export function BookMapScreen({ book, save, onPlay, onBack, onEnding }: { book: 
                         ) : (
                           <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.05)_0_8px,transparent_8px_16px)]" />
                         )}
+                        {/* yolu yenilenen şehir: rekor durur, yeniden oynanınca rozet kalkar */}
+                        {raw && open && isRenewed(best, raw.id) && <span className="absolute inset-x-0 bottom-0 bg-gold py-px text-center text-[11px] font-bold tracking-[0.04em] text-ink">{t('YENİLENDİ')}</span>}
                         <span className="plate absolute left-1.5 top-1.5 text-[11px]" data-code={book.strip} data-book={book.id}>
                           <span>{p.code}</span>
                         </span>

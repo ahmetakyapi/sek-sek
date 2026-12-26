@@ -1107,7 +1107,7 @@ function AddFriend({ friends, me, onAdd }: { friends: string[]; me: string; onAd
   }
   return (
     <form
-      className="mt-2 flex flex-wrap items-center gap-1.5"
+      className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5"
       onSubmit={(e) => {
         e.preventDefault()
         void add()

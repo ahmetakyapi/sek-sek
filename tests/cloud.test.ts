@@ -3,7 +3,7 @@ import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { syncBests } from '../lib/cloud'
 import { cityVersion } from '../lib/mapVersion'
 import { travellerTitle } from '../lib/extras'
-import { titleFacts, beatsBest, deviceLang, loadSave, kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
+import { freshSplits, titleFacts, beatsBest, deviceLang, loadSave, kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 
@@ -123,6 +123,14 @@ describe('şehir başına harita sürümü', () => {
     // not kapansa da listede rozet kalır (şehir yeniden oynanana dek) ve rekor durur
     expect(isRenewed(ack.best.izmir, 'izmir')).toBe(true)
     expect(ack.best.izmir.timeMs).toBe(60000)
+  })
+
+  it('yolu yenilenen dünya şehri de notta görünür; ara süre yeni yolun koşusundan yazılır', () => {
+    const s = normalizeSave({ mapVersion: 8, unlocked: 10, best: { atina: { timeMs: 60000, deaths: 1, items: [true, false, false], v: 'eski' } } })
+    expect(mapNews(s).renewed).toEqual(['atina'])
+    expect(freshSplits({ v: 'eski', t: [10, 20] }, 'atina')).toBe(true)
+    expect(freshSplits({ v: cityVersion('atina'), t: [10, 20] }, 'atina')).toBe(false)
+    expect(freshSplits(undefined, 'atina')).toBe(false)
   })
 
   it('kısa süre yayında kalan sürümün eskittiği rekor geri gelir', () => {

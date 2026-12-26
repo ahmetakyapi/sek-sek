@@ -36,6 +36,11 @@ Sütunların eşit bitmesi yetmez: kısa sütunun altında büyük boş alan kal
   durum hapı; 810 px'ten alçakta hap gizli), altında canlılar; 1280 px+ üç sütunda üçüncü sütun skor listesi + "Madalyalar" (`introMedals`:
   altın/gümüş/bronz hücreleri + `MedalTrack`, Challenges'tan export); defter sayfası (`introPage`) not, aranan hatıraların büyük çizimleri
   (`intro-page-finds`, alınan dolu), rota cümlesi ve plaka damgası (`.intro-page-stamp`). Kart en çok 800 px boyunda.
+  26 Aralık 2026 (kullanıcı: "bu ekranı da iyileştirmeliyiz"): durum gri haplarla değil resimli rozetlerle (`CityMarks`), defter sayfasının dibinde
+  yolun yazılı özeti yerine yetenek ve engellerin çizim şeridi (`BestiaryStrip`), 1280 px+ yolcu seçici alt çubuğun solunda tek sıra, boş skor
+  listesinde kürsü sütunun boyunu doldurur, canlı kartları satırı hep doldurur (yarım satır yok).
+  Görsel kırpılmaz (kullanıcı: "yarısından kesilmiş"): boss portresi `contain`, çevresini şehrin manzarası doldurur, yazı portrenin altında ya da
+  yanında durur; vitrin sahnesi klibin kendi oranında (800/374), şehir kartının fotoğrafı 16:9.
 - **Görevler:** Bugün sütununun dibinde üç dilimli halka (`DayRing`) + bonus kartı (`day-prize`), Sezon Yolu basamakları kalan boyu
   eşit satırlarla doldurur (5 sütun, basamak no köşede, sıradaki altın).
 - **Profilde yurt dışı** (24 Aralık 2026): toplamlar, unvan ve yol halkası yalnız Türkiye'yi sayar (`ProfileData.cities`); yurt dışı şehirleri `ProfileData.world`dadır ve
@@ -102,8 +107,11 @@ Kovalamaca (`RuleSetup`) ve Düello kullanır; yeni kurulum ekranı şehir seçe
 hatırlar (`rememberMode`).
 
 **Sürüm notu.** "Yolda Neler Değişti" `components/NewsSheet.tsx`: sekmeli (Yenilikler, defter defter yeni şehirler, Yenilenen), şehirler resimli kart ve
-karttan doğrudan oynanır (24 Aralık 2026, kullanıcı: "daha görsel ve işlevsel"; düz isim kutusu listesi geri gelmez). Yenilikler `lib/releaseNotes.ts`
-RELEASE_NOTES[şehir]: `[başlık, gövde, resim?, yer?]`; resim `public/resimler/yenilik/<ad>.webp`, oyunun içinden 640×300 kare. En yeni sürüm kart, eskileri satır. Yeni şehirle birlikte yeni mod geliyorsa buraya yaz. Başlık ve gövdenin İngilizcesi `lib/ui.en.ts`'e (anahtar Türkçe metin) yazılır.
+karttan doğrudan oynanır. Yenilikler sekmesi vitrindir (`components/NewsStage.tsx`, 26 Aralık 2026, kullanıcı: "hiç görsel değil … düz metin yerine
+görseller katmalıyız"): büyük sahnede oyundan çekilmiş hareketli klip, bir cümle, oraya götüren düğme, altta küçük resim şeridi. Düz metin listesi ve
+görünür kaydırma çubuğu geri gelmez. Notlar `lib/releaseNotes.ts` RELEASE_NOTES[şehir]: `[başlık, tek cümle, resim, yer]`; her yeni mekanik ayrı nottur
+(`sehir:<id>` yeri). Klip: `npx tsx scripts/oyna.ts <şehir> <dizin> --anlar` ile an bulunur, `--klip=<sn>-<sn>` `<şehir>.webp` ile `<şehir>-klip.webp`
+yazar (≤ 500 KB), ikisi `public/resimler/yenilik/`e konur. Başlık ve cümlenin İngilizcesi `lib/ui.en.ts`'e yazılır.
 
 **Ayarlar ve erişilebilirlik.** Efekt ve müzik ses düzeyi (`sfxVol`, `musicVol`), Ekran Sarsıntısı (`shake`; tanımsızsa
 kapalı: 25 Kasım 2026 kullanıcı kararı, göz yormasın; çizimde `renderer.shakeScale`), Ara Süreler (`splits`; rekor koşunun bayrak

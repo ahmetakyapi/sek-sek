@@ -191,7 +191,7 @@ export function StoryTalk({ level, npc, hero, mask, onMeet, onAsk, onGift, onClo
   const body = step === 'gift' ? rest.join('\n') : text
   const shownBody = step === 'gift' ? typed.shown.split('\n').slice(1).join('\n') : typed.shown
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center p-2 short:p-1.5" role="dialog" aria-label={person.name}>
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center p-2 pb-[max(8px,env(safe-area-inset-bottom))] short:px-1.5" role="dialog" aria-label={person.name}>
       <div className="rise pixel-panel pointer-events-auto flex max-h-[44dvh] w-full max-w-[780px] gap-3 overflow-y-auto p-3 short:max-h-[68dvh] short:gap-2 short:p-2">
         <span className="story-speaker">
           <PortraitTile id={person.look} live />
@@ -208,9 +208,9 @@ export function StoryTalk({ level, npc, hero, mask, onMeet, onAsk, onGift, onClo
           </button>
           {fresh && step !== 'root' && step !== 'gift' && typed.done && <p className="mt-0.5 text-[13px] font-semibold text-gold">{bond === 3 ? t('★ Üçüncü yıldız! Yeni bir defter sayfası.') : t('★ Yeni yıldız')}</p>}
           {typed.done && (
-            <div className="mt-2 flex flex-col gap-1 short:mt-1 short:flex-row short:flex-wrap" role="group" aria-label={t('Cevabın')}>
+            <div className="mt-2 flex flex-col gap-1.5 short:mt-1.5 short:gap-2 short:flex-row short:flex-wrap" role="group" aria-label={t('Cevabın')}>
               {opts.map((o, i) => (
-                <button key={o.key} className={`pixel-btn flex items-baseline gap-2 px-3 py-1.5 text-left text-[14px] short:py-1 short:text-[13px] ${i === sel ? 'tone [--tone:var(--color-teal)]' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => act(i)}>
+                <button key={o.key} className={`pixel-btn flex items-baseline gap-2 px-3 py-1.5 text-left text-[14px] short:py-1.5 short:text-[13px] ${i === sel ? 'tone [--tone:var(--color-teal)]' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => act(i)}>
                   <span className="shrink-0 tabular-nums text-muted">{i + 1}</span>
                   {o.tone && <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-gold">{t(o.tone)}</span>}
                   <span className="min-w-0">{o.label}</span>

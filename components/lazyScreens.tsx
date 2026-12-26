@@ -147,6 +147,7 @@ export const CarkScreen = screen(cark, (m) => m.CarkScreen)
 export const QuizScreen = screen(quiz, (m) => m.QuizScreen)
 export const About = screen(about, (m) => m.default)
 export const Bestiary = screen(bestiary, (m) => m.default, true)
+export const BestiaryStrip = screen(bestiary, (m) => m.BestiaryStrip, true)
 export const Editor = screen(editor, (m) => m.default)
 export const MapGallery = screen(gallery, (m) => m.default)
 

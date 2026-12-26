@@ -327,7 +327,7 @@ export class Sound {
       // seçilmiş ama ses kilidi yüzünden bekleyen beste şimdi başlar
       if (this.song) this.play(this.song, true)
     }
-    this.wake()
+    this.rest()
   }
 
   /** Ses hangi nedenle durmuş olursa olsun açar (iOS'ta 'interrupted' da olur); sayfa gizliyken dokunmaz */
@@ -1139,6 +1139,7 @@ export class Sound {
         return this.tone(58, 0.5, 'sine', 0.08, -6, now + 0.32)
       case 'bossFx:warnLow':
         // işaret: kısa, yumuşak iki nota (ürkütmez, haber verir)
+        this.body(0.04, now)
         this.tone(98, 0.16, 'sine', 0.075, 12, now)
         return this.tone(131, 0.18, 'sine', 0.065, 14, now + 0.1)
       case 'bossFx:warnHigh':

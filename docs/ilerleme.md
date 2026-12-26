@@ -15,17 +15,17 @@ Puanlar Tur 1 ajanlarının raporlarındandır; "Şimdi" ancak düzeltme yeniden
 
 | Alan | Başlangıç (24 Aralık 2026) | Şimdi | Kanıt |
 |---|---|---|---|
-| Oynanış hissi | 8,3 | - | `docs/devir/alanlar/his.md` |
+| Oynanış hissi | 8,3 | 9,1 | `docs/devir/alanlar/his.md` |
 | Bölüm tasarımı ve zorluk eğrisi | puan verilmedi | - | `docs/devir/alanlar/zorluk.md` |
 | Şehir kimliği ve metin | şehir başına 7-10 | - | `docs/devir/metin/` |
 | Düşman, engel ve boss | 6,5 | - | `docs/devir/alanlar/dusman.md` |
-| İlerleme ve kayıt | 6,5 | - | `docs/devir/alanlar/kayit.md` |
-| Dokunmatik ve ekran uyumu | 7,3 | - | `docs/devir/alanlar/ekran.md` |
-| Ses ve geri bildirim | 6,5 | - | `docs/devir/alanlar/ses.md` |
-| Arayüz ve ilk açılış | 6,5 | - | `docs/devir/alanlar/arayuz.md` |
-| Performans | 7 | - | `docs/devir/alanlar/performans.md` |
-| Bilerek bozma (8 şehir) | 8 | - | `docs/devir/alanlar/bozma.md` |
-| App Store hazırlığı | 6 | - | `docs/devir/alanlar/magaza.md` |
+| İlerleme ve kayıt | 6,5 | 7,5 | `docs/devir/alanlar/kayit.md` |
+| Dokunmatik ve ekran uyumu | 7,3 | 8,7 | `docs/devir/alanlar/ekran.md` |
+| Ses ve geri bildirim | 6,5 | 8 | `docs/devir/alanlar/ses.md` |
+| Arayüz ve ilk açılış | 6,5 | 8 | `docs/devir/alanlar/arayuz.md` |
+| Performans | 7 | 7,5 | `docs/devir/alanlar/performans.md` |
+| Bilerek bozma (8 şehir) | 8 | 8,9 | `docs/devir/alanlar/bozma.md` |
+| App Store hazırlığı | 6 | 7 | `docs/devir/alanlar/magaza.md` |
 
 ## 2. Açık Sorunlar
 
@@ -67,11 +67,18 @@ menüde "Yol Defteri" ve "Hakkında" ekranla aynı adı taşır. Eski şehirleri
 **Yedinci paket (26 Aralık 2026, d19e9de üstünde).** Uçurum kenarında dip işareti: yatay telefonda 745 derin kenarın 744'ünde dibi görünür ya da işaretli (kalan: Guanajuato 67,9) ·
 674 tabela kısaldı (ortalama 17 söz) · düşmansız 35 şehre 3-4'er düşman (final düşmanı olan Guanajuato dışında) · 23 zayıf şehirde kopya ya da boş parça yenilendi:
 San Francisco, Semerkant, Meksiko, Rio, Aksaray, Bolu, Tokat, Karabük, Denizli, Yozgat, Kırşehir, Uşak, Osmaniye, Çankırı, Yalova, Sakarya, Şırnak, Siirt, Hakkâri, Muş, Bitlis, Iğdır, Ordu.
-Haritası değişen şehrin `cityVersion`'ı değişir: rekoru ve sıralaması yeni sayfadan başlar. `PHYS` değişmedi.
+Haritası değişen şehrin `cityVersion`'ı değişir: rekoru, hatırası ve sıralaması yerinde kalır; kartta "Yenilendi" rozeti çıkar, eski hayalet gösterilmez (`.claude/rules/sunucu.md` "Harita sürümü"). `PHYS` değişmedi.
 Kanıt: 23 şehirde LEVELS, RESPAWN, REACH, ITEMS geçti; boss'lara dokunulmadı, BOSS yinelenmedi · bu 23 şehirde ENEMIES baştan sona geçti (tohum 7, parçada en çok 1 ölüm) ·
 düşman eklenen öbür şehirlerde yalnız düşmanlı parçalar oynandı (`--dusmanli`, tohum 7, hepsi geçti; Kito'nun 4. parçasında bot tohum 7'de düşmansızken de takılıyor, 19 ve 31'de ölümsüz geçti) ·
 bütün testler (88 dosya, 2.371) ve üretim derlemesi geçti. Gerçek iPhone'da hiçbiri denenmedi. İnceleme iki önemli kusur buldu, ikisi de düzeldi: dip işareti hafıza taşının sahtesini
 gösteriyordu (Dunhuang, Kanazawa) ve hızlı düşman kipi devriyeyi saymıyordu. Bir şehirde yürüyen, sıçrayan ve toslayan artık hep ayrı hayvan (`tests/enemies.test.ts`).
+
+**Tur 2, ilk paket (26 Aralık 2026, a837210 üstünde).** Kamera adımı kesirli ve düz, harekette görüntü bulanmaz; Düşük Güç Modu'nda düşen kalite geri gelir · Yolda Neler Değişti
+vitrini (on mekaniğin klibi, sahne klip oranında) · şehir kartında bütün boss portresi, Başla ile yolcular arasında boşluk · yolu yenilenen dünya şehri notta ve defter kartında
+"Yenilendi" der, ara süreler yeni yoldan yazılır · "Baştan Başla" iki basış ister · yavaş ağda EN ziyaretçi boş ekran yerine menünün kutularını görür · Agra nilüferinin çizim hatası.
+Denetçi puanları (düzeltmeden önce ölçüldü): ses 8 · performans 7,5 · kayıt 7,5 · arayüz 8 · mağaza 7. His 9,1 · dokunmatik 8,7 · bozma 8,9 (176 şehirde 3.996 yarım koşu kaydı doğru döndü).
+Co-op ve Düello'da tarayıcının geri düğmesi önce Mola'yı açar. Haritalar ve `PHYS` değişmedi.
+Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç Modu.
 
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
