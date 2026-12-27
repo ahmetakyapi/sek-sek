@@ -99,8 +99,6 @@ export default function TitleMenu(props: {
   // yol çizgisinden seçilen durak (null: sıradaki); kartpostal ve düğme onu gösterir
   const [selection, setPick] = useState<number | null>(null)
   const pick = selection !== null && selection <= props.unlocked ? selection : null
-  // yol çizgisinde üstüne gelinen durak (başlıkta adı görünür)
-  const [peek, setPeek] = useState<number | null>(null)
   const shown = pick ?? props.resume
   const level = localize(ALL_LEVELS[shown], lang)
   const done = LEVELS.filter((l) => props.best[l.id]).length
@@ -174,16 +172,8 @@ export default function TitleMenu(props: {
           </button>
           {/* yol çizgisi: bitenler turkuaz, seçili durak altın; açık bir durağa dokununca kartpostal o şehri gösterir */}
           {showRoute && <div className="cover-route">
-            <div className="route-heading mb-1 flex items-baseline justify-between text-[13px] font-bold">
-              {/* durağın üstüne gelince başlıkta o şehrin adı ve plakası */}
-              <span className="min-w-0 truncate" aria-live="polite">
-                {peek !== null ? (
-                  <span>
-                    {LEVELS[peek].name} <span className="route-plate">{String(LEVELS[peek].plate).padStart(2, '0')}</span>
-                    {props.best[LEVELS[peek].id] ? <span className="route-done"> ✓</span> : null}
-                  </span>
-                ) : t('Şehir Seç')}
-              </span>
+            <div className="route-heading mb-1 flex items-baseline justify-between font-bold">
+              <span>{t('Şehir Seç')}</span>
               <span className="flex items-baseline gap-2 tabular-nums tracking-normal">
                 {pick !== null && !allDone && (
                   <button className="route-back text-[12px] font-semibold underline-offset-2 hover:underline" onClick={() => setPick(null)}>
@@ -196,7 +186,7 @@ export default function TitleMenu(props: {
               </span>
             </div>
             <RouteStops
-              shown={Math.min(shown, LEVELS.length)} last={props.fresh ? -1 : props.unlocked} best={props.best} onPeek={setPeek}
+              shown={Math.min(shown, LEVELS.length)} last={props.fresh ? -1 : props.unlocked} best={props.best}
               onPick={(i) => setPick(i === props.resume ? null : i)}
             />
           </div>}

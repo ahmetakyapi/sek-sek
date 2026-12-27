@@ -5,14 +5,19 @@ import { useState } from 'react'
 import NewsStage from '@/components/NewsStage'
 import { fitName, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
+import { CITY_FACTS } from '@/game/cityFacts'
 import type { CharacterId } from '@/game/characters'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace } from '@/game/levels'
 import { cityImage, cityThumb } from '@/game/paintings'
 import type { BookId } from '@/game/types'
 import { useLang, useT } from '@/lib/i18n'
+import { CITY_CHANGES } from '@/lib/cityChanges'
 import { RELEASE_NOTES, type NoteGo } from '@/lib/releaseNotes'
-import type { mapNews, Save } from '@/lib/storage'
+import { formatTime, type mapNews, type Save } from '@/lib/storage'
 import styles from './NewsSheet.module.css'
+
+/** bu kadar şehre dek kartlar büyük ve ayrıntılıdır */
+const FEW = 4
 
 type Tab = 'yenilik' | BookId | 'turkiye' | 'yenilenen'
 
@@ -47,6 +52,9 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
   /** hemen oynanabilecek yeni şehir başta durur */
   const fresh = (id: string) => Number(bookOpen(id, save.best) && !save.best[id])
   const cities = tab === 'turkiye' ? news.added : tab === 'yenilenen' ? news.renewed : news.world.filter((id) => bookPlace(id)?.book.id === tab).sort((a, b) => fresh(b) - fresh(a))
+  // vitrin yoksa pencere içindekiler kadar yer kaplar
+  const most = Math.max(news.added.length, news.renewed.length, ...WORLD_BOOKS.map((b) => news.world.filter((id) => bookPlace(id)?.book.id === b.id).length))
+  const fit = releases.length ? undefined : most <= FEW ? most : 'cok'
   const step = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!d) return
@@ -59,7 +67,7 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
 
   return (
     <div className="safe-veil fixed inset-0 z-50 flex items-center justify-center bg-ink/80 [--gap:16px] max-sm:[--gap:10px] short:[--gap:8px]" role="dialog" aria-modal="true" aria-labelledby="harita-notu">
-      <div className={`rise pixel-panel ${styles.sheet}`}>
+      <div className={`rise pixel-panel ${styles.sheet}`} data-fit={fit}>
         <header className={styles.head}>
           <div className="min-w-0">
             <p className={styles.eyebrow}>{t('Deftere Yeni Sayfalar')}</p>
@@ -87,9 +95,9 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
             <NewsStage notes={notes.map(([, n]) => n)} fallback={notes.map(([id]) => id)} save={save} hero={hero} onGo={onGo} />
           ) : (
             <>
-              {tab === 'yenilenen' && <p className={styles.tip}>{t('Rekorun ve sıralaman duruyor; yeni yolu görmek için yeniden oyna')}</p>}
-              <ul className={styles.cities} data-few={cities.length <= 4 ? cities.length : undefined}>
-                {cities.map((id) => <CityCard key={id} big={cities.length <= 4} id={id} save={save} onPlay={onPlay} onBook={onBook} />)}
+              {tab === 'yenilenen' && <p className={styles.tip}>{t('Bitirdiğin şehirlerin yolu iyileşti. Rekorun, hatıraların ve sıralaman yerinde duruyor.')}</p>}
+              <ul className={styles.cities} data-few={cities.length <= FEW ? cities.length : undefined}>
+                {cities.map((id) => <CityCard key={id} big={cities.length <= FEW} change={tab === 'yenilenen'} id={id} save={save} onPlay={onPlay} onBook={onBook} />)}
               </ul>
             </>
           )}
@@ -105,7 +113,7 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
   )
 }
 
-function CityCard({ id, big, save, onPlay, onBook }: { id: string; big: boolean; save: Save; onPlay: (index: number) => void; onBook: (id: BookId) => void }) {
+function CityCard({ id, big, change, save, onPlay, onBook }: { id: string; big: boolean; change: boolean; save: Save; onPlay: (index: number) => void; onBook: (id: BookId) => void }) {
   const t = useT()
   const en = useLang() === 'en'
   const index = ALL_LEVELS.findIndex((l) => l.id === id)
@@ -116,6 +124,8 @@ function CityCard({ id, big, save, onPlay, onBook }: { id: string; big: boolean;
   const name = place ? (en ? place.nameEn : place.name) : level.name
   const boss = BOSSES[level.city]
   const previous = at ? at.book.plan[at.book.plan.indexOf(place!) - 1] : LEVELS[index - 1]
+  const best = save.best[id]
+  const news = change ? CITY_CHANGES[id]?.[en ? 1 : 0] : undefined
   const before = previous && ('nameEn' in previous && en ? previous.nameEn : previous.name)
   return (
     <li>
@@ -135,6 +145,13 @@ function CityCard({ id, big, save, onPlay, onBook }: { id: string; big: boolean;
         <span className={styles.facts}>
           <span>{place ? `${en ? place.countryEn : place.country} · ` : ''}{t(level.difficulty)}</span>
           {boss && <span className={styles.boss}>{t('Boss: {name}', { name: en ? boss.nameEn : boss.name })}</span>}
+          {big && <span className={styles.story}>{news ?? CITY_FACTS[id][en ? 1 : 0]}</span>}
+          {big && best && (
+            <span className={styles.record}>
+              {t('Rekorun {time}', { time: formatTime(best.timeMs) })}
+              <i>{t('{n}/3 hatıra', { n: best.items.filter(Boolean).length })}</i>
+            </span>
+          )}
           <b>{open ? ic(save.best[id] ? t('▶ Yeniden Oyna') : t('▶ Oyna')) : before ? ic(t('🔒 {city} bitince açılır', { city: before })) : t('Kilitli')}</b>
         </span>
       </button>

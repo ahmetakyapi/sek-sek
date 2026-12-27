@@ -12,6 +12,8 @@ game/            DOM'suz oyun çekirdeği (testlenebilir)
   signatures.ts  eski 12 şehrin imza bölümleri (+ İngilizce ipucu ve kişi metinleri)
   finales/       bölüm finalleri: meydan kapısı (@) → varış (&) + bayrak → meydan yolu (şehir başına bir dosya: bulmaca + saklı nazar boncuğu `!`) → arena (Q boss, G kapı) → çıkış; arenayı index.ts kurar
   boss.ts        şehir boss’ları: tanım (ad, can, hareket sırası), saate bağlı durum makinesi (toslar, dalar, sıçrar, yerden çıkar, atar), temas kuralı
+  bones.ts       yolcu ve dansın ortak kemik ölçüleri (kalça, taban, topuk) · discoLight.ts dans tuşunun ışığı · waterLight.ts su dibi ışık ağı
+  cityFacts.ts   oyun göstergesinde şehir adının altındaki gerçek bilgi (TR + EN)
   bossFx.ts      boss mermilerinin şehre göre rengi (SHOT) ve yeni hareketlerin (sweep, rain, volley) izleri
   bossLines.ts   boss'ların üç lafı (uyanınca, yorulunca, basılınca; TR/EN); konuşma balonunu render.ts çizer
                  (şehir insanının sözü ve tabela ipucu da konuşanın başının üstünde baloncuk: render.ts drawDialog)

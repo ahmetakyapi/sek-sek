@@ -465,6 +465,7 @@ plan.edit(
   'FEATURES',
   intoTable('export const FEATURES: Record<string, { tr: string; en: string }> = {', `  ${id}: { tr: ${q(`${T}: ${name} mekaniği ve gerçek yerleri`)}, en: ${q(`${T}: ${name} mechanic and real places`)} },\n`),
 )
+plan.edit('game/cityFacts.ts', 'CITY_FACTS', intoTable('export const CITY_FACTS: Record<string, readonly [string, string]> = {', `  ${id}: ['${T}: ${name} kısa bilgi', '${T}: ${name} short fact'],\n`))
 plan.edit('game/music.ts', 'SCALES', intoTable('export const SCALES: Record<CityKey, Makam> = {', `  // ${T}: ${name} makamı (yalnız efektler; .claude/rules/audio.md)\n  ${id}: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },\n`))
 plan.edit('game/terrainDraw.ts', 'LOOK', intoTable('const LOOK: Record<CityKey, Look> = {', `  // ${T}: ${name} zemin malzemesi ve örtüsü\n  ${id}: { mat: 'rock', cap: 'grass' },\n`))
 plan.edit('game/render.ts', 'NEXT_CITY', (s) => {

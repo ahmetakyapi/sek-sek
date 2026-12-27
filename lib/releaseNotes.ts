@@ -118,7 +118,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],
     ['Beş Spor Sınavı', 'Basket at, lobut devir, kaleciyi aşır, masa tenisinde servis karşıla, sek sekte taşlı kareyi atla. Sayıyı tamamlayana kapı açılır.', 'sports', 'amerika'],
     ['Yeni Mekanikler', 'Arkandan çözülen köprü, dönüp fırlatan çubuk, dash ile devrilen sütun ve suyu vanayla yükselen havuz.', 'mechanics', 'avrupa'],
-    ['Dans Tuşu', 'Oyunda B’ye ya da dansçı düğmesine bas: her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.', 'dance', 'shop'],
+    ['Dans Tuşu', 'Oyunda M’ye ya da dansçı düğmesine bas: disko ışığı yanar, her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.', 'dance', 'shop'],
     ['Yeniden Çizilen Hareketler', 'Yürüyüş, koşu, zıplayış, uçuş ve dash baştan ele alındı; yüz, kollar ve giysiler her açıdan daha düzgün oturur.', 'motion'],
     ['Önünü Gösteren Kamera', 'Kamera düşülecek yeri ve sıradaki basamağı kadraja alır; ekran dışında kalan zemin ve diken kenarda işaretlenir.', 'camera'],
     ['Her Şehre Boyalı Manzara', '166 şehrin hepsi artık boyalı bir manzaranın önünde. Sokak lambaları, ağaçlar ve tezgâhlar yöresine göre yeniden çizildi.', 'scenery'],

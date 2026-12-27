@@ -3,8 +3,9 @@
  * hat, düz bantlarla hacim, sol üstten ışık; gradyan ve `Math.random` yok. Tuval dünya birimindedir (çağıran ölçeği kurar); `lag` son fizik
  * adımından bu yana eksi süredir (saat her tazeleme hızında akıcı). Hiçbir anlam yalnız renkte değildir (ok, titreme, kesik çizgi).
  */
-import { BAR, PILLARS, POOL, POOLS, ROPE_BRIDGE, bridgeEnd, landsAt, pillarLean, plankAt, poolMoving, type Pillar, type RopeBridge, type Valve } from './contraptions'
+import { BAR, barGap, PILLARS, POOL, POOLS, ROPE_BRIDGE, bridgeEnd, landsAt, pillarLean, plankAt, poolMoving, type Pillar, type RopeBridge, type Valve } from './contraptions'
 import { hallerSkin } from './stateDraw'
+import { fillCaustics } from './waterLight'
 import { PHYS, type Platform, type World } from './sim'
 import { T, type CityKey } from './types'
 
@@ -165,6 +166,11 @@ function drawRopeBridge(c: C, b: RopeBridge, f: Frame) {
 
 /* ── Jimnastik çubuğu ────────────────────────────────────────── */
 
+/** halka gövdenin kenarına göre çizilir: tutma ölçüsü gövdenin ortasıdır, olduğu gibi çizilince halkaya değen tutunduğunu sanıyordu (Chongqing, elle oynandı) */
+const BAR_RING = BAR.reach - 7
+/** dash sürerken tutunulmaz: halka sönükleşir */
+const DASH_FADE = 0.25
+
 function drawBar(c: C, x: number, y: number, t: number, near: number, ride: boolean) {
   // çubuk bize doğru uzanır: arkadaki taşıyıcı, kısalan gövde, öndeki kapak
   for (const [col, w] of [['#2e2a3a', 5.2], ['#8d94a8', 3.6], ['#dfe6f2', 1.1]] as const) {
@@ -181,7 +187,7 @@ function drawBar(c: C, x: number, y: number, t: number, near: number, ride: bool
   c.globalAlpha = near
   c.setLineDash([3, 3])
   c.beginPath()
-  c.arc(x, y, BAR.reach + pulse, 0, Math.PI * 2)
+  c.arc(x, y, BAR_RING + pulse, 0, Math.PI * 2)
   c.strokeStyle = 'rgba(40,26,20,0.35)'
   c.lineWidth = 2.4
   c.stroke()
@@ -209,7 +215,7 @@ function launchPath(w: World, x: number, y: number, ang: number, spin: number): 
 
 /* ── Vana ve havuz ───────────────────────────────────────────── */
 
-function drawPoolBack(c: C, w: World, id: number, f: Frame) {
+function drawPoolBack(c: C, w: World, id: number, f: Frame, rich: boolean) {
   const d = w.duzenek!
   const q = d.pools[id]
   if (!seen(f, q.x0 * T, q.top, (q.x1 - q.x0 + 1) * T, q.bottom - q.top)) return
@@ -218,6 +224,7 @@ function drawPoolBack(c: C, w: World, id: number, f: Frame) {
   const moving = poolMoving(q)
   const goal = q.full ? q.top : q.low
   const inside = (tx: number, ty: number) => d.poolOf.get(ty * w.cols + tx) === id
+  const water = new Path2D()
   // satır satır bitişik parçalar: iç duvar, su, çizgiler
   for (let ty = y0; ty <= y1; ty++)
     for (let tx = q.x0; tx <= q.x1; tx++) {
@@ -250,6 +257,7 @@ function drawPoolBack(c: C, w: World, id: number, f: Frame) {
         c.fillStyle = '#2f9db4'
         c.globalAlpha = 0.86
         c.fillRect(x, top, wide, y + T - top + 0.3)
+        water.rect(x, top, wide, y + T - top)
         c.globalAlpha = Math.min(0.42, 0.05 + (y - q.y) / 260)
         c.fillStyle = '#0c3a5e'
         if (y > q.y) c.fillRect(x, top, wide, y + T - top + 0.3)
@@ -281,6 +289,7 @@ function drawPoolBack(c: C, w: World, id: number, f: Frame) {
           c.stroke()
         }
     }
+  if (rich) fillCaustics(c, water, f.t, 0.2)
 }
 
 /** suyun yolcunun önündeki yarı saydam örtüsü, yüz çizgisi ve üstünde duran şamandıralar */
@@ -406,6 +415,43 @@ function column(c: C, n: number, s: ReturnType<typeof hallerSkin>, crack: number
   if (crack > 0) for (const [x, y] of [[4, -12], [9, -14], [12, -10]]) line(c, `rgba(40,20,26,${crack})`, 0.9, x, y, x + 2, y - 4, x - 0.5, y - 7)
 }
 
+/** Kuru ağaç (La Brea): sütunla aynı boy ve gövde; kabuk çizgileri, budak ve tepede kırık dallar */
+function deadTree(c: C, n: number, crack: number) {
+  const h = n * T
+  const [bark, dark, light] = ['#8a6a50', '#3a2620', '#c09a74']
+  for (const [y, dx, dy] of [[-h + 9, -9, -7], [-h + 15, 9, -8], [-h * 0.62, -8, -6]] as const) {
+    const x = dx < 0 ? 4 : 12
+    line(c, dark, 4, x, y, x + dx, y + dy)
+    line(c, bark, 2.4, x, y, x + dx, y + dy)
+  }
+  c.beginPath()
+  c.moveTo(0.4, 0)
+  c.lineTo(3.2, -9)
+  c.lineTo(3.4, -h + 4)
+  c.lineTo(5.6, -h + 0.6)
+  c.lineTo(7.4, -h + 4.4)
+  c.lineTo(10, -h + 1.4)
+  c.lineTo(12.4, -h + 5)
+  c.lineTo(12.8, -9)
+  c.lineTo(15.6, 0)
+  c.closePath()
+  c.fillStyle = bark
+  c.fill()
+  c.strokeStyle = dark
+  c.lineWidth = 0.9
+  c.stroke()
+  line(c, light, 1.6, 4.9, -h + 7, 4.9, -8)
+  for (let k = 0; k < n; k++) {
+    const y = -k * T - 12
+    line(c, 'rgba(58,38,32,0.55)', 0.8, 7.6, y, 8.4, y - 8)
+    line(c, 'rgba(58,38,32,0.4)', 0.7, 10.6, y + 4, 10.2, y - 4)
+  }
+  disc(c, 8.6, -h * 0.45, 1.9, dark, light, 0.8)
+  // dipteki kırık: devrilebilir olduğu her an okunur
+  line(c, dark, 1.2, 2.4, -7.5, 5.4, -9.6, 7.4, -6.8, 10, -9, 13.6, -7.4)
+  if (crack > 0) for (const [x, y] of [[4, -12], [9, -14], [12, -10]]) line(c, `rgba(40,20,26,${crack})`, 0.9, x, y, x + 2, y - 4, x - 0.5, y - 7)
+}
+
 function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   const reach = (q.n + 2) * T
   const x = q.tx * T
@@ -421,7 +467,9 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   c.translate(hx + jit, y)
   c.rotate((q.dir * lean * Math.PI) / 2)
   c.translate(-hx + x, 0)
-  column(c, q.n, s, q.s === 1 ? 0.9 : q.s === 0 ? 0 : 0.5)
+  const crack = q.s === 1 ? 0.9 : q.s === 0 ? 0 : 0.5
+  if (city === 'losangeles') deadTree(c, q.n, crack)
+  else column(c, q.n, s, crack)
   c.restore()
   if (q.s === 2 || q.s === 3) {
     // yerdeki kırık kaide
@@ -452,12 +500,12 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
 /* ── Hepsi ───────────────────────────────────────────────────── */
 
 /** Yolculardan önce çizilen parça */
-export function drawDuzenek(c: C, w: World, f: Frame, city: CityKey) {
+export function drawDuzenek(c: C, w: World, f: Frame, city: CityKey, rich: boolean) {
   const d = w.duzenek!
   const s = hallerSkin(city)
   c.lineCap = 'round'
   c.lineJoin = 'round'
-  d.pools.forEach((_, id) => drawPoolBack(c, w, id, f))
+  d.pools.forEach((_, id) => drawPoolBack(c, w, id, f, rich))
   for (const v of d.valves) drawValve(c, w, v, f, s.dark, s.body)
   for (const b of d.bridges) drawRopeBridge(c, b, f)
   for (const q of d.pillars) drawPillar(c, w, q, f, city)
@@ -465,8 +513,8 @@ export function drawDuzenek(c: C, w: World, f: Frame, city: CityKey) {
     if (!seen(f, b.x - 5 * T, b.y - 5 * T, 10 * T, 10 * T)) return
     const riders = [w.player, w.partner].filter((p) => p && !p.dead && p.hang === 5 && p.bar === i)
     const p = w.player
-    const gap = Math.hypot(p.x + p.w / 2 - b.x, p.y + p.h / 2 - b.y)
-    drawBar(c, b.x, b.y, f.t, p.dead || p.hang ? 0 : gap <= BAR.reach ? 1 : Math.max(0, Math.min(0.95, (9 * T - gap) / (4 * T))), riders.length > 0)
+    const gap = barGap(b, p.x + p.w / 2, p.y + p.h / 2)
+    drawBar(c, b.x, b.y, f.t, p.dead || p.hang ? 0 : p.dashTime > 0 ? DASH_FADE : gap <= BAR.reach ? 1 : Math.max(0, Math.min(0.95, (9 * T - gap) / (4 * T))), riders.length > 0)
     for (const r of riders) dots(c, launchPath(w, r!.x + r!.w / 2, r!.y + r!.h / 2, r!.barAng, r!.barSpin), true)
   })
 }

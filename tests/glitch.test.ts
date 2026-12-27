@@ -38,7 +38,7 @@ it('küçülünce çizim ölçeği, yerçekimi dönünce takla süresinde yerine
   pops(['uktun'], ['kalkis'], 120, (f, m, _a, p) => {
     if (f === 5) Object.assign(p, { small: true, inv: true })
     const q = m as unknown as { size: number; turn: number; flip: boolean }
-    seen[f] = { size: q.size / 31, turn: q.turn, flip: q.flip }
+    seen[f] = { size: q.size / 32, turn: q.turn, flip: q.flip }
   })
   expect(seen[5]).toEqual({ size: 1, turn: 0, flip: false })
   expect(seen[10].turn).toBeGreaterThan(0.2)

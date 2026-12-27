@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react'
 import { kitKey, type Kit } from '@/game/accessories'
 import type { CharacterId } from '@/game/characters'
 import { copyPose, drawHero, newPose, type Pose } from '@/game/heroDraw'
-import { danceYaw, isDance, mirrorFront, newFront } from '@/game/dances'
+import { drawDisco } from '@/game/discoLight'
+import { BPM, danceYaw, isDance, mirrorFront, newFront } from '@/game/dances'
 import { drawHeroRear } from '@/game/heroTurn'
 import { demoPose, newDemo, signatureOf, type DemoMode } from '@/game/stance'
 
@@ -210,6 +211,20 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
         c.fill()
       }
 
+      // dans ışığı: oyundaki küre ve huzmeler (discoLight.ts)
+      const glow = mode === 'dans' && !still ? smooth(0, 0.6, t) : 0
+      const disco = (front: boolean) => drawDisco(c, cx, ground, size, t, (t * BPM) / 60, glow, front, true)
+      disco(false)
+      if (glow > 0) {
+        // küre sahnenin üstünde kalır: ışık tuvalin kenarında düz çizgiyle kesilmez, tavana doğru söner
+        const roof = c.createLinearGradient(0, 0, 0, h * 0.34)
+        roof.addColorStop(0, '#000')
+        roof.addColorStop(1, 'rgba(0,0,0,0)')
+        c.globalCompositeOperation = 'destination-out'
+        c.fillStyle = roof
+        c.fillRect(0, 0, w, h * 0.34)
+        c.globalCompositeOperation = 'source-over'
+      }
       // gölge: zıplarken küçülür, önden/arkadan bakınca daralır
       // zıplayış sahnenin tepesine çarpmasın: üst payın altında yumuşakça kısılır
       const room = Math.max(1, ground - size * 1.1 - 3 * dpr)
@@ -267,6 +282,8 @@ export default function HeroTurntable({ hero, kit, scarf, mode, spin, onStopSpin
         paint(baseA, first)
         paint(topA, second)
       }
+
+      disco(true)
 
       // erişilebilirlik: kaydırıcının değeri (yalnız değişince)
       const deg = Math.round((((-s.a * 180) / Math.PI) % 360 + 360) % 360) % 360

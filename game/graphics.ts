@@ -3,11 +3,24 @@ export type Graphics = 'auto' | 'smooth' | 'rich'
 
 export const PIXEL_BUDGET = 2_600_000
 const LIGHT_BUDGET = 1_250_000
+/**
+ * Bilgisayar ve tablette ekranın kendi pikseli (27 Aralık 2026, kullanıcı: "karakter hareket ederken de dururken de HD durmuyor").
+ * 2,6 milyonluk bütçe 1512×860 Retina'da piksellerin yarısını çiziyor, tarayıcı onu kesirli büyütüyordu. 16 inçlik MacBook'un
+ * ekranı tam sığar. Zorlanan cihaz ilk ölçümde eski bütçeye iner; telefon zaten yoğun, orada bütçe aynı kalır.
+ */
+export const SHARP_BUDGET = 7_800_000
+const PHONE_AREA = 480_000
+/** Tam çözünürlüğe yetişemeyen cihazın indiği basamak: `PIXEL_BUDGET`te tam sayı ölçek bir basamak fazla düşüyor, 1512×860'ta
+ * tuval 2,6 yerine 2,0 milyon piksele iniyordu */
+export const BLUNT_BUDGET = 3_000_000
+
+/** Bu ekranın bütçesi: `sharp` ekran kartı olan ve zorlanmayan cihaz */
+export const budgetFor = (cssW: number, cssH: number, sharp: boolean) => (sharp && cssW * cssH > PHONE_AREA ? SHARP_BUDGET : PIXEL_BUDGET)
 
 /** Bütçeyi uygularken tam sayı ölçeğini ve görünen dünya genişliğini birlikte koru.
  * DPR 1 bile 4K'da sekiz milyon piksel eder. Ekranı bölüşen iki tuval bütçeyi de paylaşır. */
-export function fitSurface(width: number, height: number, scale: number, light: boolean, split: boolean) {
-  const budget = (light ? LIGHT_BUDGET : PIXEL_BUDGET) / (split ? 2 : 1)
+export function fitSurface(width: number, height: number, scale: number, light: boolean, split: boolean, full: number = PIXEL_BUDGET) {
+  const budget = (light ? LIGHT_BUDGET : full) / (split ? 2 : 1)
   // DPR hesabı genişlik ve yüksekliği en yakın piksele yuvarlar. Yarım piksellik taşma
   // yüzünden 1440×900 ekranda bir ölçek basamağını kaybetmeyelim.
   if ((width - 0.5) * (height - 0.5) <= budget) return { width, height, scale }

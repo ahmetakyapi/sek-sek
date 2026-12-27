@@ -95,7 +95,10 @@ function sigmaInto(ch: TurnChain, tt: number, oOld: number, hasFront: boolean) {
   else ch.ht = -oOld
 }
 
-/** the head's timeline (see `headSigmaAt`), written into `ch.ht` */
+/**
+ * The head's timeline, written into `ch.ht`: the chest's, except that in the front window of a slow turn the head is already looking
+ * toward the new side (60 % of the way) instead of resting at the front, so it is the first segment to cross and mirror.
+ */
 function headInto(ch: TurnChain, tt: number, oOld: number, hasFront: boolean) {
   if (!hasFront || tt < TURN_A) sigmaInto(ch, tt, oOld, hasFront)
   else if (tt < T_AF) ch.ht = -oOld * HEAD_AHEAD * smooth01((tt - TURN_A) / TURN_F)

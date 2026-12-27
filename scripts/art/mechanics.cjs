@@ -146,7 +146,7 @@ const CELLS = [
 ;(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-mek-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'e.ts'), `export {Renderer} from ${g('render')}\nexport * as sim from ${g('sim')}\nexport {railY} from ${g('harika')}\nexport {cb} from ${g('colorBlind')}\nexport {ALL_LEVELS} from ${g('levels')}\n`)
+  fs.writeFileSync(path.join(dir, 'e.ts'), `export {Renderer} from ${g('render')}\nexport * as sim from ${g('sim')}\nexport {railY} from ${g('wonders')}\nexport {cb} from ${g('colorBlind')}\nexport {ALL_LEVELS} from ${g('levels')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'e.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   const b = await chromium.launch()
   const pg = await b.newPage({ viewport: { width: 800, height: 640 } })

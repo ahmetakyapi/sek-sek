@@ -18,6 +18,10 @@ paths:
   boyalı görünümü açar (karakter, şehir insanı ve ona geçen çizimler). Yüzde göz, kaş, ağız koyu kalır (okunurluk). Siyah
   `INK` yalnız tehlikede kalır: diken, ok tuzağı (oynanışta keskin okunsun). Gradyan, `filter`, `shadowBlur` yerine düz
   yarı saydam katmanlarla hacim ver (ucuz ve boyalı durur).
+- **Yolcu örtünün üstünde (27 Aralık 2026, kullanıcı: "karakter daha belirgin olmalı").** Işık örtüsünden sonra yolcu yarı saydam bir kez daha basılır
+  (`HERO_CLEAR`); kenar ışığı gövdeye bitişiktir (`RIM`), ayrı bir hale gibi durmaz. `HERO_SIZE` 32'dir, iki karoluk açıklığın tamamı: büyütme.
+- **Su (27 Aralık 2026).** Bütün sular aynı ışık ağını kullanır (`game/waterLight.ts`), doku bölüm açılırken boyanır. Suda yüzen çatlak taşın altında su
+  taşın dibine dek çıkar, arada boş çentik kalmaz.
 - Zemin (`terrainDraw.ts`): sıra başına ılık-serin hacim, sıcak koyu harç ve ince hat, derinlikte koyulaşan ve sadeleşen
   doku, sol yüz ılık / sağ yüz serin; yürünen kenarın altında açık ışık bandı her ekranda okunur. Hücre çizim süresi
   `node scripts/art/terrain.cjs --olc` ile ölçülür (25 Kasım: ~1,35 ms/hücre; 3 Aralık: ~1,9 ms/hücre, yük altında); taş taş yol çizmek bütçeyi aşar.

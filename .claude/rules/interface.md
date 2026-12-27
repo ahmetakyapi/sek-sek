@@ -224,7 +224,9 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   yoldan kalan kart kapanır, boss'un hamle kartı beklemez. Kart sözü tek şehre bağlanmaz: aynı mekanik başka şehirde başka nesnedir ("Esnek Dal").
 - **Bayrak sözü yerinde ve bir kez (23 Aralık 2026).** `flagMoment` şehrin cümlelerini bayraklara parça sırasıyla yayar; aradaki bayrak yalnız
   "Checkpoint" der. Cümleleri parça sırasıyla yaz; yeni liste ya da `index % uzunluk` kullanma, söz başka semtte yinelenir.
-- **Dans tuşu (23 Aralık 2026, kullanıcı).** HUD'da küçük düğme, klavyede B: yalnız yerde dururken başlar, her basışta başka dans, dans müziği
+- **Şehir adının altında gerçek bilgi (27 Aralık 2026, kullanıcı).** Oyun göstergesinde `game/cityFacts.ts` cümlesi yazar: kaynaktan doğrulanmış, kısa, TR ve EN.
+  Yeni şehir kendi satırını getirir (`tests/cityFacts.test.ts`). Başlıktaki şehir şeridinde uzun ad küçülmez, kart ada göre yer açar.
+- **Dans tuşu (23 Aralık 2026, kullanıcı).** HUD'da küçük düğme, klavyede M: yalnız yerde dururken başlar, her basışta başka dans, dans müziği
   çalar, yolcu kıpırdayınca biter (`pressDance`, `danceTheme`). Azaltılmış harekette düğme görünmez.
 - **Üst çubuğun arkasında oyun bilgisi kalmaz.** Spor tabelası kamera aşağıdayken en çok 3 karo iner (`sportDraw.ts` `drawBoard`).
 - **Yatay telefonda mankenin önü boş kalır.** Mağaza sahnesinin düğmeleri sağ kenarda alt altadır.
@@ -323,3 +325,6 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
 **Düğmeler hep simgeli (27 Aralık 2026, kullanıcı: "butonlarımız hep ikonlu olsun").** Yazılı her `pixel-btn` bir simgeyle başlar: `<BtnIcon kind="…" />` (`components/BtnIcon.tsx`) ya da `ic('▶ …')`;
 `tests/buttonIcons.test.ts` denetler. Sekme, cevap seçeneği ve tuş takımı kapsam dışıdır. Şehir kartının alt çubuğunda "Karakterler" başlığı ve iri yüzler öndedir, Başla doğal boyundadır.
 Madalya hedefleri tek çizgidedir (`MedalTimeline.tsx`): para kendi süresinde, bölge kendi renginde, rekor yolcunun yüzüyle.
+- **Yolda Neler Değişti (27 Aralık 2026, kullanıcı: "kocaman açılıyor ama bilgi kısa, ona uygun açılmalı ve biraz detaylar da yazılmalı").** Vitrin
+  yoksa pencere içindekiler kadar yer kaplar (`data-fit`); en çok dört şehirde kartlar ayrıntılıdır. Yenilenen kartında neyin değiştiği (`lib/cityChanges.ts`), rekor ve hatıra yazar.
+  Şehrin haritası değişince o dosyadaki satırı da aynı işte yaz. Aynı kural bütün pencerelerde: içerik kısaysa pencere küçülür.

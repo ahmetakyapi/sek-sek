@@ -1039,6 +1039,9 @@ export function mergeTournament(a: TournamentMark | null | undefined, b: Tournam
 }
 
 /* ── Boss Rush çeşitleri ───────────────────────────────────────────────────── */
+/** Boss Rush’ın açılması için yenilmesi gereken boss sayısı */
+export const RUSH_NEEDS = 3
+
 /**
  * Boss Rush'ın sırası: düz ve Kâbus'ta yenilen boss'lar şehir sırasıyla; Çifte'de ikişer ikişer (birincinin arenası,
  * ikincisi yanında). Tek sayıda boss varsa sonuncusu tek çıkar (pairs'te -1).

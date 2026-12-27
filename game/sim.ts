@@ -1,7 +1,7 @@
 import { BOSSES, bossPull, bounceOrb, makeBoss, popTwin, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
 import { T as TILE, type GameEvent, type Input, type LevelDef } from './types'
 import { chimeGroups, type ChimeCell } from './chimes'
-import { BAR, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './contraptions'
+import { BAR, barGap, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './contraptions'
 import { SPORT_GATE, buildSpor, packSpor, resetSpor, sekSolid, sporDash, stepSpor, unpackSpor, type Spor, type SporSave } from './sports'
 import { FLAME, VANE, PAINT_WALL, TWIN_GATE, bubbleSaves, buildHarika, floatsOn, moveHarika, moveSail, packHarika, resetHarika, saveHarika, slideIce, stepHarika, strikeIce, timeHolds, unpackHarika, type Harika, type HarikaSave } from './wonders'
 import { FREEZE, MAGNET, SMALL, echoGates, echoNow, stateGates, type EchoGate, type EchoPlate, type StateGate } from './states'
@@ -4474,11 +4474,11 @@ export class World {
         }
       }
     }
-    // jimnastik çubuğu: gövde ortası çubuğa yakınsa, geldiği yönde dönmeye başlar (contraptions.ts BAR)
+    // jimnastik çubuğu: gövde ya da uzanan eller çubuğa yakınsa, geldiği yönde dönmeye başlar (contraptions.ts BAR)
     if (!p.hang && this.duzenek) {
       const cx = p.x + p.w / 2
       const cy = p.y + p.h / 2
-      const i = this.duzenek.bars.findIndex((b, k) => !(k === p.bar && p.barLock > 0) && Math.hypot(b.x - cx, b.y - cy) <= BAR.reach)
+      const i = this.duzenek.bars.findIndex((b, k) => !(k === p.bar && p.barLock > 0) && barGap(b, cx, cy) <= BAR.reach)
       const b = this.duzenek.bars[i]
       const ang = b ? Math.atan2(cx - b.x, cy - b.y) : 0
       if (b && !this.boxHitsSolid(b.x + Math.sin(ang) * BAR.radius - p.w / 2, b.y + Math.cos(ang) * BAR.radius - p.h / 2, p.w, p.h)) {

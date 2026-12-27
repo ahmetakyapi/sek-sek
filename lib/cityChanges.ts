@@ -1,0 +1,20 @@
+/**
+ * Yenilenen şehirde neyin değiştiği, oyuncunun diliyle tek cümle (TR, EN): "Yolda Neler Değişti" penceresinin Yenilenen kartında yazar.
+ * Haritası değişen şehrin satırı aynı işte yazılır ya da yenilenir; satırı olmayan şehirde kart şehrin bilgisini gösterir.
+ */
+export const CHANGE_MAX = 110
+export const CITY_CHANGES: Record<string, readonly [string, string]> = {
+  bern: ['Yola yeni bir bayrak geldi, iki taş set düşmanı iniş yerinden uzak tutuyor.', 'A new flag on the way, and two stone steps keep the foe off your landing.'],
+  chiangmai: ['Bambu yayla nişan alırken yanına düşman sokulmuyor: araya bir taş girdi.', 'A stone now keeps the foe away while you aim the bamboo spring.'],
+  harbin: ['Uzun atlayıştan önce yeni bir bayrak var: düşen buradan sürdürür.', 'A new flag before the long leap: fall and you carry on from here.'],
+  kyoto: ['Bambu korusunda yayın önüne taş geldi: nişan alırken kurbağa yanına gelemiyor.', 'In the bamboo grove a stone keeps the frog away while you aim the spring.'],
+  oslo: ['Kayak rayının çıkışı güvenli, çatlak taşları artık zararsız bir yerde tanıyorsun.', 'The ski rail now ends safely, and you meet cracked stones where they do no harm.'],
+  ushuaia: ['Buzlu suyun karşı kıyısı yaklaştı, son düzlükte düşman yoldan çekildi.', 'The far shore of the icy water is closer, and the last stretch gives you more room.'],
+  valletta: ['Dalgakıranın altındaki uzun yüzüş kısaldı, ardına yeni bir bayrak geldi.', 'The long swim under the breakwater is shorter, with a new flag right after it.'],
+  kualalumpur: ['Hava akımları genişledi, gök köprüsünün başına ve kulelerin arasına bayrak geldi.', 'Wider updrafts, plus new flags at the sky bridge and between the towers.'],
+  sanfrancisco: ['Pagodanın çıkışına bayrak geldi, ardındaki ilk tahta daha yakın.', 'A new flag at the pagoda exit, and the first plank after it is closer.'],
+  tiflis: ['Balkonlardaki ritim taşı genişledi, üstündeki tavan açıldı.', 'The rhythm stone on the balconies is wider, with more headroom above it.'],
+  yogyakarta: ['Borobudur’un sek sekinden sonra yeni bir bayrak var.', 'A new flag waits right after the Borobudur hopscotch.'],
+  panama: ['Çatıya bayrak geldi, yola karışan iki hayvan kalktı, baraj kapakları yer değiştirdi.', 'A flag on the roof, two animals off your path, and the lock gates moved.'],
+  losangeles: ['Tutunma çubuğu yaklaştı, sudaki duba iki kat genişledi.', 'The swing bar is closer, and the float on the water is twice as wide.'],
+}

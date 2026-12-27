@@ -61,8 +61,8 @@ function screen<M, P extends object>(p: { start: () => Promise<void>; get: () =>
     }, [])
     if (!m) {
       if (inline) return fails > 0 ? <WaitText failed /> : null
-      const exit = props as { onBack?: () => void; onQuit?: () => void; onClose?: () => void; onModes?: () => void; onMenu?: () => void }
-      return <ScreenWait fails={fails} onBack={exit.onBack ?? exit.onQuit ?? exit.onClose ?? exit.onModes ?? exit.onMenu} />
+      const exit = props as { onBack?: () => void; onQuit?: () => void; onClose?: () => void; onModes?: () => void; onMenu?: () => void; onTitle?: () => void; onList?: () => void }
+      return <ScreenWait fails={fails} onBack={exit.onBack ?? exit.onQuit ?? exit.onClose ?? exit.onModes ?? exit.onMenu ?? exit.onTitle ?? exit.onList} />
     }
     const C = pick(m)
     return <C {...props} />
@@ -119,6 +119,10 @@ const about = part(() => import('@/components/About'))
 const bestiary = part(() => import('@/components/Bestiary'))
 const editor = part(() => import('@/components/Editor'))
 const gallery = part(() => import('@/components/MapGallery'))
+const notebook = part(() => import('@/components/Notebook'))
+const bookMap = part(() => import('@/components/BookMap'))
+const bookEnd = part(() => import('@/components/BookEnding'))
+const courses = part(() => import('@/components/Challenges'))
 
 export const ModesHub = screen(modes, (m) => m.ModesHub)
 export const RuleSetup = screen(modes, (m) => m.RuleSetup)
@@ -149,7 +153,15 @@ export const Bestiary = screen(bestiary, (m) => m.default, true)
 export const BestiaryStrip = screen(bestiary, (m) => m.BestiaryStrip, true)
 export const Editor = screen(editor, (m) => m.default)
 export const MapGallery = screen(gallery, (m) => m.default)
+export const Notebook = screen(notebook, (m) => m.default)
+export const BookMapScreen = screen(bookMap, (m) => m.BookMapScreen)
+export const BookEnding = screen(bookEnd, (m) => m.default)
+export const ChallengeList = screen(courses, (m) => m.ChallengeList)
+export const ChallengeEnd = screen(courses, (m) => m.ChallengeEnd)
+
+/** Mücadele koşusu başlarken sonuç ekranını indirir; inemezse ekran açılınca kendisi yeniden dener */
+export const loadCourses = () => void courses.start().catch(() => {})
 
 /** Sık açılanlar önce, öbür dil en sonda */
 export const warmScreens = (busy: () => boolean) =>
-  warmParts([...[modes, shop, bestiary, coop, story, tournament, event, tasks, race, kum, kupa, cark, quiz, about, gallery, editor].map((p) => p.start), loadEnglish], busy)
+  warmParts([...[bookMap, modes, notebook, courses, shop, bestiary, coop, story, tournament, event, tasks, race, kum, kupa, cark, quiz, about, gallery, bookEnd, editor].map((p) => p.start), loadEnglish], busy)

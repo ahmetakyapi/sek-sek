@@ -395,6 +395,7 @@ export const BOSS = {
   quakeChain: 0.7,
   quakeLife: 0.9,
   quakeW: 56,
+  quakeRoom: 26,
   quakeZones: [2, 2, 3],
   quakeWaves: [2, 2, 3],
   /** Işınlanma (`teleport`): `tpWarn` sn işaret, `tpGone` sn görünmez, iniş yeri işarette yerde belli; ikinci ışınlanma (kademe 3) `tpChain` işaretle */
@@ -1101,7 +1102,17 @@ function quakeZones(b: Boss, host: BossHost): number[] {
   const half = BOSS.quakeW / 2
   const lead = ahead(b, host, BOSS.quakeWarn + 0.2)
   const xs = spread(b, lead, BOSS.quakeW * 2.2, BOSS.quakeZones[i], b.n % 2 === 1)
-  return xs.map((x) => Math.min(b.max + b.w - half, Math.max(b.min + half, x)))
+  const [lo, hi] = [b.min, b.max + b.w]
+  // boss ile duvar arasında kalan oyuncu: cebin tamamı çatlıyor, kaçacak yer kalmıyordu (Los Angeles, elle oynandı). Çatlak boss'un altına
+  // kayar, duvar dibinde `quakeRoom` px boş kalır
+  const right = host.player.x + host.player.w / 2 > b.x + b.w / 2
+  const pocket = right ? hi - b.x - b.w : b.x - lo
+  const tight = pocket < BOSS.quakeW + 2 * BOSS.quakeRoom
+  return xs.map((x) => {
+    const inPocket = tight && (right ? x + half > b.x + b.w : x - half < b.x)
+    const room = inPocket ? BOSS.quakeRoom : 0
+    return Math.min(hi - half - (right ? room : 0), Math.max(lo + half + (right ? 0 : room), x))
+  })
 }
 
 /** ışınlanma yeri (gövde sol x): oyuncunun varacağı yer; arenanın içinde */

@@ -56,8 +56,8 @@ async function paint({ city, gok, shift }) {
     // katman yanlardan kendine eklenir: bükülme iki uçta söner ki ek yeri kırılmasın
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const e = Math.min(1, x / 160, (w - 1 - x) / 160)
-      const sx = Math.round(x + ((fx(x, y) - 0.5) * 7 + (gx(x, y) - 0.5) * 9) * e)
-      const sy = Math.round(y + ((fy(x, y) - 0.5) * 6 + (gy(x, y) - 0.5) * 8) * e)
+      const sx = Math.round(x + ((fx(x, y) - 0.5) * 3 + (gx(x, y) - 0.5) * 5) * e)
+      const sy = Math.round(y + ((fy(x, y) - 0.5) * 3 + (gy(x, y) - 0.5) * 4) * e)
       if (sy >= 0) O[y * w + x] = A[Math.min(h - 1, sy) * w + ((sx % w) + w) % w]
     }
     c.putImageData(out, 0, 0)
@@ -73,7 +73,7 @@ async function paint({ city, gok, shift }) {
     c.filter = 'none'
     c.putImageData(im, 0, 0)
     // ince ayrıntı (pencere, tel) özgün katmandan geri gelir; dış hat yumuşak kalır
-    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.55
+    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.8
     c.drawImage(src, 0, 0)
     return cv
   }
@@ -81,6 +81,47 @@ async function paint({ city, gok, shift }) {
   const crest = (lay) => {
     const w = lay.width, h = lay.height, d = lay.getContext('2d').getImageData(0, 0, w, h).data
     return Int32Array.from({ length: w }, (_, x) => { let y = 0; while (y < h && d[(y * w + x) * 4 + 3] < 200) y++; return y })
+  }
+
+  /**
+   * Hacim: düz boyanmış yüzey (duvar, dam, yamaç) güneşe bakan yanından öbür yana döner, üstündeki saçağın gölgesini alır ve doku taşır.
+   * Yüzey, satır boyunca aynı kalan renktir; pencere gibi kısa kesintiler yüzeyi bölmez. Dönüş: pikselin ışık payı (-1..1).
+   */
+  const relief = (lay) => {
+    const w = lay.width, h = lay.height, d = lay.getContext('2d').getImageData(0, 0, w, h).data
+    const far = (a, b) => Math.abs(d[a] - d[b]) + Math.abs(d[a + 1] - d[b + 1]) + Math.abs(d[a + 2] - d[b + 2])
+    const turn = new Float32Array(w * h), GAP = 26
+    for (let y = 0; y < h; y++) for (let x = 0; x < w;) {
+      const k = (y * w + x) * 4
+      if (d[k + 3] < 200) { x++; continue }
+      let end = x
+      for (let i = x + 1; i < w && i - end <= GAP; i++) { const m = (y * w + i) * 4; if (d[m + 3] < 200) break; if (far(k, m) < 42) end = i }
+      const len = end - x + 1
+      // geniş yamaç, dar kenar çizgisi ve katmanın iki ucuna değen yüzey dönmez (ek yeri görünmesin); kalanı kutu gibidir:
+      // aydınlık bir ön yüz, güneşin öbür yanında dörtte bir ende gölgeli yan yüz
+      const force = len < 12 || len > 300 || x < 2 || end > w - 3 ? 0 : Math.min(1, len / 40)
+      if (force) for (let i = x; i <= end; i++) {
+        const u = left ? (i - x) / len : (end - i) / len, side = Math.max(0, Math.min(1, (u - 0.74) * len / 5))
+        turn[y * w + i] = ((0.42 - u * 0.4) * (1 - side) - 0.72 * side) * force
+      }
+      x = end + 1
+    }
+    // satırlar birbirine yedirilir: dönüş yumuşak bir yüzey gibi okunur
+    const out = new Float32Array(w * h), R = 9
+    for (let x = 0; x < w; x++) {
+      let sum = 0
+      for (let y = -R; y < h; y++) { if (y + R < h) sum += turn[(y + R) * w + x]; if (y - R - 1 >= 0) sum -= turn[(y - R - 1) * w + x]; if (y >= 0) out[y * w + x] = sum / (R * 2 + 1) }
+      // saçak: en az 12 px süren bir rengin bittiği yerin altı gölgede
+      let from = 0, cast = 0
+      for (let y = 1; y < h; y++) {
+        const k = (y * w + x) * 4
+        if (d[k + 3] < 200) { from = y; cast = 0; continue }
+        if (y > 3 && far(k, k - 12 * w) > 66) { if (y - from > 12) cast = 1; from = y }
+        out[y * w + x] -= cast * 0.55
+        cast *= 0.9
+      }
+    }
+    return out
   }
 
   const L = S.buildLayers(city, K)
@@ -109,10 +150,10 @@ async function paint({ city, gok, shift }) {
   let focus = [0.5, 0.45], tall = 0
   /** gürültü katmanın iki ucunda aynı değere varır: yan yana gelince ek yeri görünmez */
   const loop = (f, x, y, w, o) => { const t = Math.max(0, (x - w * 0.75) / (w * 0.25)); return t ? f(x + o, y) * (1 - t) + f(x + o - w, y) * t : f(x + o, y) }
-  const patch = field(330), hue = field(140), want = left ? [0.66, 0.34] : [0.32, 0.68]
-  ;[[L.far, 0, 0.26], [L.mid, 0.5, 0.1], [L.near, 1, 0]].forEach(([src, depth, air], n) => {
+  const patch = field(330), hue = field(140), clump = field(26), grain = field(9), want = left ? [0.66, 0.34] : [0.32, 0.68]
+  ;[[L.far, 0, 0.2], [L.mid, 0.5, 0.05], [L.near, 1, 0]].forEach(([src, depth, air], n) => {
     const lay = wobble(smooth(src)), w = lay.width, h = lay.height
-    const crown = crest(lay), lc = lay.getContext('2d')
+    const crown = crest(lay), lc = lay.getContext('2d'), form = relief(lay)
     // gölge yumuşatılmış tepeden iner: tek bir kule ya da direk altındaki dağa sütun gölgesi bırakmaz
     let brow = Float32Array.from(crown)
     for (let i = 0; i < 3; i++) {
@@ -134,10 +175,16 @@ async function paint({ city, gok, shift }) {
       const lit = (1 - down) * 0.2 * mood.power + edge * 0.3 + Math.max(0, cloud - 0.55) * 0.5 * mood.power
       const dim = down * 0.34 + back * 0.2 + Math.max(0, 0.5 - cloud) * 0.6
       const t = (loop(hue, x, y + n * 500, w, 0) - 0.5) * 20
+      // yaprak iri öbeklerle, taş ve sıva ince taneyle kırılır; uzaktaki yüzey daha düz kalır
+      const leaf = d[k + 1] > d[k] + 8 && d[k + 1] > d[k + 2] + 8 ? 1 : 0, near = 0.6 + depth * 0.4
+      const f = form[y * w + x], sun = Math.max(0, f) * near, shade = Math.max(0, -f) * near
+      const rough = 1 + ((loop(clump, x, y, w, n * 90) - 0.5) * (leaf ? 0.42 : 0.07) + (loop(grain, x, y, w, n * 40) - 0.5) * (leaf ? 0.26 : 0.12)) * near
       for (let j = 0; j < 3; j++) {
-        let v = d[k + j]
-        v += (mood.key[j] - v) * Math.min(0.5, lit * 0.55)
+        let v = d[k + j] * rough
+        v += (mood.key[j] - v) * Math.min(0.34, lit * 0.4)
         v = v * (1 - dim * 0.52) + mood.shade[j] * dim * 0.3
+        v += (Math.min(255, v * 1.18 + mood.key[j] * 0.1) - v) * sun * 0.8
+        v += (v * 0.55 + mood.shade[j] * 0.2 - v) * shade * 0.8
         d[k + j] = v + (j === 0 ? t : j === 2 ? -t : 0)
       }
     }
@@ -193,7 +240,7 @@ async function paint({ city, gok, shift }) {
   const out = make(W, H), o = out.getContext('2d', { willReadFrequently: true })
   o.fillStyle = css(mix(mood.shade, horizon, 0.45)); o.fillRect(0, 0, W, H)
   o.lineCap = 'round'; o.lineJoin = 'round'
-  for (const [R, T, len] of [[26, 0, 7], [13, 26, 7], [6.5, 24, 8], [3.2, 26, 8], [1.7, 34, 7]]) {
+  for (const [R, T, len] of [[26, 0, 7], [13, 26, 7], [6.5, 24, 8], [3.2, 26, 8], [1.6, 22, 7]]) {
     const ref = make(W, H), rc = ref.getContext('2d', { willReadFrequently: true })
     rc.filter = `blur(${(R * 0.42).toFixed(1)}px)`; rc.drawImage(cv, 0, 0)
     const P = rc.getImageData(0, 0, W, H).data
@@ -265,7 +312,7 @@ async function paint({ city, gok, shift }) {
   for (let i = 0; i < W * H; i++) lu[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const i = y * W + x, e = Math.max(-9, Math.min(9, (lu[i] - lu[i - W - 1]) * 0.22))
-    for (let j = 0; j < 3; j++) { const v = lu[i] + (d[i * 4 + j] - lu[i]) * 1.14; d[i * 4 + j] = 118 + (v - 118) * 1.16 + e }
+    for (let j = 0; j < 3; j++) { const v = lu[i] + (d[i * 4 + j] - lu[i]) * 1.24; d[i * 4 + j] = 122 + (v - 122) * 1.3 + e }
   }
   o.putImageData(im, 0, 0)
   return [out.toDataURL('image/png'), before, focus]
@@ -289,7 +336,7 @@ async function paint({ city, gok, shift }) {
     const t = Date.now()
     const [done, before, focus] = await pg.evaluate(`${run}(${JSON.stringify({ city, gok, shift: SHIFT[city] ?? [] })})`)
     const buf = (u) => Buffer.from(u.split(',')[1], 'base64')
-    await sharp(buf(done)).resize(1280, 720, { kernel: 'lanczos3' }).webp({ quality: 80, effort: 6 }).toFile(path.join(outDir, `${city}.webp`))
+    await sharp(buf(done)).resize(1600, 900, { kernel: 'lanczos3' }).webp({ quality: 80, effort: 6 }).toFile(path.join(outDir, `${city}.webp`))
     if (raw) await sharp(buf(before)).resize(1280).jpeg({ quality: 88 }).toFile(path.join(outDir, `${city}-ham.jpg`))
     focuses[city] = focus.map((v) => +v.toFixed(3))
     console.log(`${city} ${((Date.now() - t) / 1000).toFixed(1)} sn`)

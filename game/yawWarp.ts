@@ -72,6 +72,10 @@ export function warpUnit(s: YawShape, u: number): number {
 
 type C = CanvasRenderingContext2D
 
+/** başın önden dönüşü: yüzün ortasının en çok kayması (yarıçap payı; 0,5'in altında kalır ki hiçbir hat katlanmasın) ve kürenin boyu */
+const AIM = 0.48
+const AIM_TALL = 1.55
+
 /** gövdenin `up` birim yukarısındaki yatay kayma: omuzla kalça arasında yay (`bend`, belde tam), kalçanın altında etek savrulması (`hem`) */
 export function spineShift(up: number, bend: number, hem: number): number {
   if (up <= 0) return hem * Math.min(1.5, -up / 13)
@@ -90,6 +94,7 @@ class YawCtx {
   private wide = 0
   private bend = 0
   private hem = 0
+  private turn = 0
   // çizimin kendi (yerel) uzayından baş/gövde uzayına dönüşüm
   private a = 1
   private b = 0
@@ -110,6 +115,7 @@ class YawCtx {
   begin(c: C, shape: YawShape, cx: number, cy: number, r: number, yaw: number, wide = 0, bend = 0, hem = 0): C {
     this.bend = bend
     this.hem = hem
+    this.turn = 0
     this.c = c
     this.s = shape
     this.cx = cx
@@ -123,9 +129,24 @@ class YawCtx {
     return this as unknown as C
   }
 
+  /**
+   * Önden bakan başı iki yana çevirir: `turn` (-1 sola .. 1 sağa) kürenin önündeki her şeyi (yüz, kâkül, toka) o yana kaydırır, dış hat
+   * yerinde kalır. Aynalama yoktur: sola bakan baş aynı baştır, tokası ve ayrımı yer değiştirmez.
+   */
+  aim(c: C, cx: number, cy: number, r: number, turn: number): C {
+    this.begin(c, HEAD_SHAPE, cx, cy, r, 0)
+    this.turn = turn
+    return this as unknown as C
+  }
+
   /** hacim uzayında x'in kaydığı yer */
   private wx(x: number, y: number): number {
     const u = (x - this.cx) / this.r
+    if (this.turn) {
+      const h = (y - this.cy) / (this.r * AIM_TALL)
+      const k = (1 - u * u) * (1 - h * h)
+      return u * u < 1 && h * h < 1 ? x + this.turn * AIM * this.r * k : x
+    }
     let k = this.k
     if (this.s.top !== undefined) {
       const over = (this.cy - this.s.top - y) / this.s.fade!
@@ -191,6 +212,8 @@ class YawCtx {
     this.e = e * cs - b * sn
     this.c.rotate(r)
   }
+
+  getTransform() { return this.c.getTransform() }
 
   beginPath() { this.c.beginPath() }
   closePath() { this.c.closePath() }

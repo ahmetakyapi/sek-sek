@@ -4,23 +4,24 @@ import { useRef } from 'react'
 import { LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 
-/** Plaka sırası ile oyun sırası farklı. Sıradaki durağın iki yanında ilerle ve uçlarda pencereyi sabitle. */
-export default function RouteStops({ shown, last, best, onPick, onPeek }: {
+/** Plaka sırası ile oyun sırası farklı. Sıradaki durağın iki yanında ilerle ve uçlarda pencereyi sabitle.
+ * Her durağın altında şehrin adı yazar: plakayı bilmeyen de seçer (27 Aralık 2026, kullanıcı: "şehir seçteki kısım küçük kalıyor, anlaşılması zor"). */
+export default function RouteStops({ shown, last, best, onPick }: {
   shown: number
   last: number
   best: Record<string, unknown>
   onPick: (index: number) => void
-  onPeek: (index: number | null) => void
 }) {
   const t = useT()
   const lang = useLang()
   const rail = useRef<HTMLDivElement>(null)
-  const count = 7
-  const start = Math.max(0, Math.min(shown - 3, LEVELS.length - count))
+  const count = 5
+  const start = Math.max(0, Math.min(shown - 2, LEVELS.length - count))
+  // dar panelde yalnız ortadaki üç durak sığar (globals.css): adlar üst üste binmez
+  const near = Math.max(0, Math.min(shown - 1, LEVELS.length - 3))
   const limit = Math.min(LEVELS.length - 1, last)
   const choose = (index: number) => {
     if (index < 0 || index > limit) return
-    onPeek(null)
     onPick(index)
   }
   return (
@@ -43,11 +44,10 @@ export default function RouteStops({ shown, last, best, onPick, onPeek }: {
         const label = locked ? name + ' · ' + t('Kilitli') : name
         return (
           <button key={city.id} type="button" aria-label={label} title={label} aria-pressed={current}
-            disabled={index > limit} data-done={!!best[city.id]} tabIndex={current ? 0 : -1}
-            onClick={() => choose(index)}
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') onPeek(index) }}
-            onPointerLeave={() => onPeek(null)} onBlur={() => onPeek(null)}>
+            disabled={index > limit} data-done={!!best[city.id]} data-far={index < near || index > near + 2 || undefined} tabIndex={current ? 0 : -1}
+            onClick={() => choose(index)}>
             <span>{String(city.plate).padStart(2, '0')}</span>
+            <small>{name.replace('Kahramanmaraş', 'Kahraman\u00ADmaraş')}</small>
           </button>
         )
       })}

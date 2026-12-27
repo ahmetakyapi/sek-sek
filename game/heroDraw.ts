@@ -10,6 +10,7 @@ import type { Npc, StockLook } from './types'
 import type { Trick } from './heroMoves'
 import type { TurnChain } from './turnChain'
 import { HEAD_SHAPE, SCARF_SHAPE, TORSO_SHAPE, newYawCtx, spineShift } from './yawWarp'
+import { dropOf, HEEL, PELVIS_X, SOLE, TOE } from './bones'
 import { COVERS_HEAD, NO_KIT, ON_HEAD, type AccessoryId, type Kit } from './accessories'
 import { drawFaceItem, drawHeadItem, drawHeroBack, drawHeroBackFront, heroHead, heroHeadFront, within, yarnPom } from './accessoryDraw'
 import { clipUnderHat, drawHairBack, drawHairTop, hatSeat, seatHat } from './hairDraw'
@@ -90,6 +91,10 @@ export interface FrontPose {
   /** göğsün kendi çevresinde dönmesi (-1..1, + soldaki omuz öne) ve başın bakışı (-1 sola .. 1 sağa) */
   twist: number
   look: number
+  /** leğen kemiğinin yana eğimi (radyan, + sağ kalça yukarıda): yükü taşıyan kalça kalkar, boştaki düşer */
+  pelvis: number
+  /** topuğun kalkması (derece, burun yerde): yükten kurtulan ve yere değmek üzere olan ayak */
+  heel: [number, number]
   /** omuz silkme (birim, + yukarı) */
   shrug: [number, number]
   /** karşıya uzanan kolda omzun gövdeye toplanması (birim) */
@@ -457,6 +462,7 @@ const YAW_HIP_FAR = 7.2
 const YAW_HIP_NEAR = 6.7
 /** baş ve gövdenin dönen yüzeyleri (yawWarp.ts): aynı anda bir karakter boyandığı için tek örnek yeter */
 const headYaw = newYawCtx()
+const headAim = newYawCtx()
 const bodyYaw = newYawCtx()
 const scarfYaw = newYawCtx()
 /** ışığın düştüğü yerde ince vurgu, kumaş ve deri üstünde */
@@ -640,10 +646,6 @@ export function footOf(p: Pose, i: number): number {
   return p.feet ? p.feet[i] : p.ground ? 0 : 18
 }
 
-/** botun tabanı bilekten bu kadar aşağıda; burun ve topuk bilekten bu kadar önde / geride (çizim biriminde) */
-const SOLE = 3.4
-const TOE = 8.6
-const HEEL = 4.5
 
 /**
  * Yerdeki pozda en alttaki tabanın zemine oturması için gereken dikey kayma. Ayağın açısı da sayılır: topuğu
@@ -936,11 +938,11 @@ const BOOT_SOLE: Morph = {
   front: [-6.1, 1.8, 0, 3, 6.1, 1.8, 6.4, 3.4, 5.2, 3.4, 2, 3.5, -2, 3.5, -5.2, 3.4, -6.4, 3.4, -6.1, 1.8],
 }
 
-function drawBoot(c: CanvasRenderingContext2D, s: Skin, ex: number, ey: number, foot: number, near: boolean, front: number, yaw: number, side: number, ze: number) {
+function drawBoot(c: CanvasRenderingContext2D, s: Skin, ex: number, ey: number, foot: number, near: boolean, front: number, yaw: number, side: number, ze: number, swing = 0) {
   // bot: tabanın zemine göre açısıyla döner (topuk-parmak), burnu ileri bakar
   c.save()
   c.translate(ex, ey)
-  c.rotate(rad(foot) * (1 - yaw))
+  c.rotate(rad(foot) * (1 - yaw) + swing)
   if (yaw) {
     // önden: burun hafif dışa döner; topuğu kalkan ayağın üstü uzar, burnu kalkanın tabanı görünür
     c.rotate(-0.07 * side * yaw)
@@ -1006,7 +1008,9 @@ function drawLeg(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: number, t
   const lx = (j.ex - j.kx) / sl
   const ly = (j.ey - j.ky) / sl
   // bot önce: paça botun koncunun üstüne iner
-  drawBoot(c, s, j.ex, j.ey, foot, near, front, yaw, side, ze)
+  // önden: yerden kesilen ayak bileğinden kaval kemiğini izler (yerdeki taban düz kalır), tekmede bot havada dik asılı durmaz
+  const swing = fk ? fw * clamp01((-7 - j.ey) / 9) * Math.max(-1.1, Math.min(1.1, Math.atan2(-lx, Math.max(0.15, ly)))) * 0.72 : 0
+  drawBoot(c, s, j.ex, j.ey, foot, near, front, yaw, side, ze, swing)
   // eteğin önüne geçen uyluk kumaşın altından çıkar: kökü yarı yoldadır, kalçada yuvarlak leke kalmaz
   // önden: uyluğun kökü eteğin altında başlar, belin yanından pantolon köşesi çıkmaz
   const cut = capped ? 0.42 : 0.2 * yaw + (fk ? 0.12 * fw : 0)
@@ -2514,7 +2518,8 @@ function drawNeck(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, ya
   )
 }
 
-function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, blink: boolean, hair: number, lift: number, t: number, moving: boolean, happy = false, kit: Kit = NO_KIT, gaze = 0, mouth?: 'yawn', yaw = 0) {
+function drawHead(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, blink: boolean, hair: number, lift: number, t: number, moving: boolean, happy = false, kit: Kit = NO_KIT, gaze = 0, mouth?: 'yawn', yaw = 0, aim = 0) {
+  if (aim) c = headAim.aim(c, x + 2.5, y - 47, 16.6, aim)
   const acc = kit.head
   const ex = s.expr ?? 'ozgun'
   // neşeli ifade: markanın neşeli yüzüyle aynı (iri göz, yüksek kaş, açık gülüş)
@@ -4861,7 +4866,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const fr = pose.front
   const fg = fr ? fr.w * damp : 0
   const fw = fg * yaw
-  const headTurn = FACE_MIN + (1 - FACE_MIN) * (ch ? ch.hy * damp : yaw) * (1 - Math.abs(fr?.look ?? 0) * fw)
+  const headTurn = FACE_MIN + (1 - FACE_MIN) * (ch ? ch.hy * damp : yaw)
   const bob = mix((pose.bob ?? 0) + (pose.ground ? groundBob(pose) : 0), fr?.hipY ?? 0, fw)
   // ağırlık (önden): dizi düz olan bacak yükü taşır, kalça onun üstüne kayar, omuzlar ters yana yatar. Oyundaki dönüşte tam önde
   // sıfırdır: aynalama o anda olur, gövde yana sıçramaz. Menüde ve portrede (dönüş zinciri yok) ağırlık hep hafifçe bir bacaktadır
@@ -4889,9 +4894,15 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const armFar = (1 - (1 - armYaw) * (1 - armYaw)) * YAW_ARM_FAR
   const armNear = -armYaw * YAW_ARM_NEAR
   const hipFar = hipYaw * YAW_HIP_FAR
+  // leğen kemiği: yükü taşıyan kalçanın eklemi yukarıda, öbürü aşağıda (önden poz bacakları bu köklerden çözer)
+  const pelvis = Math.sin(fr?.pelvis ?? 0) * PELVIS_X * fg * hipYaw
+  const hipYFar = hipY - pelvis
+  const hipYNear = hipY + pelvis
+  const footFar = mix(footOf(pose, 0), fr?.heel[0] ?? 0, fg * hipYaw)
+  const footNear = mix(footOf(pose, 1), fr?.heel[1] ?? 0, fg * hipYaw)
   const hipNear = -hipYaw * YAW_HIP_NEAR
   const legMirror = !!ch && ch.pm && damp > 0.5
-  const headMirror = (!!ch && ch.hm && damp > 0.5) || (fw > 0.5 && fr!.look < 0)
+  const headMirror = !!ch && ch.hm && damp > 0.5
   // baş: gövde eğilince yüz ileriye bakmayı sürdürür (yürürken başın gecikmeli sallanışı pozun `head`inde)
   const nod = (-tilt * 0.45 + (pose.head ?? 0)) * (1 - headTurn)
   // omurga: gövde kalçayla omuz arasında bükülür (tek parça tahta gibi dönmez); eşya tutan imza hareketinde düz durur
@@ -4915,8 +4926,8 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
       c.fill()
     }
     const m = legMirror ? -1 : 1
-    contact(c, hipX + m * (hipFar - 2.5), hipY, fl, footOf(pose, 0), hipYaw, 1, m, fr?.legs[0], fg * hipYaw)
-    contact(c, hipX + m * (hipNear + 2), hipY, nl, footOf(pose, 1), hipYaw, -1, m, fr?.legs[1], fg * hipYaw)
+    contact(c, hipX + m * (hipFar - 2.5), hipYFar, fl, footFar, hipYaw, 1, m, fr?.legs[0], fg * hipYaw)
+    contact(c, hipX + m * (hipNear + 2), hipYNear, nl, footNear, hipYaw, -1, m, fr?.legs[1], fg * hipYaw)
   }
   if (opts.part === 'shadow') {
     c.restore()
@@ -4993,7 +5004,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.translate(-hipX, 0)
     lit = -lit
   }
-  const farLeg = () => drawLeg(c, s, hipX - 2.5 + hipFar, hipY, fl[0], fl[1], false, footOf(pose, 0), hipYaw, false, fr?.legs[0], fg * hipYaw)
+  const farLeg = () => drawLeg(c, s, hipX - 2.5 + hipFar, hipYFar, fl[0], fl[1], false, footFar, hipYaw, false, fr?.legs[0], fg * hipYaw)
   // önden: bize yakın olan bacak üstte
   const over = hipYaw > 0.6 && Math.sin(rad(fl[0])) + Math.sin(rad(fl[0] - fl[1])) > Math.sin(rad(nl[0])) + Math.sin(rad(nl[0] - nl[1]))
   if (fw > 0) {
@@ -5004,7 +5015,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
     c.fill()
   }
   if (!over) farLeg()
-  drawLeg(c, s, hipX + 2 + hipNear, hipY, nl[0], nl[1], true, footOf(pose, 1), hipYaw, false, fr?.legs[1], fg * hipYaw)
+  drawLeg(c, s, hipX + 2 + hipNear, hipYNear, nl[0], nl[1], true, footNear, hipYaw, false, fr?.legs[1], fg * hipYaw)
   if (over) farLeg()
   if (legMirror) {
     c.restore()
@@ -5172,7 +5183,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   // tam önde kafatasının ortası boynun üstündedir (yandan bakınca yüz öndedir)
   c.translate(-(tx + 1) - 2.5 * headTurn, -(ty - 28))
   if (headMirror) lit = -lit
-  drawHead(c, s, tx + 1, ty, !!pose.blink, pose.hair ?? 0, lift, t, moving, pose.mood === 'happy', kit, pose.gaze ?? 0, pose.mouth, headTurn)
+  drawHead(c, s, tx + 1, ty, !!pose.blink, pose.hair ?? 0, lift, t, moving, pose.mood === 'happy', kit, pose.gaze ?? 0, pose.mouth, headTurn, (fr?.look ?? 0) * fw * (headMirror ? -1 : 1))
   if (headMirror) lit = -lit
   c.restore()
   if (held && s.role === 'tube') drawFieldMap(c, tx, ty, playT, play)
@@ -5917,12 +5928,6 @@ function footAt(v: number): number {
 }
 
 /** tabanın en alt noktasının bilekten aşağı ek düşüşü (groundBob ile aynı ölçü) */
-function dropOf(a: number) {
-  const r = rad(a)
-  const sa = Math.sin(r)
-  return Math.max(TOE * sa, -HEEL * sa) + SOLE * Math.cos(r) - SOLE
-}
-
 /** tabanın yere değen noktasının kalçaya göre yatayı (yuvarlanma payı çıkmış: topuk ya da burunda dönerken yerinde durur) */
 export function soleX(p: Pose, i: number): number {
   const [t, k] = p.legs[i]

@@ -8,6 +8,7 @@
  * once per scale into a small canvas (`stamp`). Colours, directions and solid/open states are the rule of each mechanic: keep them.
  */
 import type { Ctx } from './art'
+import { fillCaustics } from './waterLight'
 import { cb, cbc } from './colorBlind'
 import { BLOCK_A, BLOCK_B, BOSS_GATE, DOOR, EMPTY, FROST_CYCLE, ICE, ONEWAY, RHYTHM, RHYTHM_A, RHYTHM_B, SWIM, TIDE_CYCLE, WATER, tideFill, tidePhase, type World } from './sim'
 import { T, type CityKey } from './types'
@@ -150,13 +151,30 @@ function slab(g: Ctx, col: string, deep: string) {
   g.beginPath()
   g.roundRect(0.9, 0.9, 14.2, 14.2, 2.3)
   g.clip()
-  g.fillStyle = 'rgba(50,14,40,0.16)'
-  g.fillRect(0, 11.6, 16, 5)
-  g.fillRect(13, 0, 3, 16)
-  g.fillStyle = 'rgba(255,250,225,0.4)'
-  g.fillRect(0, 0, 16, 2.2)
-  g.fillStyle = 'rgba(255,250,225,0.2)'
-  g.fillRect(0, 2.2, 2.4, 14)
+  // domed face: warm light at the upper left, the block's own deep tone at the lower right (painted once, then stamped)
+  const dome = g.createRadialGradient(5, 4, 0.5, 7, 7, 13)
+  dome.addColorStop(0, mix(col, '#fff6dc', 0.5))
+  dome.addColorStop(0.45, col)
+  dome.addColorStop(1, mix(deep, col, 0.2))
+  g.fillStyle = dome
+  g.fillRect(0, 0, 16, 16)
+  // mottled glaze and a few worn chips, so a row of blocks is not flat colour
+  for (let k = 0; k < 16; k++) {
+    const h = hash(k * 5 + 1, k * 11 + 3)
+    oval(g, h % 16, (h >> 4) % 16, 0.5 + ((h >> 8) % 4) * 0.3, 0.4 + ((h >> 10) % 3) * 0.2, k % 3 ? 'rgba(60,20,44,0.09)' : 'rgba(255,248,224,0.16)')
+  }
+  // bevel: bright top and left edge, shaded bottom and right edge
+  for (const [pts, col] of [
+    [[14.6, 1.4, 16, 0, 16, 16, 0, 16, 1.4, 14.2, 14.6, 14.2], 'rgba(44,12,40,0.3)'],
+    [[1.6, 14, 0, 16, 0, 0, 16, 0, 14.4, 1.9, 1.6, 1.9], 'rgba(255,250,226,0.42)'],
+  ] as const) {
+    g.beginPath()
+    for (let k = 0; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1])
+    g.closePath()
+    g.fillStyle = col
+    g.fill()
+  }
+  line(g, [2.4, 1.3, 6.2, 1.3], 0.8, 'rgba(255,255,246,0.85)')
   g.restore()
 }
 
@@ -877,7 +895,7 @@ function tideBody(c: Ctx, surf: number, bottom: number) {
  * lies down, the wet band the water leaves, and the high-water mark. Before a turn the mark or the surface flashes and small
  * arrows show the way the water will go.
  */
-export function drawTidePools(c: Ctx, v: View, w: World, clock: number) {
+export function drawTidePools(c: Ctx, v: View, w: World, clock: number, rich: boolean) {
   const level = tideFill(clock)
   const { phase, next } = tidePhase(clock)
   const warn = (phase === 'high' || phase === 'low') && next < TIDE_CYCLE.warn
@@ -885,6 +903,7 @@ export function drawTidePools(c: Ctx, v: View, w: World, clock: number) {
   const wet = phase === 'ebb' ? 1 : phase === 'low' ? next / TIDE_CYCLE.hold : phase === 'flood' ? 0.45 : 0
   const t = v.t
   const body: CanvasGradient[] = []
+  const water = new Path2D()
   const [x0, x1, y0, y1] = span(v, w)
   c.lineCap = 'round'
   c.lineJoin = 'round'
@@ -945,6 +964,7 @@ export function drawTidePools(c: Ctx, v: View, w: World, clock: number) {
       const pool = w.tideOf[ty * w.cols + tx]
       if (!body[pool]) body[pool] = tideBody(c, surf, w.tidePools[pool].bottom)
       fill(c, v, x, top, T, y + T - top, body[pool])
+      water.rect(x, top, T, y + T - top)
       if (surf < y - 0.5 || surf >= y + T) continue
       const churn = warn && phase === 'high'
       for (const [dy, lw, col] of [[1, 2, SEA[2]], [0, 0.9, churn && blink ? '#ffffff' : 'rgba(240,250,255,0.75)']] as const) {
@@ -963,6 +983,7 @@ export function drawTidePools(c: Ctx, v: View, w: World, clock: number) {
       const reach = 3 + (Math.sin(t * 2.2 + tx) + 1) * 1.6
       for (const s of [-1, 1]) if (!w.isTide(tx + s, ty) && w.isSolid(tx + s, ty)) oval(c, s < 0 ? x + reach / 2 : x + T - reach / 2, top + 0.4, reach * 0.7, 1.3, 'rgba(244,252,255,0.78)')
     }
+  if (rich) fillCaustics(c, water, t, 0.24)
 }
 
 /** the still bed of a tide pool (painted once): wet sand, soft ripples, pebbles, shells, a starfish now and then */
@@ -1257,13 +1278,30 @@ export function drawDeck(c: Ctx, v: View, pl: Platform, city: CityKey, wood: str
     g.fill()
     const edge = mix(wood, '#1c1020', 0.55)
     box(g, 0.2, 0.2, w - 0.4, 5.8, 1.4, wood, edge, 0.7)
-    g.fillStyle = 'rgba(20,10,20,0.24)'
-    g.fillRect(0.8, 4.1, w - 1.6, 1.5)
-    line(g, [1.6, 0.95, w - 1.6, 0.95], 0.9, mix(wood, '#ffe9c0', 0.5))
-    for (let i = 8; i < w - 2; i += 8) line(g, [i, 1.4, i, 5.4], 0.5, edge)
-    for (let i = 4; i < w; i += 8) {
-      oval(g, i, 3.1, 0.62, 0.62, edge)
-      oval(g, i - 0.15, 2.9, 0.32, 0.32, 'rgba(255,240,210,0.85)')
+    // boards: each its own shade, grain running along it, dark joint and lit edge
+    const n = Math.max(1, Math.round((w - 1.6) / 8))
+    const bw = (w - 1.6) / n
+    for (let k = 0; k < n; k++) {
+      const h = hash(k + 3, w)
+      const x = 0.8 + k * bw
+      g.fillStyle = h % 3 === 0 ? 'rgba(30,12,20,0.12)' : h % 3 === 1 ? 'rgba(255,236,196,0.14)' : 'rgba(0,0,0,0)'
+      g.fillRect(x, 0.8, bw, 4.6)
+      const gy = 2.1 + (h % 5) * 0.22
+      line(g, [x + 1.2, gy, x + bw * 0.6, gy + 0.25, x + bw - 1.1, gy], 0.3, 'rgba(44,18,22,0.34)')
+      line(g, [x + 2, gy + 1.1, x + bw - 2.2, gy + 0.95], 0.28, 'rgba(44,18,22,0.26)')
+      if (k) {
+        line(g, [x, 1.3, x, 5.2], 0.5, edge)
+        line(g, [x + 0.5, 1.5, x + 0.5, 4], 0.3, 'rgba(255,240,206,0.4)')
+      }
+    }
+    g.fillStyle = 'rgba(20,10,20,0.28)'
+    g.fillRect(0.8, 4.2, w - 1.6, 1.4)
+    line(g, [1.6, 0.95, w - 1.6, 0.95], 0.9, mix(wood, '#ffe9c0', 0.55))
+    // iron straps with rivets hold both ends
+    for (const x of [1.5, w - 4.3]) {
+      box(g, x, 0.1, 2.8, 6, 0.6, '#6c6876', '#2a2432', 0.5)
+      line(g, [x + 0.6, 0.7, x + 0.6, 5.2], 0.5, 'rgba(236,236,248,0.6)')
+      for (const y of [1.6, 4.3]) oval(g, x + 1.6, y, 0.5, 0.5, '#d8d4de')
     }
   })
 }

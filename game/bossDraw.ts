@@ -23222,9 +23222,67 @@ function turnBody(src: HTMLCanvasElement, w: number, h: number, ox: number, r: n
   return turnCv
 }
 
+let lightCv: HTMLCanvasElement | null = null
+/** gövdenin ortak ışığı: sol üstte ılık parlaklık, sağ altta ve tabanda serin gölge; bir kez boyanır, her karede yalnız basılır */
+function bossLight(): HTMLCanvasElement {
+  if (lightCv) return lightCv
+  const n = 96
+  const cv = (lightCv = document.createElement('canvas'))
+  cv.width = cv.height = n
+  const q = cv.getContext('2d')!
+  const im = q.createImageData(n, n)
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / (n - 1)
+    const v = y / (n - 1)
+    // dolgun bir küreye düşen ışık: tepe noktası sol üstte, çekirdek gölge sağ altta, taban zeminin gölgesinde
+    const lit = Math.max(0, 1 - Math.hypot(u - 0.32, v - 0.26) / 0.46)
+    const dark = Math.max(0, Math.hypot((u - 0.34) * 0.95, (v - 0.3) * 0.8) - 0.3) / 0.5
+    const foot = Math.max(0, v - 0.78) / 0.22
+    const up = 0.24 * lit * lit * (3 - 2 * lit)
+    const down = Math.min(0.42, 0.3 * Math.min(1, dark) ** 1.3 + 0.16 * foot)
+    const k = (y * n + x) * 4
+    const [r, g, b, a] = up > down ? [255, 240, 204, up - down] : [44, 26, 84, down - up]
+    im.data[k] = r
+    im.data[k + 1] = g
+    im.data[k + 2] = b
+    im.data[k + 3] = Math.round(a * 255)
+  }
+  q.putImageData(im, 0, 0)
+  return cv
+}
+
+let rimCv: HTMLCanvasElement | null = null
+/** sol üst kenarda ılık ışık çizgisi: silüetten sağ alta kaydırılmış kopyası çıkar, kalan ince hilal gövdeye biner (yarım çözünürlük) */
+function rimLight(o: CanvasRenderingContext2D, w: number, h: number, s: number) {
+  rimCv ??= document.createElement('canvas')
+  const hw = Math.ceil(w / 2)
+  const hh = Math.ceil(h / 2)
+  // kaydırılmış kopya tuvalin tamamını okur: boy tam oturmazsa eski kare sızar
+  if (rimCv.width !== hw || rimCv.height !== hh) {
+    rimCv.width = hw
+    rimCv.height = hh
+  }
+  const q = rimCv.getContext('2d')
+  if (!q) return
+  const d = Math.max(1, Math.round(s * 0.55))
+  q.globalCompositeOperation = 'source-over'
+  q.clearRect(0, 0, hw, hh)
+  q.drawImage(o.canvas, 0, 0, w, h, 0, 0, hw, hh)
+  q.globalCompositeOperation = 'destination-out'
+  q.drawImage(o.canvas, 0, 0, w, h, d, Math.round(d * 0.8), hw, hh)
+  q.globalCompositeOperation = 'source-in'
+  q.fillStyle = '#ffe9b4'
+  q.fillRect(0, 0, hw, hh)
+  o.save()
+  o.setTransform(1, 0, 0, 1, 0, 0)
+  o.globalAlpha = 0.5
+  o.drawImage(rimCv, 0, 0, hw, hh, 0, 0, w, h)
+  o.restore()
+}
+
 /**
- * Gövdeyi çizer: ara tuvale bir kez boyar (şehrin kendi çizimi), siluetin içine ortak katmanları biner (düz yarı saydam: ışık
- * sol üstten, gölge sağda; öfkede kızıl ton ve parlayan çatlaklar; yorgunlukta soluk mavi; `flash` > 0 ise beyaz parlama),
+ * Gövdeyi çizer: ara tuvale bir kez boyar (şehrin kendi çizimi), siluetin içine ortak katmanları biner (`rimLight`, `bossLight`: ışık
+ * sol üstten, gölge sağ altta; öfkede kızıl ton ve parlayan çatlaklar; yorgunlukta soluk mavi; `flash` > 0 ise beyaz parlama),
  * sonra ince yatay şeritlerle ekrana basar: şeritler tabandan tepeye artan yatay kaydırılır (omurga bükülmesi, `fx`).
  * Şeritler tam piksele oturur (kayma yuvarlanır): bulanıklaşma ve dikiş yok. Ara tuval kurulamazsa (tarayıcı dışı, çok büyük
  * ölçek) bükülmesiz ve katmansız doğrudan çizilir.
@@ -23254,13 +23312,15 @@ function paintBody(c: Ctx, city: CityKey, b: Boss, mood: Mood, t: number, flash:
         PAINT[city](o, b, mood, t)
         // ortak katmanlar siluetin içinde kalır (source-atop). Ekranın sol üstünden ılık ışık, sağ yanda serin gölge
         o.globalCompositeOperation = 'source-atop'
-        const side = FACE
         const W = b.w * 1.4
         const H = b.h * 1.3
-        o.fillStyle = 'rgba(255,238,200,0.075)'
-        o.fillRect(-W, -H, 2 * W, H * 0.34)
-        o.fillStyle = 'rgba(52,30,100,0.08)'
-        o.fillRect(side > 0 ? b.w * 0.12 : -W, -H, W - b.w * 0.12, H)
+        if (relief) {
+          rimLight(o, w, h, s)
+          o.drawImage(bossLight(), -b.w * 0.75, -b.h * 1.12, b.w * 1.5, b.h * 1.16)
+        } else {
+          o.fillStyle = 'rgba(255,238,200,0.075)'
+          o.fillRect(-W, -H, 2 * W, H * 0.34)
+        }
         if (fx.fury) {
           o.fillStyle = `rgba(255,60,30,${(0.1 + 0.06 * Math.sin(t * 8)).toFixed(3)})`
           o.fillRect(-W, -H, 2 * W, H)

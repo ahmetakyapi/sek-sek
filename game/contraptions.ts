@@ -19,10 +19,13 @@ export const PILLAR = 48
  */
 export const ROPE_BRIDGE = { warn: 0.4, speed: 84, empty: 2.5, tremble: 0.45 } as const
 /**
- * Jimnastik çubuğu: gövde ortası `reach` px yakındaysa havadaki yolcu tutunur, `radius` yarıçapla `period` sn'de bir tur döner. Zıplayınca
+ * Jimnastik çubuğu: havadaki yolcu `reach` px yakındaysa tutunur; çubuk yukarıdaysa eller gövde ortasının `hands` px üstünden uzanır (eskiden başı
+ * halkanın içindeyken tutmuyordu: Los Angeles ve Chongqing, elle oynandı). `radius` yarıçapla `period` sn'de bir tur döner. Zıplayınca
  * teğet yönünde `launch` px/sn ile çıkar, `keep` sn havada az döner. `lock`: bırakılan çubuk bu süre yeniden tutmaz (`regrab` sonra başka çubuk tutar).
  */
-export const BAR = { reach: 20, radius: 18, period: 1.1, launch: 360, keep: 0.4, regrab: 0.08, lock: 0.5 } as const
+export const BAR = { reach: 20, hands: 8, radius: 18, period: 1.1, launch: 360, keep: 0.4, regrab: 0.08, lock: 0.5 } as const
+/** yolcunun gövde ortası (cx, cy) çubuğa ne kadar uzak: fizik ve halkanın çizimi aynı ölçüyü kullanır */
+export const barGap = (b: { x: number; y: number }, cx: number, cy: number) => Math.hypot(b.x - cx, Math.min(cy - b.y, 0) + Math.max(0, cy - b.y - BAR.hands))
 /** Vana ve havuz: su yüzünün en yavaş (uçlarda) ve en hızlı (ortada) hızı, yavaşlamanın başladığı uzaklık; şamandıranın gövdesi */
 export const POOLS = { slow: 14, fast: 48, ease: T, buoy: 8 } as const
 /** Devrilen sütun: çatırdama, devrilme, yatık bekleme (köprü olmadıysa), doğrulma süreleri; sütunun boyu (karo) */

@@ -26,8 +26,7 @@ import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
 import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
-import { About, Bestiary, BestiaryStrip, WheelScreen, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, QuestsHub, HourglassEnd, HourglassSetup, CupEnd, CupSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
-import Notebook, { RUSH_NEEDS } from '@/components/Notebook'
+import { About, Bestiary, BestiaryStrip, BookEnding, BookMapScreen, WheelScreen, ChallengeEnd, ChallengeList, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, QuestsHub, HourglassEnd, HourglassSetup, CupEnd, CupSetup, MapGallery, ModesHub, Notebook, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, loadCourses, warmScreens } from '@/components/lazyScreens'
 import { recommend } from '@/lib/modeHints'
 import { earlyTap } from '@/lib/earlyTap'
 import CityScores, { CityScoreChip } from '@/components/CityScores'
@@ -38,9 +37,8 @@ import { gunlukParkur } from '@/game/dailyCourses'
 import { PLUS_HEAD, PLUS_MODES, PLUS_NAME, dailyGauntlet, harvestScore, isParkur, plusOpen, twistScore, type PlusMode } from '@/lib/dailyPlus'
 import type { DailyResult } from '@/components/Modes'
 import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
-import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
-import BookEnding from '@/components/BookEnding'
-import { BookMapScreen } from '@/components/BookMap'
+import type { ChallengeResult } from '@/components/Challenges'
+import { nextChallenge } from '@/lib/challengeGuide'
 import type { TournamentResult } from '@/components/Tournament'
 import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone } from '@/lib/quests'
 import { CalmSetup } from '@/components/FunModes'
@@ -79,7 +77,7 @@ import NewHero from '@/components/NewHero'
 
 /** yolcu başına değer (Mağaza ve kılık): bütün yolcular için tek yazım */
 const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [h, f(h)])) as Record<Hero, T>
-import { InputManager, keyLabel, mirrorInput, normalizeDuo, normalizeKeys } from '@/game/input'
+import { DANCE_KEY, InputManager, danceKeyFree, keyLabel, mirrorInput, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
 import type { CoopPlan, CoopResult } from '@/components/Coop'
@@ -91,6 +89,7 @@ import { Coach, type CoachAct } from '@/game/coach'
 import { briefTip, nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel, type Challenge as MapChallenge } from '@/game/challenges'
+import { CITY_FACTS } from '@/game/cityFacts'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
 import { Renderer } from '@/game/render'
 import { FramePace, ScreenBeat, type Graphics } from '@/game/graphics'
@@ -100,7 +99,7 @@ import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
 import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
-import { IDLE_GRACE, livesLeft, settleTournamentRun, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travellerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
+import { IDLE_GRACE, RUSH_NEEDS, livesLeft, settleTournamentRun, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travellerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
 import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
@@ -559,16 +558,15 @@ export default function Game() {
     })
   }, [screen])
 
-  // defter sonu görüldü (defter başına): sıradaki bitişte bir daha açılmaz, defter ekranından yeniden izlenir
-  useEffect(() => {
-    if (screen !== 'bookEnd') return
+  // defter sonu görüldü (defter başına): sıradaki bitişte bir daha açılmaz, defter ekranından yeniden izlenir.
+  // Sahne geç iner: işareti ekran değil, gerçekten çizilen sahne koydurur (inemezse sonraki bitişte yeniden açılır)
+  const bookEndSeen = () =>
     setSave((prev) => {
       if (prev.bookEndings?.[bookId]) return prev
       const next = { ...prev, bookEndings: { ...prev.bookEndings, [bookId]: true as const } }
       writeSave(next)
       return next
     })
-  }, [screen, bookId])
 
   useEffect(() => {
     relaxedRef.current = save.relaxed
@@ -1400,8 +1398,8 @@ export default function Game() {
       setTalkNpc(w.nearNpc)
     }
     const onKey = (e: KeyboardEvent) => {
-      // B: dans; her basış sıradaki dans, müziğiyle (yalnız görünüş; kıpırdayınca biter). Oyuncu B'yi bir eyleme atadıysa dans düğmesi kalır
-      if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && screenRef.current === 'play' && !Object.values(normalizeKeys(saveRef.current?.keys)).flat().includes('KeyB')) pressDance()
+      // M: dans; her basış sıradaki dans, müziği ve ışığıyla (yalnız görünüş; kıpırdayınca biter)
+      if (e.code === DANCE_KEY && !e.repeat && !e.ctrlKey && !e.metaKey && screenRef.current === 'play' && danceKeyFree(saveRef.current?.keys)) pressDance()
       if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !e.ctrlKey && !e.metaKey) open()
     }
     let down = false
@@ -2144,6 +2142,8 @@ export default function Game() {
     rushRef.current = null
     modeRef.current = null
     rivalRef.current = null
+    // sonuç ekranı koşu sürerken insin: bitişte ağ kopuksa da açılır
+    loadCourses()
     challengeRef.current = c
     tournamentRef.current = week
     dailyChRef.current = dailyDay
@@ -3646,7 +3646,7 @@ export default function Game() {
               <div className="kilim w-[min(520px,80vw)]" />
               <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
                 {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
-                {challengeRef.current?.daily ? `▲ ${t('Günün Parkurları').toLocaleUpperCase(lang)}` : challengeRef.current ? `▲ ${t('Mücadele')} · ${capsName(level.name, lang)}` : `${level.book ? (level.country ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
+                {challengeRef.current?.daily ? `▲ ${t('Günün Parkurları').toLocaleUpperCase(lang)}` : challengeRef.current ? `▲ ${t('Mücadele')} · ${capsName(level.name, lang)}` : `${level.book ? ((lang === 'en' ? level.book && bookPlace(level.id)?.book.plan.find((p) => p.id === level.id)?.countryEn : level.country) ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
               </p>
               <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0c142b] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
               {save.tutorial && plainRun ? (
@@ -5168,6 +5168,7 @@ export default function Game() {
           heroShort={hero.short}
           scarf={heroScarf}
           accessory={heroAcc}
+          onSeen={bookEndSeen}
           onBook={() => openBook(bookId)}
           onCities={() => setScreen('map')}
           onTitle={() => setScreen('title')}
@@ -5285,6 +5286,8 @@ function Hud({ me, lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, la
   const shown = hud.time * 1000
   const penalty = penaltyFor ? penaltyFor(hud.deaths, hud.items.filter(Boolean).length) : 0
   // madalya temposu yalnız şehir koşusunda: altın, gümüş, bronz; süre geçince söner
+  // şehrin adının altında kısa, gerçek bir bilgi (27 Aralık 2026, kullanıcı); modda ve parkurda onun etiketi durur
+  const fact = label ? undefined : CITY_FACTS[level.id]?.[lng === 'en' ? 1 : 0]
   const pace = penaltyFor || label ? null : shown <= level.medals[0] * 1000 ? '#ffcc66' : shown <= level.medals[1] * 1000 ? '#d7dde6' : shown <= level.medals[2] * 1000 ? '#d08a52' : null
   return (
     <div
@@ -5309,7 +5312,9 @@ function Hud({ me, lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, la
         </span>
         <div className="hud-name min-w-0 leading-tight">
           <p className="truncate font-display text-[15px] leading-none text-cream sm:text-[18px]">{level.name}</p>
-          <p className={`hud-extra mt-1 truncate text-[11px] font-bold leading-none tracking-[0.08em] sm:text-[12px] ${label ? 'text-accent-2' : 'text-cream/70'}`}>{(label ?? level.nickname ?? t(level.difficulty)).toLocaleUpperCase(lng)}</p>
+          {fact
+            ? <p className="hud-fact mt-1 truncate text-[12px] font-semibold leading-tight text-cream/80 sm:text-[13px]">{fact}</p>
+            : <p className={`hud-extra mt-1 truncate text-[11px] font-bold leading-none tracking-[0.08em] sm:text-[12px] ${label ? 'text-accent-2' : 'text-cream/70'}`}>{(label ?? t(level.difficulty)).toLocaleUpperCase(lng)}</p>}
         </div>
         {me && <p className="hud-me">{me}</p>}
       </div>
@@ -5336,7 +5341,7 @@ function Hud({ me, lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, la
           {penalty < 0 && <span className="hidden font-display text-[14px] leading-none text-teal min-[380px]:inline" title={t('Net Süre')}>−{Math.round(-penalty / 1000)}</span>}
         </div>
         {/* dans düğmesi: her basış sıradaki dans; tıklayınca odak kalmaz (Boşluk dash'tir) */}
-        <button type="button" tabIndex={-1} className="hud-dance pixel-btn h-11 min-w-11 justify-center px-2 sm:h-[52px] sm:min-w-[52px]" aria-label={t('Dans')} title={`${t('Dans')} (B)`} onClick={(e) => (e.currentTarget.blur(), onDance())}>
+        <button type="button" tabIndex={-1} className="hud-dance pixel-btn h-11 min-w-11 justify-center px-2 sm:h-[52px] sm:min-w-[52px]" aria-label={t('Dans')} title={`${t('Dans')} (M)`} onClick={(e) => (e.currentTarget.blur(), onDance())}>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="7.6" cy="4.6" r="1.9" fill="currentColor" stroke="none" />
             <path d="M2 3.4 4.8 8h5.4l2.4 3.4M7.2 8.2l.6 4.4-3.2 2 .2 3.6M7.8 12.6l3.4 2.2-.6 3.4M14.4 7.6V2.4l3.4 1.4" />

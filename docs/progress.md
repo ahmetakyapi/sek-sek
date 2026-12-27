@@ -163,7 +163,10 @@ Açık (Buenos Aires): halatlardan önce 9 saniyelik tekrar (4. parçaya bayrak)
 Chongqing (Usta, 1280x720): 5:04,8, 11 düşüş. Yön 8 · Okunurluk 6 · Çeşit 9 · Söz 8 · İşçilik 7 · Adillik 6 · Anladım 9 · Boss 8 · İstek 8.
 Açık (Chongqing): nehir teleferiğinin tutma halkası yanlış yeri gösteriyor ve "dash at" sözü yanıltıyor (5 ölüm) · Büyük Kazan tabelası çubuğu örtüyor, ipucu buhardan söz ediyor (3 ölüm) · Kıskaç'ın sıra noktaları küçük ve soluk · mutfak bandı tepede dash ile atlanıyor · sisli köprüde söylenen iki taştan biri görünüyor.
 Sadeleşme (kullanıcı, 27 Aralık 2026): Ayna Yolu, Ayna Tam Tur, Günün Aynası, Parkur Zinciri ve Gezgin Turu kaldırıldı, kayıtları oyuncu kaydından silinir (`dropRetired`); Mücadeleler dört başlık · kullanılmayan kod, betik ve taslaklar silindi · dosya, klasör ve sayfa adları İngilizce, eski adresler yönlendirilir (`next.config.ts` `OLD_PATHS`) · oyun içinde yolcunun adı.
-**Sıradaki ilk adım:** Chongqing'in teleferik halkası ve ipucu (ortak kod), sonra Buenos Aires'in 4. parça bayrağı ve Panama'nın Miraflores havuzu; ardından Los Angeles, Havana, Meksiko, Cusco.
+**`1cd8042` üstüne:** çubuğun kesikli halkası gövdenin kenarına göre çizilir ve dash sürerken sönükleşir (halkaya değen tutunduğunu sanıyordu) · Kıskaç'ın iki perdesi 1 ve 2 rozetiyle sıralanır, ikincisi işarette soluktur.
+Los Angeles (Usta, 1280x720): 5:40,0, 7 düşüş. Yön 8 · Okunurluk 7 · Çeşit 9 · Söz 8 · İşçilik 8 · Adillik 7 · Anladım 9 · Boss 8 · İstek 8. Düzelen: tutunma çubuğu, sudaki duba, sarsıntıda dar cep, suda yüzen taşın altındaki boşluk.
+Aynı pakette (27 Aralık 2026): tam çözünürlük (M4'te 1512×860, kare 1,8 ms, kaçan kare yok), danslar ve disko ışığı, şehir bilgileri, karşılama penceresi, şehir şeridi, kabartmalı görseller. Los Angeles, Valensiya ve Chongqing altı adım ✓; sarsıntılı 13 boss OK. Düzeltilen LA ve Chongqing taze oyuncuyla yeniden oynanmadı.
+**Sıradaki ilk adım:** Los Angeles ve Chongqing'i taze oyuncuyla yeniden oyna; sonra Buenos Aires'in 4. parça bayrağı ve Panama'nın Miraflores havuzu; ardından Havana, Meksiko, Cusco.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
@@ -216,7 +219,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 14 | Chongqing (Asya, Çok Zor) `chongqing` | - | gözle oynandı (27 Aralık 2026) | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 78/11 tür · çözücü 115.8 sn · boss 30 sn |
 | 15 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
 | 16 | Panama (Amerika, Çok Zor) `panama` | - | gözle oynandı (27 Aralık 2026) | - | 566 sütun · bayrak 15 (en uzun ara 53) · düz 16 · düşman 7, ok 4 · zamanlama 66/12 tür · çözücü 119 sn · boss 26 sn |
-| 17 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | - | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 94/11 tür · çözücü 136.8 sn · boss 25 sn |
+| 17 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | gözle oynandı (27 Aralık 2026) | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 94/11 tür · çözücü 136.8 sn · boss 25 sn |
 | 18 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 127.7 sn · boss 40 sn |
 | 19 | Dublin (Avrupa, Çok Zor) `dublin` | - | - | - | 487 sütun · bayrak 13 (en uzun ara 53) · düz 15 · düşman 3, ok 5 · zamanlama 83/14 tür · çözücü 121.4 sn · boss 30 sn |
 | 20 | Napoli (Avrupa, Çok Zor) `napoli` | - | - | - | 515 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 2, ok 5 · zamanlama 75/9 tür · çözücü 123.3 sn · boss 35 sn |

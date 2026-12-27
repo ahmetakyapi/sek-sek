@@ -300,7 +300,7 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number, 
 
 /**
  * Kıskaç perdesi (`squeeze`): merkez x, zemin y (ekran pikseli). İki perde renksiz de ayrılır: alçak, yerden dişli kısa duvar ve yukarı
- * oklar (atla); yüksek, havada asılı uzun perde, altı boş, üstü çizili yukarı ok (zıplama, yerde kal). `a` görünürlük; `order` işaretteki sıra noktaları.
+ * oklar (atla); yüksek, havada asılı uzun perde, altı boş, üstü çizili yukarı ok (zıplama, yerde kal). `a` görünürlük; `order` işaretteki sıra rakamı (0: yok).
  */
 function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: boolean, dir: number, a: number, order = 0) {
   const hw = (BOSS.curtainW / 2) * sc
@@ -400,15 +400,22 @@ function curtainAt(c: Ctx, x: number, fy: number, sc: number, t: number, low: bo
       }
     }, '#9fe8b0', 0.9)
   }
-  // çıkış sırası: bir ya da iki nokta
-  for (let i = 0; i < order; i++) {
-    c.fillStyle = rgba('#fff4dc', a)
+  // çıkış sırası: rakamlı rozet, ilk çıkan altın. Eskiden yerde bir ve iki küçük nokta vardı, iki perde birlikte kalkar sanılıyordu (Chongqing, elle oynandı)
+  if (order) {
+    const bx = x + dir * 17 * sc
+    const oy = fy - 37 * sc
+    c.fillStyle = rgba(order === 1 ? '#ffd45a' : '#fff4dc', a)
+    c.strokeStyle = rgba('#3a1a20', 0.95 * a)
+    c.lineWidth = Math.max(1.5, sc * 1.1)
     c.beginPath()
-    c.arc(x + (dir * 9 + (i - (order - 1) / 2) * 4.5) * sc, fy - 6 * sc, 1.6 * sc, 0, Math.PI * 2)
+    c.arc(bx, oy, 6.5 * sc, 0, Math.PI * 2)
     c.fill()
-    c.strokeStyle = rgba('#3a1a20', 0.8 * a)
-    c.lineWidth = Math.max(1, sc * 0.5)
     c.stroke()
+    c.fillStyle = rgba('#3a1a20', a)
+    c.font = `800 ${9.5 * sc}px system-ui, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(String(order), bx, oy + 0.6 * sc)
   }
 }
 
@@ -843,7 +850,7 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.save()
     squeezeCurtains(b).forEach((q, i) => {
       if (b.state === 'attack' && i === 0) return
-      curtainAt(c, (q.x - cx) * sc, (b.floor - cy) * sc, sc, t, q.low, q.dir, k * pulse * (i ? 0.75 : 1), i + 1)
+      curtainAt(c, (q.x - cx) * sc, (b.floor - cy) * sc, sc, t, q.low, q.dir, k * pulse * (i && b.state === 'warn' ? 0.6 : 1), i + 1)
     })
     c.restore()
     return

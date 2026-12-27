@@ -6,9 +6,11 @@
  * Yerinde kayan adım yandan okunur: dans gövdeyi yan çevirir (`danceYaw`) ve eklemlerini yan pozun açılarına yazar.
  *
  * Her dans yalnız hedef söyler (kalça, ayaklar, eller); dirsek ve diz ters kinematikle bulunur. Basan ayak yerinde kalır, kalça
- * bacağın yettiği kadar alçalır: ayak kaymaz, zemine gömülmez. Hepsi saate bağlıdır, kare hızından bağımsızdır, rastgelelik yok.
+ * bacağın yettiği kadar alçalır: ayak kaymaz, zemine gömülmez. İskelet hedefe zincirle gider: kalça vuruşta varır, göğüs, eller ve baş
+ * arkasından gelir (`LAG`); yükü taşıyan kalça kalkar, boştaki topuk yerden kesilir, omuzlar gövdenin inip kalkmasını yaylanarak izler. Hepsi saate bağlıdır, kare hızından bağımsızdır, rastgelelik yok.
  */
 import type { FrontPose, Pose } from './heroDraw'
+import { dropOf, PELVIS_X } from './bones'
 import { spineShift } from './yawWarp'
 
 /** dakikada vuruş: bütün danslar aynı tempoda, döngüleri tam sayıda vuruş (yan yana iki yolcu eş zamanlı oynar) */
@@ -36,7 +38,6 @@ const ANKLE = 4.5
 /** omuz ve kalça eklemlerinin ortadan uzaklığı; omzun kalçadan yüksekliği */
 const SHOULDER_X = 10.3
 const SHOULDER_Y = 19.6
-const HIP_X = 4.7
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (u: number) => u * u * (3 - 2 * u)
@@ -77,12 +78,16 @@ interface Move {
   twist: number
   look: number
   shrug: [number, number]
+  /** topuğun kalkması (derece); boştaki ayağınki `danceInto` içinde kendiliğinden eklenir */
+  heel: [number, number]
   /** dizin yana açılması: + dışa, - içe (kalça vururken boştaki diz içeri kırılır) */
   knee: [number, number]
 }
-const move: Move = { hip: 0, dip: 0, roll: 0, head: 0, hand: [[0, 0], [0, 0]], elbow: [0, 0], wave: false, foot: [[0, 0], [0, 0]], air: 0, under: [false, false], point: [0, 0], palm: 0, bend: 0, twist: 0, look: 0, shrug: [0, 0], knee: [0, 0] }
+const newMove = (): Move => ({ hip: 0, dip: 0, roll: 0, head: 0, hand: [[0, 0], [0, 0]], elbow: [0, 0], wave: false, foot: [[0, 0], [0, 0]], air: 0, under: [false, false], point: [0, 0], palm: 0, bend: 0, twist: 0, look: 0, shrug: [0, 0], heel: [0, 0], knee: [0, 0] })
+/** aynı dansın dört anı: kalça ve ayaklar, göğüs, eller, baş (`LAG`) */
+const moves = [newMove(), newMove(), newMove(), newMove()] as const
 
-export const newFront = (): FrontPose => ({ w: 0, hipX: 0, hipY: 0, roll: 0, head: 0, bend: 0, hem: 0, twist: 0, look: 0, shrug: [0, 0], inset: [0, 0], arms: [[0, 0, 0, 0], [0, 0, 0, 0]], legs: [[0, 0, 0, 0], [0, 0, 0, 0]], under: [false, false], point: [0, 0] })
+export const newFront = (): FrontPose => ({ w: 0, hipX: 0, hipY: 0, roll: 0, head: 0, bend: 0, hem: 0, twist: 0, look: 0, pelvis: 0, heel: [0, 0], shrug: [0, 0], inset: [0, 0], arms: [[0, 0, 0, 0], [0, 0, 0, 0]], legs: [[0, 0, 0, 0], [0, 0, 0, 0]], under: [false, false], point: [0, 0] })
 
 /** iki kemik: kökten (dx, dy) ucuna; `bend` orta boğumun yanı ve ne kadarının ekranda göründüğü */
 function bones(out: [number, number, number, number], dx: number, dy: number, l1: number, l2: number, bend: number) {
@@ -116,12 +121,23 @@ function arm(m: Move, i: 0 | 1, a: number, r: number, elbow: number) {
 /** vurgudaki sıçrama: vuruşta 1, arada 0'a iner (ağırlık vuruşta yere biner) */
 const down = (b: number) => Math.pow(Math.abs(Math.cos(PI * b)), 1.5)
 
+/** `a`..`c` vuruşları arasında açık duran pay: başta ve sonda `u` vuruşta açılıp kapanır */
+const hold = (b: number, a: number, c: number, u = 0.6) => ease(clamp01((b - a) / u)) * ease(clamp01((c - b) / u))
+
+/**
+ * Hareketin gövdede yayılması (vuruş): kalça vuruşta varır, göğüs, eller ve baş sırayla arkasından gelir. Uzuvlar aynı anda varınca dans
+ * tahta kukla gibi duruyordu. Robotta gecikme yoktur, zeybekte ağırdır.
+ */
+type Lag = readonly [chest: number, hands: number, head: number]
+const LAG: Lag = [0.06, 0.1, 0.15]
+const LAGS: Partial<Record<DanceId, Lag>> = { robot: [0, 0, 0], ters: [0.02, 0.03, 0.09], kayan: [0, 0, 0.05], zeybek: [0.12, 0.2, 0.26], tavuk: [0.05, 0.05, 0.1] }
+
 /** dansın `b` vuruşundaki hedefleri. Vurgu tam vuruşta: el, kalça ve bakış o anda yerine varır */
 function choreo(m: Move, id: DanceId, b: number) {
   m.hip = m.dip = m.roll = m.head = m.air = m.palm = m.bend = m.twist = m.look = 0
   m.wave = m.under[0] = m.under[1] = false
   m.elbow[0] = m.elbow[1] = 0.5
-  m.shrug[0] = m.shrug[1] = m.point[0] = m.point[1] = 0
+  m.shrug[0] = m.shrug[1] = m.point[0] = m.point[1] = m.heel[0] = m.heel[1] = 0
   m.knee[0] = m.knee[1] = 0.32
   m.foot[0][0] = 7.5
   m.foot[1][0] = -7.5
@@ -133,9 +149,12 @@ function choreo(m: Move, id: DanceId, b: number) {
       // kollar düz, ikisi birlikte bir yana; kalça tam ters yana. Karşıya geçen kol bir önden bir belin ardından geçer
       const p = b + 0.5
       const s = hit(PI * p)
-      m.hip = -8.5 * s
-      m.dip = 1.6 + 2.6 * (1 - s * s)
-      m.roll = 0.27 * s
+      // son dört vuruşta her savruluşa bir sekiş eklenir
+      const end = hold(b, 11.5, 16, 0.5)
+      m.hip = -9.5 * s
+      m.dip = 1.6 + 4.4 * s * s * (0.6 + 0.4 * end)
+      m.air = 5.5 * end * (1 - s * s)
+      m.roll = 0.29 * s
       m.bend = -2.6 * s
       m.head = -0.1 * s
       m.look = 0.34 * s
@@ -162,18 +181,18 @@ function choreo(m: Move, id: DanceId, b: number) {
       // dalga bir elden öbürüne akar: bilek, dirsek, omuz, göğüs, öbür omuz sırayla yükselir; bakış dalgayı izler, dizler alttan sayar
       const u = (b / 4) * PI * 2
       const wv = (k: number) => Math.sin(u - k)
-      m.hip = 5.5 * wv(3)
-      m.dip = 2.4 + 2.6 * on
-      m.roll = 0.16 * wv(1.7)
-      m.bend = 3 * wv(2.2)
+      m.hip = 7.5 * wv(3)
+      m.dip = 2 + 3.6 * on
+      m.roll = 0.2 * wv(1.7)
+      m.bend = 3.4 * wv(2.2)
       m.head = 0.13 * wv(1.9)
       m.look = -0.42 * Math.cos(u - 1.7)
       m.shrug[1] = 2.6 * wv(1.3)
       m.shrug[0] = 2.6 * wv(2.3)
       h1[0] = -38 + m.hip * 0.5
-      h1[1] = 65 + 14 * wv(0)
+      h1[1] = 65 + 17 * wv(0)
       h0[0] = 38 + m.hip * 0.5
-      h0[1] = 65 + 14 * wv(3.6)
+      h0[1] = 65 + 17 * wv(3.6)
       m.wave = true
       m.elbow[1] = -0.95 * wv(0.8)
       m.elbow[0] = 0.95 * wv(2.8)
@@ -189,8 +208,8 @@ function choreo(m: Move, id: DanceId, b: number) {
       const up = step(b, [1, 0], 0.6)
       const i: 0 | 1 = side > 0 ? 0 : 1
       const o: 0 | 1 = side > 0 ? 1 : 0
-      m.hip = side * lerp(-5, lerp(5, -7, up), change)
-      m.dip = 1.2 + 3 * (1 - on) + 2.4 * lerp(1, 1 - up, change)
+      m.hip = side * lerp(-7, lerp(7, -9, up), change)
+      m.dip = 1.4 + 3.4 * on + 3 * lerp(1, 1 - up, change)
       m.roll = side * lerp(0.2, lerp(-0.2, 0.2, up), change)
       m.bend = side * lerp(-2.2, lerp(2.2, -3, up), change)
       m.head = side * lerp(0.14, lerp(-0.14, 0.02, up), change)
@@ -211,28 +230,28 @@ function choreo(m: Move, id: DanceId, b: number) {
       break
     }
     case 'omuz': {
-      // iki yana adım, çift omuz silkme: omuzlar kulağa kalkıp düşer, eller gevşek savrulur, ağırlık adım atan bacağa biner
-      const s = hit(PI * (b / 2 + 0.25), 1.5)
-      const pop = Math.pow(0.5 + 0.5 * Math.cos(PI * 2 * b), 1.5)
-      const l = Math.pow(0.5 + 0.5 * Math.cos(PI * 2 * (b - 0.12)), 1.5)
-      m.hip = 7 * s
-      m.dip = 5.5 - 4 * pop
+      // adım, kapat: ağırlık yana geçer, boştaki ayak yanına gelir; omuzlar çift hızda sırayla silkelenir. Kollar dört vuruş aşağıda, dört vuruş havada
+      const s = hit(PI * (b / 2 + 0.25), 1.8)
+      const q = Math.sin(PI * 2 * b)
+      const high = 0.5 + 0.5 * hit(PI * (b / 4 + 0.125), 3)
+      m.hip = 8.5 * s
+      m.dip = 1.6 + 4.2 * on
       m.roll = -0.15 * s
-      m.bend = 2.6 * s
-      m.head = 0.16 * s
-      m.look = 0.36 * s
-      m.twist = -0.6 * s
-      m.shrug[0] = 5.2 * pop * (0.75 - 0.25 * s)
-      m.shrug[1] = 5.2 * pop * (0.75 + 0.25 * s)
-      arm(m, 0, 0.36 + 0.34 * l + 0.1 * s, 25 - 2.5 * l, 0.5 + 0.25 * l)
-      arm(m, 1, 0.36 + 0.34 * l - 0.1 * s, 25 - 2.5 * l, 0.5 + 0.25 * l)
-      m.foot[0][0] = 10.5
-      m.foot[1][0] = -10.5
-      m.foot[0][1] = 4.5 * Math.max(0, -s - 0.3) * pop
-      m.foot[1][1] = 4.5 * Math.max(0, s - 0.3) * pop
-      m.knee[0] = 0.35 - 0.7 * Math.max(0, -s)
-      m.knee[1] = 0.35 - 0.7 * Math.max(0, s)
-      m.palm = 0.5 * l
+      m.bend = 3 * s
+      m.head = 0.15 * s
+      m.look = 0.4 * s
+      m.twist = -0.4 * s + 0.6 * q
+      for (const i of [0, 1] as const) {
+        const sd = i ? -1 : 1
+        const shake = 0.5 + 0.5 * sd * q
+        const free = ease(clamp01(-sd * s))
+        m.shrug[i] = 5 * shake
+        arm(m, i, lerp(0.72, 2.3, high) + 0.2 * sd * q, lerp(21.5, 24, high) - 1.5 * shake, 0.9)
+        m.foot[i][0] = sd * lerp(12.5, 6, free)
+        m.foot[i][1] = 7 * Math.sin(PI * free)
+        m.knee[i] = 0.4 - 0.5 * free
+      }
+      m.palm = 0.7 * high
       break
     }
     case 'zeybek': {
@@ -246,47 +265,50 @@ function choreo(m: Move, id: DanceId, b: number) {
       const sway = Math.sin((PI * b) / 4)
       const click = Math.pow(Math.abs(Math.cos(PI * b)), 6)
       m.hip = -side * 5 * up + side * 3 * kneel
-      m.dip = 1.2 + 14 * kneel
+      m.dip = 1.2 + 19 * kneel
       m.roll = side * (-0.1 * up + 0.13 * kneel)
       m.bend = side * (1.8 * up - 2.6 * kneel)
       m.head = side * (0.1 * up - 0.14 * kneel)
       m.look = side * (0.45 * up - 0.4 * kneel)
       m.twist = side * (0.5 * up - 0.6 * kneel)
       m.shrug[0] = m.shrug[1] = 1.8
-      arm(m, 0, 1.92 + 0.2 * sway - 0.22 * kneel, 27.4 - 1.2 * click, 0.55)
-      arm(m, 1, 1.92 - 0.2 * sway - 0.22 * kneel, 27.4 - 1.2 * click, 0.55)
+      arm(m, 0, 2.12 + 0.24 * sway - 0.3 * kneel, 27.4 - 1.2 * click, 0.55)
+      arm(m, 1, 2.12 - 0.24 * sway - 0.3 * kneel, 27.4 - 1.2 * click, 0.55)
       m.foot[i][0] = side * (8 + 5 * up)
-      m.foot[i][1] = 16 * up
+      m.foot[i][1] = 20 * up
       m.foot[o][0] = -side * 8
+      // diz yere iner: arkadaki ayak burnuna kalkar
+      m.heel[o] = 46 * kneel
       m.knee[i] = 0.32 + 0.6 * up + 0.5 * kneel
       m.knee[o] = 0.32 + 0.5 * kneel
       m.palm = 0.7
       break
     }
     case 'kosan': {
-      // yerinde koşan adım: her vuruşta bir diz çekilir, öbür ayak basar; karşı yumruk omuza kalkar
+      // yerinde koşan adım: her vuruşta bir diz karna çekilir, öbür ayak basar, karşı yumruk kalkar; son dört vuruşta dizler yana tekmeye döner
       const w = Math.sin(PI * b)
       const l0 = Math.max(0, w) ** 2
       const l1 = Math.max(0, -w) ** 2
       const s = l0 - l1
-      m.hip = -4.5 * s
-      m.air = 2.6 * w * w
-      m.dip = 4.5 * (1 - w * w) ** 1.5 + 1
-      m.roll = -0.11 * s
-      m.bend = 2.2 * s
+      const kick = hold(b, 11.5, 16, 0.5)
+      m.hip = -6 * s
+      m.air = 4 * w * w
+      m.dip = 6 * (1 - w * w) ** 1.5 + 1
+      m.roll = lerp(-0.12, -0.2, kick) * s
+      m.bend = 2.6 * s
       m.head = 0.1 * s
-      m.look = 0.3 * hit((PI * b) / 4, 2)
-      m.twist = -0.85 * s
-      arm(m, 0, 0.5 + 1.85 * l1, 21 + 3 * l1, 0.95)
-      arm(m, 1, 0.5 + 1.85 * l0, 21 + 3 * l0, 0.95)
-      m.shrug[0] = 2 * l1
-      m.shrug[1] = 2 * l0
-      m.foot[0][0] = 6.5 + 4.5 * l0
-      m.foot[1][0] = -6.5 - 4.5 * l1
-      m.foot[0][1] = 14 * l0
-      m.foot[1][1] = 14 * l1
-      m.knee[0] = 0.35 + 0.4 * l0
-      m.knee[1] = 0.35 + 0.4 * l1
+      m.look = 0.4 * hit((PI * b) / 4, 2)
+      m.twist = -0.9 * s
+      for (const i of [0, 1] as const) {
+        const sd = i ? -1 : 1
+        const mine = i ? l1 : l0
+        const other = i ? l0 : l1
+        m.shrug[i] = 2.4 * other
+        arm(m, i, lerp(0.5 + 1.95 * other, 1 + 1.35 * other, kick), lerp(21 + 3.5 * other, 27, kick), lerp(0.95, 0.5, kick))
+        m.foot[i][0] = sd * (6.5 + lerp(5, 15, kick) * mine)
+        m.foot[i][1] = lerp(19, 12, kick) * mine
+        m.knee[i] = 0.35 + lerp(0.5, -0.1, kick) * mine
+      }
       break
     }
     case 'halay': {
@@ -300,7 +322,8 @@ function choreo(m: Move, id: DanceId, b: number) {
       const s = hit(PI * (b / 2 + 0.25), 1.4)
       const bounce = 0.5 - 0.5 * Math.cos(PI * 2 * b)
       m.hip = 4 * s * (1 - kick) - sd * 5 * kick
-      m.dip = 1.6 + 3.8 * bounce
+      m.dip = 1.4 + 4.6 * (1 - bounce)
+      m.air = 3.4 * bounce ** 2 * (1 - kick)
       m.roll = -0.09 * s + sd * 0.1 * kick
       m.bend = 1.8 * s
       m.head = 0.12 * s
@@ -310,38 +333,38 @@ function choreo(m: Move, id: DanceId, b: number) {
       m.shrug[1] = 2.6 * (1 - bounce) + 1.6 * (1 - u)
       arm(m, 0, lerp(1.3, 2.5, u) + spin * u, lerp(27, 28.4, u), lerp(0.4, 0.5, u))
       arm(m, 1, lerp(2.5, 1.3, u) + spin * (1 - u), lerp(28.4, 27, u), lerp(0.5, 0.4, u))
-      m.foot[i][0] = sd * (7.5 + 10 * kick)
-      m.foot[i][1] = 8 * kick
+      m.foot[i][0] = sd * (7.5 + 14 * kick)
+      m.foot[i][1] = 13 * kick
       m.knee[i] = 0.32 - 0.1 * kick
       m.palm = 0.6
       break
     }
     case 'degirmen': {
-      // eller göğsün önünde değirmen gibi döner, dördüncü vuruşta kollar iki yana havaya açılır; ağırlık yandan yana geçer
-      const s = hit(PI * (b / 4 + 0.125), 2)
+      // eller belin önünde değirmen gibi döner, gövde bir yana yüklenir; dördüncü vuruşta bir kol havaya bir kol yana açılır, yan değişir
       const p = b % 4
-      const o = ease(clamp01((p - 2.3) / 0.7)) * ease(clamp01((4 - p) / 0.65))
+      const side = Math.floor(b / 4) % 2 ? -1 : 1
+      const o = ease(clamp01((p - 2.2) / 0.6)) * ease(clamp01((4 - p) / 0.6))
+      const load = Math.sin((PI * p) / 2)
       const a = PI * 2 * b
-      m.hip = 6.5 * s
-      m.dip = 2 + 3.4 * (1 - on) - 1.5 * o
-      m.roll = 0.13 * s * (1 - o)
-      m.bend = -2.2 * s
-      m.head = 0.1 * s
-      m.look = 0.42 * s
-      m.twist = 0.5 * s + 0.25 * Math.sin(a) * (1 - o)
-      m.shrug[0] = m.shrug[1] = 3 * o
+      m.hip = side * (6 * load * (1 - o) - 9 * o)
+      m.dip = 2 + 3.6 * on - 1.6 * o
+      m.roll = side * (0.16 * load * (1 - o) + 0.24 * o)
+      m.bend = side * (-2.2 * load * (1 - o) - 3 * o)
+      m.head = side * 0.1 * load * (1 - o)
+      m.look = side * (0.35 * load * (1 - o) + 0.5 * o)
+      m.twist = 0.3 * Math.sin(a) * (1 - o) + side * 0.6 * o
       for (const i of [0, 1] as const) {
         const sd = i ? -1 : 1
         // dönen elin omuza göre yeri (dışa +, aşağı +); açılırken omzun çevresinden dolanır, kol katlanmaz
-        const x = -7.5 + 5 * sd * Math.cos(a)
-        const y = 24 - 6.5 * sd * Math.sin(a)
-        arm(m, i, lerp(Math.atan2(x, y), 2.35, o), lerp(Math.hypot(x, y), 29, o), lerp(0.9, 0.35, o))
+        const x = -7 + 6.5 * sd * Math.cos(a)
+        const y = 25 - 7.5 * sd * Math.sin(a)
+        const up = sd === side
+        m.shrug[i] = up ? 3.4 * o : 0
+        arm(m, i, lerp(Math.atan2(x, y), up ? 2.6 : 1.35, o), lerp(Math.hypot(x, y), 29, o), lerp(0.95, 0.3, o))
+        m.foot[i][0] = sd * 11
+        m.knee[i] = 0.4 - 0.9 * o * (up ? 1 : 0)
       }
-      m.foot[0][0] = 10.5
-      m.foot[1][0] = -10.5
-      m.knee[0] = 0.35 - 0.7 * Math.max(0, -s)
-      m.knee[1] = 0.35 - 0.7 * Math.max(0, s)
-      m.palm = 0.8 * o
+      m.palm = 0.85 * o
       break
     }
     case 'zipzip': {
@@ -349,7 +372,7 @@ function choreo(m: Move, id: DanceId, b: number) {
       const o = ease(0.5 - 0.5 * Math.cos(PI * b))
       const hop = Math.abs(Math.sin(PI * b))
       const lean = Math.sin((PI * b) / 2)
-      m.air = 8.5 * hop
+      m.air = 11 * hop
       m.dip = 6 * Math.pow(1 - hop, 2)
       m.roll = 0.09 * lean * o
       m.bend = 1.6 * lean * o
@@ -369,9 +392,9 @@ function choreo(m: Move, id: DanceId, b: number) {
       // kaşık havası: eller sırayla havada ve göğüste şıklatır, kalça kıvrılır, ayak ucu yana vurur
       const s = hit(PI * (b / 2 + 0.25), 1.4)
       const click = Math.pow(Math.abs(Math.cos(PI * 2 * b)), 3)
-      m.hip = -7 * s
-      m.dip = 1.6 + 3 * (1 - on)
-      m.roll = 0.17 * s
+      m.hip = -9 * s
+      m.dip = 1.6 + 3.8 * on
+      m.roll = 0.19 * s
       m.bend = -3 * s
       m.head = 0.1 * s
       m.look = 0.4 * s
@@ -383,8 +406,8 @@ function choreo(m: Move, id: DanceId, b: number) {
       arm(m, 1, lerp(2.72, 1, u) + 0.09 * click, 25.5 - 2 * click, 0.75)
       m.foot[0][0] = 7 + 7 * Math.max(0, s)
       m.foot[1][0] = -7 + 7 * Math.min(0, s)
-      m.foot[0][1] = 3.4 * Math.max(0, s) * (1 - on)
-      m.foot[1][1] = 3.4 * Math.max(0, -s) * (1 - on)
+      m.foot[0][1] = 6.5 * Math.max(0, s) * (1 - on)
+      m.foot[1][1] = 6.5 * Math.max(0, -s) * (1 - on)
       m.knee[0] = 0.32 + 0.3 * Math.max(0, s)
       m.knee[1] = 0.32 + 0.3 * Math.max(0, -s)
       break
@@ -400,7 +423,7 @@ function choreo(m: Move, id: DanceId, b: number) {
       const quick = 0.5 + 0.5 * Math.cos(PI * 2 * b)
       const s = hit(PI * (b + 0.5))
       const wag = Math.sin(PI * 2 * b)
-      m.hip = 3 * s * (1 - tail) + 6.5 * wag * tail
+      m.hip = 3 * s * (1 - tail) + 8.5 * wag * tail
       m.dip = 3 + 2.4 * on + 9 * tail - 1.5 * clap
       m.roll = -0.08 * s * (1 - tail) - 0.1 * wag * tail
       m.bend = 1.6 * s * (1 - tail) + 2.6 * wag * tail
@@ -440,6 +463,9 @@ function choreo(m: Move, id: DanceId, b: number) {
       arm(m, 1, lerp(0.78, 2.12, c) - 0.04 * tick, 21, 1)
       m.foot[0][0] = 9
       m.foot[1][0] = -9
+      // boştaki topuk da vuruşta kilitlenir
+      m.heel[0] = step(b, [28, 28, 0, 0], tr)
+      m.heel[1] = step(b, [0, 0, 28, 28], tr)
       m.palm = 0.6
       break
     }
@@ -453,7 +479,7 @@ function choreo(m: Move, id: DanceId, b: number) {
       const l1 = Math.max(0, -w) ** 2
       const s = l0 - l1
       m.hip = -4.5 * s
-      m.air = 3 * w * w
+      m.air = 5 * w * w
       m.dip = 5.5 * (1 - w * w) + 1.5
       m.roll = 0.09 * (2 * u - 1) - 0.05 * s
       m.bend = 2 * s
@@ -467,7 +493,7 @@ function choreo(m: Move, id: DanceId, b: number) {
         arm(m, i, lerp(-0.12 + 0.12 * Math.sin(a), 2.7 + 0.42 * Math.sin(a), up), lerp(21, 26.8 + 1.8 * Math.cos(a), up), lerp(0.9, 0.55, up))
         const l = i ? l1 : l0
         m.foot[i][0] = sd * (9 + 3.5 * l)
-        m.foot[i][1] = 9 * l
+        m.foot[i][1] = 14 * l
         m.knee[i] = 0.6 + 0.3 * l
       }
       break
@@ -476,8 +502,8 @@ function choreo(m: Move, id: DanceId, b: number) {
       // rüzgârda kavak: iki kol havada birlikte bir yana eğilir, kalça ters yana kaçar, eller en son gelir; ayak ucu yana değer
       const s = hit(PI * (b / 2 + 0.25), 1.6)
       const late = hit(PI * (b / 2 + 0.25) - 0.55, 1.4)
-      m.hip = -8 * s
-      m.dip = 2 + 3.2 * (1 - on)
+      m.hip = -9.5 * s
+      m.dip = 2 + 3.8 * on
       m.roll = 0.24 * s
       m.bend = -3.4 * s
       m.head = 0.1 * late
@@ -490,8 +516,8 @@ function choreo(m: Move, id: DanceId, b: number) {
       m.palm = 0.9
       m.foot[0][0] = 8 + 7 * Math.max(0, s)
       m.foot[1][0] = -8 + 7 * Math.min(0, s)
-      m.foot[0][1] = 2.6 * Math.max(0, s) * (1 - on)
-      m.foot[1][1] = 2.6 * Math.max(0, -s) * (1 - on)
+      m.foot[0][1] = 6 * Math.max(0, s) * (1 - on)
+      m.foot[1][1] = 6 * Math.max(0, -s) * (1 - on)
       m.knee[0] = 0.32 - 0.8 * Math.max(0, -s)
       m.knee[1] = 0.32 - 0.8 * Math.max(0, s)
       break
@@ -599,58 +625,75 @@ function glide(out: Pose, b: number, k: number, front: number) {
   out.lean = lerp(out.lean ?? 0, 1, k)
 }
 
+/** dansta dizler hiç kilitlenmez: kalça en az bu kadar aşağıdadır */
+const SOFT_KNEE = 1.8
+/** bileğin yerden yüksekliği ve kalça ekleminin leğen eğiminden payı (kare başına ayırma yok) */
+const ankle = [0, 0]
+const root = [0, 0]
 /**
  * Dansı poza yazar. `t` dansın başından geçen süre (sn), `k` 0..1 girişi ve çıkışı (duruşla karışır), `f` çağıranın tamponu.
  * Yan görünüşün eklemleri yerinde kalır: gövde bize dönmeden dans okunmaz, çağıran `yaw`ı 1'e götürür.
  */
 export function danceInto(out: Pose, f: FrontPose, id: DanceId, t: number, k = 1): Pose {
-  const m = move
   const b = (((t % DANCE_LOOP) + DANCE_LOOP) % DANCE_LOOP) * (BPM / 60)
-  choreo(m, id, b)
-  // basan ayağa bacak yetsin: kalça gerektiği kadar iner
-  let dip = m.dip
-  for (let i = 0; i < 2; i++) {
-    const dx = m.foot[i][0] - m.hip - (i ? -HIP_X : HIP_X)
+  const lag = LAGS[id] ?? LAG
+  moves.forEach((x, n) => choreo(x, id, n ? (b - lag[n - 1] + LOOP) % LOOP : b))
+  const [m, chestM, handM, headM] = moves
+  // yandan okunan dansta ve robotta kendiliğinden gelen ağırlık yoktur
+  const loose = id !== 'robot' && id !== 'kayan'
+  f.pelvis = loose ? Math.max(-0.42, Math.min(0.42, 0.045 * m.hip)) : 0
+  let dip = m.dip + (id === 'kayan' ? 0 : SOFT_KNEE)
+  for (const i of [0, 1] as const) {
+    const sd = i ? -1 : 1
+    // yükten kurtulan ayağın ve havadaki ayağın topuğu kalkar, burnu yeri gösterir
+    const free = loose ? Math.max(clamp01((-sd * m.hip - 3) / 6), clamp01(m.foot[i][1] / 7), clamp01(m.air / 5)) : 0
+    f.heel[i] = Math.max(m.heel[i], 28 * ease(free))
+    ankle[i] = ANKLE + m.foot[i][1] + dropOf(f.heel[i])
+    root[i] = sd * PELVIS_X * Math.sin(f.pelvis)
+    // basan ayağa bacak yetsin: kalça gerektiği kadar iner
+    const dx = m.foot[i][0] - m.hip - sd * PELVIS_X
     const v = Math.sqrt(Math.max(1, (THIGH + SHIN - 0.5) ** 2 - dx * dx))
-    dip = Math.max(dip, HIP - ANKLE - m.foot[i][1] - v)
+    dip = Math.max(dip, HIP + root[i] - ankle[i] - v)
   }
   f.w = k
   f.hipX = m.hip
   f.hipY = dip - m.air
-  f.roll = m.roll
-  f.head = m.head
-  f.bend = m.bend
-  f.twist = m.twist
-  f.look = m.look
-  // etek ucu kalçanın ters yanına savrulur
-  f.hem = -0.22 * m.hip
-  const chest = spineShift(22, m.bend, 0)
-  const cos = Math.cos(m.roll)
-  const sin = Math.sin(m.roll)
+  f.roll = chestM.roll
+  f.head = headM.head
+  f.bend = chestM.bend
+  f.twist = chestM.twist
+  f.look = headM.look
+  // etek ucu kalçanın ters yanına, ellerin saatiyle savrulur
+  f.hem = -0.24 * handM.hip
+  // gövde inerken omuzlar bir an havada kalır, kalkarken geride: omurga yaylanır
+  const float = loose ? Math.max(-1.6, Math.min(1.6, 0.4 * (m.dip - m.air - handM.dip + handM.air))) : 0
+  const chest = spineShift(22, chestM.bend, 0)
+  const cos = Math.cos(handM.roll)
+  const sin = Math.sin(handM.roll)
   for (const i of [0, 1] as const) {
     const sd = i ? -1 : 1
-    // el: dünyadan yatık göğsün çerçevesine
-    const wx = m.hand[i][0] - m.hip
-    const wy = HIP - dip - m.hand[i][1]
+    // el: kendi anındaki göğsün çerçevesinde; omuz o an neredeyse kol oradan sallanır
+    const wx = handM.hand[i][0] - handM.hip
+    const wy = HIP - handM.dip - handM.hand[i][1]
     // gövdenin önünden ya da ardından karşıya geçen kolda omuz da içeri gelir: yanda yuvarlak omuz başı kalmaz
     const ax0 = wx * cos + wy * sin - sd * SHOULDER_X - chest
     f.inset[i] = 4.6 * ease(clamp01((-sd * ax0) / 18))
     const ax = ax0 + sd * f.inset[i]
-    const ay = wy * cos - wx * sin + SHOULDER_Y + m.shrug[i]
+    const ay = wy * cos - wx * sin + SHOULDER_Y + handM.shrug[i]
     // el aşağıdayken dirsek dışa ve yukarı, el havadayken dışa ve aşağı bakar: kol yüzün önünden geçmez
     const side = m.wave ? 1 : -sd * Math.tanh((2.6 * ay) / (Math.hypot(ax, ay) || 1))
-    bones(f.arms[i], ax, ay, UPPER, FORE, m.elbow[i] * side)
-    bones(f.legs[i], m.foot[i][0] - m.hip - sd * HIP_X, HIP - dip - ANKLE - m.foot[i][1], THIGH, SHIN, -sd * (m.knee[i] + 0.03 * m.foot[i][1]))
-    f.shrug[i] = m.shrug[i]
-    f.under[i] = m.under[i]
-    f.point[i] = m.point[i]
+    bones(f.arms[i], ax, ay, UPPER, FORE, handM.elbow[i] * side)
+    bones(f.legs[i], m.foot[i][0] - m.hip - sd * PELVIS_X, HIP + root[i] - dip - ankle[i], THIGH, SHIN, -sd * (m.knee[i] + 0.03 * m.foot[i][1]))
+    f.shrug[i] = chestM.shrug[i] + float
+    f.under[i] = handM.under[i]
+    f.point[i] = handM.point[i]
   }
   if (id === 'kayan') glide(out, b, k, danceYaw(id, t))
   out.front = f
   out.ground = true
   out.hands = undefined
   out.play = 0
-  out.palm = lerp(out.palm ?? 0, m.palm, k)
+  out.palm = lerp(out.palm ?? 0, handM.palm, k)
   out.gaze = 0
   if (k > 0.5) {
     // robot ifadesizdir, zeybek vakurdur; öbür danslarda yüz güler
@@ -666,13 +709,14 @@ export function danceInto(out: Pose, f: FrontPose, id: DanceId, t: number, k = 1
 
 /** danstan dansa geçiş: `f` (yeni dans) `from`dan (eski dans) `u` kadar açılır; eklemler ekranda düz yoldan gider, sıçramaz */
 export function mixFront(f: FrontPose, from: FrontPose, u: number) {
-  for (const k of ['hipX', 'hipY', 'roll', 'head', 'bend', 'hem', 'twist', 'look'] as const) f[k] = lerp(from[k], f[k], u)
+  for (const k of ['hipX', 'hipY', 'roll', 'head', 'bend', 'hem', 'twist', 'look', 'pelvis'] as const) f[k] = lerp(from[k], f[k], u)
   for (const i of [0, 1] as const) {
     for (const j of [0, 1, 2, 3] as const) {
       f.arms[i][j] = lerp(from.arms[i][j], f.arms[i][j], u)
       f.legs[i][j] = lerp(from.legs[i][j], f.legs[i][j], u)
     }
     f.shrug[i] = lerp(from.shrug[i], f.shrug[i], u)
+    f.heel[i] = lerp(from.heel[i], f.heel[i], u)
     f.inset[i] = lerp(from.inset[i], f.inset[i], u)
     f.point[i] = lerp(from.point[i], f.point[i], u)
     if (u < 0.5) f.under[i] = from.under[i]
@@ -703,6 +747,7 @@ export function mirrorFront(out: FrontPose, src: FrontPose): FrontPose {
   out.hem = -src.hem
   out.twist = -src.twist
   out.look = -src.look
+  out.pelvis = -src.pelvis
   for (const i of [0, 1] as const) {
     for (const j of [0, 1, 2, 3] as const) {
       const s = j % 2 ? 1 : -1
@@ -710,6 +755,7 @@ export function mirrorFront(out: FrontPose, src: FrontPose): FrontPose {
       out.legs[i][j] = s * src.legs[1 - i][j]
     }
     out.shrug[i] = src.shrug[1 - i]
+    out.heel[i] = src.heel[1 - i]
     out.inset[i] = src.inset[1 - i]
     out.under[i] = src.under[1 - i]
     out.point[i] = src.point[1 - i]

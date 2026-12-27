@@ -48,7 +48,7 @@ const TAB_HINT: Record<Tab, string> = {
   colors: 'Üst ve alt rengini ayrı seç, hazır kombin dene ya da kendi rengini yap.',
   expr: 'Yüzündeki ifade.',
   stance: 'Beklerken duruşun ve koşu tarzın.',
-  dance: 'Dans tuşuna (B) ilk basışta ve bölüm bitince oynadığın dans. Her basış sıradaki dansa geçer.',
+  dance: 'Dans tuşuna (M) ilk basışta ve bölüm bitince oynadığın dans. Her basış sıradaki dansa geçer.',
 }
 /** öğe listelerinin süzgeci: hepsi, cüzdanın yettiği (alınmamış), senin olanlar */
 type Show = 'all' | 'afford' | 'mine'

@@ -129,10 +129,15 @@ Yılbaşı için `NOW=2026-12-23T12:00:00+03:00`.
 - Kanıt `tests/dances.test.ts` (sıçrama, ayak kayması, kol katlanması, döngü kapanışı) ve büyük boy film şeridi: Memo ile en az 450 px, bir de arkadan.
 - `Move.point` [ön, arka] 0-1: el işaret parmağını uzatır (disko, kayan). `mood` verilmeyen dans vakur durur (robot, zeybek). Seksek gibi yan
   değiştiren adımda yan, iki ayak yerdeyken değişir; tek ayakta değişirse kalça işaret atlar ve test düşer.
-- Nerede: Mağaza > Görünüm > Dans, oyunda **dans tuşu** (klavyede B, kolda Select, HUD'da dansçı simgesi), uzun bekleme, bölüm sonu kartı.
+- Nerede: Mağaza > Görünüm > Dans, oyunda **dans tuşu** (klavyede M, kolda Select, HUD'da dansçı simgesi), uzun bekleme, bölüm sonu kartı.
   Tuşa her basış `nextDance` ile sıradakine geçer (ilki oyuncunun kendi dansı, sonra `DANCE_IDS` sırası), dansın adı başın üstünde kısaca
   görünür; kıpırdayınca biter. Danstan dansa 0,3 sn karışır (`mixFront`), adım şarkının vuruşuna oturur (`syncBeat`).
-- Dans sürerken dans şarkısı çalar (`audio.md`). Oyuncu B'yi başka eyleme atadıysa tuş dansa çalışmaz.
+- Dans sürerken dans şarkısı çalar (`audio.md`). Oyuncu M'yi başka eyleme atadıysa tuş dansa çalışmaz.
+- **Aynı yolcu, aynı saç, aynı toka (27 Aralık 2026, kullanıcı: "karakter ve saçının tokası değişiyor").** Baş hiçbir yönde aynalanmaz; sola ve sağa bakış
+  `yawWarp.ts` `aim` ile yüzü başın üstünde kaydırır. Dansta `look`, `headMirror`a bağlanmaz (test: "sola ve sağa bakan baş aynı baştır").
+- **İskelet zinciri (aynı gün).** Hareket kalçadan başlar; göğüs, el ve baş `LAGS` kadar geriden gelir. Kalça ağırlık binen bacağa eğilir, omuz ters yöne döner,
+  topuk kalkar, diz hiç kilitlenmez. Ortak kemik ölçüleri `game/bones.ts`; ayağın yere değmesi kalça eğimi ve topukla birlikte hesaplanır.
+- **Disko ışığı (`game/discoLight.ts`).** Dans tuşuyla ve bölüm sonunda yanar, yürüyünce söner. Işık yanıp sönmez: parlaklık en çok beşte bir oynar.
 - Halk oyunları ve kendi adlarımız kullanılır (zeybek, halay, kaşık); başka oyunun adı ya da birebir hareketi yazılmaz.
 - Arkadan bakış: saç ense hizasında yuvarlak biter (sivri uç ve pembe toka yüzdeki sakal ve ağız gibi okunuyordu), sırt eşyası `REACH` ile ortalanır.
   Denetim: `node scripts/art/motion.cjs <png> --ne=arka` ve `--ne=set` (her set: yan, üç çeyrek, ön, arka, koşu, zıplama, dash, dans).

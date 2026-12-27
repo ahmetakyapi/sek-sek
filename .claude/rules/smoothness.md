@@ -198,8 +198,12 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
 - **Grafikler** Ayarlar ve Mola'dan değişir. `game/graphics.ts` içindeki `auto` (Otomatik), `smooth` (Akıcı) ve `rich` (Ayrıntılı)
   cihaz tercihidir. `lib/storage.ts` kaydı yerel tutar. Bulut birleşmesine veya simülasyona taşıma.
   Otomatik seçim sınırlı cihazda hafif başlar. `FramePressure` ilk yükleme sonrası iki saniyelik aralıklarda yinelenen gecikmeyi izler.
-  `Renderer` gerekirse önce ayrıntıyı, ardından piksel bütçesini düşürür. Akıcı hafif çizimi, Ayrıntılı zengin çizimi seçer.
-- **Piksel bütçesi.** `fitSurface` normalde 2,6 milyon, hafif çizimde 1,25 milyon piksel hedefler. İki ekran bütçeyi paylaşır.
+  `Renderer` gerekirse önce çözünürlüğü, sonra ayrıntıyı düşürür. Akıcı hafif çizimi, Ayrıntılı zengin çizimi seçer.
+- **Piksel bütçesi.** Bilgisayar ve tablette tuval ekranın kendi pikselidir (`SHARP_BUDGET` 7,8 milyon; 27 Aralık 2026, kullanıcı: "karakter HD durmuyor").
+  Telefonda ve ekran kartı olmayan makinede 2,6 milyon, hafif çizimde 1,25 milyon. Yetişemeyen cihaz önce `BLUNT_BUDGET`e iner, sonra ışığı, en son
+  hafif çizimi bırakır; görüş alanı düşüşte değişmez. İki ekran bütçeyi paylaşır.
+  Ölçerken ekran kartını aç: yazılımla çizen başsız tarayıcı tam çözünürlükte zemini 28 ms gösteriyor, M4'te aynı kare 1,8 ms
+  (`chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })`).
   Tam sayı ölçeğini ve görünür dünya genişliğini koru. Büyük gölge, `filter` ve tam ekran katman eklemeden önce çizim maliyetini ölç.
 - **Ölçüm.** `tests/camera.test.ts` farklı tazeleme hızlarında kamera hareketini, `tests/perf.test.ts` piksel bütçesini denetler.
   [Ekran turundaki](../skills/ekran-turu/SKILL.md) Node karşılaştırmasına şehir, DPR, grafik ayarı, oyuncu sayısı ve cihaz bilgisi ekle.

@@ -68,6 +68,10 @@ export function bindDuo(k: DuoKeys, player: 0 | 1, action: KeyAction, code: stri
 /** Oyunun kendi işi olan tuşlar atanamaz: mola, checkpoint, sekme ve tarayıcı tuşları */
 export const RESERVED_KEYS = ['Escape', 'KeyP', 'KeyR', 'Tab', 'MetaLeft', 'MetaRight', 'ShiftLeft', 'ShiftRight', 'F5', 'F11', 'F12']
 
+/** dans tuşu: D yürümeye bağlı olduğu için müziğin M'si. Oyuncu onu bir eyleme atadıysa dansı yalnız düğmesi başlatır */
+export const DANCE_KEY = 'KeyM'
+export const danceKeyFree = (k?: Partial<KeyBindings> | null) => !Object.values(normalizeKeys(k)).flat().includes(DANCE_KEY)
+
 /** Kayıttaki atamayı sağlamlaştırır: eksik eylem varsayılandan, boş liste varsayılandan gelir */
 export function normalizeKeys(k?: Partial<KeyBindings> | null): KeyBindings {
   const out = { ...DEFAULT_KEYS }

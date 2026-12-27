@@ -196,13 +196,13 @@ const SCREENS = {
   'defter-basarim': [SAVE, ['^Yol Defteri', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['^Yol Defteri', 'tab:Albüm']],
   turnuva: [SAVE, ['Modlar', 'Turnuvaya Gir']],
-  // Günün Çeşitleri (21 Aralık 2026'dan): NOW=2026-12-23T12:00:00+03:00 ile koş. `cesitler-sonu` ilk kart (parkur), Hasat bitişi: beşinci kartın (Hasat) Oyna düğmesi
+  // Günün Çeşitleri (21 Aralık 2026'dan): NOW=2026-12-23T12:00:00+03:00 ile koş. `cesitler-sonu` ilk kart (parkur), Hasat bitişi: Hasat kartının Oyna düğmesi
   cesitler: [SAVE, ['Modlar', 'Günün Çeşitleri']],
   'cesitler-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Daily Variants']],
   'turnuva-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Enter the Tournament']],
   // locked before DAILY_PLUS_FROM (2026-12-21): run with NOW=2026-12-22 until then
   'cesitler-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  'cesitler-hasat-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', "eval:[...document.querySelectorAll('section.mode-tile')][4].querySelectorAll('button')[1].click()", 'wait:600', FINISH, 'wait:900']],
+  'cesitler-hasat-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', "eval:(()=>{const k=[...document.querySelectorAll('.mode-tile')].filter(e=>/Hasat/.test(e.textContent)).pop();const b=[...k.querySelectorAll('button')];(b.find(x=>/Oyna/.test(x.textContent))||b.pop()).click()})()", 'wait:600', FINISH, 'wait:900']],
   'cesitler-parkur': [SAVE, ['Modlar', 'Günün Çeşitleri', '▶ Oyna', 'wait:1200']],
   'skorlar-cesit': [SAVE, ['Skorlar', 'tab:Günlük', 'Hasat']],
   'turnuva-sonu': [SAVE, ['Modlar', 'Turnuvaya Gir', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],

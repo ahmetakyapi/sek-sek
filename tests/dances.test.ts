@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { BPM, DANCE_IDS, DANCE_LOOP, danceInto, mirrorFront, mixFront, newFront, nextDance, syncBeat } from '../game/dances'
+import { dropOf, PELVIS_X } from '../game/bones'
 import { newPose } from '../game/heroDraw'
+import { newYawCtx } from '../game/yawWarp'
 import { danceTheme } from '../game/music'
 import { axisDef } from '../game/looks'
 
 const DT = 1 / 120
-const flat = (f: ReturnType<typeof newFront>) => [f.hipX, f.hipY, f.roll * 30, f.head * 30, f.bend * 2, f.look * 12, f.twist * 6, ...f.shrug, ...f.arms.flat(), ...f.legs.flat()]
+const flat = (f: ReturnType<typeof newFront>) => [f.hipX, f.hipY, f.roll * 30, f.head * 30, f.bend * 2, f.look * 12, f.twist * 6, f.pelvis * 10, ...f.heel.map((x) => x / 6), ...f.shrug, ...f.arms.flat(), ...f.legs.flat()]
 
 describe('danslar', () => {
   it.each(DANCE_IDS)('%s sıçramadan akar, döngüsü kapanır, basan ayak kaymaz', (id) => {
@@ -13,8 +15,8 @@ describe('danslar', () => {
     const f = newFront()
     const at = (t: number) => {
       danceInto(pose, f, id, t)
-      // ayakların dünyadaki yeri: kalça + bacağın ucu
-      const feet = [0, 1].map((i) => [f.hipX + f.legs[i][2], f.hipY + f.legs[i][3]])
+      // tabanın dünyadaki yeri: kalça eklemi (leğen eğik) + bacağın ucu + kalkan topuğun payı
+      const feet = [0, 1].map((i) => [f.hipX + f.legs[i][2], f.hipY + f.legs[i][3] - (i ? -1 : 1) * PELVIS_X * Math.sin(f.pelvis) + dropOf(f.heel[i])])
       return { v: flat(f), feet }
     }
     const low = Math.max(...at(0).feet.map((p) => p[1]))
@@ -41,6 +43,24 @@ describe('danslar', () => {
       danceInto(newPose(), f, 'ters', t)
       const hands = f.arms[0][2] + f.arms[1][2]
       if (Math.abs(f.hipX) > 3) expect(Math.sign(hands)).toBe(-Math.sign(f.hipX))
+    }
+  })
+
+  it('sola ve sağa bakan baş aynı baştır: noktaların sırası bozulmaz, dış hat yerinde kalır, toka yan değiştirmez', () => {
+    const xs: number[] = []
+    const pen = { moveTo: (x: number) => xs.push(x) } as unknown as CanvasRenderingContext2D
+    const look = (turn: number) => {
+      xs.length = 0
+      const c = newYawCtx().aim(pen, 0, 0, 16, turn)
+      for (let x = -20; x <= 20; x += 0.5) c.moveTo(x, -9)
+      return [...xs]
+    }
+    for (const turn of [-1, -0.4, 0.4, 1]) {
+      const at = look(turn)
+      at.forEach((x, i) => i && expect(x, `bakış ${turn}`).toBeGreaterThan(at[i - 1]))
+      expect(at[0]).toBe(-20)
+      expect(at.at(-1)).toBe(20)
+      expect(Math.sign(at[40])).toBe(Math.sign(turn))
     }
   })
 

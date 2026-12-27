@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
-import { Coverage, fitSurface, FramePace, FramePressure, ScreenBeat, SlowTwice } from '../game/graphics'
+import { BLUNT_BUDGET, budgetFor, Coverage, fitSurface, FramePace, FramePressure, ScreenBeat, SHARP_BUDGET, SlowTwice } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt, moodOf, warmTint } from '../game/atmosphere'
 import { CITY } from '../game/art'
@@ -151,6 +151,21 @@ describe('tuval piksel bütçesi', () => {
     expect(s.graphics).toBe('smooth')
     expect(cloudPart(s)).not.toHaveProperty('graphics')
     expect(normalizeSave(JSON.parse('{"graphics":"ultra"}')).graphics).toBeUndefined()
+  })
+
+  it('bilgisayarda tuval ekranın kendi pikselidir; yetişemeyen cihaz eski netlikten aşağı inmez, görüş alanı değişmez', () => {
+    for (const [w, h] of [[1280, 720], [1440, 900], [1512, 860], [1728, 1117]]) {
+      const full = budgetFor(w, h, true)
+      expect(full).toBe(SHARP_BUDGET)
+      const l = surfaceLayout(w, h, 2, 1, full)
+      const sharp = fitSurface(l.w, l.h, l.base, false, false, full)
+      expect([sharp.width, sharp.height], `${w}x${h}`).toEqual([w * 2, h * 2])
+      const blunt = fitSurface(l.w, l.h, l.base, false, false, BLUNT_BUDGET)
+      expect(blunt.width * blunt.height, `${w}x${h}`).toBeGreaterThan(PIXEL_BUDGET * 0.75)
+      expect(Math.abs(blunt.width / blunt.scale - l.w / l.base), `${w}x${h}`).toBeLessThan(1)
+    }
+    // telefon zaten yoğun: bütçesi aynı
+    for (const [w, h] of [[390, 664], [844, 390], [956, 440]]) expect(budgetFor(w, h, true)).toBe(PIXEL_BUDGET)
   })
 
   it('oyun tuvali boyutunu surfaceLayout ile kurar, ekran yoğunluğunu doğrudan kullanmaz', () => {

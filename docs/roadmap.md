@@ -14,7 +14,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 
 ## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
-**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 21'i oynandı, sırada Chongqing ve Buenos Aires'in düzeltmeleri. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 22'si oynandı, sırada Los Angeles ve Chongqing'in yeniden oynanması ve Buenos Aires. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
 
@@ -28,6 +28,13 @@ doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan
   şatonun altı ve kırık falez.
 - **BIRAK:** katman uçlarını bütün manzaralarda kendiliğinden buluşturmak. 25 şehirde denendi; Vancouver ve Dubai'de olmayan bir basamak çıkardı.
 - **BIRAK:** yolcu çizimini hızlandırmak. Karenin üçte ikisi orada ama kare zengin kademede 5-7 ms, 16 ms bütçenin çok altında.
+
+### Netlik, dans ve kamera (27 Aralık 2026)
+
+- **DÜZELT, bitti:** bilgisayarda tuval ekranın kendi pikselinde · yolcu ışık örtüsünün üstünde · danslar iskelet zinciriyle yeniden yazıldı, baş aynalanmaz · M tuşu ve
+  disko ışığı · su, engel, boss ve şehir görsellerinin kabartması · karşılama penceresi içeriği kadar.
+- **BIRAK:** inişten sonra kamerayı yavaş bırakmak. Dikey yön değişimini Sevilla'da dakikada 38'den 29'a indiriyordu ama kadraj zeminin altına kayıyor ve 30 Hz ile
+  60 Hz farklı yola sapıyordu. Bütün testleri geçen ayarın kazancı gözle görülmeyecek kadar küçük (38'den 36'ya). Kalan dönüşlerin çoğu gerçek tırmanış ve düşüş.
 
 ### Tur 2'den kalanlar (26 Aralık 2026)
 

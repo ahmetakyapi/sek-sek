@@ -1,7 +1,7 @@
 'use client'
 
 import { useLang, useT } from '@/lib/i18n'
-import { keyLabel, normalizeKeys, type KeyBindings } from '@/game/input'
+import { danceKeyFree, keyLabel, normalizeKeys, type KeyBindings } from '@/game/input'
 import { useEffect, useState } from 'react'
 import { drawKeepsake, drawThing } from '@/game/enemyDraw'
 import { keepsakeArt } from '@/game/paintings'
@@ -148,8 +148,8 @@ export function ActionIcon({ kind, size = 22 }: { kind: 'walk' | 'jump' | 'dash'
 export function KeyHints({ canDash, show, keys }: { canDash: boolean; show: boolean; keys?: KeyBindings }) {
   const t = useT()
   const k = keyNames(keys, useLang())
-  // B bir eyleme atanmışsa dansı düğmesi başlatır; azaltılmış harekette dans yok
-  const danceKey = !Object.values(normalizeKeys(keys)).flat().includes('KeyB')
+  // M bir eyleme atanmışsa dansı düğmesi başlatır; azaltılmış harekette dans yok
+  const danceKey = danceKeyFree(keys)
   const item = 'flex items-center gap-1.5 px-2.5'
   const sep = <span className="h-4 w-px bg-[#8f88e8]/30" />
   return (
@@ -190,7 +190,7 @@ export function KeyHints({ canDash, show, keys }: { canDash: boolean; show: bool
           <span className="flex items-center max-sm:hidden motion-reduce:hidden">
             {sep}
             <span className={item}>
-              <Key small>B</Key>
+              <Key small>M</Key>
               <span>{t('Dans')}</span>
             </span>
           </span>

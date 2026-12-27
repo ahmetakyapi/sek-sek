@@ -1142,6 +1142,9 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
 }
 
+/** parçaları eşit bölünmeyen şehirde cümlelerin bayrakları: yayılınca katranda salonun, gözlemevinde katranın sözü çıkıyordu (Los Angeles, elle oynandı) */
+const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = { losangeles: [0, 1, 2, 3, 4, 6, 8, 11] }
+
 /**
  * Bayrağın cümlesi: cümleler şehrin parçaları sırasındadır, bayrak ise parça başına birden çoktur. Bu yüzden cümleler bayraklara
  * yayılır: her biri kendi yerinde bir kez söylenir, aradaki bayraklar cümlesizdir (null).
@@ -1149,6 +1152,8 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
 export function flagMoment(city: CityKey, index: number, flags: number): [string, string] | null {
   const lines = FLAG_MOMENTS[city]
   if (flags <= lines.length) return lines[index]
+  const own = FLAG_AT[city]
+  if (own) return lines[own.indexOf(index)] ?? null
   const at = (i: number) => Math.floor((i * lines.length) / flags)
   return index === 0 || at(index) !== at(index - 1) ? lines[at(index)] : null
 }

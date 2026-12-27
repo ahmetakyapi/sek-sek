@@ -1,4 +1,4 @@
-import { Coverage, fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, SlowTwice, type Graphics } from './graphics'
+import { BLUNT_BUDGET, budgetFor, Coverage, fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, SlowTwice, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
 import { dropMechCache, drawDancers, drawDeck, drawFrostWater, drawIsland, drawPlates, drawPoisonWater, drawRail, drawSignposts, drawSwitchTiles, drawTalkMark, drawTidePools, drawTray, drawUpdraft, drawWaterfall, paintTideBed, type View } from './mechDraw'
 import { dropSpaCache, SpaRoom } from './spaDraw'
@@ -12,6 +12,7 @@ import { CHIME_COLORS, drawChimeBell, drawChimeBoard, drawChimeGate, drawGuardSt
 import { ECHO } from './states'
 import { drawHaller, drawHallerOver, drawEchoHalo, drawSmallLight } from './stateDraw'
 import { drawDuzenek, drawPoolFront, type Frame } from './contraptionDraw'
+import { fillCaustics, warmCaustics } from './waterLight'
 import { BAR, POOL } from './contraptions'
 import { drawSpor, drawSporOver } from './sportDraw'
 import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
@@ -32,6 +33,7 @@ import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { baseSkin, CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
+import { drawDisco } from './discoLight'
 import { BPM, danceInto, danceYaw, isDance, mixFront, newFront, nextDance, syncBeat, type DanceId } from './dances'
 import { axisDef } from './looks'
 import { idlePose, landInto, signatureOf } from './stance'
@@ -46,7 +48,7 @@ import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
-import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
+import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages, turnPage } from './signGate'
 
@@ -434,6 +436,8 @@ export class Renderer {
     this.light = mode === 'smooth' || (mode === 'auto' && limitedDevice())
     if (!this.light && mode === 'auto' && Renderer.probed === null) this.probeTier()
     this.tier = this.light ? 1 : mode === 'rich' ? 2 : Renderer.probed ?? 1
+    this.sharp = this.tier === 2
+    this.blunt = false
     this.pressure.reset()
     if (this.surface) this.resize(...this.surface)
   }
@@ -441,8 +445,10 @@ export class Renderer {
   resize(cssW: number, cssH: number, deviceDpr: number) {
     if (cssW <= 0 || cssH <= 0) return
     this.surface = [cssW, cssH, deviceDpr]
-    const { w, h, base } = surfaceLayout(cssW, cssH, deviceDpr, this.zoom * this.userZoom)
-    const { width, height, scale } = fitSurface(w, h, base, this.light, this.split)
+    // görüş alanı cihazın başladığı bütçeden: çözünürlük oyun sırasında düşerse görünen dünya aynı kalır
+    const full = budgetFor(cssW, cssH, this.sharp)
+    const { w, h, base } = surfaceLayout(cssW, cssH, deviceDpr, this.zoom * this.userZoom, full)
+    const { width, height, scale } = fitSurface(w, h, base, this.light, this.split, this.blunt ? Math.min(full, BLUNT_BUDGET) : full)
     this.dpr = width / cssW
     const scaleChanged = this.scale !== scale
     if (!scaleChanged && this.canvas.width === width && this.canvas.height === height &&
@@ -826,7 +832,7 @@ export class Renderer {
     if (this.warmStage === 4) {
       // pictures of the road parts further on: painted here, a few per call, instead of in the frame that first shows them
       const t0 = performance.now()
-      this.warmList ??= [...new Set(w.decor.map((d) => this.sceneAt(w, d.ch, d.tx)))].flatMap((p) => (p ? [() => void this.sceneShot(p)] : [])).concat(this.walls.warmers(w, this.city), w.tidePools.length ? [() => void this.tideBedsOf(w)] : [])
+      this.warmList ??= [...new Set(w.decor.map((d) => this.sceneAt(w, d.ch, d.tx)))].flatMap((p) => (p ? [() => void this.sceneShot(p)] : [])).concat(this.light ? [] : [() => void warmCaustics()], this.walls.warmers(w, this.city), w.tidePools.length ? [() => void this.tideBedsOf(w)] : [])
       while (this.warmList.length && performance.now() - t0 < 8) this.warmList.pop()!()
       if (this.warmList.length) return false
       this.warmList = null
@@ -2158,7 +2164,7 @@ export class Renderer {
     if (w.hasChime) this.drawChimesHD(w, hdX, hdY)
     if (w.hasBreath) this.drawBreathsHD(w, hdX, hdY)
     if (w.hasScale) this.drawScalesHD(w, hdX, hdY)
-    if (w.duzenek) this.inWorld(w, hdX, hdY, (g, f) => drawDuzenek(g, w, f, this.city))
+    if (w.duzenek) this.inWorld(w, hdX, hdY, (g, f) => drawDuzenek(g, w, f, this.city, !this.light))
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSpor(g, w, f, this.city))
     if (w.harika) this.inWorld(w, hdX, hdY, (g, f) => drawHarika(g, w, f, this.scale))
     if (w.hasHaller) drawHaller(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t, this.city)
@@ -2182,6 +2188,7 @@ export class Renderer {
     }
     for (const p of [w.player, w.partner]) if (p?.small && !p.dead) drawSmallLight(this.ctx, (p.x + p.w / 2 - hdX) * this.scale, (p.y + p.h / 2 - hdY) * this.scale, this.scale)
     this.drawHeroes(hdX, hdY)
+    this.drawDiscoHD(hdX, hdY, true)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (w.hasHaller) drawHallerOver(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t)
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSporOver(g, w, f, this.city))
@@ -2198,6 +2205,15 @@ export class Renderer {
       const shelter = CITY[this.city].weather === 'snow' && this.walls.runsOf(w, this.city).length ? (x: number, y: number) => this.walls.shelter(w, this.city, x, y) : undefined
       this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
     }
+    // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, Gölge Evreni'nde
+    const p = w.player
+    const covered = p.swim || p.ride !== 0 || p.flame > 0 || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
+    if (this.clearHero && this.atmo && this.tier === 2 && !covered) {
+      this.ctx.globalAlpha = HERO_CLEAR
+      this.ctx.drawImage(this.clearHero.cv, this.clearHero.x, this.clearHero.y)
+      this.ctx.globalAlpha = 1
+    }
+    this.clearHero = null
     if (this.dark) this.drawDarkness(w, hdX, hdY)
     // ekrana bağlı işaret: vinyet ve karanlık onu soldurmaz
     // Görünmez Dikenler ve Hayalet Zemin'de kuralın sakladığını göstermez
@@ -2221,13 +2237,22 @@ export class Renderer {
     // Menüler, ilk yükleme ve vuruş anındaki bilinçli yavaşlama performans örneği değildir.
     if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat) && this.slow.hit(this.t)) {
       this.drops++
-      if (this.tier === 2) this.tier = 1
+      // önce çözünürlük (fazla pikseli olan ekranda), sonra ışık, en son hafif çizim
+      if (this.sharp && !this.blunt && this.surface && budgetFor(this.surface[0], this.surface[1], true) > PIXEL_BUDGET) {
+        this.blunt = true
+        this.resizeNextFrame = true
+      } else if (this.tier === 2) this.tier = 1
       else {
         this.light = true
         this.resizeNextFrame = true
       }
     }
   }
+
+  /** ekran kartı olan cihaz: tuval ekranın kendi pikselinde başlar */
+  private sharp = false
+  /** cihaz ekranın tam çözünürlüğüne yetişemedi: tuval `BLUNT_BUDGET`e indi */
+  private blunt = false
 
   /** ölçümün düşürdüğü kademe sayısı */
   private drops = 0
@@ -2239,6 +2264,10 @@ export class Renderer {
       // hafif kipte ölçüm yapılmaz: düşen kademe varken hafifse onu ölçüm düşürmüştür
       if (this.light) {
         this.light = false
+        this.resizeNextFrame = true
+      }
+      if (this.blunt) {
+        this.blunt = false
         this.resizeNextFrame = true
       }
       this.tier = Renderer.probed ?? this.tier
@@ -8461,6 +8490,14 @@ export class Renderer {
       const k = w.tile(tx, ty)
       return (k === WATER || k === SWIM) && !w.isTide(tx, ty) && w.raw(tx, ty) !== POOL && !w.poison.has(ty * w.cols + tx)
     }
+    const floats = (tx: number, ty: number) => {
+      if (ty < 0 || w.raw(tx, ty) !== CRUMBLE) return false
+      let a = tx - 1
+      let b = tx + 1
+      while (w.raw(a, ty) === CRUMBLE) a--
+      while (w.raw(b, ty) === CRUMBLE) b++
+      return isWater(a, ty) && isWater(b, ty)
+    }
     for (let tx = x0; tx <= x1; tx++) {
       let ty = 0
       while (ty <= yMax) {
@@ -8473,10 +8510,12 @@ export class Renderer {
         while (ty < w.rows && w.tile(tx, ty) === kind && isWater(tx, ty)) ty++
         // yanındaki su daha yüksekse burası taşın altındaki batık geçittir: yüzey değil, su taşa değer
         const sunk = kind === SWIM && start > 0 && w.isSolid(tx, start - 1) && (isWater(tx - 1, start - 1) || isWater(tx + 1, start - 1))
-        const surface = !sunk && (start === 0 || !isWater(tx, start - 1))
+        // suda yüzen çatlak taş: su taşın altında bir karo aşağıda bitmez, taşın dibine dek çıkar; taş düşünce yandaki yüzeyle birleşir
+        const lid = floats(tx, start - 1)
+        const surface = !sunk && !lid && (start === 0 || !isWater(tx, start - 1))
         const g = kind === SWIM ? swim : tx >= thickA && tx < thickB ? thick : kill
         g.any = true
-        const top = start * T + (surface ? 6 : 0)
+        const top = lid ? start * T - (w.isSolid(tx, start - 1) ? 4 : T - 6) : start * T + (surface ? 6 : 0)
         const bot = ty * T
         if (Y(bot) < 0 || Y(top) > this.canvas.height) continue
         const xl = X(tx * T)
@@ -8598,6 +8637,8 @@ export class Renderer {
         c.fillStyle = 'rgba(10,8,28,0.32)'
         c.fill(g.body)
       }
+      // dipte dalgalanan ışık ağı: iki kat ters yöne kayar, derine indikçe üstüne binen bantlar onu söndürür
+      if (!this.light) fillCaustics(c, g.body, t, killer ? 0.1 : 0.34, X(0), Y(0), sc)
       // beş basamak, her biri ince: kenarı göze çarpmaz; en dipteki serin-koyu
       c.fillStyle = hexA(pal[1], 0.16)
       for (let k = 0; k < 4; k++) c.fill(g.d[k])
@@ -8709,7 +8750,7 @@ export class Renderer {
     drawPoisonWater(c, v, w)
     if (w.hasFalls) drawWaterfall(c, v, w, this.tideT)
     if (w.hasFrost) drawFrostWater(c, v, w)
-    if (w.hasTide) drawTidePools(c, v, w, this.tideT)
+    if (w.hasTide) drawTidePools(c, v, w, this.tideT, !this.light)
     this.drawRides(c, v, w)
     drawPlates(c, v, w)
     c.restore()
@@ -8717,7 +8758,7 @@ export class Renderer {
     if (w.echoPlates.length) this.drawEchoSelf(w, hdX, hdY)
     this.updateDash(w.player, this.dashTrail, this.character.id, this.scarf?.color)
     if (w.partner) this.updateDash(w.partner, this.partnerTrail, this.partnerLook, this.partnerScarf?.color)
-    this.drawPlayer(w, dt)
+    this.drawPlayer(w, dt, hdX, hdY)
     this.drawPartner(w)
     c.save()
     c.setTransform(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
@@ -11300,6 +11341,17 @@ export class Renderer {
     }
   }
 
+  /** dans ışığı: `front` kapalıyken yolcunun arkasındaki küre ve huzmeler, açıkken yolcunun üstüne düşen renk (discoLight.ts) */
+  private drawDiscoHD(hdX: number, hdY: number, front: boolean) {
+    const d = this.disco
+    if (d.k <= 0) return
+    const c = this.ctx
+    c.save()
+    c.setTransform(this.scale, 0, 0, this.scale, -Math.round(hdX * this.scale), -Math.round(hdY * this.scale))
+    drawDisco(c, d.x, d.y, HERO_SIZE, d.t, (d.t * BPM) / 60, smooth01(d.k), front, this.tier > 0)
+    c.restore()
+  }
+
   /** Karakterler büyütülmüş ana tuvalde, ekran çözünürlüğünde: oyun dünyası piksel, karakter elle çizilmiş */
   private drawHeroes(cx: number, cy: number) {
     // Duran şehir insanlarından bu karede yalnız en bayatı yeniden boyanır (`NPC_REPAINTS`); öbürleri hazır görüntüden basılır
@@ -11345,6 +11397,8 @@ export class Renderer {
    * kırpma yapar; kırpma büyük ana tuval üzerinde pahalıdır (yazılımla boyayan tarayıcıda tek karakter ~8 ms tutuyordu,
    * verify-perf), küçük tuvalde ucuzdur. Dönüş (yüzme, telde salınma) ara tuvalin içinde yapılır.
    */
+  /** oyuncunun bu karede çizilen resmi ve yeri: ışık örtüsünün üstüne yarı saydam bir kez daha basılır (`HERO_CLEAR`) */
+  private clearHero: { cv: HTMLCanvasElement; x: number; y: number } | null = null
   private drawScratch(h: HeroDraw, cx: number, cy: number) {
     const c = this.ctx
     const sc = this.scale
@@ -11361,7 +11415,10 @@ export class Renderer {
     }
     // hayalet koşu soluk (saydam, gri atkı): canvas filter kullanılmaz (kare kaçırtır)
     c.globalAlpha = h.alpha
-    c.drawImage(cv, Math.round((h.x - cx) * sc - cv.width / 2), Math.round((h.y - cy) * sc - oy))
+    const x = Math.round((h.x - cx) * sc - cv.width / 2)
+    const y = Math.round((h.y - cy) * sc - oy)
+    c.drawImage(cv, x, y)
+    if (h.self) this.clearHero = { cv, x, y }
     c.globalAlpha = 1
   }
 
@@ -11841,6 +11898,8 @@ export class Renderer {
    */
   /** dans tuşuyla istenen dans: duruşta oynar, ilk harekette biter (Game.tsx sürerken dans müziğini açar) */
   dance: DanceId | null = null
+  /** dans ışığının açılışı (0..1), yeri ve saati */
+  private disco = { k: 0, x: 0, y: 0, t: 0 }
   /** dans müziğinin geçen süresi (sn); müzik kapalıyken null: adım vuruşa bununla oturur */
   danceSong: number | null = null
   /** dans tuşuna basılalı kalan süre (sn): duran yolcu hemen, durmak üzere olan yolcu durunca başlar; koşarken istek düşer */
@@ -12557,7 +12616,7 @@ export class Renderer {
       kx *= 1 - TURN_K * 0.5 * (a.rest - yaw)
       yaw = a.rest
     }
-    // dans: bölüm bitince, B tuşuyla ya da uzun beklemede; kıpırdayınca hemen bırakır
+    // dans: bölüm bitince, dans tuşuyla (M) ya da uzun beklemede; kıpırdayınca hemen bırakır
     const able = p.grounded && !hold && !dashing && !p.swim && !this.still && !p.inv && mode === 'idle' && a.idleT > 0 && a.push === 0 && a.ride === 0
     if (self) {
       if (!able) this.dance = null
@@ -12927,7 +12986,7 @@ export class Renderer {
     this.heroes.push({ look: this.partnerLook, pose: m.pose, x: q.x + q.w / 2 + m.dx, y: q.y + q.h + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, scarf: spent ? '#7f8ca8' : q.paint ? paintOf(q.paint).base : this.partnerScarf?.color, scarfS: spent ? '#5a6680' : q.paint ? paintOf(q.paint).deep : this.partnerScarf?.shade, acc: this.partnerAcc, rim: 'partner', yaw: m.yaw, chain: m.chain })
   }
 
-  private drawPlayer(w: World, dt: number) {
+  private drawPlayer(w: World, dt: number, hdX: number, hdY: number) {
     const p = w.player
     const look = this.character.id
     // sert iniş için düşüş hızı izlenir (bekleme süresi heroAnim'de: duruşun canlı hareketleri onunla başlar)
@@ -12970,12 +13029,18 @@ export class Renderer {
     if (this.t % 3.4 < 0.12) pose.blink = true
     const footX = p.x + p.w / 2
     const footY = p.y + p.h
+    // dans ışığı: dans tuşuyla ya da bölüm bitince yakılır; kıpırdayınca yolcudan önce değil, onunla birlikte söner
+    const a = this.anims.get(p)!
+    const lit = a.dnK > 0 && (this.dance !== null || w.complete)
+    if (lit) this.disco = { k: this.disco.k, x: footX, y: footY, t: a.dnT }
+    this.disco.k = lit ? Math.min(1, this.disco.k + dt / 0.5) : Math.max(0, this.disco.k - dt / 0.22)
+    this.drawDiscoHD(hdX, hdY, false)
     // Agra: eksene göre ters aynalı, soğuk tonlu yansı (bulmaca onunla çözülür)
     const twin = w.harika?.twins.length ? twinOf(w.harika, p) : null
     if (twin) this.heroes.push({ look, pose, x: twin.x - m.dx, y: footY + m.dy, flip: !m.flip, alpha: 0.95, ghost: true, moving: m.moving, sx: m.kx, sy: m.ky, scarf: '#8fb8f0', scarfS: '#5f86c8', acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: -m.turn, axis: m.axis, flow: m.flow, yaw: m.yaw, chain: m.chain, tint: 'rgba(48,88,200,0.42)' })
     // dash hakkı bitince atkı soluklaşır: ne zaman yeniden dash atabileceğin görünür
     const spent = !w.dashReady(p)
-    this.heroes.push({ look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : p.paint ? paintOf(p.paint).base : this.scarf?.color, scarfS: spent ? '#5a6680' : p.paint ? paintOf(p.paint).deep : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, rim: 'light', yaw: m.yaw, chain: m.chain })
+    this.heroes.push({ self: true, look, pose, x: footX + m.dx, y: footY + m.dy, flip: m.flip, alpha: 1, ghost: false, moving: m.moving, sx: m.kx, sy: m.ky, scarf: spent ? '#7f8ca8' : p.paint ? paintOf(p.paint).base : this.scarf?.color, scarfS: spent ? '#5a6680' : p.paint ? paintOf(p.paint).deep : this.scarf?.shade, acc: this.accessory, rot: m.rot, pivot: m.pivot, size: m.size, turn: m.turn, axis: m.axis, flow: m.flow, rim: 'light', yaw: m.yaw, chain: m.chain })
 
     this.petTimer = Math.max(0, this.petTimer - dt)
     // koşu tozu ve duvar kayma kıvılcımı
@@ -13706,7 +13771,7 @@ export function sizeExact(c: { width: number; height: number }, w: number, h: nu
  * seçilir: ölçek basamağı kayınca Retina dizüstünde ve iPad'de görünen dünya %9-10 daralıp genişliyordu (19 Aralık 2026,
  * inceleme). Görüş alanı = w / base dünya pikseli.
  */
-export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoom = 1) {
+export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoom = 1, budget: number = PIXEL_BUDGET) {
   const portrait = cssH > cssW
   const layout = (d: number) => {
     const w = Math.round(cssW * d)
@@ -13715,26 +13780,26 @@ export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoo
     const z = target * zoom
     return { dpr: d, w, h, base: Math.max(1, portrait ? Math.floor(z) : Math.round(z)) }
   }
-  const fit = layout(Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / Math.max(1, cssW * cssH)))))
-  const snap = layout(backingDpr(cssW, cssH, deviceDpr))
+  const fit = layout(Math.max(1, Math.min(deviceDpr, Math.sqrt(budget / Math.max(1, cssW * cssH)))))
+  const snap = layout(backingDpr(cssW, cssH, deviceDpr, budget))
   const sameView = Math.abs(snap.w / snap.base / (fit.w / fit.base) - 1) <= 0.03 &&
     Math.abs(snap.h / snap.base / (fit.h / fit.base) - 1) <= 0.03
   return snap.dpr !== fit.dpr && !sameView ? fit : snap
 }
 
-export function backingDpr(cssW: number, cssH: number, deviceDpr: number) {
+export function backingDpr(cssW: number, cssH: number, deviceDpr: number, budget: number = PIXEL_BUDGET) {
   const area = Math.max(1, cssW * cssH)
-  const fit = Math.max(1, Math.min(deviceDpr, Math.sqrt(PIXEL_BUDGET / area)))
+  const fit = Math.max(1, Math.min(deviceDpr, Math.sqrt(budget / area)))
   if (fit >= deviceDpr) return fit
   for (let k = 2; deviceDpr / k >= 1; k++) {
     const d = deviceDpr / k
-    if (d * d * area <= PIXEL_BUDGET) return d * d * area >= PIXEL_BUDGET * 0.4 ? d : fit
+    if (d * d * area <= budget) return d * d * area >= budget * 0.4 ? d : fit
   }
   return fit
 }
 
 /** Ayaklar 12×14 çarpışma kutusunun tabanında kalır. İki karoluk açıklığın yüksekliği 32. */
-const HERO_SIZE = 31
+const HERO_SIZE = 32
 
 /** Makarada avuçlar birbirine yakın, iki diz de kalkıştaki zeminin üzerinde kalacak kadar kırık. */
 const KITE_GRIP: Pose = {
@@ -13769,7 +13834,9 @@ interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; b
 /** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
 const NPC_REFRESH = { rich: 1 / 15, basic: 1 / 12 }
 const NPC_REPAINTS = 1
-const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.62, dark: '#1a1026', darkA: 0.44, w: 0.42 }
+const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.55, dark: '#1a1026', darkA: 0.5, w: 0.26 }
+/** ışık örtüsünün üstünde yolcunun kendi renginin geri gelme payı: sisli ve gece şehirde de net okunur */
+const HERO_CLEAR = 0.5
 /** figürün ortak ışık dokusunun kenarı (px) */
 const FORM = { size: 64 }
 let formCv: HTMLCanvasElement | null = null
@@ -13796,6 +13863,8 @@ function formLight(): HTMLCanvasElement {
 const RIM_DIAG: [number, number][] = [[0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
 
 interface HeroDraw {
+  /** oyuncunun kendisi */
+  self?: boolean
   look: Look
   size?: number
   pose: Pose

@@ -88,6 +88,7 @@ export default function BookEnding({
   heroShort,
   scarf,
   accessory,
+  onSeen,
   onBook,
   onCities,
   onTitle,
@@ -98,6 +99,8 @@ export default function BookEnding({
   heroShort: string
   scarf: Scarf | null
   accessory?: Kit
+  /** sahne ekrana geldi (kayda "görüldü" bundan sonra yazılır) */
+  onSeen: () => void
   onBook: () => void
   onCities: () => void
   onTitle: () => void
@@ -106,6 +109,7 @@ export default function BookEnding({
   const lng = useLang()
   const [page, setPage] = useState(0)
   const [lit, setLit] = useState(0)
+  useEffect(() => onSeen(), [book.id])
   const plan = book.plan
   const sum = bookSummary(book, save.best)
   const earned = postcardEarned(book, save.best)

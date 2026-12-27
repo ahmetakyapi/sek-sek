@@ -30,6 +30,8 @@ paths:
   (`lib/english.ts`) ilk sayfayla inmez: gerekince ya da sayfa boşa çıkınca (`lib/warm.ts`; koşu sürerken bekler) iner, bitince `PwaRegister`
   adreslerini worker'a bildirir; bir kez açılan oyun ağsız da her ekranıyla iki dilde oynanır. Yeni ekranı `lazyScreens`e ekle (tam ekransa bir çıkış propu taşır, kartın içine gömülüyse `inline`; inemeyen parça 5 sn'de bir yeniden istenir); `Game.tsx` ondan
   yalnız `import type` alır, ortak yardımcı `lib/`ye çıkar (`tests/lazyScreens.test.ts`). İlk JS (sıkışık) 2397 → 1851 KB (İngilizcede 2123).
+  27 Aralık 2026: Yol Defteri, defter haritaları, defter sonu ve Mücadeleler de geç iner (ana sayfanın JS + CSS'i 2328 → 2178 KB). Kayda "görüldü" yazan geç ekran işareti
+  ancak kendisi çizilince koydurur (`BookEnding` `onSeen`); koşu bitince açılan sonuç ekranı koşu başlarken istenir (`loadCourses`).
   Türkçe sayfa İngilizce oynayana görünmez (`lib/langWait.ts` örtüsü); İngilizce metni eşzamanlı okuyan test önce `await loadEnglish()` der.
 - Vercel Analytics + Speed Insights `components/Telemetry.tsx`: adresin sorgu kısmı silinerek gönderilir (`?yaris=` ad, `?ozel=` harita taşır).
 - CI (`.github/workflows/ci.yml`): tek iş; typecheck → city-check → etkilenen testler (`scripts/changed.ts --test --taban <PR tabanı>`;

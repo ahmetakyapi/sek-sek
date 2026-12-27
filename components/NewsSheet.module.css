@@ -6,6 +6,11 @@
   height: min(720px, 100%);
   padding: clamp(12px, 2vw, 24px);
 }
+/* vitrin yok, şehir az: pencere kartların boyuna iner, eni kart sayısına uyar */
+.sheet[data-fit] { width: min(940px, 100%); height: auto; max-height: 100%; }
+.sheet[data-fit="1"] { width: min(560px, 100%); }
+.sheet[data-fit="3"], .sheet[data-fit="4"] { width: min(1160px, 100%); }
+.sheet[data-fit] .body { flex: 0 1 auto; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .eyebrow { color: var(--color-gold); font: italic 600 15px var(--font-title), serif; }
 .stamp {
@@ -65,7 +70,7 @@
 .body[data-stage] { padding-bottom: 14px; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
 .foot { display: flex; flex-shrink: 0; justify-content: flex-end; margin: 0 calc(clamp(12px, 2vw, 24px) * -1) calc(clamp(12px, 2vw, 24px) * -1); padding: 12px clamp(12px, 2vw, 24px); background: rgb(12 20 43 / .35); border-top: 1px solid var(--color-line); border-radius: 0 0 14px 14px; }
 .foot button { min-width: 280px; }
-.tip { margin-bottom: 10px; color: var(--color-muted); font-size: 13px; }
+.tip { max-width: 64ch; margin-bottom: 14px; color: var(--color-muted); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 
 .show { display: flex; flex-direction: column; gap: 14px; height: 100%; min-height: 0; }
 .stage {
@@ -154,6 +159,9 @@
 .photo strong { position: absolute; bottom: 5px; left: 11px; z-index: 1; color: var(--color-cream); font: 500 20px/1.15 var(--font-display); }
 .facts { display: flex; flex: 1; flex-direction: column; gap: 2px; padding: 7px 11px 9px; color: var(--color-muted); font-size: 12px; line-height: 1.35; }
 .boss { color: var(--color-cream); }
+.story { color: var(--color-cream); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.record { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 3px; padding-top: 7px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--color-line); }
+.record i { font-style: normal; }
 .facts b { display: flex; margin-top: auto; padding-top: 3px; font-size: 13px; }
 .city[data-open] b { color: var(--color-gold); }
 
@@ -167,13 +175,17 @@
 /* az şehir: kartlar büyür, resim yine kendi oranında (kırpılmaz) */
 @media (min-width: 761px) and (min-height: 501px) {
   .cities[data-few] { align-content: center; min-height: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .cities[data-few="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet[data-fit] .cities { min-height: 0; }
+  .sheet[data-fit="1"] .cities { grid-template-columns: minmax(0, 1fr); }
   .cities[data-few="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cities[data-few="4"] .city { flex-direction: row; }
   .cities[data-few="4"] .photo { width: 62%; }
   .cities[data-few="4"] .facts { justify-content: center; }
   .cities[data-few="4"] .facts b { margin-top: 6px; }
   .cities[data-few] .photo strong { bottom: 9px; left: 14px; font-size: 26px !important; }
-  .cities[data-few] .facts { gap: 5px; padding: 12px 14px 14px; font-size: 14px; }
+  .cities[data-few] .facts { gap: 6px; padding: 12px 14px 14px; font-size: 14px; }
+  .cities[data-few] .story { font-size: 15px; }
   .cities[data-few] .facts b { font-size: 15px; }
 }
 @media (max-width: 760px) {
@@ -192,6 +204,8 @@
   .strip button { flex-basis: 104px; height: 64px; }
   .foot button { width: 100%; min-width: 0; }
   .cities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .cities[data-few] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cities[data-few] .photo { aspect-ratio: 21 / 9; }
   .photo strong { font-size: 18px; }
 }
 @media (max-height: 500px) {
@@ -216,4 +230,9 @@
   .strip button { height: 44px; }
   .arrow { display: block; height: 44px; }
   .cities { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .cities[data-few] { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+  .cities[data-few] .photo { aspect-ratio: 4 / 1; }
+  .cities[data-few] .facts { gap: 3px; padding: 7px 10px 8px; }
+  .cities[data-few="1"] .city { flex-direction: row; }
+  .cities[data-few="1"] .photo { width: 45%; }
 }
