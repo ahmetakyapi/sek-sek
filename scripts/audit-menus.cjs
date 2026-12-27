@@ -189,6 +189,9 @@ const SCREENS = {
   'bolum-sonu': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900']],
   // girişli yolcu (skor gönderildi, sıra yazısı) ve Paylaş sekmesi (kartpostal + düğmeler)
   'bolum-sonu-giris': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) } }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1600']],
+  'bolum-sonu-defter': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH.replace('w.pickups[0].taken=true', 'w.pickups.forEach((o)=>(o.taken=true)),w.stampTaken=w.charmTaken=true'), 'wait:900', 'opt:tab:Defter', 'wait:300']],
+  // her şey toplanmış koşu: ödül çipleri, %100 çipi ve puan kutuları birlikte
+  'bolum-sonu-tam': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH.replace('w.pickups[0].taken=true', 'w.pickups.forEach((o)=>(o.taken=true)),w.stampTaken=w.charmTaken=true'), 'wait:1200']],
   'bolum-sonu-paylas': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900', 'tab:Paylaş']],
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
   'yetenek-parkurlari': [SAVE, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları']],
@@ -369,7 +372,9 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
         // sayfa düzeyinde kayma: Overlay kabı ya da gövde
         const over = await page.evaluate(() => {
           const els = [...document.querySelectorAll('.overlay-scroll.absolute, [role="dialog"]')]
-          const o = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight), document.documentElement.scrollWidth - window.innerWidth)
+          // bölüm sonunun koşu kartı liste değildir: kart içinde kaydırma gerekiyorsa taşma sayılır (Tiflis, elle oynandı: Defter kesikti)
+          const cards = [...document.querySelectorAll('section.lc-card.overlay-scroll')].filter((e) => e.clientHeight)
+          const o = Math.max(0, ...els.map((e) => e.scrollHeight - e.clientHeight), ...cards.map((e) => e.scrollHeight - e.clientHeight), document.documentElement.scrollWidth - window.innerWidth)
           return o
         })
         // panelin kenarından yatayda taşan öğe (rozet, dil düğmesi, uzun yazı): kayan ya da kırpan bir kabın içindekiler sayılmaz

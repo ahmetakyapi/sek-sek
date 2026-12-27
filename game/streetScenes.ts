@@ -6158,7 +6158,8 @@ const panama: CityScenes = {
         rod(c, [s * 17, -38, s * 17, -31, s * 14, -28], 1.4, '#c8d0d8')
         rod(c, [s * 17, -31, s * 20, -28], 1.4, '#c8d0d8')
       }
-      const cols = ['#f0644a', '#38a8a0', '#ffd84a', '#fff6e4', '#7a6ab8', '#f58a28']
+      // kırmızı ve turuncu kasa yok: önünden geçen ok kayboluyordu (elle oynandı)
+      const cols = ['#5a8ac8', '#38a8a0', '#d8e4e8', '#fff6e4', '#7a6ab8', '#4a9a78']
       for (let r = 0; r < 3; r++) for (let k = 0; k < 6 - r; k++) box(c, -33 + r * 5.6 + k * 11.2, -62 - r * 7.4, 10.6, 7, cols[(k * 2 + r * 3) % 6], 0.4)
       flat(c, -42, -4, 84, 4, '#4ab8c8')
       poly(c, [-40, -9, -16, -9, -18, -2, -37, -2], '#f8c43c')

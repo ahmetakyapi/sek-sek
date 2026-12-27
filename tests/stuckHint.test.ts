@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { World } from '../game/sim'
+import { PHYS, World } from '../game/sim'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { localize } from '../lib/i18n'
 import { loadEnglish } from '../lib/english'
@@ -88,10 +88,40 @@ describe('takılana ipucu', () => {
     expect(fallCause(at('  P    ^^'), 'drown')).toBe('breath')
   })
 
+  it('sarmaşıktan dibe düşene dikeni değil sarmaşığı anlatır', () => {
+    const air = Array.from({ length: 18 }, () => row(''))
+    const map = [row('  P'), row('#####  L'), row('       L'), ...air.slice(0, 12), '^'.repeat(60), '#'.repeat(60)]
+    const w = new World({ ...LEVELS[0], map, wind: 0 })
+    Object.assign(w.player, { x: 9 * 16, y: 14 * 16, vy: PHYS.fallMax, dead: true })
+    expect(fallCause(w)).toBe('mech:rope')
+    // düz zeminden zıplayıp dikene hızla inen, 14 karo yukarıdaki sarmaşıktan düşmemiştir
+    const flat = new World({ ...LEVELS[0], map: [...map.slice(0, 15), row('#####  ^^^^'), '#'.repeat(60)], wind: 0 })
+    Object.assign(flat.player, { x: 9 * 16, y: 14 * 16, vy: PHYS.fallMax, dead: true })
+    expect(fallCause(flat)).toBe('spike')
+    w.player.vy = 60
+    expect(fallCause(w), 'yerde dikene değen').toBe('spike')
+  })
+
+  it('yere dalga salan boss ikinci ipucunda dalganın üstünden atlatır', () => {
+    const w = world('  P  ?')
+    put(w, 7)
+    const tenth = (move: string, tier: number) => {
+      Object.assign(w, { boss: { state: 'attack', move, hidden: false, def: { tier } } })
+      let s: StuckState | null = null
+      let tip = null
+      for (let i = 0; i < 10; i++) ({ state: s, tip } = noteFall(s, w))
+      return tip!.text
+    }
+    expect(tenth('dive', 2)).toMatch(/dalga senden hızlı/)
+    expect(tenth('hop', 3)).toMatch(/dalga senden hızlı/)
+    // Edirne: birinci kademede sıçrayışın dalgası yoktur
+    expect(tenth('hop', 1)).not.toMatch(/dalga/)
+  })
+
   it('dövüşte düşüren hamlenin kartını söyler, tabelayı tekrarlamaz', () => {
     const w = world('  P  ?')
     put(w, 7)
-    Object.assign(w, { boss: { state: 'attack', move: 'shield', hidden: false } })
+    Object.assign(w, { boss: { state: 'attack', move: 'shield', hidden: false, def: { tier: 1 } } })
     let s: StuckState | null = null
     let tip = null
     for (let i = 0; i < 5; i++) ({ state: s, tip } = noteFall(s, w))

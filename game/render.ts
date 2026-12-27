@@ -10283,8 +10283,10 @@ export class Renderer {
           const px = pl.home! + pl.w / 2 + pl.dir * i * T
           const py = pl.hy! + 7 + pl.rise! * i * T
           let ty = Math.floor((py + 2) / T)
-          while (ty < w.rows && ty * T - py < 12 * T && !w.isSolid(Math.floor(px / T), ty)) ty++
-          legs.push(Math.max(0, ty * T - py))
+          while (ty < w.rows && !w.isSolid(Math.floor(px / T), ty)) ty++
+          const len = Math.max(0, ty * T - py)
+          // çok yüksekte her dört direkten biri iner ama yere değer: hepsi 12 karoda kesilince havada bitiyordu (Tiflis, elle oynandı)
+          legs.push(len <= 12 * T || i % 4 === 0 ? len : 0)
         }
         this.funiLegs.set(pl, legs)
       }
@@ -13202,7 +13204,9 @@ export class Renderer {
     const since = Math.min(0.1, Math.max(0, this.t - this.dlgLast))
     this.dlgLast = this.t
     const d = this.dialog
-    const at = !d ? -1 : d.kind === 'npc' ? w.nearNpc : w.nearSign
+    // dik telefonda ipucu kartı açıkken yeni konuşma başlamaz: ikisi birden yolu örtüyordu (elle oynanan Panama)
+    const waits = d?.kind === 'npc' && this.topBusy === 'tall' && !this.dlgHeld
+    const at = !d || waits ? -1 : d.kind === 'npc' ? w.nearNpc : w.nearSign
     const bs = w.boss?.state
     const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
     const turn = w.downHeld && !this.dlgDown && w.player.grounded && Math.abs(w.player.vx) < SIGN_GATE.still
@@ -13250,7 +13254,7 @@ export class Renderer {
         }
         return h
       }
-    } else {
+    } else if (!waits) {
       this.dlgKey = ''
     }
     const h = this.dlgHeld

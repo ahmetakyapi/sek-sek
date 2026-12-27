@@ -44,7 +44,9 @@ export interface RunResult {
   bestChain?: number
 }
 
-type Tab = 'kosu' | 'skor' | 'paylas'
+/** dar ekranda en çok bu kadar görev rozeti tek tek yazılır, kalanı sayıyla */
+const CHIPS = 2
+type Tab = 'kosu' | 'defter' | 'skor' | 'paylas'
 
 /**
  * Bölüm sonu. Üstte sonuç şeridi (şehir, süre, mühür, düşüş, hatıra, puan); altında "Bu Koşu" (puan dökümü, madalya
@@ -176,14 +178,19 @@ export function LevelComplete({
   }, [player])
 
   // görevler, hayalet yarışı ve %100: sonuç şeridinin altında kısa çipler (yatay telefonda Bu Koşu'nun başında)
+  // dar ve alçak ekranda çipler tek satırda kalır: hayalet ve %100 çipi ödüllerin yerinden yer (ikinci satır puan kutularını kesiyordu)
+  const chips = Math.max(1, CHIPS - (result.rival ? 1 : 0) - (result.full ? 1 : 0))
   const extras =
     result.earned.length > 0 || result.rival || result.full ? (
       <>
-        {result.earned.map((e) => (
-          <span key={e} className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-bold text-gold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px]">
+        {result.earned.map((e, i) => (
+          <span key={e} className={`${i >= chips ? 'max-sm:hidden short:hidden max-[1100px]:hidden' : ''} border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-bold text-gold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px]`}>
             ★ {t(e)}
           </span>
         ))}
+        {result.earned.length > chips && (
+          <span className="hidden border-2 border-gold/80 bg-gold/10 px-2 py-0.5 text-[12px] font-bold text-gold max-sm:inline short:inline max-[1100px]:inline">{t('+{n} Ödül Daha', { n: result.earned.length - chips })}</span>
+        )}
         {result.rival && (
           <span className={`border-2 px-2.5 py-1 text-[13px] font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px] ${result.rival.beaten ? 'border-gold/80 bg-gold/10 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
             ◌ {result.rival.beaten ? t('{name} hayaletini {d} farkla geçtin', { name: result.rival.name, d: formatTime(result.rival.timeMs - result.timeMs) }) : t('{name} hayaleti {d} önde bitirdi', { name: result.rival.name, d: formatTime(result.timeMs - result.rival.timeMs) })}
@@ -199,21 +206,24 @@ export function LevelComplete({
 
   const tabs: [Tab, string][] = [
     ['kosu', t('Bu Koşu')],
+    ['defter', t('Defter')],
     ['skor', t('Sıralama')],
     ['paylas', t('Paylaş')],
   ]
   /** sekmeler arasında ←/→ (tablist): odak ve seçim birlikte geçer */
-  const tabKeys = (list: Tab[]) => (e: React.KeyboardEvent) => {
+  const tabKeys = (all: Tab[], from: Tab = tab) => (e: React.KeyboardEvent<HTMLElement>) => {
+    // bu boyutta gizli sekme (Defter yalnız alçak masaüstünde sağda) sıraya girmez
+    const list = all.filter((k) => (e.currentTarget.querySelector(`[data-tab="${k}"]`) as HTMLElement | null)?.offsetParent)
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!d) return
     e.preventDefault()
-    const cur = Math.max(0, list.indexOf(tab))
+    const cur = Math.max(0, list.indexOf(from))
     const next = list[(cur + d + list.length) % list.length]
     setTab(next)
     ;(e.currentTarget.querySelector(`[data-tab="${next}"]`) as HTMLElement | null)?.focus()
   }
-  const tabBtn = (k: Tab, label: string, on: boolean) => (
-    <button key={k} role="tab" data-tab={k} aria-selected={on} tabIndex={on ? 0 : -1} className={`lc-tab ${on ? 'on' : ''}`} onClick={() => setTab(k)}>
+  const tabBtn = (k: Tab, label: string, on: boolean, cls = '') => (
+    <button key={k} role="tab" data-tab={k} aria-selected={on} tabIndex={on ? 0 : -1} className={`lc-tab ${on ? 'on' : ''} ${cls}`} onClick={() => setTab(k)}>
       {label}
     </button>
   )
@@ -230,10 +240,10 @@ export function LevelComplete({
           <div className="lc-hero-fade absolute inset-0" />
           <div className="kilim absolute inset-x-0 top-0" />
           <div className="relative flex items-center gap-4 short:gap-3">
-            <figure className="polaroid relative w-[78px] shrink-0 rotate-[-4deg] max-sm:hidden short:hidden wide:[@media(max-height:760px)]:w-[72px] wide:[@media(max-height:760px)]:pb-1.5">
+            <figure className="polaroid relative w-[78px] shrink-0 rotate-[-4deg] max-sm:hidden short:hidden snug:w-[72px] snug:pb-1.5">
               <span className="tape" />
               <HeroMini id={heroId} dancing scarf={scarfFor(scarfIdOf(save, heroId)).id === 'al' ? null : scarfFor(scarfIdOf(save, heroId))} kit={kitOf(save, heroId)} className="aspect-[5/7] w-full" />
-              <figcaption className="!text-[13px] wide:[@media(max-height:760px)]:hidden">{heroName}</figcaption>
+              <figcaption className="!text-[13px] snug:hidden">{heroName}</figcaption>
             </figure>
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2.5 [text-shadow:0_1px_0_#0e0d22]">
@@ -248,11 +258,11 @@ export function LevelComplete({
                 ) : null}
               </p>
               {/* süre sayarak yerine oturur, mühür sayım biterken basılır */}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2.5 short:mt-1">
-                <p className="font-display text-6xl leading-none tabular-nums text-cream [text-shadow:0_3px_0_#0e0d22] max-sm:text-5xl short:!text-[34px]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2.5 short:mt-1 wide:flex-nowrap">
+                <p className="font-display text-6xl leading-none tabular-nums text-cream [text-shadow:0_3px_0_#0e0d22] max-sm:text-5xl short:!text-[34px] wide:shrink-0 snug:text-5xl">
                   <CountUp to={result.timeMs} ms={850} delay={250} format={(v) => formatTime(Math.round(v))} />
                 </p>
-                {extras && <div className="flex min-w-0 flex-wrap gap-2 max-sm:hidden short:hidden">{extras}</div>}
+                {extras && <div className="flex min-w-0 flex-wrap gap-2 max-sm:hidden short:hidden wide:gap-1.5 wide:[&>span]:px-2 wide:[&>span]:py-0.5 wide:[&>span]:text-[12px]">{extras}</div>}
               </div>
             </div>
             {/* düşüş, hatıra, puan: geniş ekranda sürenin sağında, telefonda altında */}
@@ -313,8 +323,8 @@ export function LevelComplete({
           </dl>
         </header>
 
-        {/* telefonda üç sekme; yatay telefonda solda alt alta */}
-        <div className="lc-tabs mt-3 shrink-0 wide:hidden short:col-start-1 short:row-start-2 short:mt-2 short:self-start" role="tablist" aria-label={t('Bölüm Sonu')} onKeyDown={tabKeys(['kosu', 'skor', 'paylas'])}>
+        {/* telefonda dört sekme; yatay telefonda solda alt alta */}
+        <div className="lc-tabs mt-3 shrink-0 wide:hidden short:col-start-1 short:row-start-2 short:mt-2 short:self-start" role="tablist" aria-label={t('Bölüm Sonu')} onKeyDown={tabKeys(['kosu', 'defter', 'skor', 'paylas'])}>
           {tabs.map(([k, label]) => tabBtn(k, label, tab === k))}
         </div>
         {/* yatay telefon: şeritte yer yok, dans eden yolcu sekmelerin altındaki boşlukta kutlar */}
@@ -328,22 +338,30 @@ export function LevelComplete({
 
         {/* ── içerik: geniş ekranda iki eşit sütun (aynı yerde biter), telefonda seçili sekme */}
         <div className="mt-3 min-h-0 flex-1 short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
-          <section className={`lc-card overlay-scroll h-full min-h-0 overflow-y-auto ${tab === 'kosu' ? 'flex' : 'hidden'} flex-col wide:flex`} aria-label={t('Bu Koşu')}>
-            {extras && <div className="mb-2 hidden flex-wrap gap-1.5 short:flex">{extras}</div>}
-            <div className={extras ? 'short:hidden max-sm:[@media(max-height:700px)]:hidden' : undefined}>
-              <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
+          <section className={`lc-card overlay-scroll h-full min-h-0 overflow-y-auto ${tab === 'kosu' || tab === 'defter' ? 'flex' : 'hidden'} flex-col wide:flex snug:justify-evenly`} aria-label={t('Bu Koşu')}>
+            {/* telefonda defter kendi sekmesinde: kart içinde kaydırma gerekmez; geniş ekranda ikisi alt alta */}
+            <div className={`wide:contents ${tab === 'defter' ? 'hidden' : ''}`}>
+              {extras && <div className="mb-2 hidden flex-wrap gap-1.5 short:flex">{extras}</div>}
+              <div className={extras ? 'short:hidden max-sm:[@media(max-height:700px)]:hidden' : undefined}>
+                <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
+              </div>
+              <MedalTimeline medals={level.medals} best={result.timeMs} hero={heroId} />
+              <RunPoints points={points} found={found} fmt={fmt} />
+              {save.bosses[level.id] && <p className="mt-2 text-[13px] leading-snug text-muted">{t('Boss yenildi: {boss}.', { boss: lng === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name })}</p>}
             </div>
-            <MedalTimeline medals={level.medals} best={result.timeMs} hero={heroId} />
-            <RunPoints points={points} found={found} fmt={fmt} />
-            {save.bosses[level.id] && <p className="mt-2 text-[13px] leading-snug text-muted">{t('Boss yenildi: {boss}.', { boss: lng === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name })}</p>}
-            <NotebookStrip level={level} result={result} save={save} pieces={pieces} />
+            <div className={`wide:mt-auto ${tab === 'defter' ? '' : 'hidden wide:block'} snug:hidden`}>
+              <NotebookStrip level={level} result={result} save={save} pieces={pieces} />
+            </div>
           </section>
 
           <section className="lc-card contents wide:flex wide:h-full wide:min-h-0 wide:flex-col">
-            <div className="lc-tabs mb-3 hidden shrink-0 wide:grid wide:grid-cols-2" role="tablist" aria-label={t('Sıralama ve Paylaşım')} onKeyDown={tabKeys(['skor', 'paylas'])}>
-              {tabs.slice(1).map(([k, label]) => tabBtn(k, label, right === k))}
+            <div className="lc-tabs mb-3 hidden shrink-0 wide:grid wide:grid-cols-2 snug:grid-cols-3" role="tablist" aria-label={t('Sıralama ve Paylaşım')} onKeyDown={tabKeys(['defter', 'skor', 'paylas'], right)}>
+              {tabs.slice(1).map(([k, label]) => tabBtn(k, label, right === k, k === 'defter' ? 'hidden snug:block' : ''))}
             </div>
-            <div className={`overlay-scroll lc-pane h-full min-h-0 overflow-y-auto ${tab === 'skor' ? 'block' : 'hidden'} ${right === 'skor' ? 'wide:block' : 'wide:hidden'}`}>
+            <div className={`hidden ${right === 'defter' ? 'snug:block' : ''}`}>
+              <NotebookStrip level={level} result={result} save={save} pieces={pieces} />
+            </div>
+            <div className={`overlay-scroll lc-pane h-full min-h-0 overflow-y-auto ${tab === 'skor' ? 'block' : 'hidden'} ${right === 'skor' ? 'wide:block' : right === 'defter' ? 'wide:block snug:hidden' : 'wide:hidden'}`}>
               <Ranking
                 level={level}
                 relaxed={result.relaxed}
@@ -406,7 +424,7 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
     [t('Temiz Koşu'), points.clean],
   ]
   return (
-    <div className="mt-4 short:mt-3">
+    <div className="mt-4 short:mt-3 short:[@media(max-height:380px)]:hidden">
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle title={t('Puan')} note={t('Sıralamada “Puan” süzgeci')} tone="var(--color-accent-2)" />
         <span className="shrink-0 font-display text-[17px] tabular-nums text-gold">{fmt(points.total)}</span>
@@ -419,7 +437,7 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
           </div>
         ))}
       </dl>
-      {found < 3 && <p className="mt-1.5 text-[13px] short:[@media(max-height:420px)]:hidden leading-snug text-muted">{t('Kalan {n} hatıra {p} puan daha getirir.', { n: 3 - found, p: (3 - found) * POINTS.item })}</p>}
+      {found < 3 && <p className="mt-1.5 text-[13px] short:hidden max-sm:[@media(max-height:700px)]:hidden leading-snug text-muted">{t('Kalan {n} hatıra {p} puan daha getirir.', { n: 3 - found, p: (3 - found) * POINTS.item })}</p>}
     </div>
   )
 }
@@ -449,7 +467,7 @@ function NotebookStrip({ level, result, save, pieces }: { level: LevelDef; resul
   const sel = list.find((p) => p.key === pick) ?? first
   const badge = (p: Piece) => (p.state === 'now' ? t('Bu Koşuda') : p.state === 'none' ? t('Saklı') : p.kind === 'stamp' ? t('Gizli Sayfa') : p.kind === 'charm' ? t('Bulundu') : t('Defterde'))
   return (
-    <div className="mt-5 wide:mt-auto wide:pt-5">
+    <div className="wide:pt-5 snug:pt-0">
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle title={t('Defter')} note={t('Bu şehrin sayfaları')} tone="var(--color-gold)" />
         <span className="shrink-0 font-display text-[17px] tabular-nums text-cream">{pieces}/5</span>

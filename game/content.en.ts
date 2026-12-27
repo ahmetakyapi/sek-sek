@@ -4884,7 +4884,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Ovidio the Forest Guide', text: 'A vine bridge will carry you, but it won’t wait. If you fall from the first one, don’t be sad, the creek below is gentle. Whoever peeks into the hollow where the stream ends finds what I’ve been seeking for years.' },
       { name: 'Demetria the Water Engineer', text: 'The side basins save more than half the water of every ship and hand it to the next. Water isn’t lost, it only moves. Don’t cheer when the near pool looks full; first ask where the far one will get its water.' },
     ],
-    quips: ['The water would have lifted you, had you waited a little.', 'The caiman said thank you, but it had already eaten.', 'The bridge came undone; the riddle has not, yet.', 'Even the ships wait their turn, so take a breath.'],
+    quips: ['The canal queue slipped back one place; it will be your turn again soon.', 'The caiman said thank you, but it had already eaten.', 'The bridge came undone; the riddle has not, yet.', 'Even the ships wait their turn, so take a breath.'],
   },
   montreal: {
     subtitle: 'Freezing Docks, Hockey Rinks and Roads Under the Ground',

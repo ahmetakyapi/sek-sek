@@ -594,6 +594,26 @@ describe('alttaki yol kadrajda (20 Aralık 2026, kullanıcı: "aşağıda bir ş
       expect(s.feet, `${vw}x${vh}`).toBeGreaterThan(CAM.underMin - 0.02)
     }
   })
+  it('dokunmatikte yoldaki bulmaca taşı düğmelerin üstünde kalır; fareyle ve taşsız yolda çizgi aynı', () => {
+    const line = (stone: boolean, pads: boolean) => {
+      const rows = ledge(false).map((r, y) => (y >= 22 ? '#'.repeat(120) : r))
+      const w = new World(lv(rows))
+      const row = Math.round((settle(rows, 450, 208).w.player.y + w.player.h) / 16)
+      const tx = Math.floor(w.player.x / 16) + 6
+      if (stone) w.level.map.splice(row, 1, w.level.map[row].slice(0, tx) + 'œœ' + w.level.map[row].slice(tx + 2))
+      const cam: CamState = { x: w.player.x - 225, y: w.player.y - 104, pads }
+      for (let i = 0; i < 720; i++) {
+        w.step(STEP, emptyInput())
+        observe(w, cam, 450)
+        if (i % 2) stepCamera(w, cam, 1 / 60, 450, 208)
+      }
+      return (w.player.y + w.player.h - cam.y) / 208
+    }
+    // taşın alt kenarı DASH düğmesinin üst kenarının (ekranın ~%76'sı) üstünde
+    expect(line(true, true) + 16 / 208).toBeLessThan(0.76)
+    expect(line(true, false)).toBeCloseTo(line(false, false), 2)
+    expect(line(false, true)).toBeCloseTo(line(false, false), 2)
+  })
   it('dikey ekranda çizgi aşağı inmez', () => {
     const s = settle(ledge(true), 208, 336)
     expect(s.feet).toBeLessThan(0.5)
@@ -722,6 +742,7 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
   it('gölge hamlesinde havada duran boss telefonda göstergenin altında görünür', () => {
     const w = new World(LEVELS[0])
     const b = w.boss!
+    b.def = { ...b.def, moves: ['shadow'] }
     b.move = 'shadow'
     b.state = 'attack'
     b.y = b.floor - BOSS.shadowHover - 36
@@ -737,6 +758,12 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
     const mouse = bossFrame(w, 420, 200, 0)!
     const touch = bossFrame(w, 420, 200, 0, 0, true)!
     expect(touch[1], 'kamera aşağı iner, zemin ekranda yukarı çıkar').toBeGreaterThan(mouse[1])
+    // yorulan boss joystick'in altında kalmaz (elle oynanan Kuala Lumpur): zemin haritanın dibine dayanmadan yukarı çıkar
+    const cam: CamState = { x: w.boss!.min - 40, y: touch[1], pads: true }
+    w.player.x = w.boss!.min + 30
+    w.player.y = w.boss!.floor - w.player.h
+    for (let i = 0; i < 180; i++) stepCamera(w, cam, 1 / 60, 420, 200)
+    expect((w.boss!.floor - cam.y) / 200).toBeLessThan(0.67)
   })
 
   it('kalkan açıkken kadraj oyuncuyu ve plakayı birlikte gösterir (oyuncu plakayı ekran dışında aramaz)', () => {

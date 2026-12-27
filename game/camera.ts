@@ -5,16 +5,26 @@
  * saniyede aynı yere varır; sarsıntı her karede rastgele sayı çekmez (yüksek Hz'de titreme olur), zamanla
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
-import { FAST_RUN, NITRO, ONEWAY, PHYS, SHORT_DASH, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { BLOCK_A, BLOCK_B, CRUMBLE, FAST_RUN, MEM_FAKE, MEM_REAL, NITRO, ONEWAY, PHYS, REALM_SHADE, REALM_SUN, RHYTHM_A, RHYTHM_B, SHORT_DASH, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { RIDE } from './harika'
 import { T } from './types'
-import { platePoints } from './boss'
+import { platePoints, type Boss } from './boss'
 
 export const CAM = {
   /** her saniye hedefe kalan mesafenin bu kadarı kalır (üstel yaklaşım: kare hızından bağımsız) */
   follow: 0.0015,
   /** dikeyde biraz daha yavaş */
   followY: 0.0015 ** 0.8,
+  /**
+   * Telefon yatayda, dokunmatik tuşlarla dövüşürken zemin ekran boyunun bu kadarı yukarı çıkar: sola kaçan yolcu ve yorulan boss
+   * joystick'in altında kalıyordu (27 Aralık 2026, elle oynanan Kuala Lumpur ve Bern)
+   */
+  padLift: 0.1,
+  /**
+   * Dokunmatikte yol üstünde bulmaca taşı (ritim, hafıza, sek sek, evren, çatlak) varsa kadraj, bu kadar aşağıda bir yol varmış gibi
+   * kalkar (dünya pikseli): taşlar yürüyüş çizgisindedir, o çizgi DASH ve ZIPLA düğmelerinin hizasıdır (elle oynanan Yogyakarta)
+   */
+  padUnder: 46,
   /** boss dövüşünde bir tık yumuşak */
   boss: 0.006,
   bossY: 0.006 ** 0.8,
@@ -140,6 +150,10 @@ export interface CamState {
   bossTx?: number
   /** ekranda dokunmatik tuşlar var: boss kadrajında da zemin tuşların üstünde kalır */
   pads?: boolean
+  /** dokunmatikte yakında bulmaca taşı var (`padTiles`) */
+  padNear?: boolean
+  /** haritanın dibinin altından görünen pay (ekran boyunun oranı): `CAM.padLift` dövüşte yumuşakça açılır, bitince kapanır */
+  below?: number
   /** boss yayının karışım payı (1 dövüşte, bitince `CAM.bossExit` içinde 0'a iner) */
   bossMix?: number
   /** dikey yay takibinin hızı (dünya pikseli / sn): zıplama, iniş ve basamakta kadraj sıçramaz */
@@ -453,6 +467,19 @@ export function underPath(w: World, floorY: number, vw: number): number {
   return deep * T
 }
 
+const PAD_TILES = new Set<number>([CRUMBLE, BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, REALM_SUN, REALM_SHADE, MEM_REAL, MEM_FAKE])
+
+/** Yürüyüş çizgisinde ya da bir karo altında, kadrajın içinde bulmaca taşı var mı (dokunmatik düğmelerin hizası). */
+function padTiles(w: World, floorY: number, vw: number): boolean {
+  if (w.player.inv) return false
+  const row = Math.floor((floorY + 1) / T)
+  const cx = Math.floor((w.player.x + w.player.w / 2) / T)
+  const span = Math.round((vw * CAM.underSpan) / T)
+  for (let ty = row; ty <= row + 1; ty++)
+    for (let tx = cx - span; tx <= cx + span; tx++) if (PAD_TILES.has(w.tile(tx, ty)) || w.level.map[ty]?.[tx] === 'œ') return true
+  return false
+}
+
 /**
  * Ters yürürken karşı yüzeyin gövdeden uzaklığı (dünya pikseli): kadraj genişliğinin `CAM.underSpan` oranı içinde her sütunun
  * altındaki ilk zemin, tahta, su ya da dikenin en uzağı. Normal yolda düşülecek yer `lookDown` ile görünür; tavandan düşülecek
@@ -548,11 +575,13 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
   // alttaki yol yalnız zemine basarken ölçülür (havada, halatta, suda eski değer kalır: zıplayışta kadraj inip çıkmaz)
   // Derinleşme hemen alınır, sığlaşma ancak `underHold` sn sürerse: platformdan platforma sekerken kadraj inip çıkmaz
   if (full && (cam.underWant === undefined || (p.grounded && !p.dead))) {
-    const want = underPath(w, cam.fy ?? feet, vw)
+    const near = !!cam.pads && padTiles(w, cam.fy ?? feet, vw)
+    const want = Math.max(underPath(w, cam.fy ?? feet, vw), near ? CAM.padUnder : 0)
     if (cam.underWant === undefined || want >= cam.underWant) {
       cam.underWant = want
       cam.underAt = w.clock
     } else if (w.clock - (cam.underAt ?? 0) >= CAM.underHold) cam.underWant = want
+    cam.padNear = near || (!!cam.padNear && cam.underWant > want)
   }
   if (full) {
     // tırmanışın tepesi: bacada ve duvarda yükselirken kadraj çapası bununla yukarı çıkar (followTarget)
@@ -1010,8 +1039,12 @@ export function bossFrame(w: World, vw: number, vh: number, camX?: number, dt?: 
   // boss'un yayını izlemez (21 Aralık 2026, kullanıcı: kamerada sarsılma; Kurşun Asker her sıçrayışta kadrajı inip kaldırıyordu)
   const top = Math.min(p.y, b.hidden ? b.floor : b.shield ? b.y : b.floor - b.h)
   // dokunmatik tuşlar varken zemin ana yoldaki çizgide kalır: 0,11 aşağıda boss ve yolcu ZIPLA ile DASH'in altında kalıyordu
-  return [tx, Math.min(b.floor - vh * (frameShape(vw, vh).anchor + (pads ? 0 : 0.11)), top - 30)]
+  return [tx, Math.min(b.floor - vh * (frameShape(vw, vh).anchor + (pads ? -padLift(b, vw, vh) : 0.11)), top - 30)]
 }
+
+/** gölge ve ikizler hamlesinde boss çok yüksekte asılı kalır: o dövüşlerde pay hiç açılmaz, yoksa boss üst göstergenin altına girer */
+const padLift = ({ def }: Boss, vw: number, vh: number) =>
+  [...def.moves, def.fury].some((m) => m === 'shadow' || m === 'decoy') ? 0 : CAM.padLift * frameShape(vw, vh).short
 
 /** Dikey ekranda bölümün altı ekranın ~%66'sında kalır: alt kısım dokunmatik kontrollere ayrılır. */
 export function camYRange(lh: number, vw: number, vh: number): [number, number] {
@@ -1048,9 +1081,9 @@ export function pixelSnap(x: number, y: number, scale: number): [number, number,
 }
 
 /** Kamerayı bölüm sınırına çeker. */
-export function clampCam(w: World, x: number, y: number, vw: number, vh: number): [number, number] {
+export function clampCam(w: World, x: number, y: number, vw: number, vh: number, below = 0): [number, number] {
   const [lo, hi] = camYRange(w.rows * T, vw, vh)
-  return [Math.max(0, Math.min(w.cols * T - vw, x)), Math.max(lo, Math.min(hi, y))]
+  return [Math.max(0, Math.min(w.cols * T - vw, x)), Math.max(lo, Math.min(hi + vh * below, y))]
 }
 
 /**
@@ -1067,11 +1100,12 @@ export function cutTarget(w: World, cam: { x: number; y: number }, vw: number, v
 /** Bir karelik kamera adımı: hedefi seçer, saate bağlı yay ile yaklaşır, sınıra çeker. `calm`: azaltılmış hareket. */
 export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: number, calm = false) {
   // kadraj sınır dışından başlarsa (ilk kare) önce sınıra: hız hesabı ve yay sınırın ötesindeki yerden kalkmasın
-  ;[cam.x, cam.y] = clampCam(w, cam.x, cam.y, vw, vh)
+  ;[cam.x, cam.y] = clampCam(w, cam.x, cam.y, vw, vh, cam.below)
   // ölü bölge tutulan hedefe uygulanır (akicilik.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
   // kadraj kalan hızıyla kayıyor ve sönüm kare süresine bağlı kalıyordu (19 Aralık 2026, inceleme)
   const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x, dt, cam.pads)
   cam.bossTx = boss ? boss[0] : undefined
+  cam.below = approach(cam.below ?? 0, boss && cam.pads ? padLift(w.boss!, vw, vh) : cam.padNear ? CAM.padLift * frameShape(vw, vh).short : 0, dt, CAM.boss)
   let [tx, ty] = boss ?? followTarget(w, vw, vh, cam, dt, calm)
   if (!boss && !calm) {
     // bulmaca ögesi yakındaysa kadraja yumuşakça girer
@@ -1091,7 +1125,7 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   const keep = boss ? CAM.boss : CAM.follow ** n
   // hedef önce bölüm sınırına çekilir: yay sınıra yavaşlayarak oturur (eskiden duvara 170-230 px/sn hızla çarpıp tek karede
   // duruyordu; her düşüşte bölümün dibinde "tık"; 19 Aralık 2026, kamera izi)
-  ;[tx, ty] = clampCam(w, tx, ty, vw, vh)
+  ;[tx, ty] = clampCam(w, tx, ty, vw, vh, cam.below)
   // yatay takip birinci dereceden: dash'te karakter ekranda yerinde kalır (yay hızlanana dek öne kayıyor, dash
   // bitince aşıyordu); yatayda başlangıç ve duruş zaten bakış payı ve ölü bölgeyle yumuşak
   // boss dövüşünde yatay da yayla: boss yerin altına girince ya da ikisi kadraja sığmaz olunca hedef sıçrar, birinci derecede
@@ -1125,7 +1159,7 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   const fty0 = cam.fty ?? ty
   cam.fty = cam.fty === undefined ? ty : approach(cam.fty, ty, dt, CAM.preKeep ** (1 - agile) * CAM.preAgile ** agile)
   const [y, vy] = springRamp(cam.y, cam.vy ?? 0, fty0, cam.fty, dt, boss ? CAM.bossY : CAM.followY ** (1 - agile) * CAM.follow ** agile)
-  const [cx, cy] = clampCam(w, x, y, vw, vh)
+  const [cx, cy] = clampCam(w, x, y, vw, vh, cam.below)
   // sınıra dayanınca hız söner (kenarda birikip sonra fırlamasın)
   cam.vy = cy === y ? vy : 0
   cam.x = cx

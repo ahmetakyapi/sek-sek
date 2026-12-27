@@ -12297,8 +12297,11 @@ export function drawFuniRail(c: CanvasRenderingContext2D, x: number, y: number, 
       const py = 7 + o.ey * u
       const h = o.legs[i]
       if (h > 3) {
-        poly(c, [px - 1.6, py, px + 1.6, py, px + 1.9, py + h, px - 1.9, py + h], '#6a5240', '#3a2a20')
-        if (h > 22) line(c, [px - 1.4, py + h * 0.35, px + 1.4, py + h * 0.62], 0.5, '#3a2a20', false)
+        // düz dolgu: yumuşak gölge (`blob`) bu kadar uzun ince şekilde yarıda açık renge dönüyordu
+        for (const [dx, w, col] of [[-2, 4, '#2e2018'], [-1.6, 3.2, '#5a4636'], [-1.6, 1, '#7c624c']] as const) {
+          c.fillStyle = col
+          c.fillRect(px + dx, py, w, h)
+        }
       }
     }
     // ties and the rail itself

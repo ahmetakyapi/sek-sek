@@ -14,7 +14,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 
 ## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
-**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 16'sı oynandı, sırada Kuala Lumpur'un gök köprüsünün tekrarı ve Tiflis. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 19'u oynandı, sırada Chongqing ve Buenos Aires. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamalar, görev kâğıtları) ve [ilerleme dosyası](ilerleme.md) (puanlar, iPhone listesi).
 

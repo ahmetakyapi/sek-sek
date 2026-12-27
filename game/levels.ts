@@ -6515,7 +6515,7 @@ export const AMERICA: LevelDef[] = [
       { name: 'Su Mühendisi Demetria', look: 'ko5fsKg', text: 'Yan havuzlar her geminin suyunun yarıdan fazlasını saklar, bir sonrakine verir. Su kaybolmaz, yer değiştirir. Yakın havuzu dolu görünce sevinme; uzaktakinin suyu nereden gelecek, önce onu düşün.' },
     ],
     medals: [200, 270, 360],
-    quips: ['Su seni kaldırırdı, biraz bekleseydin.', 'Kayman teşekkür etti ama tok olduğunu söyledi.', 'Köprü çözüldü, bilmece henüz değil.', 'Gemiler bile sırasını bekler, sen de bir nefes al.'],
+    quips: ['Kanalda sıra bir geri gitti, birazdan yine sende.', 'Kayman teşekkür etti ama tok olduğunu söyledi.', 'Köprü çözüldü, bilmece henüz değil.', 'Gemiler bile sırasını bekler, sen de bir nefes al.'],
     item: 'Raspao',
     intro: 'Casco Viejo’nun iki evi arasından çatıya sek, avludaki sarnıcı doldur. Miraflores’te suyla birlikte basamak basamak yüksel, Culebra’da kazı vagonunun perdelerini say. Gatún Gölü’nde tekneyle batık ormandan geç, yağmur ormanında çözülen köprülerle yarış. Agua Clara’da suyu iki havuz arasında doğru paylaştır; eski şehrin çan kulesi seni bekliyor.',
     facts: [

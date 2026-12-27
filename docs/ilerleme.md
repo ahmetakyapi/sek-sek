@@ -105,6 +105,11 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Kuala Lumpur | Gezgin, 844x390 | **bitmedi**: Vinç Halatı'nda 8 ölüm, boss görülmedi | 8 · 6 · 9 · 8 · 8 · 4 · 7 · - · 6 |
 | Montreal | Dağınık, 390x664 dikey | bitti, 5:24, 4 ölüm, 2/3 hatıra, pul ve nazar | 8 · 6 · 9 · 8 · 8 · 7 · 9 · 9 · 8 |
 | Kuala Lumpur (düzeltilmiş, taze) | Yeni, 956x440 | bitti, 7:41, 15 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 8 · 6 · 9 · 8 · 8 · 5 · 9 · 9 · 7 |
+| Kuala Lumpur (yayındaki sürüm, taze) | Dağınık, 844x390 | bitti, 4:37, 9 ölüm, 3/3 hatıra, pul ve nazar, boss'ta ölüm yok | 9 · 6 · 10 · 8 · 8 · 6 · 9 · 8 · 8 |
+| Tiflis | Usta, 1280x720 klavye | bitti, 7:38, 19 ölüm (7'si boss, 5'i balkonlar), 3/3 hatıra, pul ve nazar | 8 · 7 · 9 · 8 · 7 · 6 · 8 · 8 · 7 |
+| Panama | Gezgin, 390x664 dik | bitmedi: ilk bayraktan önce 8 ölüm (5'i ritim çukuru, 3'ü iguana) | yalnız ilk parça: Yön 8, Okunurluk 6, Söz 7, İşçilik 7, Adillik 5, Anladım 6, İstek 4 |
+| Panama (ilk düzeltmeden sonra, taze) | Gezgin, 390x664 dik | bitti, 7:56, 8 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 7 · 6 · 9 · 9 · 7 · 6 · 8 · 8 · 7 |
+| Yogyakarta | Yeni, 956x440 | bitti, 5:56, 8 ölüm (4'ü Gölge Oyunu, 2'si boss), 3/3 hatıra, pul ve nazar | 8 · 6 · 9 · 8 · 8 · 7 · 9 · 8 · 7 |
 
 İlk dört satır düzeltmeden **önceki** sürümündür. Hakemin bulduğu altı kusur da düzeldi (geri gelen balon, meydan bayrağı, çarktan sonra bayrak, geç kalan çark ipucu, Akerselva'nın son boşluğu, raya uymayan ölüm ipucu); yeniden oynanmadı. En sık kusur okunurluk: kart, ipucu ve balon dört şehirde de yolu örttü.
 Düzelen (ortak kod): kart ve ipucu yatayda üst sırada, kısa söz · kişi sözü yürüyünce kaybolmaz, sayfalanır · boss'un omzuna inen basış sayılır · iniş dalgası sürerken "Dalgayı Atla!" ·
@@ -141,7 +146,19 @@ Hızlı sağ sol (kullanıcı, 27 Aralık 2026): Mac'in ekran kartında 60 kare,
 Takılana ipucu artık son bayrağın gerisindeki ya da düşme nedeniyle ilgisiz tabelayı yinelemez (bütün şehirler).
 Açık: boss havadayken "Şimdi Bas" yazısı üst çubuğun altında kalıyor.
 Kuala Lumpur son haliyle altı adımdan temiz geçti (27 Aralık 2026).
-**Sıradaki ilk adım:** Kuala Lumpur'un gök köprüsünü oynayan üçüncü oyuncunun ve Tiflis'in raporunu işle, sonra Yogyakarta ve Panama.
+Kuala Lumpur üçüncü oyun: gök köprüsünde ölüm yok. Meydandaki kanat halkası küçülmüş yolcunun düz zıplayışıyla hiç tutulmuyordu (ölçüm: 6 denemede 0); halka bir karo indi, yaprak bir karo uzadı (6'da 6) · boynuzgaga bambunun fırlattığı yaydan çıkarıldı.
+Bütün şehirler: telefon yatayda dövüşürken zemin tuşların üstüne çıkar (`CAM.padLift`), yolcu ve yorulan boss joystick'in altında kalmaz; gölge ve ikizler hamlesi olan 11 boss'ta kadraj eskisi gibi. Üç adımlı dövüş şeridi göstergenin hemen altına alındı.
+Açık (Kuala Lumpur): takozlu kulvarın tabelası takozu örtüyor, ikinci bayrak çatlak taştan inerken kaçıyor, ağaçtaki süs köprü basılır sanılıyor.
+Tiflis: Metekhi salı ekran dışında dönüyordu, tabelaya uyan geç kalıyordu. Sal artık bankın dibinden kalkar, "yola çıkınca koş" denen anda 1,4 sn pay var, bankın üstüne bayrak geldi · balkonda ritim taşı dört karo oldu, üstündeki tavan bir karo kalktı.
+Bütün şehirler: füniküler direkleri yere değer · yüksekten dikene düşene diken değil tutunduğu şey anlatılır · yere dalga salan boss'ta ikinci ipucu "dalga senden hızlı, üstünden zıpla" · sonuç ekranında Defter telefonda ve alçak masaüstünde kendi sekmesinde, yedi boyutta kart içi kaydırma yok (`audit-menus` artık kart içi taşmayı da ölçer).
+Tiflis altı adımdan temiz geçti (27 Aralık 2026). Açık: ilk bacanın tepesindeki ok kadraj dışında, terazide çatı görünmüyor, 0296 ritim atlanabiliyor, "Yeni Mekanik" kartı kabini örtüyor.
+Panama: her düşüş bacayı ve iguanayı yineletiyordu; iguanadan sonra çatıya bayrak geldi, ikinci tente dört karo oldu. "Su seni kaldırırdı" düşme sözü su olmayan yerde yanlış yol gösteriyordu, değişti (düşme sözü öğüt vermez, laf atar).
+Bütün şehirler: dik telefonda ipucu kartı açıkken yeni konuşma balonu bekler · düşman ipucu "iyice yaklaşınca dash at" der. Açık: duvarda çırpınırken "Kusursuz Akış" övgüsü çıkıyor · balonun aşağı yönle ilerlediği yazmıyor.
+Yogyakarta: küreden sonraki gün taşı dört karo oldu (alçak zıplayış 5-10 piksel kısa kalıyordu, 2 ölüm) · Borobudur'un üç turluk sek sekinden sonra bayrak geldi.
+Bütün şehirler: boss girişindeki üç kural 9 saniye sonra kalkar (havadaki boss'u örtüyordu) · %100 koşuda sonuç ekranının ödül çipleri tek satırda kalır, puan kutuları kesilmez (`bolum-sonu-tam` denetimi eski sürümde 16 piksel taşma buldu). Dokunmatikte yol üstünde ritim, hafıza, sek sek, evren ya da çatlak taş varsa kadraj biraz kalkar, taşlar DASH ve ZIPLA'nın üstünde kalır (`padTiles`, camera.ts; genel yürüyüş çizgisi değişmedi). Açık: sek sekte 3'ten 4'e dash gerektiği yazmıyor · Batik'te üçüncü sütun tabeladan görünmüyor · zıplayınca kayığın kaydığı yazmıyor.
+Panama ikinci oyun: iki parçanın birleştiği yerde hayvan komşu parçanın bayrağına ve kişisine yürüyordu (1 haksız ölüm), ikisi kalktı · baraj kapakları tabeladaki gibi ters yönde çalışır (ölçüldü, ikisi birlikte inip çıkıyordu) · nazar penceresi dışarı açılmaz, son çan atlanmıyor (çözücü de atlıyormuş: meydan yolu 22 → 37 sn, altın sınırı aynı) · gemi kasaları soğuk renkte, kırmızı ok kaybolmuyor.
+Açık (Panama): Miraflores alt havuzunda şelale kıyıya çıkarken üç kez geri attı · gizli puldan sonra sağ kıyıya çıkış belirsiz · dik ekranda sarkaç halat geç görünüyor · uzaklaşınca kapanmayan balon oku ve çanı örtüyor.
+**Sıradaki ilk adım:** paketi yayınla; sonra Panama'nın Miraflores havuzunu ele al ve Chongqing ile Buenos Aires'i oynat.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 

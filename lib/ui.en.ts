@@ -441,6 +441,7 @@ export const UI_EN: Record<string, string> = {
   'Hayalet Koşu': 'Ghost Run',
   'Daldan sana dalar: kanat çırpınca kaç': 'Swoops from its perch: run when it flaps',
   'Defter': 'Notebook',
+  '+{n} Ödül Daha': '+{n} More',
   'Kartpostal': 'Postcard',
   'Skor': 'Score',
   'Boss Rush': 'Boss Rush',

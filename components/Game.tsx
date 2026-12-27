@@ -133,6 +133,8 @@ type Goal = 'square' | 'boss' | 'exit'
 const GOAL_CITIES = 3
 /** Düşünce doğuşa bu kadar sn (sim.ts `deadTimer`) kala basılan zıplama ya da dash beklemeyi bitirir: ölümden 0,25 sn sonra */
 const QUICK_RETRY = 0.45
+/** boss girişindeki üç kuralın ekranda kaldığı süre (ms) */
+const COACH_MS = 9000
 
 /** Rehberin bu bölümde öğrettikleri (yalnız ilk oynayış) */
 interface Tutorial {
@@ -394,6 +396,12 @@ export default function Game() {
   const coachCards = useCallback((el: HTMLOListElement | null) => {
     if (rendererRef.current) rendererRef.current.coachBottom = el ? el.getBoundingClientRect().bottom / window.innerHeight : 0
   }, [])
+  // üç kural okunacak kadar durur: dövüş boyunca kalınca havaya çıkan boss'u örtüyordu (elle oynanan Yogyakarta)
+  useEffect(() => {
+    if (!coach) return
+    const id = setTimeout(() => setCoach(false), COACH_MS)
+    return () => clearTimeout(id)
+  }, [coach])
   /** tuş işaretinin (game/coach.ts) o anki eylemi: dokunmatikte ilgili düğme parlar */
   const [cueAct, setCueAct] = useState<CoachAct | null>(null)
   const coachRef = useRef(new Coach())
@@ -3829,7 +3837,7 @@ export default function Game() {
             </div>
           )}
           {coach && !tip && (
-            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+118px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]">
+            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+118px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+44px)]">
               <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (
                   <li key={s} className={`flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] ${i === 2 ? 'text-gold' : ''}`}>

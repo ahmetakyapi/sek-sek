@@ -5,7 +5,7 @@
  */
 import { BOSS_TIPS, MECH_TIPS, type Tip } from '@/game/tips'
 import { RIDE } from '@/game/harika'
-import type { World } from '@/game/sim'
+import { PHYS, type World } from '@/game/sim'
 
 /** ipucunun çıktığı düşüş sayıları (aynı bayraktan) */
 const STUCK_AT: readonly number[] = [5, 10, 16]
@@ -42,7 +42,7 @@ const LINES: Record<OwnCause, readonly [Line, Line]> = {
     ['İki tokmağın arasında durulur: hepsini tek koşuda geçmen gerekmez.', 'You can stand between two hammers: no need to clear them all in one run.'],
   ],
   enemy: [
-    ['Yandan değme: üstüne bas ya da dash at. Yalnız sırtı dikenli olana basılmaz, üstünden atla.', 'Not from the side: stomp it or dash through. Only the ones with a spiked back must be jumped over.'],
+    ['Yandan değme: üstüne bas ya da iyice yaklaşınca dash at. Yalnız sırtı dikenli olana basılmaz, üstünden atla.', 'Not from the side: stomp it, or dash through once it is close. Only the ones with a spiked back must be jumped over.'],
     ['Acele etme, sana gelmesini bekle. Yaklaşınca zıpla ve tepesine in.', 'No rush, let it come to you. Jump as it gets close and land on its head.'],
   ],
   breath: [
@@ -64,6 +64,11 @@ const LINES: Record<OwnCause, readonly [Line, Line]> = {
 }
 
 const CALM_BOSS: Line = ['Bir tur hiç basmaya çalışma, yalnız kaç. Hamleleri gördükten sonra yorulduğu anı kolla.', 'For one round do not try to stomp, only dodge. Once you know its moves, watch for the moment it tires.']
+/** yere dalga salan hamlelerde ikinci ipucu: dalga koşudan hızlıdır, kaçan arkadan yakalanır (elle oynanan Tiflis) */
+const WAVE_BOSS: Line = ['Yerden gelen dalga senden hızlı: kaçma, sana varırken üstünden zıpla.', 'The wave on the ground is faster than you: don’t run from it, jump over it as it reaches you.']
+/** dalganın başladığı kademe (`shock`, game/boss.ts): dalış 2'de, sıçrayış 3'te; altında olmayan dalga anlatılmaz */
+const WAVE_FROM: Record<string, number> = { dive: 2, hop: 3, sweep: 1, teleport: 1 }
+const makesWave = (w: World, cause: FallCause) => [w.boss, w.boss2].some((b) => b && cause === `boss:${b.move}` && b.def.tier >= (WAVE_FROM[b.move] ?? Infinity))
 const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
 
 /** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
@@ -75,12 +80,22 @@ const T = 16
 /** raydan uçanın düşebileceği uzaklık (px) */
 const RAIL_REACH = 12 * T
 const NEAR = { x: 6, up: 10, down: 2 }
+/** hızla düşen ve çevresinde basılacak yer olmayan yüksekten gelmiştir: tutunduğu ya da bastığı şey daha yukarıdadır (Tiflis: 14 karo yukarıdaki sarmaşıktan düşene "dikene yakın zıplıyorsun" deniyordu) */
+const DEEP = { vy: PHYS.fallMax * 0.7, up: 16, hop: 4 }
+
+/** yakında bir zıplayış boyunda basılacak zemin yok: düşüş sıradan bir zıplayıştan değil */
+function fellDeep(w: World, cx: number, cy: number): boolean {
+  if (w.player.vy <= DEEP.vy) return false
+  for (let y = Math.max(1, cy - DEEP.hop); y <= cy + NEAR.down; y++)
+    for (let x = Math.max(0, cx - NEAR.x); x <= cx + NEAR.x; x++) if (w.isSolid(x, y) && w.level.map[y - 1]?.[x] === ' ' && !w.isSolid(x, y - 1)) return false
+  return true
+}
 
 /** düştüğü yere en yakın mekanik (yatay uzaklık önce) */
 function mechNear(w: World, cx: number, cy: number): string | null {
   let best: string | null = null
   let score = Infinity
-  for (let y = Math.max(0, cy - NEAR.up); y <= Math.min(w.level.map.length - 1, cy + NEAR.down); y++)
+  for (let y = Math.max(0, cy - (fellDeep(w, cx, cy) ? DEEP.up : NEAR.up)); y <= Math.min(w.level.map.length - 1, cy + NEAR.down); y++)
     for (let x = Math.max(0, cx - NEAR.x); x <= cx + NEAR.x; x++) {
       const id = MECH_AT.get(w.level.map[y][x] ?? ' ')
       if (!id) continue
@@ -182,15 +197,17 @@ export function noteFall(prev: StuckState | null, w: World, event: FallEvent = n
   const same = prev && prev.world === w && prev.flag === w.checkpointIndex
   const state = { world: w, flag: w.checkpointIndex, falls: same ? prev.falls + 1 : 1 }
   const step = (rookie ? NEW_AT : STUCK_AT).indexOf(state.falls)
-  return { state, tip: step < 0 || (step === 2 && !calm) ? null : step === 2 ? { ...CALM_MODE } : stuckTip(fallCause(w, event), step, signBefore(w)) }
+  return { state, tip: step < 0 || (step === 2 && !calm) ? null : step === 2 ? { ...CALM_MODE } : stuckTip(w, fallCause(w, event), step) }
 }
 
-function stuckTip(cause: FallCause, step: number, sign: number): StuckTip {
+function stuckTip(w: World, cause: FallCause, step: number): StuckTip {
+  const sign = signBefore(w)
   const base = { id: `stuck:${cause}`, title: 'Bir İpucu', titleEn: 'A Tip', sign, cause }
   if (cause.startsWith('boss:')) {
     const b = Object.values(BOSS_TIPS).find((x) => x.id === cause)
     // arenada tabela boss'un bütün hamlelerini sayar: kart yalnız düşüren hamleyi söyler
-    return { ...base, sign: -1, text: step || !b ? CALM_BOSS[0] : b.text, textEn: step || !b ? CALM_BOSS[1] : b.textEn }
+    const calm = makesWave(w, cause) ? WAVE_BOSS : CALM_BOSS
+    return { ...base, sign: -1, text: step || !b ? calm[0] : b.text, textEn: step || !b ? calm[1] : b.textEn }
   }
   if (cause.startsWith('mech:')) {
     const m = MECH_TIPS.find((x) => `mech:${x.id}` === cause)
