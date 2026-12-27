@@ -3092,7 +3092,11 @@ export class TerrainHD {
         const x = tx * T
         const y = ty * T
         if (t === ONEWAY) this.plank(c, x, y, tileOf(w, tx - 1, ty) !== ONEWAY, tileOf(w, tx + 1, ty) !== ONEWAY, s.plank, tx, ty)
-        else if ((t === SPIKE_UP || t === SPIKE_DOWN) && !this.hideSpikes) this.spikes(c, x, y, t === SPIKE_UP, cbSpike(s.spike), tx)
+        else if ((t === SPIKE_UP || t === SPIKE_DOWN) && !this.hideSpikes) {
+          const hangs = (dx: number) => tileOf(w, tx + dx, ty) === SPIKE_DOWN && (tileOf(w, tx + dx, ty - 1) === SPIKE_DOWN || tileOf(w, tx + dx, ty + 1) === SPIKE_DOWN)
+          if (t === SPIKE_DOWN && hangs(0)) this.crystalPane(c, x, y, !hangs(-1), !hangs(1))
+          this.spikes(c, x, y, t === SPIKE_UP, cbSpike(s.spike), tx)
+        }
         else if (t === TURRET) {
           // Ok çıkışındaki bakır çentik, dolum başlamadan da yönü belli eder. Aynalı haritada da karonun yönünü oku.
           const dir = w.level.map[ty][tx] === '>' ? 1 : -1
@@ -5522,6 +5526,23 @@ export class TerrainHD {
         }
       }
     }
+  }
+
+  /** Üst üste sarkan dikenler bir billur perdedir: arkalarındaki cam levha onları havada asılı üçgen olmaktan çıkarır. */
+  private crystalPane(c: Ctx, x: number, y: number, left: boolean, right: boolean) {
+    c.fillStyle = 'rgba(214,240,255,0.34)'
+    c.fillRect(x, y, T, T)
+    c.fillStyle = 'rgba(255,255,255,0.42)'
+    c.beginPath()
+    c.moveTo(x + 3, y)
+    c.lineTo(x + 6, y)
+    c.lineTo(x + 3, y + T)
+    c.lineTo(x, y + T)
+    c.closePath()
+    c.fill()
+    c.fillStyle = 'rgba(70,96,132,0.8)'
+    if (left) c.fillRect(x, y, 1, T)
+    if (right) c.fillRect(x + T - 1, y, 1, T)
   }
 
   /** Dikenler iki yönde de aynı dilde. Karo üstünden ölçülen uç, yerde 9 ve tavanda 7 pikseldeki hasar eşiğine denk gelir.

@@ -41,7 +41,7 @@ export const MOVES: Record<string, Move> = {
 export interface Pop { hero: string; move: string; frame: number; part: string; jump: number; mode: string }
 const PARTS = ['uzak el', 'yakın el', 'uzak ayak', 'yakın ayak', 'baş']
 
-function stubDom() {
+export function stubDom() {
   const g = globalThis as Record<string, unknown>
   if (g.document) return
   const any: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, set: () => true })

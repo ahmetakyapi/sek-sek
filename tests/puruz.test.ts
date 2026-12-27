@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
 import { soleGap, soleX } from '@/game/heroDraw'
-import { MOVES, pops } from '@/scripts/art/puruz'
+import { ALL_LEVELS } from '@/game/levels'
+import { Renderer } from '@/game/render'
+import { SOLID, SWIM, World } from '@/game/sim'
+import { MOVES, pops, stubDom } from '@/scripts/art/puruz'
 
 /**
  * Karakterin eli, ayağı ve başı bir karede "atmaz" (22 Aralık 2026, kullanıcı: "karakter animasyonları kusursuz olmalı"). Sayı, iki komşu
@@ -45,4 +48,29 @@ it('küçülünce çizim ölçeği, yerçekimi dönünce takla süresinde yerine
   expect(seen[19].flip).toBe(true)
   expect(seen[22].size).toBeGreaterThan(0.5)
   expect(seen[22].size).toBeLessThan(0.6)
+})
+
+it('duvar dibinde dönen yüzücü taşın içine sıçramaz, duvara yüzünce de girmez', () => {
+  stubDom()
+  const w = new World(ALL_LEVELS[0])
+  const r = new Renderer(document.createElement('canvas') as HTMLCanvasElement, 'smooth') as unknown as { world: World; t: number; frameDt: number; heroAnim(p: World['player'], self: boolean): { dx: number; rot: number } }
+  r.world = w
+  const p = w.player
+  const wall = 40
+  w.tile = (x: number) => (x >= wall ? SOLID : SWIM) as never
+  w.isSolid = (x: number) => x >= wall
+  Object.assign(p, { swim: true, grounded: false, x: wall * 16 - p.w, vy: 0 })
+  const seen: number[] = []
+  for (let i = 0; i < 90; i++) {
+    const turned = i >= 60
+    Object.assign(p, { facing: turned ? -1 : 1, vx: turned ? -60 : 60 })
+    if (turned) p.x -= 1
+    r.frameDt = 1 / 60
+    r.t += 1 / 60
+    seen.push(r.heroAnim(p, true).dx)
+    // the drawn axis never enters the stone
+    expect(p.x + p.w / 2 + seen[i], `kare ${i}`).toBeLessThanOrEqual(wall * 16)
+  }
+  expect(seen[59], 'duvara yüzünce gövde geri çekilir').toBeLessThan(-5)
+  for (let i = 1; i < seen.length; i++) expect(Math.abs(seen[i] - seen[i - 1]), `kare ${i}`).toBeLessThan(6)
 })

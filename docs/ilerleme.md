@@ -97,6 +97,9 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Chiang Mai | Usta, 956x440 | bitti, 5:45, 4 ölüm | 8 · 7 · 7 · 8 · 7 · 9 · 9 · 8 · 8 |
 | Ushuaia | Gezgin, 844x390 | bitti, 7:47, 11 ölüm | 7 · 6 · 9 · 8 · 7 · 6 · 9 · 8 · 7 |
 | Bern | Yeni, 844x390 | **bitmedi**: saat kulesinde 8 ölüm, boss görülmedi | 8 · 5 · 9 · 8 · 8 · 5 · 9 · - · 5 |
+| Bern (düzeltilmiş, taze) | Yeni, 844x390 | bitti, 10:03, 24 ölüm, 3/3 hatıra, pul ve nazar | 7 · 6 · 9 · 7 · 8 · 6 · 9 · 7 · 7 |
+| Agra | Gezgin, 956x440 | bitti, 4:07, 0 ölüm, 3/3 hatıra, pul ve nazar | 8 · 7 · 9 · 8 · 7 · 8 · 9 · 8 · 8 |
+| Karlovy Vary | Dağınık, 390x664 dikey | bitti, 4:42, 6 ölüm, 3/3 hatıra, pul ve nazar | 8 · 6 · 9 · 7 · 8 · 7 · 9 · 8 · 7 |
 
 İlk dört satır düzeltmeden **önceki** sürümündür. Hakemin bulduğu altı kusur da düzeldi (geri gelen balon, meydan bayrağı, çarktan sonra bayrak, geç kalan çark ipucu, Akerselva'nın son boşluğu, raya uymayan ölüm ipucu); yeniden oynanmadı. En sık kusur okunurluk: kart, ipucu ve balon dört şehirde de yolu örttü.
 Düzelen (ortak kod): kart ve ipucu yatayda üst sırada, kısa söz · kişi sözü yürüyünce kaybolmaz, sayfalanır · boss'un omzuna inen basış sayılır · iniş dalgası sürerken "Dalgayı Atla!" ·
@@ -109,10 +112,17 @@ Harbin: blok bulmacası ile ok bacası arasına bayrak · ikinci sıçramanın i
 Ushuaia: yoldan kalan rüzgâr boss uyanınca diner · yarı can çatlağının işareti dikenin çıkacağı yerin tamamını boyar (küçük halkayı tehlikenin hepsi sanıp ölmüştü; bütün boss'larda) · sarkaç atlayışına yarım karo pay · Tadeo yolu doğru söyler.
 Açık: ilk uçurumun karşı kıyısı görünmüyor, buzlu suyun öldürdüğü ve horozun üçüncü (durgun) hâli söylenmiyor, beyaz rüzgâr çizgileri yoruyor. Yeniden oynanmadı.
 Bern: saat kulesinin ilk iki taşının altı dikensiz, ipucu dash'i söyler, nazar taşı tavan olmaktan çıktı · tabela okurken vuran okun önüne duvar · Gül Kemeri koridorundan sonra bayrak, sincap koridora giremez.
-Açık: ikinci nefes bacasının sözü oyuncunun geçtiği yolu anlatmıyor, Son Baca'da uygun an seyrek, zaman bölgesinin sınırı belli değil. Yeniden oynanmadı.
+Açık: Son Baca'da uygun an seyrek, zaman bölgesinin sınırı belli değil.
 Chiang Mai: kenarına değilen fener 0,9 sn bekler, üstüne basılınca kalkar (dört kez yolcusuz kaçmıştı). Açık: 2, 4 ve 6. parçaların sonu aynı, alevsiz kalana "geri dön" diyen yok, çanın açtığı kapı ekran dışında. Yeniden oynanmadı.
 Paket incelemesi (kodu yazmayan ajan): Bern'in altıncı parçasında bir satır bir karakter kısaydı, gerisi sola kaymıştı; `tests/roadRows.test.ts` artık yakalar · dönen tekne ve tramvaya karşıdan binen durağa döner, durak yanından binen ileri gider · Chicago büyük harfte noktasız.
-**Sıradaki ilk adım:** yayındaki Bern'i taze "Yeni" oyuncuyla baştan boss sonuna oynat (saat kulesi, ikinci nefes bacası, Son Baca); sonra Agra ve Karlovy Vary.
+Bern ikinci oynayış: saat kulesinde ölüm kalmadı, boss görüldü ve yenildi. Düzelen: iki bacanın tabelası ve ipucu girmenin gerçek anını söyler (yüzler açıkken), duran saatte "bekle" demez, geride kalan bacaya ok çıkmaz ·
+halat kartı "ayağına varırken" der · ikizler varken kalp ve söz ortadaki sahtenin üstünde durmaz · yatay telefonda madalya hedefi kesilmez · "Bayrağa Dokun" yalnız bayrak ekrandayken. Harita değişmedi, yeniden oynanmadı.
+Açık: Lauben'in üç taş çifti hep baştan (6 ölüm), mahzen oku fıçının önünde kayboluyor, Nydegg'de boş bekleme, çiçekli balkon basılacak gibi, "Bern" diyen menünün İstanbul açması yalnız test kipinde (`?debug`).
+Agra: yüzen gövde duvara girmiyor (ortak çizim; Harbin ve Chiang Mai'de de görülmüştü) · "Uyandı, Çekil!" kutlama yazısının altında kalmaz · Adalet Zinciri'nin tabelası çan yerine kapıyı ve ikizi söyler · gölge hamlesinde boss 84 px yüksekte durur (135'ti), göstergenin ardına girmez (Agra, Dublin, Montreal, Yogyakarta; boss botu dördünde de geçti; kadrajı yükseltmek denendi, yolcu tuşların altında kaldığı için elendi) · madalyaya kalan süre, bitiş süresi gibi kesilerek yazılır.
+Açık: terazinin pulu için aynı tırmanış ikinci kez, Büyük Kapı'nın çatlak tavanı üstündeki dikeni göstermiyor, konuşma sürerken madalya süresi işliyor.
+Karlovy Vary: üçlü atışın halkaları mermiler havadayken de durur ve açık hatla koyu zeminde seçilir (bütün boss'lar; eskiden atış anında siliniyordu) · Vřídlo'nun kaynar suyu kızıl çizilir, tabelası suya değmemeyi söyler · üst üste diken cam levhalı billur perde olarak okunur · balonun yanında düşene "kenara kadar koş" denmez, balon anlatılır · dikey sonuç ekranında hatıranın adı kesilmez.
+Açık: nefes bacasının tepesinde çıkış (4 kez dibe), konuşma kutusu balonu ve vanayı örtüyor, vananın etkisi görünmüyor, balon tavana giriyor, ızgara çıkışında patlat ve dash öğretilmiyor. İstek: gayzer yolcuyu gerçekten fırlatsın.
+**Sıradaki ilk adım:** bu paketi yayınla; ardından Karlovy Vary'nin değişen yerlerini ve sıradaki dünya şehrini taze oyuncuyla oynat.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
@@ -151,12 +161,12 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 |---|---|---|---|---|---|
 | 1 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak, düşmanlar üç tohumda ayrı koştu) · gözle oynandı | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
 | 2 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 8 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
-| 3 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
+| 3 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
 | 4 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
 | 5 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak) · gözle oynandı | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
 | 6 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
-| 7 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
-| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · oynandı ama bitmedi | - | 485 sütun · bayrak 13 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
+| 7 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
+| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 485 sütun · bayrak 13 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
 | 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 8 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 57/10 tür · çözücü 121.9 sn · boss 21 sn |
 | 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 8 (en uzun ara 73) · düz 16 · düşman 1, ok 3 · zamanlama 104/11 tür · çözücü 86.6 sn · boss 29 sn |
 | 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | - | - | 541 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 3, ok 4 · zamanlama 80/11 tür · çözücü 122.9 sn · boss 18 sn |

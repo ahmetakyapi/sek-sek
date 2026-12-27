@@ -296,7 +296,7 @@ export function LevelComplete({
                 {found}
                 <small>/3</small>
               </dd>
-              <dt className="truncate">{level.item}</dt>
+              <dt>{level.item}</dt>
             </div>
             {chain >= 2 && (
               <div>
@@ -330,7 +330,9 @@ export function LevelComplete({
         <div className="mt-3 min-h-0 flex-1 short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
           <section className={`lc-card overlay-scroll h-full min-h-0 overflow-y-auto ${tab === 'kosu' ? 'flex' : 'hidden'} flex-col wide:flex`} aria-label={t('Bu Koşu')}>
             {extras && <div className="mb-2 hidden flex-wrap gap-1.5 short:flex">{extras}</div>}
-            <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
+            <div className={extras ? 'short:hidden max-sm:[@media(max-height:700px)]:hidden' : undefined}>
+              <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
+            </div>
             <MedalTimeline medals={level.medals} best={result.timeMs} hero={heroId} />
             <RunPoints points={points} found={found} fmt={fmt} />
             {save.bosses[level.id] && <p className="mt-2 text-[13px] leading-snug text-muted">{t('Boss yenildi: {boss}.', { boss: lng === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name })}</p>}

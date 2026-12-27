@@ -211,15 +211,16 @@ interface HudState {
 const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square', flags: 0, reached: 0 }
 
 /**
- * Rehberin şu anki adımı: sırayla yürü → zıpla → (ekranda hatıra varsa) topla → bayrak → dash.
+ * Rehberin şu anki adımı: sırayla yürü → zıpla → (ekranda hatıra varsa) topla → (ekrandaysa) bayrak → dash.
  * Yapılan adım kendiliğinden geçer; hatıra adımı yalnız bir hatıra görünürken çıkar.
  */
 function tutorialStep(tut: Tutorial, w: World, r: Renderer): TutorialStep | null {
   if (!tut.walked) return 'walk'
   if (!tut.jumped) return 'jump'
-  const seen = w.pickups.some((p) => !p.taken && p.x + p.w > r.camX && p.x < r.camX + r.viewW && p.y + p.h > r.camY && p.y < r.camY + r.viewH)
-  if (!tut.got && seen) return 'collect'
-  if (!tut.flag) return 'flag'
+  const onScreen = (p: { x: number; y: number; w: number; h: number }) => p.x + p.w > r.camX && p.x < r.camX + r.viewW && p.y + p.h > r.camY && p.y < r.camY + r.viewH
+  if (!tut.got && w.pickups.some((p) => !p.taken && onScreen(p))) return 'collect'
+  // ortada bayrak yokken "Bayrağa Dokun" 40 sn ekranda kaldı (elle oynanan Bern, 27 Aralık 2026)
+  if (!tut.flag) return w.checkpoints.some(onScreen) ? 'flag' : null
   if (!tut.dashed) return 'dash'
   return null
 }
@@ -4065,7 +4066,7 @@ export default function Game() {
                           <span key={say} className={k > 0 && k < all.length - 1 ? 'short:hidden' : undefined}>{say} </span>
                         ))}
                       </p>
-                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
+                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? ic(`✓ ${t('Seçili')}`) : ic(t('▶ {name} ile Yola Çık', { name: c.name }))}</p>
                     </div>
                   </button>
                 )

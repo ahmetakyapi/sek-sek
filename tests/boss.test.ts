@@ -523,6 +523,15 @@ describe('yeni saldırılar (5 Aralık 2026): yer dalgası, gök yağmuru, üçl
     }
   })
 
+  it('üçlü atışın iniş yerleri mermiler havadayken de gösterilir', () => {
+    const b = makeBoss(solo('volley', 3), 300, FLOOR, 100, 420)
+    const h = hostAt(160, FLOOR - 14, 0)
+    b.move = 'volley'
+    b.state = 'attack'
+    b.cols = [40, 90, 140]
+    expect(bossCues(b, h)).toEqual([40, 90, 140])
+  })
+
   it('işaretteki hedef göstergesi atışın düşeceği yeri söyler (bossCues)', () => {
     for (const tier of [1, 2, 3] as const) {
       const b = makeBoss({ ...BOSSES.ankara, moves: ['throw'], tier }, 400, FLOOR, 100, 420)
@@ -1425,13 +1434,15 @@ describe('arenayı kullanan hamleler: halat, gölge, kapan, ralli', () => {
         expect(bossZone(b)).toBeNull()
         move()
       }
-      expect(b.y).toBeCloseTo(FLOOR - BOSS.shieldHover - b.h)
+      expect(b.y).toBeCloseTo(FLOOR - BOSS.shadowHover - b.h)
       for (let i = 0; i < 120; i++) {
         move()
         const want = path[Math.max(0, path.length - 1 - Math.round(BOSS.shadowDelay[tier - 1] / DT))]
         expect(Math.abs(bossShadow(b)!.x - want)).toBeLessThan(3)
         expect(touchBoss(b, h)).toBeNull()
       }
+      // asılı gövde zararsız: altında zıplayıp yukarı dash atan yanmaz
+      expect(touchBoss(b, { ...h, player: { ...h.player, x: b.x + 4, y: b.y + b.h - 6 } })).toBeNull()
       // durunca gölge yetişir
       const t = until(b, h, () => touchBoss(b, h) === 'kill', 2)
       expect(t).toBeGreaterThan(BOSS.shadowDelay[tier - 1] * 0.6)

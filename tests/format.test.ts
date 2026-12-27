@@ -15,6 +15,9 @@ describe('süre biçimi', () => {
     expect(formatGap(12.34, 'tr')).toBe('12,3 sn')
     expect(formatGap(12.34, 'en')).toBe('12.3 s')
     expect(formatGap(65, 'tr')).toBe('1:05')
+    // the finish time is cut to a tenth, so the gap is too: 4:07.09 against 3:25 reads 42,0
+    expect(formatGap(42.09, 'tr')).toBe('42,0 sn')
+    expect(formatGap(12.3, 'tr')).toBe('12,3 sn')
   })
 })
 

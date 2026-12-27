@@ -14,7 +14,7 @@ import { CITY } from '../game/art'
 import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { MEM_FAKE, MEM_REAL, World } from '../game/sim'
-import { platePoints } from '../game/boss'
+import { BOSS, platePoints } from '../game/boss'
 import { T, emptyInput } from '../game/types'
 
 const STEP = 1 / 120
@@ -717,6 +717,18 @@ describe('kamera izi: sakin ve her Hz’de aynı kadraj', () => {
       expect(sx, `${gap}`).toBeGreaterThanOrEqual(m - 0.01)
       expect(sx, `${gap}`).toBeLessThanOrEqual(vw - m + 0.01)
     }
+  })
+
+  it('gölge hamlesinde havada duran boss telefonda göstergenin altında görünür', () => {
+    const w = new World(LEVELS[0])
+    const b = w.boss!
+    b.move = 'shadow'
+    b.state = 'attack'
+    b.y = b.floor - BOSS.shadowHover - 36
+    w.player.y = b.floor - w.player.h
+    // 844x390 phone: ~200 world px tall, the bar covers the top ~26
+    const [, y] = bossFrame(w, 440, 200, 0, 0, true)!
+    expect(b.y - y).toBeGreaterThanOrEqual(26)
   })
 
   it('dokunmatikte arenanın zemini parmakların üstünde kalır: kadraj koşudaki çizgiye oturur', () => {

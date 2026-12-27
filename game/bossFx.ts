@@ -256,10 +256,14 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number, 
   c.ellipse(x, y, r, r * 0.32, 0, 0, Math.PI * 2)
   c.fill()
   // dış halka koyu altlıkla: açık zeminde de koyu zeminde de okunur
-  c.strokeStyle = 'rgba(58,26,32,0.45)'
-  c.lineWidth = Math.max(2, sc * 1.6)
+  // en dışta ince açık hat: koyu ya da kırmızı zeminde (camhane, tuğla) halka kaybolmaz
   c.beginPath()
   c.ellipse(x, y, r, r * 0.32, 0, 0, Math.PI * 2)
+  c.strokeStyle = rgba('#fff4dc', 0.85)
+  c.lineWidth = Math.max(3, sc * 2.4)
+  c.stroke()
+  c.strokeStyle = 'rgba(58,26,32,0.6)'
+  c.lineWidth = Math.max(2, sc * 1.6)
   c.stroke()
   c.strokeStyle = rgba(red, 0.6 + 0.35 * k)
   c.lineWidth = Math.max(1, sc * 0.9)
@@ -819,6 +823,12 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     // İkizler süzülürken üç iniş yeri yerde belli kalır
     c.save()
     for (const x of cues) target(c, (x - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, 0.6)
+    c.restore()
+    return
+  }
+  if (b.move === 'volley' && b.state === 'attack') {
+    c.save()
+    for (const x of cues) target(c, (x - cx) * sc, (b.floor - 0.5 - cy) * sc, sc, t, 1)
     c.restore()
     return
   }

@@ -69,6 +69,13 @@ function shaftNear(w: World, cx: number, cy: number): Shaft | null {
   return best
 }
 
+/** Bacanın altında basılacak yer yok mu (havada asılı) */
+function hangs(w: World, s: Shaft): boolean {
+  const mid = (s.l + s.r) >> 1
+  for (let ty = s.bottom + 1; ty <= s.bottom + 4; ty++) if (w.isSolid(mid, ty)) return false
+  return true
+}
+
 /** Oyuncu iki yanı duvarlı, yukarı uzanan bir bacanın içinde mi */
 function inChimney(w: World, cx: number, cy: number): boolean {
   const max = CHIMNEY.gap / T
@@ -171,10 +178,20 @@ export class Coach {
         const dir = this.side === 1 ? -1 : 1
         return { id: 'gate', act: 'go', dir, text: 'Şimdi Geç', textEn: 'Go Now' }
       }
-      if (knows('shaft')) return null
-      if (!shut) return { id: 'shaft', act: 'wait', off, text: 'Duvarların Kapanmasını Bekle', textEn: 'Wait for the Walls to Close' }
+      // tepesine çıkılmış baca geride kaldı: ok yolcuyu ona geri çağırmaz (elle oynanan Bern, 27 Aralık 2026)
+      if (knows('shaft') || (!within && cy < s.top)) return null
+      const dir = cx < s.l ? 1 : -1
+      const mid = p.x + p.w / 2
+      // duran yolcuyla duran saatte (Bern) beklemek hiçbir şeyi değiştirmez: zaman zıpladıkça akar
+      const wait = (text: string, textEn: string): CoachCue =>
+        w.harika?.zones.some(([a, b]) => mid >= a && mid <= b) ? { id: 'shaft', act: 'mash', text: 'Yerinde Zıpla, Zaman Aksın', textEn: 'Hop on the Spot to Move Time' } : { id: 'shaft', act: 'wait', off, text, textEn }
+      if (!shut && within) return wait('Duvarların Kapanmasını Bekle', 'Wait for the Walls to Close')
+      // açık yüzün içinden geçilir: girmenin anı budur
+      if (!shut) return { id: 'shaft', act: 'go', dir, text: 'Şimdi İçine Gir', textEn: 'Get In Now' }
       if (within) return { id: 'shaft', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
-      return { id: 'shaft', act: 'go', dir: cx < s.l ? 1 : -1, text: 'İki Duvarın Arasına Gir', textEn: 'Get Between the Walls' }
+      // altı boş bacaya kapalıyken kıyıdan girilmez
+      if (hangs(w, s)) return wait('Bekle, Açılacak', 'Wait for It to Open')
+      return { id: 'shaft', act: 'go', dir, text: 'İki Duvarın Arasına Gir', textEn: 'Get Between the Walls' }
     }
     this.side = 0
     // kuyuya yukarıdan düşen yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José)

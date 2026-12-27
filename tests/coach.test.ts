@@ -54,6 +54,27 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(c.step(w, 0.1, new Set(['do:shaft']))).toBeNull()
   })
 
+  it('Bern: altı boş bacaya açıkken gir der, duran saatte bekletmez, tırmanılmış bacaya geri çağırmaz (elle oynandı)', () => {
+    const bern = ALL_LEVELS.find((l) => l.id === 'bern')!
+    const w = new World(bern)
+    w.started = true
+    // Münster'in iki bacası: ilki dipten, ikincisi havada asılı
+    const tops = bern.map.flatMap((row, y) => [...row.matchAll(/û   Û/g)].filter((m) => bern.map[y - 1]?.[m.index] !== 'û').map((m) => ({ x: m.index, y }))).sort((a, b) => a.x - b.x)
+    const [low, hung] = tops
+    const at = (x: number, y: number) => {
+      put(w, x, y)
+      return new Coach().step(w, 0.1, none)
+    }
+    let foot = hung.y
+    while (bern.map[foot + 1][hung.x] === 'û') foot++
+    until(w, hung.x, hung.y, false)
+    expect(at(hung.x - 3, foot + 1)).toMatchObject({ act: 'go', dir: 1, text: 'Şimdi İçine Gir' })
+    until(w, hung.x, hung.y, true)
+    expect(at(hung.x - 3, foot + 1)).toMatchObject({ act: 'mash', text: 'Yerinde Zıpla, Zaman Aksın' })
+    // ilk bacanın tepesini aşan yolcu
+    expect(at(low.x + 5, low.y - 1)?.dir).not.toBe(-1)
+  })
+
   it('bacada dipteyken "üst üste zıpla" der, kuyuya yukarıdan düşerken susar (San José, elle oynandı)', () => {
     const row = '  ##   ##' + ' '.repeat(40)
     const w = new World({ ...ALL_LEVELS[0], wind: 0, map: ['  P' + ' '.repeat(46), ...Array.from({ length: 20 }, () => row), '#'.repeat(49), '#'.repeat(49)] })

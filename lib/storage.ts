@@ -763,8 +763,10 @@ export function formatSec(sec: number) {
 
 /** iki süre arasındaki fark: bir dakikanın altında "12,3 sn", üstünde "1:05" (TR'de virgül) */
 export function formatGap(sec: number, lang: string) {
-  if (sec >= 60) return formatSec(Math.round(sec * 10) / 10)
-  const v = sec.toFixed(1)
+  // süre ekranda kesilerek yazılır (formatTime): fark da öyle, yoksa 4:07.0 ile 3:25 arası 42,1 görünüyordu
+  const tenth = Math.floor(sec * 10 + 1e-6) / 10
+  if (sec >= 60) return formatSec(tenth)
+  const v = tenth.toFixed(1)
   return `${lang === 'en' ? v : v.replace('.', ',')} ${lang === 'en' ? 's' : 'sn'}`
 }
 

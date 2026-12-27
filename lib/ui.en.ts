@@ -281,7 +281,6 @@ export const UI_EN: Record<string, string> = {
   Zıpla: 'Jump',
   '{city} Skor Kartı': '{city} Score Card',
   '{m} Madalya': '{m} Medal',
-  '{name} ile Yola Çık': 'Set Off with {name}',
   '{n} / 3 hatıra': '{n} / 3 keepsakes',
   'Çok Zor': 'Very Hard',
   'Önceki Şehir': 'Previous City',

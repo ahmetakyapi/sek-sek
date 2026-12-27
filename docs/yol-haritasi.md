@@ -14,7 +14,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 
 ## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
-**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 11'i oynandı, sırada Bern'in yeniden oynanışı, Agra ve Karlovy Vary. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 13'ü oynandı, sırada yeni şehir ve düzeltilenlerin tekrarı. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamalar, görev kâğıtları) ve [ilerleme dosyası](ilerleme.md) (puanlar, iPhone listesi).
 

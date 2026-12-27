@@ -110,6 +110,8 @@ const THICK: Partial<Record<CityKey, { part: number; body: string; deep: string;
   napoli: { part: 5, body: '#d0562c', deep: 'rgba(70,18,34,0.26)', vein: 'rgba(255,168,88,0.6)', sheen: 'rgba(246,146,70,0.72)', crust: 'rgba(66,24,34,0.7)', tooth: '#ffb868', bubble: '#e8783c' },
   // La Brea katranı: mor-kara gövde, üstünde yağ parıltısı, kemik rengi diş
   losangeles: { part: 4, body: '#3a2c40', deep: 'rgba(14,8,22,0.26)', vein: 'rgba(150,124,164,0.34)', sheen: 'rgba(146,112,140,0.6)', crust: 'rgba(222,176,132,0.42)', tooth: '#dcc4a4', bubble: '#54405a' },
+  // Vřídlo'nun kaynar suyu: demirli taş kabuğun kızılı, üstünde sütlü buhar (iki parça sonraki yüzülen havuzla karışmaz)
+  karlovyvary: { part: 1, body: '#e2824e', deep: 'rgba(66,22,30,0.24)', vein: 'rgba(255,206,160,0.42)', sheen: 'rgba(255,214,176,0.66)', crust: 'rgba(92,36,32,0.6)', tooth: '#fff0dc', bubble: '#e0a078' },
   // hotpot kazanı: kırmızı biber yağı, üstünde altın yağ halkası
   chongqing: { part: 4, body: '#a83222', deep: 'rgba(60,12,20,0.26)', vein: 'rgba(255,190,96,0.42)', sheen: 'rgba(255,196,104,0.7)', crust: 'rgba(110,24,24,0.6)', tooth: '#ffd48a', bubble: '#d8602e' },
 }
@@ -10858,7 +10860,7 @@ export class Renderer {
 
   private drawBossHD(w: World, cx: number, cy: number) {
     // işaretin okunur hedefleri boss'un arkasında, yerde (bossFx.ts)
-    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || b.move === 'decoy' || b.move === 'squeeze' || b.move === 'snare' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
+    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || b.move === 'volley' || b.move === 'decoy' || b.move === 'squeeze' || b.move === 'snare' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
     for (const b of [w.boss, w.boss2]) if (b) drawBossAura(this.ctx, b, cx, cy, this.scale, this.still ? 0 : this.t, false)
     this.drawOneBoss(w.boss, this.bossCity, cx, cy, true)
     // Co-op Boss Kapışması: ikinci boss kendi şehrinin çizimiyle (konuşma balonu birincinin)
@@ -10869,10 +10871,10 @@ export class Renderer {
 
   private drawOneBoss(b: Boss | null, city: CityKey, cx: number, cy: number, main: boolean) {
     if (!b) return
-    // İkizler: canlar, yazı ve söz gerçeğin değil üçünün ortasında durur, yerini ele vermez
+    // İkizler: yazı gerçeğin değil üçünün ortasında durur, yerini ele vermez
     const twins = bossTwins(b)
     if (main) {
-      if (b.state === 'tired' && this.bossWas !== 'tired') this.say('tired', 1.8)
+      if (b.state === 'tired' && this.bossWas !== 'tired' && !twins.length) this.say('tired', 1.8)
       this.bossWas = b.state
     }
     if (b.state === 'down' && b.timer > 1.4) return
@@ -10886,9 +10888,10 @@ export class Renderer {
     for (const q of twins) drawTwin(c, city, b, (q.x + b.w / 2 - cx) * sc, y, sc, this.t, !this.light, this.still)
     drawBoss(c, city, b, bodyX, y, sc, this.t, !this.light, this.still, f)
     if (b.state === 'sleep' || b.state === 'down') return
-    // canlar: dolu kalp kırmızı, giden kalp boş
-    const top = b.hidden ? (b.floor - 16 - cy) * sc : (b.y - 12 - cy) * sc
-    const n = b.def.hp
+    // canlar: dolu kalp kırmızı, giden kalp boş; ikizler varken çizilmez (ortadakinin sanılıyordu)
+    // ikizlerde ortadaki eşin başına yapışmasın, üçünün ortak yazısı gibi dursun (elle oynanan Bern: sahte, gerçek sanıldı)
+    const top = b.hidden ? (b.floor - 16 - cy) * sc : (b.y - (twins.length ? 21 : 12) - cy) * sc
+    const n = twins.length ? 0 : b.def.hp
     for (let i = 0; i < n; i++) {
       const hx = x + (i - (n - 1) / 2) * 7 * sc
       c.save()
@@ -10916,6 +10919,8 @@ export class Renderer {
     const guard = !waking && !tired && b.shield && b.move === 'shield' && !b.hidden
     // ayılırken yanında duran yolcu uyarılır; gövde `soft` bitince yakar
     const rising = !waking && !b.hidden && !b.twinFrom && ((b.state === 'hurt' && b.timer < 0.4) || !!b.soft)
+    // "Uyandı, Çekil!" kaçma anıdır: vuruşun kutlaması altında kalmaz (elle oynanan Agra)
+    if (rising && this.pops.length) this.pops = this.pops.filter((q) => !q.big || q.follow)
     let up = sc * 6
     if ((waking || tired || guard || rising) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
@@ -11527,7 +11532,7 @@ export class Renderer {
   }
 
   /** asılma ve yüzme pozlarının evresi (oyuncu başına): yalnız hareket ederken ilerler */
-  private holdPhase = new WeakMap<Player, { x: number; y: number; ph: number; rot: number; at: number; k: number; up: number; surf: number }>()
+  private holdPhase = new WeakMap<Player, { x: number; y: number; ph: number; rot: number; at: number; k: number; up: number; surf: number; back: number }>()
   /** yüzme pozunun ara tamponları (kulaç ve suda durma): sonuç aynı çağrıda oyuncunun kendi tamponuna kopyalanır */
   private swimA = newPose()
   private swimB = newPose()
@@ -11585,7 +11590,7 @@ export class Renderer {
     const under = p.swim && this.world?.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + 1) / T)) === SWIM
     if (!p.hang && !(p.swim && (!p.grounded || under))) return null
     let st = this.holdPhase.get(p)
-    if (!st) this.holdPhase.set(p, (st = { x: p.x, y: p.y, ph: 0, rot: 0, at: -9, k: 0, up: 0, surf: 0 }))
+    if (!st) this.holdPhase.set(p, (st = { x: p.x, y: p.y, ph: 0, rot: 0, at: -9, k: 0, up: 0, surf: 0, back: 0 }))
     const first = anim.mode !== 'hold'
     const travel = first ? 0 : p.hang === 2 ? p.x - st.x : st.y - p.y
     const moved = Math.abs(travel) > 0.005
@@ -11643,6 +11648,7 @@ export class Renderer {
       st.k = 0
       st.up = 0
       st.surf = 0
+      st.back = 0
     }
     st.at = this.t
     const speed = Math.hypot(p.vx, p.vy)
@@ -11684,7 +11690,31 @@ export class Renderer {
     if (st.k > 0.004) pose.head = (pose.head ?? 0) + 0.16 * Math.max(0, Math.sin(st.ph + 1.3)) * st.k * live
     const wave = Math.sin(st.ph * 2 - 0.9) * st.k * live
     const float = Math.sin(this.t * (2.6 - 0.9 * st.surf) + p.x * 0.05) * (1.3 - 0.5 * st.surf) * live
-    return { pose, rot: st.rot - wave * 0.045, pivot: size * 0.29, dy: (2 + float) * (1 - st.k) + (-2 - wave * 0.7) * st.k, moving: true }
+    // Yatan gövde çarpışma kutusundan (10 px) uzundur: önü duvarsa baş ve eller taşa girmesin diye çizim geri kayar, arkası da
+    // duvarsa kalan pay kadar dikleşir (Harbin, Chiang Mai ve Agra'da üç oyuncu gördü, 27 Aralık 2026). Yalnız çizim
+    const lean = Math.sin(Math.min(Math.PI / 2, Math.max(0, st.rot)))
+    const need = Math.max(0, size * SWIM_REACH * lean - this.swimRoom(p, p.facing))
+    const free = Math.max(0, this.swimRoom(p, p.facing > 0 ? -1 : 1) - size * 0.29 * lean)
+    // pay dünya yönünde tutulur: duvar dibinde dönünce yön bir karede değişir, gövde ise yumuşakça geçer; taşa doğru hiç kaymaz
+    const back = -p.facing * Math.min(need, free)
+    st.back = this.still ? back : st.back + (back - st.back) * ease(Math.abs(back) > Math.abs(st.back) ? 0.04 : 0.14)
+    const wall = this.swimRoom(p, st.back > 0 ? 1 : -1)
+    st.back = Math.max(-wall, Math.min(wall, st.back))
+    const rot = need > free ? st.rot * Math.max(0.2, 1 - (need - free) / (size * SWIM_REACH)) : st.rot
+    return { pose, rot: rot - wave * 0.045, pivot: size * 0.29, dx: st.back, dy: (2 + float) * (1 - st.k) + (-2 - wave * 0.7) * st.k, moving: true }
+  }
+
+  /** yüzen gövdenin ortasından `dir` yanındaki ilk taşa uzaklık (px, en çok üç karo) */
+  private swimRoom(p: Player, dir: number): number {
+    const w = this.world
+    const x = p.x + p.w / 2
+    if (!w) return 3 * T
+    const ty = Math.floor((p.y + p.h / 2) / T)
+    for (let k = 0; k <= 3; k++) {
+      const tx = Math.floor(x / T) + dir * k
+      if (w.isSolid(tx, ty)) return Math.max(0, dir > 0 ? tx * T - x : x - (tx + 1) * T)
+    }
+    return 3 * T
   }
 
   private carryBuf: Pose = newPose()
@@ -13982,6 +14012,8 @@ const LOADED_AT = 6.5
 
 /** aynı anda doğan iki yazının en az dikey aralığı (dünya pikseli; büyük yazı 6 px) */
 const POP_GAP = 9
+/** suda yatan yolcunun ekseninden parmak ucuna uzanışı (boyunun oranı) */
+const SWIM_REACH = 0.82
 
 interface Pop {
   /** dansın adı: yeni dansa geçince eskisi kalkar */

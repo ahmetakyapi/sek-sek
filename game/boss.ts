@@ -364,6 +364,8 @@ export const BOSS = {
    */
   /** kalkan açıkken boss'un havadaki yüksekliği: zıplayan oyuncu çarpmasın (dalıştan yüksek) */
   shieldHover: 135,
+  /** gölge hamlesinde boss'un yerden yüksekliği: yol açık kalır, telefonda üst göstergenin ardına da girmez */
+  shadowHover: 84,
   shieldWarn: 0.9,
   shieldGap: 1.6,
   shieldMark: 0.7,
@@ -1241,6 +1243,8 @@ export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'decoy' && (b.state === 'warn' || b.state === 'attack')) return b.cols ?? []
   // kapan: önce iki kapanın yeri, sonra sıçrayışın ineceği yer (havadayken de)
   if (b.move === 'snare' && (b.state === 'warn' || b.state === 'attack')) return b.n === 0 ? (b.cols ?? []) : [b.tx + b.w / 2]
+  // üçlü atış: mermiler havadayken de inecekleri yer belli kalır (elle oynanan Karlovy Vary: halka tam o an siliniyordu)
+  if (b.move === 'volley' && b.state === 'attack' && !b.hidden) return b.cols ?? []
   if (b.state !== 'warn' || b.hidden) return []
   if (b.move === 'squeeze') return squeezeCurtains(b).map((c) => c.x)
   if (b.move === 'lunge') return [b.tx + b.w / 2]
@@ -1962,7 +1966,7 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       const t0 = b.aux ?? 0
       if (!b.trail || Math.floor(t0 / BOSS.shadowStep) >= b.trail.length / 2) b.trail = [...(b.trail ?? []), pcx, p.y + p.h]
       b.aux = t0 + dt
-      b.y = Math.max(b.floor - BOSS.shieldHover - b.h, b.y - 220 * dt)
+      b.y = Math.max(b.floor - BOSS.shadowHover - b.h, b.y - 220 * dt)
       b.dir = (bossShadow(b)?.x ?? pcx) > bcx() ? 1 : -1
       b.timer -= dt
       if (b.timer > 0) break
@@ -2084,12 +2088,15 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
 export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   const p = host.player
   // kalkan kurulurken (ve gölgeyi bırakırken) boss yerden yükselir: o sırada gövdesi zararsızdır (az önce üstüne basılan oyuncu yanında kalabilir)
-  if ((b.shield || b.move === 'shadow') && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
+  if (b.shield && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
+  if (b.move === 'shadow' && b.state === 'warn') return null
   // kapan: boss oyuncunun dibine iner; nişan alırken gövdesi zararsızdır, yalnız sıçrayış ve kapanlar yakar
   if (b.move === 'snare' && b.state === 'warn') return null
   if (b.hidden || b.state === 'sleep' || b.state === 'intro' || b.state === 'hurt' || b.state === 'down') return null
   const z = bossZone(b)
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
+  // gölge hamlesinde yalnız gölge yakar: boss alçakta asılı durur, altında zıplayıp yukarı dash atan gövdesine değebilir
+  if (b.move === 'shadow' && b.state === 'attack') return null
   const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
   if (b.soft && (b.state === 'warn' || b.state === 'move')) return null
