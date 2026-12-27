@@ -4684,6 +4684,35 @@ const TONE: Record<Kind, readonly [string, string, string, string]> = {
   lavacave: ['#6c3c3c', '#7c463e', '#a86a4c', '#4c2834'],
 }
 
+/** how long the stands of the ice hall stay up after a goal (s) */
+const CHEER = 2.8
+const STAND = { top: 102, row: 15, rows: 9, slice: 20, lift: 5 }
+
+/** a wave runs through the painted tiers: slices of the picture hop, and a few red and cream scarves go up over the heads */
+function riseStands(b: Ctx, cv: HTMLCanvasElement, from: number, to: number, age: number) {
+  const env = Math.min(1, age / 0.25, (CHEER - age) / 0.7)
+  for (let j = 0; j < STAND.rows; j++) {
+    const y = STAND.top + j * STAND.row
+    for (let i = Math.floor(from / STAND.slice); i * STAND.slice < to; i++) {
+      const hop = Math.max(0, Math.sin(age * 9 - i * 0.55 + j * 0.5)) * STAND.lift * env
+      if (hop < 0.3) continue
+      const x = Math.max(from, i * STAND.slice)
+      const n = Math.min(to, (i + 1) * STAND.slice) - x
+      // the posts of the glass reach into the last tier and stay put
+      const h = j === STAND.rows - 1 ? 11 : STAND.row
+      b.drawImage(cv, (x % PANEL_W) * K, y * K, n * K, h * K, x, y - hop, n, h)
+      if (dice(i, j + 7) > 0.4 || n < 15) continue
+      const sy = y + 2 - hop * 1.4
+      b.beginPath()
+      b.moveTo(x + 3, sy + 2.4)
+      b.quadraticCurveTo(x + 8.5, sy - 2.6, x + 14, sy + 2.4)
+      b.lineWidth = 2
+      b.strokeStyle = dice(i, j + 9) < 0.55 ? '#d8564c' : '#ece0d0'
+      b.stroke()
+    }
+  }
+}
+
 /** Draws a level's indoor walls into the back buffer, already moved to world space. One instance per renderer. */
 export class IndoorWalls {
   private runs = new WeakMap<World, WallRun[]>()
@@ -4746,7 +4775,8 @@ export class IndoorWalls {
     return near
   }
 
-  draw(b: Ctx, w: World, city: CityKey, cx: number, vw: number) {
+  /** `cheer`: seconds since the last hockey goal (the stands of the ice hall rise, `CHEER`) */
+  draw(b: Ctx, w: World, city: CityKey, cx: number, vw: number, cheer = Infinity) {
     for (const r of this.runsOf(w, city)) {
       const x0 = r.a * T
       const x1 = (r.b + 1) * T
@@ -4765,6 +4795,7 @@ export class IndoorWalls {
         b.drawImage(cv, u * K, y0 * K, n * K, (PANEL_H - y0) * K, x, y0, n, PANEL_H - y0)
         x += n
       }
+      if (r.kind === 'icehall' && cheer < CHEER) riseStands(b, cv, from, to, cheer)
       b.imageSmoothingEnabled = smooth
       if (r.top < 0) rect(b, from, -OVER, to - from, OVER + 0.5, over)
       const top = r.top < 0 ? -OVER : y0

@@ -107,6 +107,18 @@ describe('baloncuk', () => {
     play(w, BUBBLE.back + 0.1)
     expect(w.harika!.bubbles[0].active).toBe(true)
   })
+  it('düşerek girenle birlikte batmaz (elle oynanan Karlovy Vary: kaynar suya iniyordu)', () => {
+    const w = mk(map)
+    Object.assign(w.player, { x: 6 * T, y: 7.6 * T, vy: 300 })
+    const y = w.harika!.bubbles[0].y
+    let low = 0
+    for (let i = 0; i < 40; i++) {
+      play(w, 1 / 120)
+      low = Math.max(low, w.player.y + w.player.h / 2)
+    }
+    expect(w.player.ride).not.toBe(0)
+    expect(low - y).toBeLessThan(BUBBLE.reach)
+  })
   it('zıplayan patlatıp sıçrar', () => {
     const w = mk(map)
     Object.assign(w.player, { x: 6 * T, y: 8 * T })

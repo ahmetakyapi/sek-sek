@@ -150,13 +150,13 @@ export const SIGN_MAX = 120
 export function signLine(text: string, cause: FallCause): string | null {
   const sentences = text.split(/(?<=[.!?])\s+/)
   const re = WORDS[cause]
-  return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX)) || (text.length <= SIGN_MAX ? text : null)
+  return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX)) || null
 }
 
-/** düşülen yerden önceki en yakın tabela: son bayraktan çok gerideyse başka yerin sözüdür, sayılmaz */
+/** düşülen yerden önceki en yakın tabela: son bayrağın gerisindeki, geçilmiş yerin sözüdür, sayılmaz (elle oynanan Kuala Lumpur) */
 function signBefore(w: World): number {
   const cp = w.checkpoints[w.checkpointIndex]
-  const from = (cp ? cp.x : 0) - 40 * T
+  const from = (cp ? cp.x : 0) - 4 * T
   let best = -1
   let bx = -Infinity
   for (const s of w.signs) if (s.x <= w.player.x + 2 * T && s.x >= from && s.x > bx) [best, bx] = [s.index, s.x]

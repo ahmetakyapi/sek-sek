@@ -3131,8 +3131,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A cable car ticket and a paper napkin that smells of sourdough are pressed between these pages. In the margin: ‘In San Francisco the fog slips in under the Golden Gate in the afternoon and draws back again by noon the next day. The hills are steep; whoever hurries runs out of breath. When the cable car’s bell rings, hop on, and don’t get off until it stops.’',
     facts: [
       { title: 'The Cable Car', text: 'San Francisco’s cable car opened on Clay Street in 1873. The cars move by gripping a steel cable that runs nonstop beneath the street; today it is the last manually operated cable car system in the world.' },
-      { title: 'The Golden Gate Bridge', text: 'It opened in 1937; its main span is about 1,280 metres long, and when it opened it was the longest suspension bridge in the world. Its colour is called International Orange; it was chosen so the bridge would stand out even in fog.' },
       { title: 'Lombard Street', text: 'One block of the street on Russian Hill was too steep for cars, so in 1922 it was rebuilt with eight sharp bends. Flower beds fill the space between the turns.' },
+      { title: 'The Golden Gate Bridge', text: 'It opened in 1937; its main span is about 1,280 metres long, and when it opened it was the longest suspension bridge in the world. Its colour is called International Orange; it was chosen so the bridge would stand out even in fog.' },
     ],
     secret: { title: 'Sourdough', text: 'San Francisco’s sourdough bread has been baked since the Gold Rush years. One of the bacteria that give it its sour taste is named after the city: Fructilactobacillus sanfranciscensis.' },
     hints: [
@@ -4921,7 +4921,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Clément the Maple Tapper', text: 'When spring comes near we hang pails on the maples. Forty litres of sap make one litre of syrup, and the rest is steam. Don’t waste that steam: bend a young tree and let it throw you over the chimney.' },
       { name: 'Huguette the Ice Driver', text: 'Between periods I lay hot water on the ice, and a few breaths later it is as smooth as glass. Nobody wants to wait for those few breaths, and that is how pucks end up in the water. Listen to the hall and shoot before the ice cracks.' },
     ],
-    quips: ['The ice crackled. You did hear it, you know.', 'The puck went in the net. You went in the stands.', 'The metro doors are closing. Please do not fall.', 'They say snow is soft. Who says so?'],
+    quips: ['You dropped a mitten and went after it.', 'The puck went in the net. You went in the stands.', 'The metro doors are closing. Please do not fall.', 'They say snow is soft. Who says so?'],
   },
   chongqing: {
     subtitle: 'Lantern-Lit Stilt Houses, a Cable Car Over the River and a Ping-Pong Table',
@@ -5047,17 +5047,17 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'The Little Dome: In a chimney every jump bounces you from wall to wall. The floor between opens and shuts by the clock: pass when it is an outline, rest on it when it’s solid.',
       'The Clock Tower: If your floor is solid, the one above is open: jump on that very beat. There’s an arrow at the top, so don’t linger there.',
-      'The Petaling Gongs: The board says circle, triangle, square. Walk past the square and it rings and spoils the order: go over the roof first, then come back for it.',
+      'The Petaling Gongs: Ring the gongs in the order on the board. A gong rings when you walk past it too, so don’t pass one before its turn.',
       'The Warm-up Lane: Touch the ball to pick it up, face the pins and press dash. The gate opens once every pin is down.',
       'The Lane with the Block: The hanging block goes up and down, and when it’s low it sends the ball back. Let go as it rises; a lost ball returns to its place.',
-      'The Glass Tower: An arrow crosses between the two glass fronts. As soon as it has passed, bounce up and don’t stop.',
-      'The Crane Rope: The rising air holds you up, so take your time. Grab the rope as it swings towards you, let go as it swings to the cracking bridge.',
+      'The Glass Tower: An arrow crosses between the two towers. As soon as it has passed, bounce up and don’t stop.',
+      'The Crane Rope: Wait at the top of the rising air and you’ll catch the rope as it swings in. Jump as it swings across, and land on the cracking bridge.',
       'Two Updrafts: The wall ahead reaches the sky, but it’s open underneath. Let yourself fall into the lower updraft and cross beneath the wall to the other one.',
       'The Forest Path: Stand on the bamboo; once fully bent, it flings you forward. Jump too soon and you fall short, but the ditch is safe, so practise here.',
       'The Echo Gate: However long you stand on the plate, the gate stays open that long a little later. Wait there first, then run the unravelling bridge without stopping.',
       'The Great Crossing: The bamboo throws you to the start of the rope bridge. Run the moment you land, leap from the end to the vine, and from there to the far side.',
       'The Painted Steps: The gallery above is entered over cracked stones, so keep moving. In the chimney behind the stalactite, wait for the arrow to pass, then climb.',
-      'The Last Lane: The ball must go under the block, then over the lit stones. Wait until the stones are solid while the block is rising, and let go then.',
+      'The Last Lane: The ball must go under the block, then over the lit stones. When the stones are solid and the block is rising, throw with dash.',
     ],
     npcs: [
       { name: 'Zaiton the Nasi Lemak Seller', text: 'Selamat datang! I cook my rice in coconut milk and wrap it in banana leaf. I’ve put three parcels aside: one between the domes above the cracked stone, one on the sky bridge between the towers, and one at the last crossing in the forest, right before the far side. Get there while they’re warm.' },

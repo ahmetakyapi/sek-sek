@@ -1051,7 +1051,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Uzak bir kulvarda bütün lobutlar devrildi, sonra bir kahkaha.', 'On a distant lane every pin went down, and then came a laugh.'],
     ['Kulelerin camında bir bulut yavaşça yürüdü.', 'A cloud walked slowly across the glass of the towers.'],
     ['Bir boynuzgaga ağaçların üstünden geçti, orman sustu ve dinledi.', 'A hornbill passed over the trees, and the forest hushed to listen.'],
-    ['Mağaranın tavanındaki açıklıktan ince bir ışık indi.', 'A thin ray of light came down through the opening in the cave roof.'],
+    ['Bulutların arasından ince bir ışık indi, basamakların renkleri parladı.', 'A thin ray of light slipped between the clouds, and the painted steps shone.'],
   ],
   oslo: [
     ['Fiyortta bir vapur düdük çaldı, martılar cevap verdi.', 'A ferry sounded its horn in the fjord, and the gulls replied.'],

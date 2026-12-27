@@ -370,8 +370,14 @@ export function LevelComplete({
 
         {/* ── sabit eylem çubuğu: her boyutta görünür */}
         <div className="z-10 -mx-6 mt-3 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2.5 border-t-2 border-line bg-panel/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))] wide:mt-4 short:col-start-1 short:row-start-3 short:mx-0 short:mt-2 short:grid-cols-2 short:gap-2 short:self-end short:border-0 short:bg-transparent short:p-0">
-          <button className="pixel-btn primary cta min-w-0 justify-center py-3 text-[17px] max-sm:px-3 max-sm:text-[15px] short:col-span-2 short:py-2 short:text-[15px]" onClick={onNext} autoFocus>
-            <span className="truncate">{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: localize(ALL_LEVELS[nextIdx], lng).name }) : (endLabel ?? t('▶ Defteri Kapat')))}</span>
+          <button className="pixel-btn primary cta min-w-0 justify-center py-3 text-[17px] max-sm:px-3 max-sm:text-[15px] short:col-span-2 short:py-2 short:text-[15px]" onClick={onNext} autoFocus aria-label={nextIdx !== null ? t('▶ Sıradaki: {city}', { city: localize(ALL_LEVELS[nextIdx], lng).name }) : undefined}>
+            {nextIdx !== null && (
+              // dar telefonda şehrin adı kesilmesin: "Sıradaki" sözü orada düşer
+              <span className="truncate sm:hidden short:hidden" aria-hidden>
+                {ic(`▶ ${localize(ALL_LEVELS[nextIdx], lng).name}`)}
+              </span>
+            )}
+            <span className={nextIdx !== null ? 'truncate max-sm:hidden short:inline' : 'truncate'}>{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: localize(ALL_LEVELS[nextIdx], lng).name }) : (endLabel ?? t('▶ Defteri Kapat')))}</span>
           </button>
           {/* telefonda yalnız simge (ad erişilebilirlik etiketinde) */}
           <button className="pixel-btn justify-center max-sm:px-3.5 short:py-2" onClick={onRetry} aria-label={t('↺ Tekrar')}>

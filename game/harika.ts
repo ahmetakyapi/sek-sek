@@ -270,6 +270,8 @@ function tryBoard(w: World, h: Harika, p: Player, dt: number) {
   if (b >= 0) {
     board(p, RIDE.bubble, b)
     p.rideT = BUBBLE.time
+    // düşerek girenin hızı içeride söner: baloncuk onunla birlikte dibe batmaz
+    p.vy = Math.min(p.vy, BUBBLE.sink)
     h.bubbles[b].active = false
     h.bubbles[b].timer = BUBBLE.back
     return emit(w, 'bubble', h.bubbles[b].x, h.bubbles[b].y)

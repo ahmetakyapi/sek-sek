@@ -5,7 +5,7 @@
  *
  *   node scripts/art/hareket.cjs [çıktı.png] [--kim=lina,memo] [--ne=donus,yavas,dur,zipla] [--sehir=istanbul] [--boy=230] [--kit={"head":"kasket"}]
  *
- * ne: baca (iki duvar arasında üst üste zıplama) · duvar (tek duvarda tırmanış) · donus (tam koşuda sağdan sola) · yavas (dururken dönüş) · dur (koş, bırak, bekle) · zipla (zıpla, in) · dash
+ * ne: baca (iki duvar arasında üst üste zıplama) · duvar (tek duvarda tırmanış) · donus (tam koşuda sağdan sola) · hizli (art arda sağ sol) · yavas (dururken dönüş) · dur (koş, bırak, bekle) · zipla (zıpla, in) · dash
  *     halat (tutun, tırman, bırak) · yuzme (kulaç, durma, yükselme)
  *     ters (yerçekimi döner: takla, tavanda koşu, geri) · kucuk (küçülür, büyür)
  *     canli (boss ya da düşman dönüşü: --kim=istanbul,rize,ram,hedgehog; şehir kimliği boss'u, tür adı düşmanı seçer)
@@ -48,6 +48,8 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
       // girdi: kare numarasına göre; `from` ile `to` arası her `every`. kare şeride girer
       const MOVES = {
         donus: { from: 70, to: 84, every: 1, inp: (f) => ({ right: f < 70, left: f >= 70 }) },
+        // iki elin parmağı art arda sağ sol: 9 karede bir yön değişir (27 Aralık 2026: kollar her seferinde savruluyordu)
+        hizli: { from: 60, to: 88, every: 2, inp: (f) => ({ right: f < 30 || Math.floor((f - 30) / 9) % 2 === 1, left: f >= 30 && Math.floor((f - 30) / 9) % 2 === 0 }) },
         yavas: { from: 60, to: 74, every: 1, inp: (f) => ({ left: f >= 60 }) },
         dur: { from: 58, to: 114, every: 4, inp: (f) => ({ right: f < 60 }) },
         zipla: { from: 58, to: 114, every: 4, inp: (f) => ({ right: true, jump: f >= 58 && f < 80, jumpPressed: f === 58 }) },

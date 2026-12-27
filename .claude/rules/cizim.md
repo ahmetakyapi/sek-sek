@@ -172,6 +172,8 @@ paths:
   kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
+- Konuşma balonu ve tabela "aşağı"yla ilerler, son sayfada kapanır, yeniden basınca baştan açılır (`signGate.ts` `turnPage`, 27 Aralık 2026);
+  köşedeki küçük ok bunu gösterir. Madalya saati konuşurken durmaz: saat herkes için aynı işler.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına
   uzatılmış düz bir V'ydi): eller başın üstünde telde, biri önde biri arkada; kollar ters kinematikle normal boyda, dirsekler
   dışa bükük, yüz açıkta; baş telin altında (`CABLE_Y`). Eller telin sarkmasına oturur (`heroDraw.ts` `cablePose`).
@@ -188,6 +190,7 @@ paths:
   uzanan yakın kol yüzü örtmez). Dört evre (`render.ts` heroAnim): hazırlık (`DASH_GATHER`, gövde toplanır ve yönün tersine
   1,6 px çekilir, yalnız çizim) → gerilme (zarf dash'in ~%30'unda tepede) → iz → çıkışta sıfırın ötesine geçip oturan
   toparlanma; "hareketi azalt" açıkken çekilme ve basılma yok, gerilme yarım. İki oyuncunun `DashTrail` izleri birbirinden bağımsızdır.
+  Art arda hızlı sağ solda (iki fren arası 0,35 sn'den kısa, `WIGGLE`) kollar savrulmaz, fren `skid` pozuyla çizilir (27 Aralık 2026, kullanıcı).
   Yön değişimi, ışınlanma, ölüm ve şehir değişimi önceki yolu keser. Yerdeki tozu havada üretme.
   Uçuş ve süzülüş halkaları karakterin arkasına çizilir. Kalan süre yayı sağda biter.
   Uçarken gövdenin yöne yatması `HeroAnim.fly`'dan gelir (pozun `tilt`'ine yazma, giriş çıkışta

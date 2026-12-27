@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS } from '../game/levels'
-import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages } from '../game/signGate'
+import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages, turnPage } from '../game/signGate'
 
 /** Tabela balonu gecikmeli açılır: koşarak geçene açılmaz, okunmuş tabela yalnız bekleyene, boss uyanıkken hiç (9 Aralık 2026). */
 const run = (secs: number, s: Parameters<typeof signGate>[2], wait = 0) => {
@@ -56,6 +56,12 @@ describe('konuşma sayfaları', () => {
         expect(pages.join(' '), `${l.id} ${n.name}`).toBe(n.text.replace(/\s+/g, ' ').trim())
         expect(Math.max(...pages.map((p) => p.length)), `${l.id} ${n.name}`).toBeLessThanOrEqual(130)
       }
+  })
+  it('"aşağı" sayfayı ilerletir, sonunda kapatır, kapalıyı baştan açar', () => {
+    expect(turnPage(0, 3, false)).toEqual({ page: 1, shut: false })
+    expect(turnPage(2, 3, false)).toEqual({ page: 0, shut: true })
+    expect(turnPage(0, 1, false)).toEqual({ page: 0, shut: true })
+    expect(turnPage(0, 3, true)).toEqual({ page: 0, shut: false })
   })
   it('ayrılanın ardından söz okunacak kadar durur, beş saniyeyi aşmaz', () => {
     expect(readSeconds('Hei!')).toBeLessThan(1.5)

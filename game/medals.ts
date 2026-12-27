@@ -137,7 +137,7 @@ export const SOLVER_TIME: Record<string, number> = {
   chongqing: 115.8, // solver-time.ts chongqing (road 94.9 + square road 20.9)
   yogyakarta: 115.7, // solver-time.ts yogyakarta (road 93.4 + square road 22.4)
   tiflis: 130.5, // npx tsx scripts/solver-time.ts tiflis (road 110.3 + square road 20.2)
-  kualalumpur: 122.9, // npx tsx scripts/solver-time.ts kualalumpur (road 102.4 + square road 20.5)
+  kualalumpur: 124.6, // node scripts/kos.mjs scripts/solver-time.ts kualalumpur (road 104.2 + square road 20.4)
   oslo: 86.6, // node scripts/kos.mjs scripts/solver-time.ts oslo (road 67.4 + square road 19.2)
   valletta: 121.9, // node scripts/kos.mjs scripts/solver-time.ts valletta (road 98.6 + square road 23.3)
   bern: 102.4, // node scripts/kos.mjs scripts/solver-time.ts bern (road 80.9 + square road 21.5)

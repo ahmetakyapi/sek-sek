@@ -467,6 +467,8 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   panama: { mat: 'cyclop', cap: 'grass', pal: { tile: '#8e7a78', tileLight: '#d4bca8', tileDark: '#2c2430', tileTop: '#6cb44c' } },
   // Metekhi (Tbilisi): the ochre river cliff the church stands on
   tiflis: { mat: 'canyon', cap: 'stone', pal: { tile: '#a4805c', tileLight: '#ecc890', tileDark: '#3a2630', tileTop: '#ffe6b4' } },
+  // The Golden Gate (San Francisco): International Orange steel under a pale deck
+  sanfrancisco: { mat: 'marble', cap: 'rivet', sheet: 'truss', pal: { tile: '#b4452c', tileLight: '#ff9c68', tileDark: '#421820', tileTop: '#ffe8cc' } },
   // The Watts Towers (Los Angeles): warm mortar pressed full of broken plates and bottle glass
   losangeles: { mat: 'marble', cap: 'zsolnay', sheet: 'mural', pal: { tile: '#b8785c', tileLight: '#ffd4a8', tileDark: '#48203a', tileTop: '#fff0cc' } },
   // The island dome (Montreal): pale blue structural steel, frost along the beam

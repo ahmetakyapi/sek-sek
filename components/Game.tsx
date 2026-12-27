@@ -812,6 +812,7 @@ export default function Game() {
         let drowned = false
         let shrieked = false
         let bitten = false
+        let shot = false
         for (const e of w.events) {
           renderer.handle(e, w)
           soundRef.current?.sfx(sfxName(e))
@@ -839,6 +840,9 @@ export default function Game() {
               break
             case 'bite':
               bitten = true
+              break
+            case 'shot':
+              shot = true
               break
             case 'drown':
               drowned = true
@@ -893,6 +897,8 @@ export default function Game() {
               const q = lv.quips
               // boğulma düşüşten ayrı anlaşılsın: neden olduğu ve ne yapılacağı yazar
               if (drowned) setQuip({ text: t('Nefesin bitti: başın suyun üstündeyken nefes dolar.'), key: Date.now() })
+              // küçük ekranda ok gözden kaçar: şehrin rastgele sözü başka bir neden sandırıyordu (elle oynanan Montreal)
+              else if (shot) setQuip({ text: t('Ok çarptı: geçmesini bekle ya da üstünden zıpla.'), key: Date.now() })
               else if (!shrieked && Math.random() < 0.4) setQuip({ text: q[Math.floor(Math.random() * q.length)], key: Date.now() })
               break
             }
@@ -1148,7 +1154,7 @@ export default function Game() {
               })
             }
           }
-          renderer.topBusy = nowMs < tipUntilRef.current && !w.player.inv && window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : false
+          renderer.topBusy = nowMs < tipUntilRef.current && !w.player.inv && (window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : 'tall')
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== w.player.inv) setTipLow((tipLowRef.current = w.player.inv))
           const dim = nowMs < tipUntilRef.current && !w.player.inv && tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current)

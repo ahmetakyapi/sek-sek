@@ -96,6 +96,8 @@ function inChimney(w: World, cx: number, cy: number): boolean {
 export class Coach {
   private hop0 = 0
   private inside = false
+  /** bacaya yukarıdan düşerek girildi: dibe basana dek yolu aşağıdadır */
+  private sinking = false
   private side: 1 | -1 | 0 = 0
   private hang0 = 0
   private hangY = 0
@@ -162,8 +164,10 @@ export class Coach {
     const chim = !s && inChimney(w, cx, cy)
     if ((within || chim) !== this.inside) {
       this.inside = within || chim
+      this.sinking = this.inside && !p.grounded && p.vy > 0 && p.hop === this.hop0
       this.hop0 = p.hop
     }
+    if (p.grounded || p.hop !== this.hop0) this.sinking = false
     if (this.inside && p.hop - this.hop0 >= HOPS) learn(within ? 'shaft' : 'chimney')
 
     if (s) {
@@ -188,14 +192,15 @@ export class Coach {
       if (!shut && within) return wait('Duvarların Kapanmasını Bekle', 'Wait for the Walls to Close')
       // açık yüzün içinden geçilir: girmenin anı budur
       if (!shut) return { id: 'shaft', act: 'go', dir, text: 'Şimdi İçine Gir', textEn: 'Get In Now' }
+      if (within && this.sinking) return null
       if (within) return { id: 'shaft', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
       // altı boş bacaya kapalıyken kıyıdan girilmez
       if (hangs(w, s)) return wait('Bekle, Açılacak', 'Wait for It to Open')
       return { id: 'shaft', act: 'go', dir, text: 'İki Duvarın Arasına Gir', textEn: 'Get Between the Walls' }
     }
     this.side = 0
-    // kuyuya yukarıdan düşen yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José)
-    if (chim && !p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0) return null
+    // kuyuya yukarıdan düşen ya da duvarından kayan yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José, Karlovy Vary)
+    if (chim && (this.sinking || (!p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0))) return null
     if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
     if (p.wing && !p.grounded) return knows('wing') ? null : { id: 'wing', act: 'jump', text: 'Havada Bir Daha Zıpla', textEn: 'Jump Again in the Air' }
 

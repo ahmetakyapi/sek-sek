@@ -1284,6 +1284,10 @@ export class World {
     return this.level.lowGravity ? MOON.gravity : this.level.heavy ? HEAVY.gravity : 1
   }
   private prevDown = false
+  /** down is held this step (the talk bubble turns its page with it) */
+  get downHeld() {
+    return this.prevDown
+  }
   /**
    * Co-op: ikinci oyuncu (eş). Aynı dünyayı paylaşır (toplananlar, düğmeler, bayraklar, boss ortak); düşen eş
    * partnerinin yanında doğar, dünya sıfırlanmaz. Yalnız oyuncu (player) düşünce bölüm bayraktan yeniden kurulur.
@@ -4669,7 +4673,8 @@ export class World {
     return true
   }
 
-  private standingOnOneway(): boolean {
+  /** on ground that "down" drops through (the talk bubble offers no page turn there) */
+  standingOnOneway(): boolean {
     const p = this.player
     if (p.onPlatform) return true
     const ty = Math.floor((p.y + p.h + 1) / T)
@@ -5503,6 +5508,7 @@ export class World {
         this.flowMove('bounce')
         continue
       }
+      if (!pr.towel && pr.w <= 6) this.events.push({ type: 'shot', x: pr.x, y: pr.y })
       return this.kill()
     }
 

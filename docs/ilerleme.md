@@ -100,6 +100,11 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Bern (düzeltilmiş, taze) | Yeni, 844x390 | bitti, 10:03, 24 ölüm, 3/3 hatıra, pul ve nazar | 7 · 6 · 9 · 7 · 8 · 6 · 9 · 7 · 7 |
 | Agra | Gezgin, 956x440 | bitti, 4:07, 0 ölüm, 3/3 hatıra, pul ve nazar | 8 · 7 · 9 · 8 · 7 · 8 · 9 · 8 · 8 |
 | Karlovy Vary | Dağınık, 390x664 dikey | bitti, 4:42, 6 ölüm, 3/3 hatıra, pul ve nazar | 8 · 6 · 9 · 7 · 8 · 7 · 9 · 8 · 7 |
+| Karlovy Vary (düzeltilmiş, taze) | Yeni, 844x390 | bitti, 4:12, 6 ölüm, 3/3 hatıra, pul ve nazar | 8 · 7 · 9 · 7 · 9 · 6 · 9 · 9 · 8 |
+| San Francisco | Usta, 1280x720 klavye | bitti, 3:22, 5 ölüm, 3/3 hatıra, pul ve nazar | 9 · 7 · 6 · 7 · 7 · 7 · 6 · 8 · 7 |
+| Kuala Lumpur | Gezgin, 844x390 | **bitmedi**: Vinç Halatı'nda 8 ölüm, boss görülmedi | 8 · 6 · 9 · 8 · 8 · 4 · 7 · - · 6 |
+| Montreal | Dağınık, 390x664 dikey | bitti, 5:24, 4 ölüm, 2/3 hatıra, pul ve nazar | 8 · 6 · 9 · 8 · 8 · 7 · 9 · 9 · 8 |
+| Kuala Lumpur (düzeltilmiş, taze) | Yeni, 956x440 | bitti, 7:41, 15 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 8 · 6 · 9 · 8 · 8 · 5 · 9 · 9 · 7 |
 
 İlk dört satır düzeltmeden **önceki** sürümündür. Hakemin bulduğu altı kusur da düzeldi (geri gelen balon, meydan bayrağı, çarktan sonra bayrak, geç kalan çark ipucu, Akerselva'nın son boşluğu, raya uymayan ölüm ipucu); yeniden oynanmadı. En sık kusur okunurluk: kart, ipucu ve balon dört şehirde de yolu örttü.
 Düzelen (ortak kod): kart ve ipucu yatayda üst sırada, kısa söz · kişi sözü yürüyünce kaybolmaz, sayfalanır · boss'un omzuna inen basış sayılır · iniş dalgası sürerken "Dalgayı Atla!" ·
@@ -122,7 +127,21 @@ Agra: yüzen gövde duvara girmiyor (ortak çizim; Harbin ve Chiang Mai'de de g�
 Açık: terazinin pulu için aynı tırmanış ikinci kez, Büyük Kapı'nın çatlak tavanı üstündeki dikeni göstermiyor, konuşma sürerken madalya süresi işliyor.
 Karlovy Vary: üçlü atışın halkaları mermiler havadayken de durur ve açık hatla koyu zeminde seçilir (bütün boss'lar; eskiden atış anında siliniyordu) · Vřídlo'nun kaynar suyu kızıl çizilir, tabelası suya değmemeyi söyler · üst üste diken cam levhalı billur perde olarak okunur · balonun yanında düşene "kenara kadar koş" denmez, balon anlatılır · dikey sonuç ekranında hatıranın adı kesilmez.
 Açık: nefes bacasının tepesinde çıkış (4 kez dibe), konuşma kutusu balonu ve vanayı örtüyor, vananın etkisi görünmüyor, balon tavana giriyor, ızgara çıkışında patlat ve dash öğretilmiyor. İstek: gayzer yolcuyu gerçekten fırlatsın.
-**Sıradaki ilk adım:** bu paketi yayınla; ardından Karlovy Vary'nin değişen yerlerini ve sıradaki dünya şehrini taze oyuncuyla oynat.
+Yayınlandı (`1ee78ba`). Agra 224,20'deki alçak tavanlı 10 karoluk dikenli çukur ölçütü aşıyor (eskiden beri): düzeltilecek.
+San Francisco: pagodanın çıkışına bayrak (dört sınav tek bayrağa bağlıydı) · ritim taşlarından önce başa çarpan çıkıntı kısaldı · ilk tahta bir karo yakın · ikinci somun Lombard'ın sözünü açar · meydan Golden Gate'in turuncu çeliği (`LOOK2`).
+Karlovy Vary tekrarı: üçlü atış ve billur perde şikâyeti kalmadı, boss 9. Düşerek girilen baloncuk batmaz · füniküler altındaki dere de kaynar su · yaban domuzunun sivri kılları düz yele oldu (kirpi sanılıyordu; 19 şehir) · bacadan inerken "tırman" denmez.
+Açık: San Francisco'nun ilk tramvayı koşudan yavaş, meydanın ilk ritim çukuru atlanıyor, boss'un basma payı 1,0-1,5 sn arası değişiyor, tramvay zili süsü düğme sanılıyor. Karlovy Vary'nin çarkları atlanabiliyor, fırının son çıkıntısı yukarı dash istiyor ama söylemiyor, Květa'nın sözü tabelayı kapatıyor.
+San Francisco ve Karlovy Vary son haliyle altı adımdan temiz geçti (27 Aralık 2026).
+Ortak kod: uzun konuşma süreyi yiyor ve tabelayı, vanayı, baloncuğu örtüyordu (birçok şehirde). Yanında dururken "aşağı" sözü ilerletir, sonda kapatır; köşedeki ok bunu gösterir. Elenen: konuşurken saati durdurmak (sıralamadaki süreler birbiriyle ölçülemez olurdu).
+Kuala Lumpur: hava akımının tepesi halatın ucundan iki karo yüksekti, "tepede bekle" diyen tabelaya uyan düşüyordu. Akım halatın geldiği yere alındı; bekleyen 60 denemede 60 kez tutundu · dam üstündeki diken arası üç karo · Kamariah öğüdünü gonglardan önce verir · gong tabelası çözümü baştan söylemez.
+Montreal: ok kırmızı haleli ve izli, okla ölünce nedeni yazar (bütün şehirler; "Buz çatırdadı" sözü yanıltmıştı) · dikeyde geride kalan söz ipucu kartının altına girince kapanır · bölüm sonunda sıradaki şehrin adı kesilmez.
+Açık: Kuala Lumpur'da ışıklı taş içindeyken dolunca içinden düşülüyor, "cam" kule çelik görünüyor. Montreal'de Fernande konuşurken pak ipucu gecikiyor, sola bakınca kaleci ekrandan çıkıyor, ritim duvarının gelişi ile gidişi aynı görünüyor. Keyif ayrıntısı: buz salonunda gol olunca tribün dalga dalga kalkar, atkılar açılır.
+Kuala Lumpur tekrarı: halatta ölüm yok. Gök köprüsünde 7 ölüm: ok, ritim taşı ve çatlak taş üç ayrı saatle işliyordu; ok kalktı, köprünün başına bayrak geldi · iki akımın dibi güvenli zemin oldu, üçüncüsü iki karo genişledi · tokmaklı bant bir karo kısaldı, Azlan bandın dışında konuşur · topu çizgiden taşıyana neden döndüğü söylenir (bütün top sınavları).
+Hızlı sağ sol (kullanıcı, 27 Aralık 2026): Mac'in ekran kartında 60 kare, kamera titremesi 0; art arda dönüşte kollar savrulmuyor. iPhone'da denenmedi.
+Takılana ipucu artık son bayrağın gerisindeki ya da düşme nedeniyle ilgisiz tabelayı yinelemez (bütün şehirler).
+Açık: boss havadayken "Şimdi Bas" yazısı üst çubuğun altında kalıyor.
+Kuala Lumpur son haliyle altı adımdan temiz geçti (27 Aralık 2026).
+**Sıradaki ilk adım:** Kuala Lumpur'un gök köprüsünü oynayan üçüncü oyuncunun ve Tiflis'in raporunu işle, sonra Yogyakarta ve Panama.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
@@ -160,20 +179,20 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | # | Şehir | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
 | 1 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak, düşmanlar üç tohumda ayrı koştu) · gözle oynandı | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
-| 2 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 8 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
+| 2 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 9 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
 | 3 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
 | 4 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
 | 5 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak) · gözle oynandı | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
 | 6 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
 | 7 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
-| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 485 sütun · bayrak 13 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
-| 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 8 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 57/10 tür · çözücü 121.9 sn · boss 21 sn |
-| 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 8 (en uzun ara 73) · düz 16 · düşman 1, ok 3 · zamanlama 104/11 tür · çözücü 86.6 sn · boss 29 sn |
-| 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | - | - | 541 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 3, ok 4 · zamanlama 80/11 tür · çözücü 122.9 sn · boss 18 sn |
+| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 485 sütun · bayrak 14 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
+| 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 9 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 59/10 tür · çözücü 121.9 sn · boss 21 sn |
+| 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 9 (en uzun ara 73) · düz 16 · düşman 0, ok 3 · zamanlama 106/11 tür · çözücü 86.6 sn · boss 29 sn |
+| 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 17 (en uzun ara 66) · düz 16 · düşman 3, ok 3 · zamanlama 79/11 tür · çözücü 124.6 sn · boss 18 sn |
 | 12 | Tiflis (Asya, Çok Zor) `tiflis` | - | - | - | 555 sütun · bayrak 16 (en uzun ara 64) · düz 16 · düşman 3, ok 4 · zamanlama 132/14 tür · çözücü 130.5 sn · boss 44 sn |
 | 13 | Yogyakarta (Asya, Çok Zor) `yogyakarta` | - | - | - | 489 sütun · bayrak 14 (en uzun ara 57) · düz 16 · düşman 4, ok 1 · zamanlama 144/13 tür · çözücü 115.7 sn · boss 27 sn |
 | 14 | Chongqing (Asya, Çok Zor) `chongqing` | - | - | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 78/11 tür · çözücü 115.8 sn · boss 30 sn |
-| 15 | Montreal (Amerika, Çok Zor) `montreal` | - | - | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
+| 15 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
 | 16 | Panama (Amerika, Çok Zor) `panama` | - | - | - | 566 sütun · bayrak 15 (en uzun ara 53) · düz 16 · düşman 7, ok 4 · zamanlama 66/12 tür · çözücü 119 sn · boss 26 sn |
 | 17 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | - | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 94/11 tür · çözücü 136.8 sn · boss 25 sn |
 | 18 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 127.7 sn · boss 40 sn |
@@ -225,7 +244,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 64 | Honolulu (Amerika, Çok Zor) `honolulu` | - | - | - | 989 sütun · bayrak 22 (en uzun ara 72) · düz 14 · düşman 13, ok 7 · zamanlama 119/12 tür · çözücü 167.6 sn · boss 33 sn |
 | 65 | New Orleans (Amerika, Çok Zor) `neworleans` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 56) · düz 13 · düşman 3, ok 8 · zamanlama 212/12 tür · çözücü 108.5 sn · boss 54 sn · **uzun boss** |
 | 66 | Chicago (Amerika, Zor) `chicago` | - | - | - | 557 sütun · bayrak 13 (en uzun ara 64) · düz 21 · düşman 6, ok 6 · zamanlama 77/6 tür · çözücü 104.8 sn · boss 54 sn · **uzun boss** |
-| 67 | San Francisco (Amerika, Zor) `sanfrancisco` | - | - | - | 525 sütun · bayrak 10 (en uzun ara 74) · düz 76 · düşman 4, ok 0 · zamanlama 34/3 tür · çözücü 88.4 sn · boss 51 sn · **düz yol, uzun boss** |
+| 67 | San Francisco (Amerika, Zor) `sanfrancisco` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 11 (en uzun ara 70) · düz 76 · düşman 4, ok 0 · zamanlama 34/3 tür · çözücü 88.4 sn · boss 51 sn · **düz yol, uzun boss** |
 | 68 | Cusco (Amerika, Zor) `cusco` | - | - | - | 521 sütun · bayrak 10 (en uzun ara 75) · düz 58 · düşman 5, ok 0 · zamanlama 70/4 tür · çözücü 85.8 sn · boss 30 sn · **düz yol** |
 | 69 | Buenos Aires (Amerika, Zor) `buenosaires` | - | - | - | 525 sütun · bayrak 10 (en uzun ara 58) · düz 55 · düşman 6, ok 0 · zamanlama 51/3 tür · çözücü 87 sn · boss 47 sn · **düz yol, uzun boss** |
 | 70 | Rio de Janeiro (Amerika, Orta) `rio` | - | - | - | 621 sütun · bayrak 10 (en uzun ara 74) · düz 43 · düşman 8, ok 0 · zamanlama 26/3 tür · çözücü 100.9 sn · boss 27 sn · **düz yol** |
@@ -349,70 +368,71 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 5 | Balon `balloon` | - | - | - | karo B · 1 şehirde |
 | 6 | Horon Halkası `horon` | - | - | - | karo H J · 1 şehirde |
 | 7 | Sandık `crate` | - | - | - | karo p · 11 şehirde |
-| 8 | Dikenli Düşman `spiky` | - | - | - | karo x · 5 şehirde |
-| 9 | Çatlak Taş `crumble` | - | - | - | karo X · 117 şehirde |
-| 10 | Yay `spring` | - | - | - | karo S · 22 şehirde |
-| 11 | Ok Tuzağı `arrow` | - | - | - | karo > < · 67 şehirde |
-| 12 | Dash Halkası `dashRing` | - | - | - | karo * · 20 şehirde |
-| 13 | Plaka `switch` | - | - | - | karo _ [ ] · 108 şehirde |
-| 14 | Anahtar ve Kapı `key` | - | - | - | karo K D · 54 şehirde |
-| 15 | Derin Su `swim` | - | - | - | karo W · 101 şehirde |
-| 16 | Halat `rope` | - | - | - | karo L · 35 şehirde |
-| 17 | Teleferik `cable` | - | - | - | karo R · 18 şehirde |
-| 18 | Ritim Taşları `rhythm` | - | - | - | karo { } · 75 şehirde |
-| 19 | Nitro `nitro` | - | - | - | karo T · 4 şehirde |
-| 20 | Gelgit `tide` | - | - | - | karo A · 14 şehirde |
-| 21 | Donan Su `frost` | - | - | - | karo Z · 13 şehirde |
-| 22 | Şelale `falls` | - | - | - | karo ; · 17 şehirde |
-| 23 | Yükselen Hava `lift` | - | - | - | karo V · 37 şehirde |
-| 24 | Yüzen Ada `island` | - | - | - | karo + · 9 şehirde |
-| 25 | Havuz Teyzesi `aunt` | - | - | - | karo " · 3 şehirde |
-| 26 | Işınlanma Kapısı `portal` | - | - | - | karo 1 2 3 · 15 şehirde |
-| 27 | Uçuş Tüyü `flight` | - | - | - | karo 4 · 18 şehirde |
-| 28 | Hazine Sandığı `chest` | - | - | - | karo 5 6 · 4 şehirde |
-| 29 | Yürüyen Bant `belt` | - | - | - | karo 7 8 · 36 şehirde |
-| 30 | Kanat Halkası `wing` | - | - | - | karo 9 · 23 şehirde |
-| 31 | Evren Kapısı `realm` | - | - | - | karo 0 ( ) · 22 şehirde |
-| 32 | Binilen Araç `vehicle` | - | - | - | karo - / · 61 şehirde |
-| 33 | Açılır Köprü `drawbridge` | - | - | - | karo , · 17 şehirde |
-| 34 | Saat Dişlisi `gear` | - | - | - | karo ç · 16 şehirde |
-| 35 | Vals Pisti `waltz` | - | - | - | karo ş · 4 şehirde |
-| 36 | Yangın Merdiveni `ladder` | - | - | - | karo ` · 7 şehirde |
-| 37 | Esnek Dal `bamboo` | - | - | - | karo ı ğ · 14 şehirde |
-| 38 | Uçurtma İpi `kite` | - | - | - | karo ü · 14 şehirde |
-| 39 | Fünikiler `funi` | - | - | - | karo Ç İ · 14 şehirde |
-| 40 | Sarkaç Halat `swing` | - | - | - | karo ö Ö · 27 şehirde |
-| 41 | Işık Huzmesi `beam` | - | - | - | karo Ş Ğ ñ Ñ Ü Ä · 14 şehirde |
-| 42 | Nöbet Taşı `guard` | - | - | - | karo é É · 15 şehirde |
-| 43 | Çan Sırası `chime` | - | - | - | karo ß Š ø · 9 şehirde |
-| 44 | Tahterevalli `seesaw` | - | - | - | karo ï Ï ë · 7 şehirde |
-| 45 | Terazi `scale` | - | - | - | karo â · 9 şehirde |
-| 46 | Nefes Bacası `breath` | - | - | - | karo û Û · 12 şehirde |
-| 47 | Ters Yerçekimi `flip` | - | - | - | karo à · 6 şehirde |
-| 48 | Küçülme Kapısı `size` | - | - | - | karo ò ó Ó · 6 şehirde |
-| 49 | Mıknatıs `magnet` | - | - | - | karo í Í ì Ì · 3 şehirde |
-| 50 | Yankı Plakası `echo` | - | - | - | karo á Á · 9 şehirde |
-| 51 | Küçük Kum Saati `hourglass` | - | - | - | karo ô · 4 şehirde |
-| 52 | Hafıza Taşları `memory` | - | - | - | karo ê Ê · 7 şehirde |
-| 53 | Çözülen Köprü `ropeBridge` | - | - | - | karo õ · 6 şehirde |
-| 54 | Jimnastik Çubuğu `bar` | - | - | - | karo ° · 3 şehirde |
-| 55 | Vana ve Havuz `pool` | - | - | - | karo ù Ù ý Ý ÿ · 6 şehirde |
-| 56 | Devrilen Sütun `pillar` | - | - | - | karo þ · 3 şehirde |
-| 57 | Basket `basket` | - | - | - | karo å ã Ã Å · 1 şehirde |
-| 58 | Bowling `bowling` | - | - | - | karo æ ł Æ · 1 şehirde |
-| 59 | Hokey `hockey` | - | - | - | karo ħ Ł Ħ · 1 şehirde |
-| 60 | Masa Tenisi `tableTennis` | - | - | - | karo ŧ Ŧ · 1 şehirde |
-| 61 | Sek Sek `hopscotch` | - | - | - | karo œ Œ · 1 şehirde |
-| 62 | Kayak Rayı `rail` | - | - | - | karo ž · 1 şehirde |
-| 63 | Top Namlusu `cannon` | - | - | - | karo č Č · 1 şehirde |
-| 64 | İzafiyet Bölgesi `relativity` | - | - | - | karo ī · 1 şehirde |
-| 65 | Baloncuk `bubble` | - | - | - | karo ē · 1 şehirde |
-| 66 | Boya Kapları `paint` | - | - | - | karo ą ę į ų Ą Ę Į ŏ ĝ ů · 1 şehirde |
-| 67 | Rüzgâr Gülü `vane` | - | - | - | karo ŵ Ŵ · 1 şehirde |
-| 68 | Kanca Halkası `hook` | - | - | - | karo ŝ · 1 şehirde |
-| 69 | İkiz Yansı `twin` | - | - | - | karo ĭ ĩ Ĭ · 1 şehirde |
-| 70 | Buz Bloğu `iceBlock` | - | - | - | karo Ō ō · 1 şehirde |
-| 71 | Dilek Feneri `lantern` | - | - | - | karo ŋ Ŋ · 1 şehirde |
+| 8 | Yolda Dolaşan Hayvan `foe` | - | - | - | karo e · 165 şehirde |
+| 9 | Dikenli Düşman `spiky` | - | - | - | karo x · 5 şehirde |
+| 10 | Çatlak Taş `crumble` | - | - | - | karo X · 117 şehirde |
+| 11 | Yay `spring` | - | - | - | karo S · 22 şehirde |
+| 12 | Ok Tuzağı `arrow` | - | - | - | karo > < · 67 şehirde |
+| 13 | Dash Halkası `dashRing` | - | - | - | karo * · 20 şehirde |
+| 14 | Plaka `switch` | - | - | - | karo _ [ ] · 108 şehirde |
+| 15 | Anahtar ve Kapı `key` | - | - | - | karo K D · 54 şehirde |
+| 16 | Derin Su `swim` | - | - | - | karo W · 101 şehirde |
+| 17 | Halat `rope` | - | - | - | karo L · 35 şehirde |
+| 18 | Teleferik `cable` | - | - | - | karo R · 18 şehirde |
+| 19 | Ritim Taşları `rhythm` | - | - | - | karo { } · 75 şehirde |
+| 20 | Nitro `nitro` | - | - | - | karo T · 4 şehirde |
+| 21 | Gelgit `tide` | - | - | - | karo A · 14 şehirde |
+| 22 | Donan Su `frost` | - | - | - | karo Z · 13 şehirde |
+| 23 | Şelale `falls` | - | - | - | karo ; · 17 şehirde |
+| 24 | Yükselen Hava `lift` | - | - | - | karo V · 37 şehirde |
+| 25 | Yüzen Ada `island` | - | - | - | karo + · 9 şehirde |
+| 26 | Havuz Teyzesi `aunt` | - | - | - | karo " · 3 şehirde |
+| 27 | Işınlanma Kapısı `portal` | - | - | - | karo 1 2 3 · 15 şehirde |
+| 28 | Uçuş Tüyü `flight` | - | - | - | karo 4 · 18 şehirde |
+| 29 | Hazine Sandığı `chest` | - | - | - | karo 5 6 · 4 şehirde |
+| 30 | Yürüyen Bant `belt` | - | - | - | karo 7 8 · 36 şehirde |
+| 31 | Kanat Halkası `wing` | - | - | - | karo 9 · 23 şehirde |
+| 32 | Evren Kapısı `realm` | - | - | - | karo 0 ( ) · 22 şehirde |
+| 33 | Binilen Araç `vehicle` | - | - | - | karo - / · 61 şehirde |
+| 34 | Açılır Köprü `drawbridge` | - | - | - | karo , · 17 şehirde |
+| 35 | Saat Dişlisi `gear` | - | - | - | karo ç · 16 şehirde |
+| 36 | Vals Pisti `waltz` | - | - | - | karo ş · 4 şehirde |
+| 37 | Yangın Merdiveni `ladder` | - | - | - | karo ` · 7 şehirde |
+| 38 | Esnek Dal `bamboo` | - | - | - | karo ı ğ · 14 şehirde |
+| 39 | Uçurtma İpi `kite` | - | - | - | karo ü · 14 şehirde |
+| 40 | Fünikiler `funi` | - | - | - | karo Ç İ · 14 şehirde |
+| 41 | Sarkaç Halat `swing` | - | - | - | karo ö Ö · 27 şehirde |
+| 42 | Işık Huzmesi `beam` | - | - | - | karo Ş Ğ ñ Ñ Ü Ä · 14 şehirde |
+| 43 | Nöbet Taşı `guard` | - | - | - | karo é É · 15 şehirde |
+| 44 | Çan Sırası `chime` | - | - | - | karo ß Š ø · 9 şehirde |
+| 45 | Tahterevalli `seesaw` | - | - | - | karo ï Ï ë · 7 şehirde |
+| 46 | Terazi `scale` | - | - | - | karo â · 9 şehirde |
+| 47 | Nefes Bacası `breath` | - | - | - | karo û Û · 12 şehirde |
+| 48 | Ters Yerçekimi `flip` | - | - | - | karo à · 6 şehirde |
+| 49 | Küçülme Kapısı `size` | - | - | - | karo ò ó Ó · 6 şehirde |
+| 50 | Mıknatıs `magnet` | - | - | - | karo í Í ì Ì · 3 şehirde |
+| 51 | Yankı Plakası `echo` | - | - | - | karo á Á · 9 şehirde |
+| 52 | Küçük Kum Saati `hourglass` | - | - | - | karo ô · 4 şehirde |
+| 53 | Hafıza Taşları `memory` | - | - | - | karo ê Ê · 7 şehirde |
+| 54 | Çözülen Köprü `ropeBridge` | - | - | - | karo õ · 6 şehirde |
+| 55 | Jimnastik Çubuğu `bar` | - | - | - | karo ° · 3 şehirde |
+| 56 | Vana ve Havuz `pool` | - | - | - | karo ù Ù ý Ý ÿ · 6 şehirde |
+| 57 | Devrilen Sütun `pillar` | - | - | - | karo þ · 3 şehirde |
+| 58 | Basket `basket` | - | - | - | karo å ã Ã Å · 1 şehirde |
+| 59 | Bowling `bowling` | - | - | - | karo æ ł Æ · 1 şehirde |
+| 60 | Hokey `hockey` | - | - | - | karo ħ Ł Ħ · 1 şehirde |
+| 61 | Masa Tenisi `tableTennis` | - | - | - | karo ŧ Ŧ · 1 şehirde |
+| 62 | Sek Sek `hopscotch` | - | - | - | karo œ Œ · 1 şehirde |
+| 63 | Kayak Rayı `rail` | - | - | - | karo ž · 1 şehirde |
+| 64 | Top Namlusu `cannon` | - | - | - | karo č Č · 1 şehirde |
+| 65 | İzafiyet Bölgesi `relativity` | - | - | - | karo ī · 1 şehirde |
+| 66 | Baloncuk `bubble` | - | - | - | karo ē · 1 şehirde |
+| 67 | Boya Kapları `paint` | - | - | - | karo ą ę į ų Ą Ę Į ŏ ĝ ů · 1 şehirde |
+| 68 | Rüzgâr Gülü `vane` | - | - | - | karo ŵ Ŵ · 1 şehirde |
+| 69 | Kanca Halkası `hook` | - | - | - | karo ŝ · 1 şehirde |
+| 70 | İkiz Yansı `twin` | - | - | - | karo ĭ ĩ Ĭ · 1 şehirde |
+| 71 | Buz Bloğu `iceBlock` | - | - | - | karo Ō ō · 1 şehirde |
+| 72 | Dilek Feneri `lantern` | - | - | - | karo ŋ Ŋ · 1 şehirde |
 <!-- mekanikler:bitti -->
 
 ## 8. Düşmanlar, Tuzaklar ve Boss Hamleleri
@@ -420,7 +440,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 <!-- dusmanlar:basla -->
 | # | Düşman, tuzak, boss hamlesi | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
-| 1 | Yürüyen `ground` | - | - | - | 166 şehirde, 461 tane |
+| 1 | Yürüyen `ground` | - | - | - | 165 şehirde, 460 tane |
 | 2 | Uçan `fly` | - | - | - | 131 şehirde, 246 tane |
 | 3 | Zıplayan `hopper` | - | - | - | 26 şehirde, 38 tane |
 | 4 | Toslayan `charger` | - | - | - | 20 şehirde, 25 tane |
@@ -430,7 +450,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 8 | Köpekbalığı `shark` | - | - | - | 2 şehirde, 5 tane |
 | 9 | Piranha `piranha` | - | - | - | 3 şehirde, 5 tane |
 | 10 | Havuz teyzesi `aunt` | - | - | - | 3 şehirde, 10 tane |
-| 11 | Ok tuzağı `ok` | - | - | - | 67 şehirde, 314 tane |
+| 11 | Ok tuzağı `ok` | - | - | - | 67 şehirde, 313 tane |
 | 12 | Boss: Toslama `boss:charge` | - | - | - | 74 boss |
 | 13 | Boss: Dalış `boss:dive` | - | - | - | 43 boss |
 | 14 | Boss: Sıçrayış `boss:hop` | - | - | - | 74 boss |

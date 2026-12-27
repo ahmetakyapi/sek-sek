@@ -86,6 +86,14 @@ describe('tuş işareti (game/coach.ts)', () => {
     }
     expect(at(19, 0, true)).toMatchObject({ id: 'chimney', act: 'mash' })
     expect(at(10, 280, false)).toBeNull()
+    // the wall slide down is still the way down; from the floor the hint returns
+    const c = new Coach()
+    put(w, 5, 8)
+    Object.assign(w.player, { vy: 60, grounded: false, wallDir: 1 })
+    expect(c.step(w, 0.1, none)).toBeNull()
+    put(w, 5, 19)
+    Object.assign(w.player, { vy: 0, grounded: true, wallDir: 0 })
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'chimney' })
   })
 
   it('üstü kapalı perdede tırman demez: kapalıyken bekle, açılınca geç; geçince öğrenilir', () => {

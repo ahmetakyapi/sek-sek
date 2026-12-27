@@ -1485,12 +1485,13 @@ const ENEMIES: Record<string, EnemyPainter> = {
     dab(c, 7 , -2.5 + sn, 0.75, 0.7, '#1d1a22')
     eye(c, 4.4, -3.3 + sn * 0.4, 1.05, a.mood, a.t)
   },
-  // Yaban domuzu: iri koyu gövde, sırtında kıl, yukarı kıvrık beyaz diş; kılları dalgalanır, kuyruğu sallanır, burnu yeri koklar
+  // Yaban domuzu: iri koyu gövde, sırtında düz yele, yukarı kıvrık beyaz diş; yelesi kıpırdar, kuyruğu sallanır, burnu yeri koklar
   boar: (c, a) => {
     line(c, [-5.8, -5.6, -7.2, -6.4 + a.sway * 0.5, -6.8 + a.sway * 0.4, -7.8 + a.sway * 0.3], 0.5, '#3e2c20')
     legs(c, [-3.6, -1.6, 1.8, 3.6], -2.6, '#2e2018', a.step, 1.2)
     const b = Math.sin(a.t * 5) * 0.3
-    poly(c, [-4.6, -7, -3.4 - b, -9.6, -2.2, -7.8, -1 - b, -10, 0.2, -8, 1.4 - b, -9.8, 2.4, -7.4], '#2e2018')
+    // yele düz bir kavis: sivri kıllar kırmızı hatla kirpiye benziyordu, kirpiye basılmaz (elle oynanan Karlovy Vary)
+    ell(c, -0.9 - b * 0.4, -6.5, 4.5, 2.9, '#2e2018')
     ell(c, -0.8, -4.9, 5.5, 3.5, '#6a4c38', '#3e2c20')
     lit(c, -1, -6, 3, 1, 'rgba(226,186,150,0.3)')
     // baş: adımla sallanır, ara sıra yeri koklar

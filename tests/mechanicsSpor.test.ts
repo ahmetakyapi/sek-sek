@@ -257,6 +257,7 @@ describe('bowling', () => {
     step(w, 0.6, { right: true })
     expect(ball(w).s).toBe(1)
     step(w, (BOWLING.line * T) / 100 + 0.4, { right: true })
+    expect(w.events.some((e) => e.type === 'ballFoul')).toBe(true)
     expect(ball(w).s).not.toBe(1)
   })
 })

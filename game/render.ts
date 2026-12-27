@@ -48,7 +48,7 @@ import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
 import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
-import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages } from './signGate'
+import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages, turnPage } from './signGate'
 
 interface Particle {
   x: number
@@ -103,15 +103,15 @@ const PRINT_LIFE = 5
 
 /** yüzülen su: açık turkuaz (yüzey, derin, dalga) — öldüren suyla karışmasın */
 const SWIM_COLORS = ['#5cc4cf', '#3fa9b8', '#a8eef2']
-/** Öldüren suyun başka bir sıvı olduğu yol parçası (`part`: 1 = ikinci parça). Yalnız renk ve ağır kabarcık değişir; düz yüzey ve sivri
+/** Öldüren suyun başka bir sıvı olduğu yol parçası (`part`: 1 = ikinci parça; `last`: birden çok parça sürüyorsa sonuncusu). Yalnız renk ve ağır kabarcık değişir; düz yüzey ve sivri
  *  dişler aynı kalır, öldürdüğü her şehirde aynı biçimden okunur. */
-const THICK: Partial<Record<CityKey, { part: number; body: string; deep: string; vein: string; sheen: string; crust: string; tooth: string; bubble: string }>> = {
+const THICK: Partial<Record<CityKey, { part: number; last?: number; body: string; deep: string; vein: string; sheen: string; crust: string; tooth: string; bubble: string }>> = {
   // Vezüv'ün lavı: aşağı doğru koyulaşan kızıl gövde, kor damarları
   napoli: { part: 5, body: '#d0562c', deep: 'rgba(70,18,34,0.26)', vein: 'rgba(255,168,88,0.6)', sheen: 'rgba(246,146,70,0.72)', crust: 'rgba(66,24,34,0.7)', tooth: '#ffb868', bubble: '#e8783c' },
   // La Brea katranı: mor-kara gövde, üstünde yağ parıltısı, kemik rengi diş
   losangeles: { part: 4, body: '#3a2c40', deep: 'rgba(14,8,22,0.26)', vein: 'rgba(150,124,164,0.34)', sheen: 'rgba(146,112,140,0.6)', crust: 'rgba(222,176,132,0.42)', tooth: '#dcc4a4', bubble: '#54405a' },
   // Vřídlo'nun kaynar suyu: demirli taş kabuğun kızılı, üstünde sütlü buhar (iki parça sonraki yüzülen havuzla karışmaz)
-  karlovyvary: { part: 1, body: '#e2824e', deep: 'rgba(66,22,30,0.24)', vein: 'rgba(255,206,160,0.42)', sheen: 'rgba(255,214,176,0.66)', crust: 'rgba(92,36,32,0.6)', tooth: '#fff0dc', bubble: '#e0a078' },
+  karlovyvary: { part: 1, last: 2, body: '#e2824e', deep: 'rgba(66,22,30,0.24)', vein: 'rgba(255,206,160,0.42)', sheen: 'rgba(255,214,176,0.66)', crust: 'rgba(92,36,32,0.6)', tooth: '#fff0dc', bubble: '#e0a078' },
   // hotpot kazanı: kırmızı biber yağı, üstünde altın yağ halkası
   chongqing: { part: 4, body: '#a83222', deep: 'rgba(60,12,20,0.26)', vein: 'rgba(255,190,96,0.42)', sheen: 'rgba(255,196,104,0.7)', crust: 'rgba(110,24,24,0.6)', tooth: '#ffd48a', bubble: '#d8602e' },
 }
@@ -1311,7 +1311,11 @@ export class Renderer {
       case 'ballRim':
         this.burst(e.x, e.y, 5, '#ffd36a', 50, 1)
         break
+      case 'ballFoul':
+        this.pop(e.x, e.y - 26, this.lang === 'en' ? 'Too Far With the Ball, Throw With Dash' : 'Topla Çok Uzaklaştın, Dash ile At', '#ffd0b0')
+        break
       case 'ballScore':
+        if (e.tur === 'hokey') this.goalAt = this.t
         // altın ve mor konfeti
         this.burst(e.x, e.y, 18, '#ffcf4a', 110, 2)
         this.burst(e.x, e.y, 18, '#8a4fd8', 110, 2)
@@ -1485,7 +1489,7 @@ export class Renderer {
     const en = this.lang === 'en'
     let say = ''
     if (p.small) {
-      if ([...w.plates, ...w.echoPlates].some((q) => p.x < q.x + q.w && p.x + p.w > q.x && p.y + p.h + 2 > q.y && p.y < q.y + q.h)) say = en ? 'Too Light, Grow First' : 'Çok Hafifsin, Önce Büyü'
+      if ([...w.plates, ...w.echoPlates].some((q) => p.x < q.x + q.w && p.x + p.w > q.x && p.y + p.h + 2 > q.y && p.y < q.y + q.h && !q.pressed)) say = en ? 'Too Light, Grow First' : 'Çok Hafifsin, Önce Büyü'
     } else if (Math.abs(p.vx) < 8 && w.raw(Math.floor((p.facing > 0 ? p.x + p.w + 2 : p.x - 2) / T), Math.floor((p.y + p.h - 4) / T)) === MOUSE_HOLE) say = en ? 'Too Big, Shrink First' : 'Sığmıyorsun, Önce Küçül'
     if (!say) return
     this.sizeHintAt = this.t
@@ -1822,11 +1826,16 @@ export class Renderer {
   private dlgAt = 0
   /** ekrandaki söz ve nereye kadar duracağı (`pickDialog`); sonuna dek okunmuş söz yanından ayrılınca hemen kalkar */
   private dlgHeld: HeldDialog | null = null
+  /** "aşağı"yla kapatılan söz (yanından ayrılınca unutulur) ve tuşun önceki hâli */
+  private dlgShut = ''
+  private dlgDown = false
+  /** burada "aşağı" platformdan indirir: balon ilerletme oku göstermez */
+  private dlgDrop = false
   private heard = new Set<string>()
   /** kişinin sözünde kalınan sayfa */
   private talkPage = new Map<string, number>()
   /** üst sırada ipucu kartı var: konuşma balonu onun altından başlar */
-  topBusy: false | 'short' | 'long' = false
+  topBusy: false | 'short' | 'long' | 'tall' = false
   /** ekranda konuşma ya da tabela balonu var: ipucu kartı sırasını bekler */
   dialogUp = false
 
@@ -2083,7 +2092,7 @@ export class Renderer {
     b.save()
     b.translate(-cx, -cy)
     if (w.hasTide) this.drawTideBeds(b, w, cx)
-    this.walls.draw(b, w, this.city, cx, this.viewW)
+    this.walls.draw(b, w, this.city, cx, this.viewW, this.still ? undefined : this.t - this.goalAt)
     for (const r of this.walls.runsOf(w, this.city)) back.add(r.a * T - cx, 0, (r.b + 1 - r.a) * T, this.viewH)
     if (w.level.indoor) {
       back.all()
@@ -2497,6 +2506,8 @@ export class Renderer {
 
   /** indoor back walls of single road parts (interiors.ts) */
   private walls = new IndoorWalls()
+  /** last hockey goal (renderer clock): the stands of Montreal's ice hall rise */
+  private goalAt = -Infinity
 
   /** cached vector street scenery (streetScenes.ts), one canvas per picture; empty after a GPU reset (`recover`) */
   private sceneArt = new Map<object, HTMLCanvasElement>()
@@ -8445,7 +8456,7 @@ export class Renderer {
     const gleam = new Path2D()
     const look = THICK[this.city]
     const thickA = look ? (w.level.parts?.[look.part - 1] ?? w.cols) : w.cols
-    const thickB = look ? (w.level.parts?.[look.part] ?? w.cols) : w.cols
+    const thickB = look ? (w.level.parts?.[look.last ?? look.part] ?? w.cols) : w.cols
     const isWater = (tx: number, ty: number) => {
       const k = w.tile(tx, ty)
       return (k === WATER || k === SWIM) && !w.isTide(tx, ty) && w.raw(tx, ty) !== POOL && !w.poison.has(ty * w.cols + tx)
@@ -9796,9 +9807,30 @@ export class Renderer {
         c.fillStyle = 'rgba(76,23,46,0.32)'
         c.fillRect(x + 0.7, -y - 1.15, pr.w - 2.2, 0.9)
       } else {
-        // Kırmızı uç ve tüyler 6×4 kutunun içinde. İnce soluk iz yön gösterir.
-        c.fillStyle = 'rgba(255,245,211,0.56)'
-        c.fillRect(-8, -0.35, 5.2, 0.7)
+        // Kırmızı uç ve tüyler 6×4 kutunun içinde. Arkasında sönen kırmızı iz ve düşmanlardaki kırmızı hale: küçük ekranda da seçilir
+        // (27 Aralık 2026: Montreal'i dikey telefonda oynayan, oku görmeden öldü).
+        const tail = c.createLinearGradient(-20, 0, 0, 0)
+        tail.addColorStop(0, 'rgba(229,72,77,0)')
+        tail.addColorStop(1, danger)
+        c.fillStyle = tail
+        c.beginPath()
+        c.moveTo(-20, 0)
+        c.lineTo(-1, -1.5)
+        c.lineTo(-1, 1.5)
+        c.fill()
+        c.strokeStyle = danger
+        c.lineWidth = 2.6
+        c.lineJoin = 'round'
+        c.beginPath()
+        c.moveTo(-2.6, -1.3)
+        c.lineTo(-0.25, -1.6)
+        c.lineTo(2.6, 0)
+        c.lineTo(-0.25, 1.6)
+        c.lineTo(-2.6, 1.3)
+        c.closePath()
+        c.stroke()
+        c.strokeStyle = '#251627'
+        c.lineWidth = 0.8
         c.fillStyle = '#fff1b7'
         c.beginPath()
         c.moveTo(-2.6, -1.3)
@@ -11830,7 +11862,7 @@ export class Renderer {
         flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
-        jv: 0, flipT0: -9, flipped: false, brk: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
+        jv: 0, flipT0: -9, flipped: false, brk: 0, brakeT: 9, wig: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
         pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
@@ -12127,10 +12159,14 @@ export class Renderer {
       }
     } else {
       const speed = Math.abs(p.vx)
+      a.brakeT += dt
       if (speed > 35 && Math.sign(p.vx) !== p.facing && !p.swim) {
         // fren: eski yöne bakar, geriye yaslanıp kayar
         mode = 'brake'
-        pose = POSES.brake
+        // çok hızlı sağ sol: ikinci frenden sonra kollar savrulmaz, belde kalır (27 Aralık 2026, kullanıcı)
+        if (a.mode !== 'brake') a.wig = a.brakeT < WIGGLE ? 1 : 0
+        a.brakeT = 0
+        pose = a.wig ? POSES.skid : POSES.brake
         flip = p.vx < 0
         brake = true
       } else if (speed > 8 || (a.mode === 'run' && a.turnT < T_ALL && !p.swim)) {
@@ -13169,11 +13205,15 @@ export class Renderer {
     const at = !d ? -1 : d.kind === 'npc' ? w.nearNpc : w.nearSign
     const bs = w.boss?.state
     const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
+    const turn = w.downHeld && !this.dlgDown && w.player.grounded && Math.abs(w.player.vx) < SIGN_GATE.still
+    this.dlgDown = w.downHeld
+    this.dlgDrop = w.standingOnOneway()
     if (!d) this.dlgWait = 0
     if (d && at >= 0) {
       const key = `${d.kind}:${d.text}`
       if (key !== this.dlgKey) {
         this.dlgKey = key
+        this.dlgShut = ''
         this.dlgWait = 0
         this.dlgAt = d.kind === 'npc' ? this.t : Infinity
       }
@@ -13187,6 +13227,14 @@ export class Renderer {
       }
       if (this.dlgAt !== Infinity) {
         let h = this.dlgHeld
+        if (turn && (this.dlgShut || h?.key === key)) {
+          const next = turnPage(h?.page ?? 0, h?.pages.length ?? 1, !!this.dlgShut)
+          this.dlgShut = next.shut ? key : ''
+          this.talkPage.set(key, next.page)
+          if (next.shut) this.heard.add(key)
+          this.dlgAt = this.t
+        }
+        if (this.dlgShut) return (this.dlgHeld = null)
         if (h?.key !== key || h.from !== this.dlgAt) {
           const pages = d.kind === 'npc' ? talkPages(d.text) : [d.text]
           const page = Math.min(this.talkPage.get(key) ?? 0, pages.length - 1)
@@ -13335,10 +13383,11 @@ export class Renderer {
     // karakterin ekrandaki kutusu (baş dahil): baloncuk buna hiçbir durumda binmez
     const pl = w.player
     const hero = { x0: (pl.x - 4 - cx) * sc, x1: (pl.x + pl.w + 4 - cx) * sc, y0: (pl.y + pl.h - HERO_SIZE - 4 - cy) * sc, y1: (pl.y + pl.h - cy) * sc }
-    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: (this.topBusy === 'long' ? 102 : this.topBusy ? 88 : 64) * u, edge: 12 * u, gap: 8 * u }, left ? null : hero)
+    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: (this.topBusy === 'long' ? 102 : this.topBusy === 'short' ? 88 : 64) * u, edge: 12 * u, gap: 8 * u }, left ? null : hero)
     // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu); geride kalan söz de öyle söner
     const k0 = Math.min(1, (this.t - say.from) / 0.3, left ? (say.until - this.t) / 0.3 : 1)
-    const covers = left && bx < hero.x1 && bx + bw > hero.x0 && by < hero.y1 && by + bh > hero.y0
+    // dikeyde ipucu kartı daha aşağıdadır: geride kalan söz onun altına girerse yerini karta bırakır (kart konuşanın adını örtüyordu)
+    const covers = left && ((this.topBusy === 'tall' && by < TALL_CARD * u) || (bx < hero.x1 && bx + bw > hero.x0 && by < hero.y1 && by + bh > hero.y0))
     // geride kalan söz yolcunun üstüne bir kez bindiyse ya da tabelası ekrandan çıktıysa kapanır: soluklaşıp yeniden opaklaşınca
     // zıplanacak yeri örtüyordu (Oslo'yu elle oynayan hakem, altı yerde)
     if (covers || (left && sign && (tipX < 0 || tipX > W))) say.until = Math.min(say.until, this.t + 0.3)
@@ -13508,6 +13557,19 @@ export class Renderer {
         c.fill()
       }
     }
+    // "aşağı" ilerletir ya da kapatır: sağ alt köşede ağır ağır inip kalkan ok
+    if (!left && typed >= total && !this.dlgDrop) {
+      const ax1 = bx + bw - (sign ? 20 : 10) * u
+      const ay1 = top + shownH - 6 * u + Math.sin(this.t * 3.5) * u
+      c.lineWidth = 2 * u
+      c.lineCap = 'round'
+      c.strokeStyle = sign ? '#ffd36a' : '#9a3e22'
+      c.beginPath()
+      c.moveTo(ax1 - 4 * u, ay1 - 2 * u)
+      c.lineTo(ax1, ay1 + 2 * u)
+      c.lineTo(ax1 + 4 * u, ay1 - 2 * u)
+      c.stroke()
+    }
     // yazı akarken satır sonunda yanıp sönen imleç (söz bitince kalkar)
     if (typed < total && Math.floor(this.t * 4) % 2 === 0) {
       c.fillStyle = sign ? '#ffd36a' : '#9a3e22'
@@ -13591,6 +13653,9 @@ function breathLook(city: CityKey, w: World, tx: number): BreathLook {
 function w0Indoor(w: World) {
   return !!w.level.indoor
 }
+
+/** dikey telefonda üç satırlık ipucu kartının alt kenarı (px) */
+const TALL_CARD = 200
 
 export function placeBubble(
   o: { tipX: number; tipY: number; bw: number; bh: number; tail: number; W: number; H: number; top: number; edge: number; gap: number },
@@ -13766,6 +13831,9 @@ interface HeroDraw {
 interface HeroAnim {
   /** progress (0..1 of the first turn phase) of the early turn while braking against the old direction */
   brk: number
+  /** son frenden beri geçen süre (sn) ve arka arkaya fren (1: kollar savrulmaz) */
+  brakeT: number
+  wig: number
   flow: number
   /** kanat çırpışının evresi (radyan; yalnız uçarken ilerler) */
   wingPh: number
@@ -13921,6 +13989,9 @@ interface HeroAnim {
   hopDx: number
   fxPose: Pose
 }
+
+/** iki fren arası bundan kısaysa oyuncu hızla sağ sol yapıyordur (sn) */
+const WIGGLE = 0.35
 
 /** poz kipleri: kip değişince poz son çizilen pozdan yumuşakça geçer */
 type AnimMode = 'idle' | 'run' | 'brake' | 'air' | 'wall' | 'dash' | 'hold'

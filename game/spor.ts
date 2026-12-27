@@ -687,6 +687,7 @@ export function stepSpor(w: World, spor: Spor, dt: number, wdt: number) {
         continue
       }
       if (s.done || p.swim || p.inv || Math.abs(p.x + p.w / 2 - b.hx) > tur.carry * T) {
+        if (!s.done && !p.swim && !p.inv) w.events.push({ type: 'ballFoul', x: b.x, y: b.y })
         Object.assign(b, { s: 3, t: 0 })
         continue
       }

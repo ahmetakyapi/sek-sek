@@ -27,6 +27,12 @@ export function signGate(wait: number, dt: number, s: SignCalm): { wait: number;
 /** İlk kez dinlenen söz, oyuncu yürüyüp gitse de açıldığı andan beri bu kadar durur (sn): okunacak kadar, en çok 5 */
 export const readSeconds = (text: string) => Math.min(5, 1 + text.length * 0.045)
 
+/**
+ * Yanında duran "aşağı"ya basınca söz ilerler, son sayfada kapanır; bir daha basınca baştan açılır (27 Aralık 2026: altı şehirde
+ * elle oynayanlar uzun sözün süreyi yediğini ve tabelayı, vanayı, balonu örttüğünü yazdı).
+ */
+export const turnPage = (page: number, pages: number, shut: boolean) => (shut ? { page: 0, shut: false } : page < pages - 1 ? { page: page + 1, shut: false } : { page: 0, shut: true })
+
 /** cümle sonu: "St. Elmo" ve "Mr. Lim" gibi kısaltmanın noktası bölmez (27 Aralık 2026: Valletta tabelası "1 St." diye başlıyordu) */
 export const splitSentences = (text: string) => text.split(/(?<=[.;!?…])(?<!(?<!\p{L})(?:St|Mr|Mrs|Dr|Mt)\.)\s+/u)
 

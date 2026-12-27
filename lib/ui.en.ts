@@ -1878,6 +1878,7 @@ export const UI_EN: Record<string, string> = {
   "Cezasız bitirdin: skorun süren kadar.": "No penalties: your score is your time.",
   "Bu kuralda ceza yok: skorun süren.": "This rule has no penalties: your score is your time.",
   "Nefesin azalıyor: yüzeye çık!": "Running out of air: get to the surface!",
+  "Ok çarptı: geçmesini bekle ya da üstünden zıpla.": "An arrow hit you: let it pass, or jump over it.",
   "Nefesin bitti: başın suyun üstündeyken nefes dolar.": "Out of breath: your air refills once your head is above water.",
   "Klavye ya da iki oyun kolu ister": "Needs a keyboard or two gamepads",
   "Baskı": "Pressure",

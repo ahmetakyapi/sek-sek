@@ -239,6 +239,8 @@ export type GameEvent =
   | { type: 'ballThrow'; x: number; y: number; tur: SporTuru }
   | { type: 'ballBounce'; x: number; y: number; power: number }
   | { type: 'ballRim'; x: number; y: number }
+  /** carried over the throwing line: the ball goes home */
+  | { type: 'ballFoul'; x: number; y: number }
   | { type: 'ballScore'; x: number; y: number; left: number; tur: SporTuru }
   /** masa tenisi: robot servis attı, top masaya ya da yere değdi; sek sek: sıradaki kareye basıldı, tur bozuldu */
   | { type: 'serve'; x: number; y: number }
@@ -282,6 +284,8 @@ export type GameEvent =
   | { type: 'growl' }
   /** Kovalamaca: Kangal yetişti */
   | { type: 'bite'; x: number; y: number }
+  /** a turret arrow took the player (the death line names it) */
+  | { type: 'shot'; x: number; y: number }
   /** co-op: biri ötekinin omzundan sekti */
   | { type: 'shoulder'; x: number; y: number; /** seken eş mi (2. oyuncu) */ partner: boolean; /** alttaki de zıpladı: fırlatma */ thrown?: boolean }
   /** co-op: düşen eş kurtarıldı (partner: kurtarılan 2. oyuncu mu) */

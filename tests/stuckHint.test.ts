@@ -108,11 +108,12 @@ describe('takılana ipucu', () => {
     expect(tip!.sign).toBe(0)
   })
 
-  it('uzun tabeladan nedenle ilgili cümleyi seçer, ilgisiz uzun tabelada susar', () => {
+  it('uzun tabeladan nedenle ilgili cümleyi seçer, ilgisiz tabelada susar', () => {
     const long = 'Rynek: dikenli oluğu tezgâh çatılarından geç, çatlak çatıda durma. İlk bacada duvardan duvara sek, tepede simit var. İkinci bacada ok geçince sek.'
     expect(signLine(long, 'arrow')).toBe('İkinci bacada ok geçince sek.')
     expect(signLine(long, 'mech:realm')).toBeNull()
-    expect(signLine('Kısa söz.', 'spike')).toBe('Kısa söz.')
+    // kısa da olsa nedenle ilgisi yoksa susar: tokmağa takılana lobut kulvarı anlatılıyordu (Kuala Lumpur, elle oynandı)
+    expect(signLine('Isınma Kulvarı: Topu eline al, hepsi devrilince kapı açılır.', 'hammer')).toBeNull()
   })
 
   it('hiçbir şehirde hatırlatılan söz şeride sığmayacak kadar uzun değil', () => {
