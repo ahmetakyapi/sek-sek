@@ -14,9 +14,9 @@ import { loadArt } from './paintings'
 import { cb, cbc, cbSpike } from './colorBlind'
 import { wallRuns, type WallRun } from './interiors'
 import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, ECHO_GATE, LADDER, MEM_FAKE, MOUSE_HOLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
-import { SLACK } from './duzenek'
-import { SPORT_GATE } from './spor'
-import { PAINT_WALL, TWIN_GATE } from './harika'
+import { SLACK } from './contraptions'
+import { SPORT_GATE } from './sports'
+import { PAINT_WALL, TWIN_GATE } from './wonders'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
 
@@ -83,7 +83,7 @@ type Look = { mat: Material; cap: Cap; sheet?: Sheet }
 // Toprak, kireçtaşı, ceviz ve yosun aynı görselde. Bir kez çözülür, yalnız kullanılan yüzeyler hazırlanır.
 let surface: ReturnType<typeof loadArt> = null
 export function loadSurfaces() {
-  if (!surface || (!surface.ready && surface.image.complete && !surface.image.naturalWidth)) surface = loadArt('dokular')
+  if (!surface || (!surface.ready && surface.image.complete && !surface.image.naturalWidth)) surface = loadArt('textures')
 }
 
 /** A city's own ground identity (stone kind, cover, palette): for the look-similarity audit (`scripts/audit-looks.ts`, `tests/groundLooks.test.ts`). */
@@ -1842,12 +1842,12 @@ const tileOf = (w: World, tx: number, ty: number) => {
   if (r >= BEAM_LAMP && r <= CHIME_GATE) return EMPTY
   // nefes bacasının yüzleri (BREATH) saatle açılıp kapanır: render.ts drawBreathsHD çizer
   if (r === BREATH_L || r === BREATH_R) return EMPTY
-  // fare deliği duvarın parçasıdır (oyuğu hallerDraw.ts üstüne çizer); yaprak, mıknatıs, hafıza taşı ve yankı kapısı hep orada çizilir
+  // fare deliği duvarın parçasıdır (oyuğu stateDraw.ts üstüne çizer); yaprak, mıknatıs, hafıza taşı ve yankı kapısı hep orada çizilir
   if (r === MOUSE_HOLE) return SOLID
   if (r >= ECHO_GATE && r <= MEM_FAKE) return EMPTY
-  // halat köprü, havuz, devrilen sütun (duzenekDraw.ts) ve spor kapısı (sporDraw.ts) hâle bağlıdır: her karede çizilir
+  // halat köprü, havuz, devrilen sütun (contraptionDraw.ts) ve spor kapısı (sportDraw.ts) hâle bağlıdır: her karede çizilir
   if (r >= SLACK && r <= SPORT_GATE) return EMPTY
-  // boyalı taş ve yansı kapısı yolcunun rengine ve nilüferlere bağlıdır (harikaDraw.ts)
+  // boyalı taş ve yansı kapısı yolcunun rengine ve nilüferlere bağlıdır (wonderDraw.ts)
   if (r === PAINT_WALL || r === TWIN_GATE) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
@@ -1931,9 +1931,7 @@ export class TerrainHD {
     const z2 = LOOK2[city]
     if (z2) {
       const span = w.warp
-        ? w.level.mirror
-          ? [0, Math.floor(w.warp.x / T)]
-          : [Math.floor(w.warp.x / T) + 1, w.cols]
+        ? [Math.floor(w.warp.x / T) + 1, w.cols]
         : w.boss
           ? [0, w.cols]
           : null
@@ -2246,10 +2244,10 @@ export class TerrainHD {
     const base = LOOK[city]
     const st = CITY[city]
     this.regions.push(makeRegion(base, st, null, this.seed, kitOf(city, 0, base.cap, base.mat)))
-    // an arena-only level (boss without the road) is one look; a mirrored road reverses its columns (stored part starts no longer match), so it takes windows
+    // an arena-only level (boss without the road) is one look
     let starts: number[] = []
     if (w.boss && !w.warp) starts = []
-    else if (w.level.parts && !w.level.mirror) starts = w.level.parts.filter((b) => b > RAG && b < w.cols - RAG)
+    else if (w.level.parts) starts = w.level.parts.filter((b) => b > RAG && b < w.cols - RAG)
     else
       for (let x = 34 + Math.floor(hash(strHash(city), 0, 410) * 22); x < w.cols - 24; x += 40 + Math.floor(hash(strHash(city), starts.length + 1, 411) * 34)) starts.push(x)
     const hand = PART_LOOKS[city]
@@ -3100,7 +3098,7 @@ export class TerrainHD {
           this.spikes(c, x, y, t === SPIKE_UP, cbSpike(s.spike), tx)
         }
         else if (t === TURRET) {
-          // Ok çıkışındaki bakır çentik, dolum başlamadan da yönü belli eder. Aynalı haritada da karonun yönünü oku.
+          // Ok çıkışındaki bakır çentik, dolum başlamadan da yönü belli eder.
           const dir = w.level.map[ty][tx] === '>' ? 1 : -1
           c.save()
           c.translate(x + 8, y + 8)

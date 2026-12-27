@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ACCESSORIES, HEROES, NO_KIT, earned, poolOf, walletOf, type Kit } from '../game/accessories'
 import { HAIR_STYLES, LOOK_AXES, inVitrin, optionsFor } from '../game/looks'
 import { OUTFIT_SETS, OUTFIT_SLOTS, bundleStatus, cleanOutfits, kitParts, mergeOutfits, outfitKit, outfitOwned, planBundleBuy, planSetBuy, setOutfit, setParts, setStatus, setsFor, toOutfit, wearSet, wearingSet, type OutfitSet } from '../game/sets'
-import { vitrinFor } from '../lib/gorevler'
+import { vitrinFor } from '../lib/quests'
 import { cleanIncoming, defaultSave, mergeSaves } from '../lib/storage'
 
 const set = (id: string) => OUTFIT_SETS.find((s) => s.id === id)!

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Tam doğrulama zinciri: tip → test → her şehir için bölüm, yeniden doğuş, boss, erişim, toplananlar ve düşmanlı oynayış
-# (şehir × adım paralel, scripts/kosucu.ts) → derleme.
+# (şehir × adım paralel, scripts/runner.ts) → derleme.
 # Kullanım: bash scripts/verify-all.sh [şehir ...]     (şehir verilmezse hepsi)
 #           HIZLI=1 bash scripts/verify-all.sh istanbul  (derlemeyi ve tam test takımını atlar; düşman adımı yine koşar:
 #           harita değişikliğinin en kolay bozduğu şey odur, çözücü yolu $TMPDIR/seksek-yol altında önbelleklenir)
 #           ADIMLAR=LEVELS,RESPAWN bash scripts/verify-all.sh rize  (yalnız seçilen adımlar)
 # Adımlar: LEVELS (verify-levels: bütün bölüm, meydan yolu dahil) · RESPAWN (verify-respawn) · BOSS (bossbot) ·
 #          REACH (audit-reach) · ITEMS (verify-items) · ENEMIES (verify-enemies). Tipik alt kümeler:
-#          yalnız metin/çizim değişti → hiçbiri (sehir-hizli yeter) · meydan yolu → LEVELS,RESPAWN · boss → BOSS ·
+#          yalnız metin/çizim değişti → hiçbiri (city-quick yeter) · meydan yolu → LEVELS,RESPAWN · boss → BOSS ·
 #          toplanan/gizli köşe → REACH,ITEMS · harita parçası → hepsi.
-# Ortam: JOBS=n      en çok n süreç (varsayılan: boştaki çekirdek, `npx tsx scripts/kosucu.ts is-sayisi`; ajanlar JOBS=2 verir)
+# Ortam: JOBS=n      en çok n süreç (varsayılan: boştaki çekirdek, `npx tsx scripts/runner.ts is-sayisi`; ajanlar JOBS=2 verir)
 #        ADIM_SURE=s  adım başına süre sınırı (varsayılan 1200 sn; aşan adım "TIMEOUT" yazar, 0 = sınırsız)
 #        OUT=dizin   günlük dizini (varsayılan her koşuda yeni bir geçici dizin). Betik yalnız kendi dosyalarını
 #                    (<şehir>.log) yazar ve siler; dizindeki başka dosyalar (çağıranın günlüğü) korunur.
@@ -62,8 +62,8 @@ if [ -n "${ADIMLAR:-}" ]; then
 fi
 [ -n "$STEPS" ] || { echo "ADIMLAR hiçbir adımla eşleşmedi: LEVELS RESPAWN BOSS REACH ITEMS ENEMIES"; exit 2; }
 for c in "${cities[@]}"; do rm -f "$OUT/$c.log"; done
-# yük kapısı, süre sınırı ve şehir satırları scripts/kosucu.ts'te
-node --import tsx scripts/kosucu.ts adimlar --out "$OUT" --adimlar "$(echo $STEPS | tr ' ' ',')" "${cities[@]}" || fail=1
+# yük kapısı, süre sınırı ve şehir satırları scripts/runner.ts'te
+node --import tsx scripts/runner.ts adimlar --out "$OUT" --adimlar "$(echo $STEPS | tr ' ' ',')" "${cities[@]}" || fail=1
 
 if [ -z "${HIZLI:-}" ]; then
   echo "▸ derleme"

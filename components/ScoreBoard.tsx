@@ -15,8 +15,8 @@ import { cityThumb, scenePosition } from '@/game/paintings'
 import { freshMark } from '@/lib/listRanks'
 import { nameFold } from '@/lib/playerName'
 import { DAILY_RULES, LEAGUES, PICKUP_SECONDS, RAGE_RULES, FREE_RULES, dailyNet, extraMissing, leagueOf, tournamentV2, dailyBoss, dailyMini, dailyRun, dayLabel, DAY_BACK, istanbulDay, ruleFits, shiftDay, type DailyRule } from '@/lib/extras'
-import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/gorevler'
-import { kumOrder, kumWeek } from '@/lib/kumsaati'
+import { cityOfWeek, eventFor, mondayOf, seasonOf } from '@/lib/quests'
+import { kumOrder, kumWeek } from '@/lib/hourglass'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { formatTime } from '@/lib/storage'
 import { DAILY_PLUS_FROM, PLUS_HEAD, PLUS_NAME, isParkur, plusOpen, plusToday, type PlusMode } from '@/lib/dailyPlus'
@@ -24,7 +24,7 @@ import styles from './Progress.module.css'
 import board from './Leaderboard.module.css'
 
 /** Tablo türü: bir şehir, genel toplamlar, hesaba kayıtlı defter, günün meydan okuması, haftanın turnuvası, etkinliği, kum saati ya da şehri, ayın sezonu ya da gezgini */
-export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-y' | 'gunluk-m' | 'gunluk-b' | 'gunluk-a' | 'gunluk-r' | 'gunluk-x' | 'gunluk-t' | 'gunluk-p1' | 'gunluk-p2' | 'gunluk-p3' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur' | 'aynatur'
+export type BoardKind = 'city' | 'genel' | 'koleksiyon' | 'gunluk' | 'gunluk-y' | 'gunluk-m' | 'gunluk-b' | 'gunluk-r' | 'gunluk-x' | 'gunluk-t' | 'gunluk-p1' | 'gunluk-p2' | 'gunluk-p3' | 'kural' | 'bossrush' | 'turnuva' | 'etkinlik' | 'kumsaati' | 'sezon' | 'haftasehir' | 'ayin' | 'yuzde' | 'tur'
 
 interface Row {
   name: string
@@ -325,7 +325,7 @@ function BoardResults({
         `${t('{p} puan', { p: n(r.points).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR') })} · ${formatTime(n(r.timeMs))}`,
       ]
     // speedrun: süre ve düşüş (%100'de her şey alındı, turda otuz şehir)
-    if (kind === 'yuzde' || kind === 'tur' || kind === 'aynatur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'gunluk-a' || kind === 'gunluk-r' || kind.startsWith('gunluk-p') || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
+    if (kind === 'yuzde' || kind === 'tur' || kind === 'gunluk-m' || kind === 'gunluk-b' || kind === 'gunluk-r' || kind.startsWith('gunluk-p') || kind === 'kural' || kind === 'bossrush') return [formatTime(n(r.timeMs)), `✕${n(r.deaths)}${plays}`]
     // Günün Çeşitleri: Çeşni ve Hasat'ta toplananlar çiplerde
     if (kind === 'gunluk-x' || kind === 'gunluk-t') return [formatTime(n(r.timeMs)), [`✕${n(r.deaths)}`, `${n(r.keeps)}/3`, n(r.stamps) ? t('Pul') : '', n(r.charms) ? t('Nazar') : ''].filter(Boolean).join(' · ') + plays]
     // net süre günü: ana değer net süre, çiplerde toplananlar ve ham süre
@@ -714,9 +714,9 @@ export default function ScoreBoard({
       : tab === 'city'
         ? [['', t('Süre')], ['points', t('Puan')], ['deaths', t('En Az Düşüş')], ['items', t('Hatıra')]]
         : tab === 'speedrun'
-          ? [['', t('%100')], ['tur', t('Tam Tur')], ['aynatur', t('Ayna Tam Tur')]]
+          ? [['', t('%100')], ['tur', t('Tam Tur')]]
           : tab === 'gunluk'
-            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['pa', t('Ayna')], ['pr', t('Boss Üçlüsü')], ['px', t('Çeşni')], ['pt', t('Hasat')], ['p1', t('Sabah')], ['p2', t('Öğle')], ['p3', t('Gece')], ['s', t('Sezon')], ['h', t('Haftanın Şehri')], ['a', t('Ayın Gezgini')]]
+            ? [['', t('Meydan Okuma')], ['m', t('Mücadele')], ['b', t('Boss')], ['pr', t('Boss Üçlüsü')], ['px', t('Çeşni')], ['pt', t('Hasat')], ['p1', t('Sabah')], ['p2', t('Öğle')], ['p3', t('Gece')], ['s', t('Sezon')], ['h', t('Haftanın Şehri')], ['a', t('Ayın Gezgini')]]
             : tab === 'modlar'
               ? [['', t('Kurallı Koşu')], ['rush', t('Boss Rush')], ['etkinlik', t('Etkinlik')], ['kumsaati', t('Kum Saati')]]
               : []
@@ -732,7 +732,7 @@ export default function ScoreBoard({
   const ruleNow = ruleList.includes(rule) ? rule : ruleList[0]
   const noFriends = hasFriends && !friends?.length && (tab === 'arkadaslar' || (onlyFriends && tab !== 'koleksiyon'))
   /** Sezon ve Etkinlik: bu dönem ya da bir önceki */
-  const plusSort: PlusMode | null = tab === 'gunluk' ? ({ pa: 'ayna', pr: 'boss3', px: 'cesni', pt: 'hasat', p1: 'sabah', p2: 'ogle', p3: 'gece' } as Record<string, PlusMode>)[sort] ?? null : null
+  const plusSort: PlusMode | null = tab === 'gunluk' ? ({ pr: 'boss3', px: 'cesni', pt: 'hasat', p1: 'sabah', p2: 'ogle', p3: 'gece' } as Record<string, PlusMode>)[sort] ?? null : null
   const plusInfo = plusSort && plusOpen(day) ? plusToday(plusSort, day, ALL_LEVELS, LEVELS) : null
   const plusCityOf = plusInfo ? ALL_LEVELS.find((l) => l.id === plusInfo.levelIds[0]) : undefined
   const season = tab === 'gunluk' && sort === 's'
@@ -770,9 +770,7 @@ export default function ScoreBoard({
         : tab === 'speedrun'
           ? sort === 'tur'
             ? t('İlk defterin otuz şehri baştan sona, arka arkaya: toplam süre.')
-            : sort === 'aynatur'
-              ? t('Otuz şehir aynada, arka arkaya: toplam süre.')
-              : t('Üç hatıra, gizli pul ve nazar boncuğu aynı koşuda alınarak bitirilen en hızlı koşu.')
+            : t('Üç hatıra, gizli pul ve nazar boncuğu aynı koşuda alınarak bitirilen en hızlı koşu.')
           : tab === 'koleksiyon'
           ? t('Hatıra, pul ve nazar boncuğu toplamı. Eşitlikte daha çok boss yenen önde.')
           : tab === 'gunluk'
@@ -783,7 +781,7 @@ export default function ScoreBoard({
               : traveller
               ? t('Bu ay bitirdiğin her farklı şehir bir sayılır; eşitlikte şehir puanlarının toplamı.')
               : plusSort
-              ? t(isParkur(plusSort) ? 'Her gün yeni üretilen harita, serbest tekrar: en iyi süren sayılır.' : plusSort === 'ayna' ? 'Şehir aynada, serbest tekrar: en iyi süren sayılır.' : plusSort === 'boss3' ? 'Üç boss arka arkaya, serbest tekrar: en iyi toplam süre sayılır.' : plusSort === 'cesni' ? 'Günün şehri ek kuralla: skor günlük net skor × çarpan, serbest tekrar.' : 'Her şey iki kat indirimle: en düşük skor önde, serbest tekrar.')
+              ? t(isParkur(plusSort) ? 'Her gün yeni üretilen harita, serbest tekrar: en iyi süren sayılır.' : plusSort === 'boss3' ? 'Üç boss arka arkaya, serbest tekrar: en iyi toplam süre sayılır.' : plusSort === 'cesni' ? 'Günün şehri ek kuralla: skor günlük net skor × çarpan, serbest tekrar.' : 'Her şey iki kat indirimle: en düşük skor önde, serbest tekrar.')
               : sort === 'm'
               ? t('Herkes için aynı kesit, serbest tekrar: en iyi süren sayılır.')
               : sort === 'b'
@@ -799,7 +797,7 @@ export default function ScoreBoard({
                 : t('Şehir ve kural seç: her kuralın kendi tablosu var. Skor süreye cezalar eklenerek hesaplanır.')
               : ''
   const friendFilter = tab !== 'koleksiyon' && tab !== 'arkadaslar' && hasFriends
-  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' || sort === 'aynatur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : plusSort ? (PLUS_HEAD[plusSort] as BoardKind) : season ? 'sezon' : weekCity ? 'haftasehir' : traveller ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
+  const boardKind: BoardKind = tab === 'speedrun' ? (sort === 'tur' ? sort : 'yuzde') : tab === 'gunluk' ? (sort === 'm' ? 'gunluk-m' : sort === 'b' ? 'gunluk-b' : plusSort ? (PLUS_HEAD[plusSort] as BoardKind) : season ? 'sezon' : weekCity ? 'haftasehir' : traveller ? 'ayin' : 'gunluk') : tab === 'modlar' ? (sort === 'rush' ? 'bossrush' : eventTab ? 'etkinlik' : kumTab ? 'kumsaati' : 'kural') : tab === 'arkadaslar' ? 'genel' : tab
   const boardTitle =
     tab === 'city' || (tab === 'speedrun' && !sort)
       ? displayName(lv)
@@ -808,9 +806,7 @@ export default function ScoreBoard({
         : tab === 'arkadaslar'
           ? t('Arkadaşların')
           : tab === 'speedrun'
-            ? sort === 'tur'
-              ? t('Tam Tur')
-              : t('Ayna Tam Tur')
+            ? t('Tam Tur')
             : tab === 'gunluk'
               ? season
                 ? t(seasonOf(month).name)

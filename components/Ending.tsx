@@ -7,7 +7,7 @@ import Portrait from '@/components/Portrait'
 import { BossFigure } from '@/components/Figures'
 import { ItemIcon } from '@/components/HudBits'
 import TurkeyMap from '@/components/TurkeyMap'
-import { Overlay, displayName, ic } from '@/components/ui'
+import { Overlay, displayName } from '@/components/ui'
 import type { Kit } from '@/game/accessories'
 import { BOSSES } from '@/game/boss'
 import type { CharacterId } from '@/game/characters'
@@ -22,7 +22,7 @@ import { formatTotal } from '@/lib/storage'
 
 /**
  * Yolun sonu: dört sahne. Harita (gezilen otuz şehir sırayla yanar), Gezgin'in son sözü, jenerik (boss'lar ve yolda
- * tanışılan herkes) ve Ayna Yolu'nun açılışı. Son şehir ilk kez bitince açılır; sonra her bitişte Ayna Yolu'na kapı olarak kalır.
+ * tanışılan herkes) ve Tam Tur'un (Speedrun) açılışı. Son şehir ilk kez bitince açılır.
  */
 export default function Ending({
   hero,
@@ -33,7 +33,7 @@ export default function Ending({
   totalMs,
   notebookLeft,
   onCities,
-  onMirror,
+  onTour,
   onScores,
   onSecondBook,
 }: {
@@ -45,7 +45,7 @@ export default function Ending({
   totalMs: number
   notebookLeft: number
   onCities: () => void
-  onMirror: () => void
+  onTour: () => void
   onScores: () => void
   /** ikinci defterin ilk şehrine git */
   onSecondBook: () => void
@@ -139,9 +139,9 @@ export default function Ending({
                 <Portrait id={hero} scarf={scarf} accessory={accessory} className="w-[84px]" />
                 <Portrait id={hero} scarf={scarf} accessory={accessory} className="w-[84px] -scale-x-100 opacity-70" />
               </div>
-              <h2 className="mt-3 font-display text-4xl text-cream short:text-3xl">{t('Ayna Yolu Açıldı')}</h2>
-              <p className="mt-2 max-w-md text-[15px] leading-relaxed text-cream/90">{t('Otuz şehir şimdi bir de aynada: haritalar sağdan sola döndü, rüzgâr ters esiyor, oklar öbür yandan geliyor. Hatıra yok, tabela yok; yalnız yol ve süre.')}</p>
-              <p className="mt-2 text-[13px] text-muted">{t('Modlar → Ayna Yolu. Her şehrin ayna rekoru ayrı tutulur.')}</p>
+              <h2 className="mt-3 font-display text-4xl text-cream short:text-3xl">{t('Tam Tur Açıldı')}</h2>
+              <p className="mt-2 max-w-md text-[15px] leading-relaxed text-cream/90">{t('Şimdi otuz şehri arka arkaya, tek sürede koşabilirsin. Molada süre durur, düşüşler sayılır.')}</p>
+              <p className="mt-2 text-[13px] text-muted">{t('Modlar → Speedrun. En iyi turun Skor Tablosu’na yazılır.')}</p>
               {ALL.length > FIRST_BOOK && (
                 <div className="mt-5 max-w-md border-2 border-gold/60 bg-gold/5 px-4 py-3">
                   <p className="text-[12px] font-bold tracking-[0.16em] text-gold">{t('İKİNCİ DEFTER')}</p>
@@ -168,8 +168,9 @@ export default function Ending({
                   {t('İkinci Defteri Aç →')}
                 </button>
               )}
-              <button className={`pixel-btn ${ALL.length > FIRST_BOOK ? '' : 'primary'}`} onClick={onMirror} autoFocus={ALL.length <= FIRST_BOOK}>
-                {ic(t('◐ Ayna Yolu'))}
+              <button className={`pixel-btn ${ALL.length > FIRST_BOOK ? '' : 'primary'}`} onClick={onTour} autoFocus={ALL.length <= FIRST_BOOK}>
+                <BtnIcon kind="run" />
+                {t('Modlar')}
               </button>
               <button className="pixel-btn" onClick={onCities}>
                 <BtnIcon kind="city" />

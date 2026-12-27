@@ -74,7 +74,7 @@ describe('yurt dışı defterleri', () => {
 
   it('her şehrin tanıtım sayfası site haritasında (yurt dışı defterleri dahil; 13 Aralık 2026 öncesi yalnız Türkiye vardı)', () => {
     const urls = new Set(sitemap().map((u) => u.url.replace(/^https?:\/\/[^/]+/, '')))
-    for (const l of ALL_LEVELS) expect(urls.has(`/sehir/${l.id}`)).toBe(true)
+    for (const l of ALL_LEVELS) expect(urls.has(`/city/${l.id}`)).toBe(true)
   })
 })
 

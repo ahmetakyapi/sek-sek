@@ -20,7 +20,7 @@ export interface ListRank {
   myMs: number | null
 }
 
-export const RANKS_CACHE_MS = 30_000
+const RANKS_CACHE_MS = 30_000
 
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? Math.round(x) : null)
 

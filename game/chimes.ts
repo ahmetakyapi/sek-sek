@@ -7,16 +7,15 @@
  * - Çan, kendisine en yakın panonundur (karo olarak yatay + dikey uzaklık; eşitlikte asıl haritada daha soldaki, sonra daha üstteki pano).
  *   Bitişik `Š` karoları tek kapıdır ve bütün hâlinde en yakın panoya bağlanır.
  * - Çanın kimliği (rengi ve biçimi) gruptaki yerinden gelir: soldan sağa daire, kare, üçgen, yıldız (aynı sütunda üstteki önce).
- *   Aynalı haritada asıl sütun sayılır: aynı çan aynı biçimi, pano aynı diziyi gösterir.
  * - Doğru sırayı panonun GENİŞLİĞİ seçer (`CHIME_ORDERS`): tasarımcı `ø`, `øø`, `øøø` ya da `øøøø` yazar. Hiçbir dizi düz soldan
  *   sağa ya da sağdan sola değildir: panoya bakmadan geçilmez.
  */
-export const CHIME_BELL = 'ß'
-export const CHIME_GATE_CH = 'Š'
-export const CHIME_BOARD = 'ø'
+const CHIME_BELL = 'ß'
+const CHIME_GATE_CH = 'Š'
+const CHIME_BOARD = 'ø'
 /** bir panoya bağlı çan sayısı */
-export const CHIME_MIN = 3
-export const CHIME_MAX = 4
+const CHIME_MIN = 3
+const CHIME_MAX = 4
 
 /** CHIME_ORDERS[çan sayısı][pano genişliği - 1]: basılacak çanların kimlikleri (0 en soldaki) */
 export const CHIME_ORDERS: Readonly<Record<number, readonly (readonly number[])[]>> = {
@@ -42,9 +41,8 @@ export interface ChimeGroup {
   order: readonly number[]
 }
 
-export function chimeGroups(map: readonly string[], mirror = false): ChimeGroup[] {
+export function chimeGroups(map: readonly string[]): ChimeGroup[] {
   const cols = Math.max(0, ...map.map((r) => r.length))
-  const own = (x: number) => (mirror ? cols - 1 - x : x)
   const groups: ChimeGroup[] = []
   const bells: ChimeCell[] = []
   const gateAt = new Set<number>()
@@ -60,7 +58,7 @@ export function chimeGroups(map: readonly string[], mirror = false): ChimeGroup[
       }
     }
   })
-  groups.sort((a, b) => Math.min(own(a.x0), own(a.x1)) - Math.min(own(b.x0), own(b.x1)) || a.ty - b.ty)
+  groups.sort((a, b) => Math.min(a.x0, a.x1) - Math.min(b.x0, b.x1) || a.ty - b.ty)
   /** en yakın pano; dizi asıl haritanın soluna göre sıralı olduğundan eşitlikte ilk bulunan kalır */
   const nearest = (cells: ChimeCell[]) => {
     let best: ChimeGroup | null = null
@@ -89,7 +87,7 @@ export function chimeGroups(map: readonly string[], mirror = false): ChimeGroup[
     nearest(cells)?.gates.push(...cells)
   }
   for (const g of groups) {
-    g.bells.sort((a, b) => own(a.tx) - own(b.tx) || a.ty - b.ty)
+    g.bells.sort((a, b) => a.tx - b.tx || a.ty - b.ty)
     g.order = CHIME_ORDERS[g.bells.length]?.[g.x1 - g.x0] ?? []
   }
   return groups

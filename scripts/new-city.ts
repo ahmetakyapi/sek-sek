@@ -5,7 +5,7 @@
  *   npx tsx scripts/new-city.ts <id> [--ad "Ad"] [--plaka 55] [--zorluk Orta] [--konum 36.33,41.29] [--sonra <son şehir>]
  *                                    [--surum yeni|ayni] [--kuru] [--zorla]
  *
- *   <id>       ASCII küçük harf kimlik (samsun). 81 ilden biriyse ad, plaka ve konum `scripts/iller.ts`ten gelir.
+ *   <id>       ASCII küçük harf kimlik (samsun). 81 ilden biriyse ad, plaka ve konum `scripts/provinces.ts`ten gelir.
  *   --zorluk   Zor | "Çok Zor" (varsayılan ve tek geçerli değer Çok Zor; zorlu bölüm kuralı, game/challenge.ts): boss kademesi (1/2/3), taslak madalya ve CI süresi buna göre.
  *   --sonra    güvenlik: şehrin ardına ekleneceği son şehir bu olmalı (paralel oturumda sıra kaydıysa durur).
  *   --surum    `yeni`: MAP_VERSION artar, eski sıra ORDERS'a yazılır, "Yenilikler" notu açılır. `ayni`: bu sürüme daha önce
@@ -14,7 +14,7 @@
  *   --kuru     hiçbir şey yazmaz; dokunacağı dosyaları ve yapacaklarını gösterir.
  *   --zorla    dokunacağı dosyalarda kaydedilmemiş değişiklik olsa da yazar (geri alma talimatı o zaman güvenli değildir).
  *   --toplu <dosya.json|.tsv>  birden çok şehir tek komutta (dalga): her satır bir şehir, alanlar bu bayrakların adları
- *              (`scripts/sehir-dalgasi.ts`). Şehirler dosya sırasıyla yazılır; yalnız ilki kaydedilmemiş değişikliğe bakar, sonrakiler
+ *              (`scripts/city-batch.ts`). Şehirler dosya sırasıyla yazılır; yalnız ilki kaydedilmemiş değişikliğe bakar, sonrakiler
  *              yalnız bu dalganın değişikliklerini bulur. --kuru ve --zorla her şehre geçer. Sonunda dalganın sıradaki adımlarını basar.
  *   --defter   yurt dışı defteri: `avrupa` | `amerika` | `asya` (11 Aralık 2026). Şehir LEVELS yerine o defterin dizisine (EUROPE, AMERICA, ASIA) girer; Türkiye'ye
  *              özgü kayıtlar (Türkiye haritası, plaka testi, harita sürümü ve ORDERS, sürüm notu, il sayıları, README) yazılmaz.
@@ -34,9 +34,9 @@ import { join } from 'node:path'
 import { ALL_LEVELS, LEVELS, bookById } from '../game/levels'
 import type { BookId } from '../game/types'
 import { MAP_VERSION, ORDERS } from '../lib/storage'
-import { ilOf } from './iller'
+import { ilOf } from './provinces'
 import { joinPool } from './pool-join'
-import { parseWave, waveArgs, type WaveEntry } from './sehir-dalgasi'
+import { parseWave, waveArgs, type WaveEntry } from './city-batch'
 
 const root = join(import.meta.dirname, '..')
 
@@ -77,9 +77,9 @@ if (opt('toplu')) {
   console.log(`
 ━━━ dalga: ${done.length} şehir ${pass.includes('--kuru') ? 'denendi (kuru: hiçbir şey yazılmadı; her şehir bugünkü ağaca göre gösterildi)' : 'iskeleti yazıldı'}: ${ids} ━━━
 Sıradaki adımlar (ayrıntı: .claude/skills/yeni-sehir "Paralel şehir dalgası"):
-  1. npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${ids}      (TASLAK FAIL beklenir: doldurulacakların listesi)
+  1. npx tsc --noEmit && npx tsx scripts/city-quick.ts ${ids}      (TASLAK FAIL beklenir: doldurulacakların listesi)
   2. şehir başına bir level-designer, 3-4 şehre bir artist; her ajana JOBS=2 ve kendi OUT dizini
-  3. ajan bitirmeden: sehir-hizli TEMİZ (tasarım + benzerlik dahil) → JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>
+  3. ajan bitirmeden: city-quick TEMİZ (tasarım + benzerlik dahil) → JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>
   4. ana oturum: npm run test:degisen → npm run build → tek commit`)
   process.exit(0)
 }
@@ -465,7 +465,7 @@ plan.edit(
   'FEATURES',
   intoTable('export const FEATURES: Record<string, { tr: string; en: string }> = {', `  ${id}: { tr: ${q(`${T}: ${name} mekaniği ve gerçek yerleri`)}, en: ${q(`${T}: ${name} mechanic and real places`)} },\n`),
 )
-plan.edit('game/music.ts', 'SCALES', intoTable('export const SCALES: Record<CityKey, Makam> = {', `  // ${T}: ${name} makamı (yalnız efektler; .claude/rules/ses.md)\n  ${id}: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },\n`))
+plan.edit('game/music.ts', 'SCALES', intoTable('export const SCALES: Record<CityKey, Makam> = {', `  // ${T}: ${name} makamı (yalnız efektler; .claude/rules/audio.md)\n  ${id}: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },\n`))
 plan.edit('game/terrainDraw.ts', 'LOOK', intoTable('const LOOK: Record<CityKey, Look> = {', `  // ${T}: ${name} zemin malzemesi ve örtüsü\n  ${id}: { mat: 'rock', cap: 'grass' },\n`))
 plan.edit('game/render.ts', 'NEXT_CITY', (s) => {
   const i = once(s, 'const NEXT_CITY: Record<CityKey, string | null> = {')
@@ -525,7 +525,7 @@ if (book) {
   const KITA: Partial<Record<BookId, string>> = { amerika: 'AMERICA', asya: 'ASIA' }
   const yon = opt('yon') ?? 'right'
   if (KITA[book] && konumArg)
-    plan.edit('scripts/art/kita-haritalari.mjs', 'harita iğnesi', (src) => {
+    plan.edit('scripts/art/continent-maps.mjs', 'harita iğnesi', (src) => {
       const i = once(src, `const ${KITA[book]} = {`)
       const a = src.indexOf('\n  pins: {\n', i)
       const b = src.indexOf('\n  },', a)
@@ -538,8 +538,8 @@ if (book) {
 plan.edit('game/challenge.ts', 'ZORLU listesi', intoTable('export const ZORLU: readonly string[] = [', `  '${id}',\n`, '\n]'))
 plan.edit('game/challenge.ts', 'COK_ZOR listesi', intoTable('export const COK_ZOR: readonly string[] = [', `  '${id}',\n`, '\n]'))
 plan.edit('game/medals.ts', 'SOLVER_TIME + BOSS_TIME (taslak)', (s) => {
-  s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: node scripts/kos.mjs scripts/solver-time.ts ${id}\n`)(s)
-  return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: node scripts/kos.mjs scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)
+  s = intoTable('export const SOLVER_TIME: Record<string, number> = {', `  ${id}: 60, // ${T}: node scripts/run.mjs scripts/solver-time.ts ${id}\n`)(s)
+  return intoTable('export const BOSS_TIME: Record<string, number> = {', `  ${id}: 40, // ${T}: node scripts/run.mjs scripts/bossbot.ts ${id} ("insan paylı")\n`)(s)
 })
 if (!book) plan.edit('tests/sim.test.ts', 'plaka listesi', afterLine(`      ['${prev.name}', ${prev.plate}],`, `      [${q(name)}, ${plate}],\n`))
 
@@ -611,7 +611,7 @@ if (!book) {
   const fromOld = `İstanbul’dan ${prev.name}${dative(prev.name)} ${n} şehir`
   const fromNew = `İstanbul’dan ${name}${dative(name)} ${n + 1} şehir`
   plan.edit('app/layout.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew, 2)(s)))
-  plan.edit('app/hakkinda/page.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew)(s)))
+  plan.edit('app/about/page.tsx', 'şehir ve hatıra sayısı', (s) => replaceAll(`${3 * n} hatıra`, `${3 * (n + 1)} hatıra`)(replaceAll(fromOld, fromNew)(s)))
   plan.edit('scripts/art/icons.cjs', 'paylaşım görseli sayısı', replaceAll(`${n} şehir · ${3 * n} hatıra`, `${n + 1} şehir · ${3 * (n + 1)} hatıra`))
   plan.edit(
     'README.md',
@@ -627,8 +627,8 @@ function bookNotes() {
   const hasFlag = new RegExp(`['"]?${country}['"]?\\s*:`).test(flags.slice(flags.indexOf('export const COUNTRY_FLAG')))
   const out: string[] = []
   if (book === 'avrupa') out.push(`  harita       components/euMap.ts: ${name} iğnesi (Natural Earth, elle; kutunun dışındaysa İzlanda gibi ek çiz)`)
-  else if (!konumArg) out.push(`  harita       --konum verilmedi: scripts/art/kita-haritalari.mjs pins'e ${id} ekle (lon/lat; kutunun dışındaysa ek çiz), sonra node scripts/art/kita-haritalari.mjs`)
-  else out.push(`  harita       iğne yazıldı: node scripts/art/kita-haritalari.mjs çalıştır (kutunun dışındaysa Hawaii/Ürdün gibi ek çiz)`)
+  else if (!konumArg) out.push(`  harita       --konum verilmedi: scripts/art/continent-maps.mjs pins'e ${id} ekle (lon/lat; kutunun dışındaysa ek çiz), sonra node scripts/art/continent-maps.mjs`)
+  else out.push(`  harita       iğne yazıldı: node scripts/art/continent-maps.mjs çalıştır (kutunun dışındaysa Hawaii/Ürdün gibi ek çiz)`)
   if (!hasFlag) out.push(`  bayrak       game/render.ts COUNTRY_FLAG: "${country}" bayrağı yok (yoksa bayrak noktalarında Türk bayrağı dalgalanır)`)
   return out.join('\n') + '\n'
 }
@@ -668,8 +668,8 @@ console.log(`
   çizim        game/art.ts CITY + buildLayers case · game/enemyDraw.ts KEEPSAKES · game/render.ts tezgâh s / simge z · game/terrainDraw.ts LOOK  → artist
   ses          game/music.ts SCALES (makam)${bump ? `\n  sürüm notu   lib/releaseNotes.ts RELEASE_NOTES.${id} + lib/ui.en.ts` : `\n  sürüm notu   bu sürümün ilk şehrinin RELEASE_NOTES satırına ${name} şehrini de yaz (aynı sürüm)`}
 ${book ? bookNotes() : ''}  görsel       node scripts/art/banners.cjs ${id} · node scripts/art/icons.cjs --og
-  madalya      node scripts/kos.mjs scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
-Denetim (saniyeler; TASLAK kaldıkça FAIL beklenir): npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts ${id}
+  madalya      node scripts/run.mjs scripts/solver-time.ts ${id} → game/medals.ts SOLVER_TIME · bossbot "insan paylı" → BOSS_TIME
+Denetim (saniyeler; TASLAK kaldıkça FAIL beklenir): npx tsc --noEmit && npx tsx scripts/city-quick.ts ${id}
 Kanıt (harita bitince): JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh ${id}
 Birden çok şehir: --toplu dalga.json (bir komut, .claude/skills/yeni-sehir "Paralel şehir dalgası")
 

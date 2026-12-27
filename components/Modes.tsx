@@ -13,13 +13,13 @@ import { CityPicker } from '@/components/CityPicker'
 import { CourseScene } from '@/components/MapThumb'
 import { FAMILIES, FAMILY_ORDER, Heat, RULE_ART, RuleIcon, byHeat, rulePerks } from '@/components/RuleArt'
 import { finishedBest, type CharacterId } from '@/game/characters'
-import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, POWER_COURSES, RAGE_COURSES } from '@/game/challenges'
+import { ALL_CHALLENGES, CHALLENGES, RAGE_COURSES } from '@/game/challenges'
 import { useLastWinner } from '@/components/Tournament'
-import { eventFor, mondayOf } from '@/lib/gorevler'
-import { CarkGlyph } from '@/components/Cark'
+import { eventFor, mondayOf } from '@/lib/quests'
+import { WheelGlyph } from '@/components/Wheel'
 import { QuizGlyph } from '@/components/Quiz'
-import { HourglassGlyph } from '@/components/KumSaati'
-import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/kumsaati'
+import { HourglassGlyph } from '@/components/Hourglass'
+import { KUM_UNLOCK, kumWeek, type KumMark } from '@/lib/hourglass'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { DAILY_PLUS_FROM, PLUS_MODES, plusOpen } from '@/lib/dailyPlus'
@@ -29,8 +29,9 @@ import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
 import { formatSec, formatTime } from '@/lib/storage'
 import { lastMode, markIntroSeen, rememberCity, rememberMode, seenIntros, type LastMode } from '@/lib/recentCities'
 import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, type Family, type ModeId, type Tile, type TileId } from '@/lib/modeHints'
-import { KupaGlyph } from '@/components/Kupa'
+import { CupGlyph } from '@/components/RegionCup'
 import styles from './Modes.module.css'
+import { MENU_COURSES } from '@/lib/challengeGuide'
 
 /** Kurulum ve sonuç ekranlarının başlığı: ad, altında ne işe yaradığını söyleyen tek cümle; sağda isteğe bağlı bilgi ve Geri */
 export function SetupHead({ title, note, side, onBack }: { title: React.ReactNode; note?: React.ReactNode; side?: React.ReactNode; onBack?: () => void }) {
@@ -69,10 +70,6 @@ export function ModesHub({
   rushPlus,
   towerBest,
   onTower,
-  chain,
-  onChain,
-  rooms,
-  onRooms,
   onEditor,
   onCommunity,
   onDaily,
@@ -99,10 +96,9 @@ export function ModesHub({
   onRageCourses,
   rageCoursesDone,
   rulesOpen,
-  onPowers,
-  powersDone,
   onChallenges,
   challengeDone,
+  coursesDone,
   onTournament,
   onEvent,
   eventDone,
@@ -110,17 +106,13 @@ export function ModesHub({
   kum,
   onTasks,
   tasks,
-  onGezgin,
   onCalm,
   onStory,
   storyMet,
   tournament,
-  onMirror,
-  mirrorOpen,
-  mirrorDone,
+  tourOpen,
   onTour,
   tourBest,
-  aynaTourBest,
   citiesDone,
   onCark,
   cark,
@@ -139,12 +131,6 @@ export function ModesHub({
   /** Boss Kulesi rekoru (çıkılan kat, süre) */
   towerBest: { floors: number; timeMs: number } | null
   onTower: () => void
-  /** Parkur Zinciri: açık mı (en az bir Usta Parkuru açık), Usta zincirinin rekoru, kapalıyken bitirilecek şehir */
-  chain: { open: boolean; best: { ms: number; lives: number } | null; city: string }
-  onChain: () => void
-  /** Kaçış Odaları: açık oda, biten oda, bütün oda sayısı */
-  rooms: { open: number; done: number; total: number }
-  onRooms: () => void
   /** Bölüm Düzenleyici ve Topluluk Haritaları: oyunun içinde ekran (başka sayfaya gidilmez) */
   onEditor: () => void
   onCommunity: () => void
@@ -185,11 +171,11 @@ export function ModesHub({
   rageCoursesDone: number
   /** en az bir şehir bitirildi mi (Kurallı Koşu bitirilen şehirlerde açılır) */
   rulesOpen: boolean
-  onPowers: () => void
-  powersDone: number
   onChallenges: () => void
   /** bitirilen mücadele sayısı */
   challengeDone: number
+  /** Mücadeleler ekranındaki bütün parkurlardan (yetenek ve odalar dahil) biten */
+  coursesDone: number
   onTournament: () => void
   /** Haftanın Etkinliği ve bu hafta biten şehir sayısı (0-3) */
   onEvent: () => void
@@ -200,19 +186,15 @@ export function ModesHub({
   /** Görevler ekranı; bugün biten görev ve sezon basamağı (Bugün başlığındaki giriş) */
   onTasks: () => void
   tasks: { daily: number; tier: number }
-  onGezgin: () => void
   onCalm: () => void
   onStory: () => void
   /** Hikâye Gezisi'nde tanışılan kişi sayısı */
   storyMet: number
   tournament: TournamentMark | null
-  onMirror: () => void
-  /** ilk defter bitti mi (Ayna Yolu ve Speedrun açık) */
-  mirrorOpen: boolean
-  mirrorDone: number
-  onTour: (kind: 'tur' | 'aynaTur') => void
+  /** ilk defter bitti mi (Speedrun açık) */
+  tourOpen: boolean
+  onTour: () => void
   tourBest: { timeMs: number } | null
-  aynaTourBest: { timeMs: number } | null
   /** rekoru olan şehir sayısı (Sana Önerilen için) */
   citiesDone: number
   onCark: () => void
@@ -257,13 +239,11 @@ export function ModesHub({
     chase: { name: t('Kovalamaca'), ok: chaseCities > 0, fn: onChase },
     rush: { name: t('Boss Rush'), ok: rushOpen, fn: () => onRush() },
     kupa: { name: t('Bölge Kupası'), ok: kupa.open > 0, fn: onKupa },
-    powers: { name: t('Yetenek Parkurları'), ok: true, fn: onPowers },
     challenges: { name: t('Mücadeleler'), ok: true, fn: onChallenges },
     tournament: { name: t('Haftalık Turnuva'), ok: true, fn: onTournament },
     duel: { name: t('Düello'), ok: true, fn: onDuel },
     coop: { name: t('Co-op'), ok: true, fn: onCoop },
-    mirror: { name: t('Ayna Yolu'), ok: mirrorOpen, fn: onMirror },
-    tour: { name: t('Speedrun'), ok: mirrorOpen, fn: () => onTour('tur') },
+    tour: { name: t('Speedrun'), ok: tourOpen, fn: onTour },
     'daily-mini': { name: t('Günün Mücadelesi'), ok: true, fn: onMini },
     'daily-boss': { name: t('Günün Boss’u'), ok: true, fn: onBoss },
   }
@@ -291,24 +271,18 @@ export function ModesHub({
     rage: rulesOpen,
     chase: chaseCities > 0,
     rageCourses: rulesOpen && RAGE_COURSES.length > 0,
-    powers: true,
     challenges: true,
-    rooms: rooms.open > 0,
-    chain: chain.open,
     kumsaati: challengeDone >= KUM_UNLOCK,
     rush: rushOpen,
     rushKabus: rushOpen,
     rushCifte: rushOpen,
     tower: rushOpen,
     kupa: kupa.open > 0,
-    tour: mirrorOpen,
-    aynaTour: mirrorOpen,
-    mirror: mirrorOpen,
+    tour: tourOpen,
     duel: true,
     coop: true,
     story: true,
     calm: true,
-    gezgin: true,
     quiz: quiz.open,
     editor: true,
     community: true,
@@ -326,24 +300,18 @@ export function ModesHub({
     rage: go('rage', onRage),
     chase: go('chase', onChase),
     rageCourses: onRageCourses,
-    powers: go('powers', onPowers),
     challenges: go('challenges', onChallenges),
-    rooms: onRooms,
-    chain: onChain,
     kumsaati: onKum,
     rush: go('rush', () => onRush()),
     rushKabus: () => onRush('kabus'),
     rushCifte: () => onRush('cifte'),
     tower: onTower,
     kupa: go('kupa', onKupa),
-    tour: go('tour', () => onTour('tur')),
-    aynaTour: () => onTour('aynaTur'),
-    mirror: go('mirror', onMirror),
+    tour: go('tour', onTour),
     duel: go('duel', onDuel),
     coop: go('coop', onCoop),
     story: onStory,
     calm: onCalm,
-    gezgin: onGezgin,
     quiz: onQuiz,
     editor: onEditor,
     community: onCommunity,
@@ -364,7 +332,7 @@ export function ModesHub({
   const kupaWon = kupa.tally.regions
   const recs = searching || sheet
     ? []
-    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, mirrorOpen, mirrorDone, challengeDone, kupaOpen: kupa.open > 0, kupaWon, plusOpen: plusOpen(today), plusDone, last: last?.id ?? null, skip: matchMedia('(pointer: coarse)').matches ? ['daily', 'trio', 'coop'] : ['daily', 'trio'] }).filter((r) => open[r.id])
+    : recommend({ cities: citiesDone, ruleRecords: ruleCount, bossesBeaten, rushNeeds, rushPlayed: !!rushBest, dailyUsed, trioDone: trioN, challengeDone, kupaOpen: kupa.open > 0, kupaWon, plusOpen: plusOpen(today), plusDone, last: last?.id ?? null, skip: matchMedia('(pointer: coarse)').matches ? ['daily', 'trio', 'coop'] : ['daily', 'trio'] }).filter((r) => open[r.id])
   // "/" aramaya götürür, 1-9 ızgaradaki (ya da çeşit sayfasındaki) sıradaki kutucuğa atlar; yazı alanındayken ve kart açıkken dokunmaz
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -447,7 +415,7 @@ export function ModesHub({
     cark: {
       desc: t('Çark şehri ve kuralı seçer; bitir, parça kazan.'),
       status: !rulesOpen ? t('Bir şehri bitirince açılır') : cark.left ? `${t('{n} ödüllü çevirme', { n: cark.left })}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}` : `${t('Bugün serbest')}${cark.streak ? ` · 🔥 ${cark.streak}` : ''}`,
-      art: <CarkGlyph className={`h-[46px] w-[46px] ${off(rulesOpen)}`} />,
+      art: <WheelGlyph className={`h-[46px] w-[46px] ${off(rulesOpen)}`} />,
     },
     rage: {
       desc: t('Kaygan, karanlık, ters tuşlar: zorlu kurallar.'),
@@ -476,53 +444,11 @@ export function ModesHub({
       progress: rulesOpen && RAGE_COURSES.length ? rageCoursesDone / RAGE_COURSES.length : undefined,
       art: <RuleIcon rule="cehennem" size={34} className={`text-coral ${off(rulesOpen)}`} />,
     },
-    powers: {
-      desc: t('Hava Adımı ve Çift Dash ile dünyayı gez.'),
-      status: t('{n}/{m} bitti', { n: powersDone, m: POWER_COURSES.length }),
-      progress: powersDone / POWER_COURSES.length,
-      art: (
-        <svg viewBox="0 0 56 44" className="h-11 w-14" aria-hidden>
-          <path fill="#594341" stroke="#ffce75" strokeWidth="1.7" d="M27 4 37 20 27 36 17 20Z" />
-          <path fill="#ffe6a5" d="M27 10 32 21 27 29 22 21Z" />
-          <path fill="#80e2d0" stroke="#254762" strokeWidth="1.3" d="M20 17 2 10Q4 22 16 23L7 22Q11 31 21 30ZM34 17 52 10Q50 22 38 23L47 22Q43 31 33 30Z" />
-          <path fill="none" stroke="#ffd58b" strokeWidth="2.5" strokeLinecap="round" d="M17 39H37" />
-        </svg>
-      ),
-    },
     challenges: {
-      desc: t('Kısa parkurlarda zamana karşı yarış.'),
-      status: t('{n}/{m} bitti', { n: challengeDone, m: CHALLENGES.length + MASTER_COURSES.length }),
-      progress: challengeDone / (CHALLENGES.length + MASTER_COURSES.length),
+      desc: t('Kısa parkurlar, yetenekler ve kaçış odaları.'),
+      status: t('{n}/{m} bitti', { n: coursesDone, m: MENU_COURSES.length }),
+      progress: coursesDone / MENU_COURSES.length,
       art: <PeakGlyph className="h-[40px] w-[48px]" />,
-    },
-    rooms: {
-      desc: t('Anahtarlı, sandıklı kapalı bulmaca odaları.'),
-      status: rooms.open ? t('{n}/{m} oda çıkıldı', { n: rooms.done, m: rooms.total }) : t('İstanbul bitince açılır'),
-      progress: rooms.open ? rooms.done / rooms.total : undefined,
-      art: (
-        // iki ışınlanma kapısı ve aralarında sandık: odaların üç fikri tek çizimde
-        <svg viewBox="0 0 54 40" className={`h-[40px] w-[54px] ${off(rooms.open > 0)}`} aria-hidden>
-          <ellipse cx="9" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
-          <ellipse cx="45" cy="20" rx="6" ry="13" fill="none" stroke="#5ad6c6" strokeWidth="3" />
-          <rect x="18" y="20" width="18" height="13" rx="2" fill="#a8652e" stroke="#5a3418" strokeWidth="1.5" />
-          <path d="M18 24 Q27 13 36 24" fill="#c98a45" stroke="#5a3418" strokeWidth="1.5" />
-          <rect x="25" y="23" width="4" height="5" rx="1" fill="#ffcc66" />
-        </svg>
-      ),
-    },
-    chain: {
-      desc: t('Kademenin parkurları arka arkaya, beş can.'),
-      status: chain.open ? (chain.best ? t('Usta rekoru {time} · ♥{lives}', { time: formatTime(chain.best.ms), lives: chain.best.lives }) : t('Usta, Efsane ve Kâbus zincirleri')) : t('{city} bitince açılır', { city: chain.city }),
-      art: (
-        <span className={`flex items-center ${off(chain.open)}`} aria-hidden>
-          {(['var(--color-gold)', 'var(--color-coral)', 'var(--color-nightmare)'] as const).map((c, i) => (
-            <span key={c} className="flex items-center">
-              {i > 0 && <span className="h-[3px] w-[5px] rounded-full bg-cream/40" />}
-              <span className="flex h-[12px] w-[12px] rotate-45 items-center justify-center rounded-[3px] shadow-[0_0_0_2px_#0e0d22]" style={{ background: c }} />
-            </span>
-          ))}
-        </span>
-      ),
     },
     kumsaati: {
       desc: t('Her kesit kum saatine süre ekler.'),
@@ -562,29 +488,13 @@ export function ModesHub({
       desc: t('Bir bölgenin şehirleri arka arkaya.'),
       status: !kupa.open ? t('Bir bölgede iki şehir bitir, açılsın') : kupaWon ? t('{n}/7 bölgede kupa', { n: kupaWon }) : t('{n} bölge hazır', { n: kupa.open }),
       progress: kupa.open ? kupaWon / 7 : undefined,
-      art: <KupaGlyph color={kupa.tally.gold ? '#ffcc66' : kupa.tally.silver ? '#d5dcef' : kupa.tally.bronze ? '#d79a62' : '#ffcc66'} className={`h-[46px] w-[46px] ${off(kupa.open > 0)}`} />,
+      art: <CupGlyph color={kupa.tally.gold ? '#ffcc66' : kupa.tally.silver ? '#d5dcef' : kupa.tally.bronze ? '#d79a62' : '#ffcc66'} className={`h-[46px] w-[46px] ${off(kupa.open > 0)}`} />,
     },
     tour: {
       desc: t('Otuz şehri arka arkaya, tek sürede bitir.'),
-      status: mirrorOpen ? (tourBest ? t('Tam Tur {time}', { time: formatTime(tourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır'),
+      status: tourOpen ? (tourBest ? t('Tam Tur {time}', { time: formatTime(tourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır'),
       rank: () => onBoard('speedrun'),
-      art: <RuleIcon rule="zaman" size={32} className={`text-gold ${off(mirrorOpen)}`} />,
-    },
-    aynaTour: {
-      desc: t('Otuz şehir aynalı, arka arkaya ve tek sürede.'),
-      status: mirrorOpen ? (aynaTourBest ? t('Rekor {time}', { time: formatTime(aynaTourBest.timeMs) }) : t('Rekorunu yaz')) : t('Otuz şehri bitirince açılır'),
-      rank: () => onBoard('speedrun'),
-      art: <RuleIcon rule="zaman" size={32} className={`-scale-x-100 text-accent-2 ${off(mirrorOpen)}`} />,
-    },
-    mirror: {
-      desc: t('Otuz şehir sağdan sola, aynalı.'),
-      status: mirrorOpen ? (mirrorDone ? t('{n} ayna rekoru', { n: mirrorDone }) : t('Kapı açık')) : t('Otuz şehri bitirince açılır'),
-      art: (
-        <span className={`flex items-end ${off(mirrorOpen)}`}>
-          <Portrait id="uktun" className="w-[30px]" />
-          <Portrait id="uktun" className="w-[30px] -scale-x-100 opacity-55" />
-        </span>
-      ),
+      art: <RuleIcon rule="zaman" size={32} className={`text-gold ${off(tourOpen)}`} />,
     },
     duel: {
       desc: t('İki yolcu aynı yolda yarışır.'),
@@ -617,11 +527,6 @@ export function ModesHub({
       status: t('Skor yok, acele yok'),
       art: <DiscoveryArt kind="calm" />,
     },
-    gezgin: {
-      desc: t('Tohumdan çıkan kesitleri koş, toplamını yaz.'),
-      status: t('Tohum paylaş'),
-      art: <DiscoveryArt kind="gezgin" />,
-    },
     quiz: {
       desc: t('Gezdiğin şehirlerden on soru.'),
       status: !quiz.open ? t('{k}/{n} şehir bitir, açılsın', { k: quiz.cities, n: quiz.need }) : quiz.best !== null ? t('En iyi {n} puan', { n: quiz.best }) : t('On soru, dört şık'),
@@ -644,9 +549,8 @@ export function ModesHub({
     kural: t('Bitmiş şehri bir kuralla yeniden koş.'),
     sinir: t('Dünyayı bozan kurallar ve kovalamaca.'),
     mucadele: t('Kısa ve sert parkurlar, kaçış odaları.'),
-    speedrun: t('Otuz şehir tek sürede, düz ya da aynalı.'),
     boss: t('Boss’larla arka arkaya, kat kat.'),
-    kesif: t('Tanış, sakin gez, tur at, bilmece çöz.'),
+    kesif: t('Tanış, sakin gez, bilmece çöz.'),
     atolye: t('Bölüm çiz, topluluğun yollarını oyna.'),
   }
   const modeName = (id: ModeId) => t(NAME[id])
@@ -832,7 +736,7 @@ export function ModesHub({
                         {dailyUsed ? t('Yarın Yeni Şehir') : ic(t('▶ Oyna'))}
                       </button>
                       <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={onDailyBoard} aria-label={`${t('Günlük Meydan Okuma')}: ${t('Sıralama')}`} title={t('Sıralama')}>
-                        <KupaGlyph className="h-6 w-6" />
+                        <CupGlyph className="h-6 w-6" />
                       </button>
                     </div>
                   </div>
@@ -870,7 +774,7 @@ export function ModesHub({
                           <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M5 4a1.3 1.3 0 0 1 2-1l10 6a1.2 1.2 0 0 1 0 2L7 17a1.3 1.3 0 0 1-2-1z" /></svg>
                         </button>
                         <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={c.board} aria-label={`${c.full}: ${t('Sıralama')}`} title={t('Sıralama')}>
-                          <KupaGlyph className="h-6 w-6" />
+                          <CupGlyph className="h-6 w-6" />
                         </button>
                       </div>
                     ))}
@@ -1129,7 +1033,7 @@ function ProgressDial({ progress }: { progress: number }) {
 }
 
 /** Keşif ve topluluk kartları: konuşma, gece, rota ve paylaşılan evler. */
-function DiscoveryArt({ kind }: { kind: 'story' | 'calm' | 'gezgin' | 'community' }) {
+function DiscoveryArt({ kind }: { kind: 'story' | 'calm' | 'community' }) {
   return (
     <svg viewBox="0 0 48 44" className="h-10 w-11" aria-hidden strokeLinejoin="round" strokeLinecap="round">
       {kind === 'story' && (
@@ -1146,16 +1050,6 @@ function DiscoveryArt({ kind }: { kind: 'story' | 'calm' | 'gezgin' | 'community
           <path d="M16 11q-9 10 0 19" stroke="#ffedb8" strokeWidth="3" fill="none" />
           <path d="m35 6 1.5 5 5 2-5 2-1.5 5-2-5-5-2 5-2Z" fill="#fcf4d6" />
           <path d="M21 39q-4-6 3-7 5-12 13-1 7 0 6 8Z" fill="#b8dcff" stroke="#7799d9" strokeWidth="1.5" />
-        </>
-      )}
-      {kind === 'gezgin' && (
-        <>
-          <path d="m3 11 13-5 15 5 14-5v27l-14 5-15-5-13 5Z" fill="#f5deaf" stroke="#99744e" strokeWidth="2" />
-          <path d="m16 6 15 5v27l-15-5Z" fill="#ebba82" />
-          <path d="M9 29q1-16 11-9t15-4" fill="none" stroke="#873847" strokeWidth="2" strokeDasharray="2 4" />
-          <path d="M36 22Q22 7 36 4q14 3 0 18Z" fill="#f6766c" stroke="#a54343" strokeWidth="1.5" />
-          <circle cx="36" cy="11" r="3" fill="#ffefc4" />
-          <circle cx="9" cy="29" r="3" fill="#327675" />
         </>
       )}
       {kind === 'community' && (
@@ -1257,7 +1151,7 @@ function RankChip({ onClick }: { onClick: () => void }) {
   const t = useT()
   return (
     <button className="tile-chip whitespace-nowrap px-1.5 py-0.5 text-[11px] font-bold leading-tight" onClick={onClick} title={t('Sıralama')} aria-label={t('Sıralama')}>
-      <KupaGlyph className="h-5 w-5" />
+      <CupGlyph className="h-5 w-5" />
     </button>
   )
 }
@@ -1285,7 +1179,7 @@ export interface DailyResult {
 }
 
 /** Günlük bitiş: skorun nasıl hesaplandığı satır satır, günlük sıralama ve yeniden deneme */
-export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLabel, onModes, onLogin }: { result: DailyResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; /** yalnız serbest Kurallı Koşu'da: günlükte tek hak */ onRetry?: () => void; /** yeniden deneme düğmesinin yazısı (Çarkıfelek: çarka dön) */ retryLabel?: string; onModes: () => void; onLogin: () => void }) {
+export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLabel, onModes, onLogin }: { result: DailyResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (ScoreError) */ hata?: React.ReactNode; /** yalnız serbest Kurallı Koşu'da: günlükte tek hak */ onRetry?: () => void; /** yeniden deneme düğmesinin yazısı (Çarkıfelek: çarka dön) */ retryLabel?: string; onModes: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const rule = DAILY_RULES[result.run.rule]

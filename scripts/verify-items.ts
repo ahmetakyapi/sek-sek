@@ -5,8 +5,8 @@
  *     Alındığı anın durumu (o anki düğme ve anahtar hâliyle) çözücüden gelir.
  * Görünürlük çizimin işidir: sahte duvar (%) karanlık bir tünel ağzı, ardındaki cep mağara olarak çizilir (terrainDraw).
  *
- *   node scripts/kos.mjs scripts/verify-items.ts [şehir]
- *   node scripts/kos.mjs scripts/verify-items.ts <şehir> --bayrak   (uzun şehir: bütün harita tek aramada 20-40 dakikada bitmiyorsa;
+ *   node scripts/run.mjs scripts/verify-items.ts [şehir]
+ *   node scripts/run.mjs scripts/verify-items.ts <şehir> --bayrak   (uzun şehir: bütün harita tek aramada 20-40 dakikada bitmiyorsa;
  *     zayıf oyuncu bayraktan bayrağa yürür, her eşya kendi aralığından aranır, alındığı yerden sıradaki bayrağa varılır.
  *     Bayraktan çıkışa yolu `verify-respawn` kanıtlar, ikisi birlikte aynı iddiadır.
  *     ESYA='C0,!' yalnız bu eşyalar: süreye sığmayan şehir bölünüp yan yana koşar)
@@ -16,7 +16,7 @@ import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { PHYS, World } from '../game/sim'
 import { T, type LevelDef } from '../game/types'
 import { solve } from './solver'
-import { asWeak, walk, type Leg } from './verify-parca'
+import { asWeak, walk, type Leg } from './verify-part'
 
 const phys = PHYS as unknown as Record<string, number>
 const base = { ...phys }

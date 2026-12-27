@@ -15,7 +15,7 @@ ya da bir oyuncunun verisi başkasına görünür, sunucuya ait kod (`.web.ts(x)
   kaydın yüklendiğini gösteren test arar.
 - Oyuncuya görünen yeni metin TR + EN ikisi birlikte ve başlıklar Title Case;
   eksikse Önemli değil, Ufak Not.
-- Kilit dosyaları, üretilmiş görseller (`public/resimler/`, föyler) ve CI'ın
+- Kilit dosyaları, üretilmiş görseller (`public/images/`, föyler) ve CI'ın
   zaten denetlediği tip/test hatalarını atla.
 - Üslup ve adlandırma Ufak Not'tur; en çok beş tane yaz.
 - Yeniden incelemede yalnız değişene bak; en çok iki tur.

@@ -82,7 +82,7 @@ export const ghosts = pgTable(
   (t) => [primaryKey({ columns: [t.playerId, t.level] })],
 )
 
-/** Topluluk Haritaları: düzenleyicide çözücüyle sınanıp yayınlanan özel haritalar (/haritalar). `code` harita kodudur
+/** Topluluk Haritaları: düzenleyicide çözücüyle sınanıp yayınlanan özel haritalar (/maps). `code` harita kodudur
  *  (lib/customLevel), aynı harita iki kez yayınlanmaz. `author` yayın anındaki ad; galeri güncel adı oyuncudan okur. */
 export const maps = pgTable(
   'seksek_maps',

@@ -59,7 +59,7 @@ it('geç parçalar boşta iner, koşu sürerken bekler, inemeyen yeniden denenir
 
 it('bekleme ekranının her zaman çıkışı vardır: çıkış proplu ya da kartın içine gömülü', () => {
   const src = readFileSync(join(ROOT, 'components/lazyScreens.tsx'), 'utf8')
-  const pages = ['Game', 'Defter'].map((f) => readFileSync(join(ROOT, `components/${f}.tsx`), 'utf8')).join('\n')
+  const pages = ['Game', 'Notebook'].map((f) => readFileSync(join(ROOT, `components/${f}.tsx`), 'utf8')).join('\n')
   const stuck: string[] = []
   for (const m of src.matchAll(/^export const (\w+) = screen\((.*)\)$/gm)) {
     if (m[2].endsWith(', true')) continue

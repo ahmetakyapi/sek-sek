@@ -20,7 +20,7 @@ export const CHARACTER_IDS: readonly CharacterId[] = ['uktun', 'memo', 'lina', '
 export type Region = 'avrupa' | 'amerika' | 'asya' | 'turkiye'
 
 /** açılma koşulu: bir şehri bitirmek ya da bir bölgede n şehir bitirmek */
-export type Unlock = { city: string; need: string; needEn: string } | { region: Region; n: number }
+type Unlock = { city: string; need: string; needEn: string } | { region: Region; n: number }
 
 export interface CharacterDef {
   id: CharacterId
@@ -109,14 +109,11 @@ const REGION_IDS: Record<Region, ReadonlySet<string>> = {
 }
 
 /** bölgede bitirilmiş şehir sayısı (`save.best` anahtarları) */
-export const regionDone = (region: Region, best: Record<string, unknown> | undefined) => {
+const regionDone = (region: Region, best: Record<string, unknown> | undefined) => {
   if (!best) return 0
   const ids = REGION_IDS[region]
   return Object.keys(best).filter((id) => ids.has(id) && best[id]).length
 }
-
-/** Avrupa Defteri'nde bitirilmiş şehir sayısı (`save.best` anahtarları) */
-export const europeDone = (best: Record<string, unknown> | undefined) => regionDone('avrupa', best)
 
 /** kilitli yolcunun koşulunda bölge: "Avrupa’da 3 Şehir", "3 European Cities" (tam metin başına "Bitir"/"Finish" alır) */
 const REGION_NEED: Record<Region, (n: number, en: boolean) => string> = {

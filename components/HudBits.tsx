@@ -26,7 +26,7 @@ export function ItemIcon({ city, taken, size = 18 }: { city: CityKey; taken: boo
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/resimler/${keepsakeArt(city)}.webp`}
+      src={`/images/${keepsakeArt(city)}.webp`}
       decoding="async"
       loading="lazy"
       onError={(e) => {

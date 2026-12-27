@@ -344,7 +344,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
 
         <g aria-hidden="true" pointerEvents="none">
           {/* 24–46° doğu ve 35–43° kuzey. Dar ekranda duraklarla birlikte aynı oranda esner. */}
-          <image href="/atlas/anadolu.webp" x={X(24)} y={Y(43)} width={X(46) - X(24)} height={Y(35) - Y(43)} preserveAspectRatio="none" />
+          <image href="/atlas/anatolia.webp" x={X(24)} y={Y(43)} width={X(46) - X(24)} height={Y(35) - Y(43)} preserveAspectRatio="none" />
           <g stroke="var(--tm-ink)" strokeWidth=".42" opacity=".125">
             {[36, 38, 40, 42].map((lat) => <path key={lat} d={`M0 ${Y(lat)}H${W}`} />)}
             {[26, 30, 34, 38, 42].map((lon) => <path key={lon} d={`M${X(lon)} 0V${H}`} />)}

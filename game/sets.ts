@@ -87,7 +87,7 @@ export function kitParts(hero: Hero, kit: Kit): SetPart[] {
 export const setParts = (hero: Hero, set: OutfitSet) => kitParts(hero, setKit(hero, set))
 
 /** parça yolcunun mu (mühürlü aksesuar mühür sayısıyla açılır; ücretsiz görünüm herkesin) */
-export function partMine(hero: Hero, p: SetPart, owned: Record<string, boolean> | undefined, seals = 0): boolean {
+function partMine(hero: Hero, p: SetPart, owned: Record<string, boolean> | undefined, seals = 0): boolean {
   if (p.kind === 'acc') return hasAccessory(owned, hero, p.id) || (p.seals !== undefined && seals >= p.seals)
   const o = optionsFor(hero, p.axis).find((x) => x.id === p.id)
   return !!o && hasLook(owned, hero, p.axis, o)

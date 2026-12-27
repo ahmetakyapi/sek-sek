@@ -263,7 +263,6 @@ export const EYE_COLORS: Record<string, string> = {
 
 /** ifade: göz açıklığı (lid), bakış, ağız ve kaşın ruh hâli */
 export type Expr = 'ozgun' | 'neseli' | 'uykulu' | 'saskin' | 'kurnaz' | 'sevecen' | 'kahkaha' | 'utangac' | 'kararli' | 'gozkirp'
-export const EXPRESSIONS: readonly Expr[] = ['ozgun', 'neseli', 'uykulu', 'saskin', 'kurnaz', 'sevecen', 'kahkaha', 'utangac', 'kararli', 'gozkirp']
 
 export type Pattern = 'duz' | 'cizgili' | 'ekose' | 'yildiz' | 'puantiyeli' | 'zigzag' | 'cini' | 'kareli' | 'dalga' | 'cicekli' | 'kalpli' | 'kilim' | 'baklava' | 'gokkusagi'
 
@@ -286,20 +285,16 @@ export const STANCES: Record<string, StanceDef> = {
   arkada: { base: 'arka', moves: ['sallan', 'bak', 'sallan', 'tik'] },
 }
 
-/** koşu tarzı: adım, diz, kol ve gövde ayarları (heroDraw `gaitInto`) */
-export const RUN_STYLES = ['normal', 'sportif', 'tirisa', 'omuz', 'ninja'] as const
-export type RunStyle = (typeof RUN_STYLES)[number]
-
 const opt = (id: string, name: string, nameEn: string, price = 0, extra: Partial<LookOption> = {}): LookOption => ({ id, name, nameEn, price, ...extra })
 /** 5 Aralık 2026 genişlemesi: yeni seçenekler o günden vitrine girer; eskiden tek yolcuya özgü saç stilleri artık ikisine de açık */
-export const LOOKS_GROWTH_DAY = '2026-12-05'
+const LOOKS_GROWTH_DAY = '2026-12-05'
 const NEW: Partial<LookOption> = { since: LOOKS_GROWTH_DAY }
 /** 19 Aralık 2026: alt rengi ve renk kombinleri */
-export const COLOR_DAY = '2026-12-19'
+const COLOR_DAY = '2026-12-19'
 const NEW_FOR_ALL = (was: 'uktun' | 'memo'): Partial<LookOption> => ({ since: LOOKS_GROWTH_DAY, wasFor: was })
 
 /** 23 Aralık 2026: danslar (dances.ts); biri herkesin, öbürleri parçayla */
-export const DANCE_DAY = '2026-12-23'
+const DANCE_DAY = '2026-12-23'
 const DANCE_DAY_2 = '2026-12-25'
 const dance = (id: DanceId, name: string, nameEn: string, price: number, since = DANCE_DAY) => opt(id, name, nameEn, price, { since })
 
@@ -470,7 +465,7 @@ export const inVitrin = (x: { since?: string; wasFor?: 'uktun' | 'memo' }, hero:
 /** sahiplik anahtarı: ücretli seçenek yolcuya özgü alınır ("uktun:hs:topuz") */
 export const lookKey = (hero: Hero, axis: Axis, id: string) => `${hero}:${axis}:${id}`
 /** serbest renk kilidi alınmış mı (`oc` ve `bc` için ayrı) */
-export const hasCustomColor = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis) => !!owned?.[lookKey(hero, axis, CUSTOM_KEY)]
+const hasCustomColor = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis) => !!owned?.[lookKey(hero, axis, CUSTOM_KEY)]
 export const hasLook = (owned: Record<string, boolean> | undefined, hero: Hero, axis: Axis, o: LookOption) =>
   isCustomColor(o.id) ? hasCustomColor(owned, hero, axis) : o.price === 0 || !!owned?.[lookKey(hero, axis, o.id)]
 /** serbest rengi seçici kutucuğa çeviren seçenek (kayıtta yalnız `#rrggbb` durur) */

@@ -91,7 +91,7 @@ for (const l of list) {
   need(l.npcs.filter((n) => talkOf(n.name)).length >= 2, 'game/stories: en az iki şehir insanına diyalog yaz')
   // madalya ve hile önleme
   const draftLine = (src: string) => new RegExp(`\\n  ${l.id}: [\\d.]+, // ${DRAFT}`).test(src)
-  need(SOLVER_TIME[l.id] > 0 && !draftLine(medals.slice(0, bossAt)), `medals.ts SOLVER_TIME ${SOLVER_TIME[l.id] ? 'taslak' : 'yok'} (node scripts/kos.mjs scripts/solver-time.ts ${l.id})`)
+  need(SOLVER_TIME[l.id] > 0 && !draftLine(medals.slice(0, bossAt)), `medals.ts SOLVER_TIME ${SOLVER_TIME[l.id] ? 'taslak' : 'yok'} (node scripts/run.mjs scripts/solver-time.ts ${l.id})`)
   need(BOSS_TIME[l.id] > 0 && !draftLine(medals.slice(bossAt)), `medals.ts BOSS_TIME ${BOSS_TIME[l.id] ? 'taslak' : 'yok'} (bossbot "insan paylı" süresi)`)
   // iskeletten kalan TASLAK (scripts/new-city.ts): metin tabloları ve kaynak satırları
   const draftData = Object.entries({
@@ -119,7 +119,7 @@ for (const l of list) {
   if (!l.book) need(simTest.includes(`['${l.name}', ${l.plate}]`), `tests/sim.test.ts plaka listesinde yok: ['${l.name}', ${l.plate}]`)
   if (!l.book) need(readme.includes(`| ${l.name} ·`), 'README.md şehir tablosunda satırı yok')
   // yüklü makinede boş çekilen kart da dosyadır (Pisa, 148 bayt): en küçük gerçek kart ~28 KB webp, ~117 KB png
-  for (const [card, least] of [[`public/sehirler/${l.id}.webp`, 12_000], [`assets/cities/${l.id}.png`, 50_000]] as const) {
+  for (const [card, least] of [[`public/cities/${l.id}.webp`, 12_000], [`assets/cities/${l.id}.png`, 50_000]] as const) {
     const file = join(root, card)
     const size = existsSync(file) ? statSync(file).size : 0
     need(size >= least, `${card} ${size ? `boş görünüyor (${size} bayt)` : 'yok'} (node scripts/art/banners.cjs ${l.id})`)

@@ -9,7 +9,7 @@
  *       boss (arena, boss uyanmış) · x,y (karo koordinatı) · npc:2 (üçüncü kişinin yanı, diyalog açık)
  *       birden çok yer tek açılışta: '150,12;300,12;boss' → çıktı-1.png, çıktı-2.png… ve hepsi yan yana çıktı.png (her yer için tarayıcı
  *       yeniden açılmaz: çok daha hızlı, hep bunu kullan)
- * Kare boş kalırsa çıkış kodu 3. Tarayıcı sayısı makine genelinde sınırlıdır (scripts/sira.mjs).
+ * Kare boş kalırsa çıkış kodu 3. Tarayıcı sayısı makine genelinde sınırlıdır (scripts/slots.mjs).
  * seçenekler: --telefon (iPhone yatay) · --dikey (telefon dikey) · --memo · --lina · --teo · --defne · --ayaz · --lale (kilitli yolcular:
  *             kayda açacak kadar şehir yazılır) · --en · --bekle=ms · --port=3101 (verilmezse PORT, sonra 3101 ve 3100 denenir)
  *             --ters (yolcu baş aşağı, tavana basar; y tavanın altındaki ilk boş karo) · --temel (zayıf cihaz kademesi: düz karakter, keskin arka plan; varsayılan zengin kademe, `?zengin`)
@@ -59,7 +59,7 @@ const GUEST = {
 
 ;(async () => {
   const port = await findPort()
-  const { takeSlot } = await import('./sira.mjs')
+  const { takeSlot } = await import('./slots.mjs')
   await takeSlot('tarayici')
   const b = await chromium.launch()
   const opt = has('telefon') ? devices['iPhone 13 landscape'] : has('dikey') ? devices['iPhone 13'] : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }

@@ -166,10 +166,10 @@ export const COK_ZOR_MIN = { chimneys: 6, timing: 40, kinds: 7, calm: 16 }
 export const CALM_GRACE = 24
 
 /** zamanlama isteyen karolar: hareketli platform, çatlak taş, ok, ritim ve renk blokları, araç, köprü, dişli, vals, bambu, uçurtma, fünikiler (Ç), sarkaç halat (ö Ö), tokmak, horon */
-// haller.ts: yankı kapısı, kum saati, hafıza taşı, mıknatıs taşı, ters yerçekimi kapısı ve yaprak zamanlama; plaka, boy ve kutup kapısı ile delik engel sayılır
+// states.ts: yankı kapısı, kum saati, hafıza taşı, mıknatıs taşı, ters yerçekimi kapısı ve yaprak zamanlama; plaka, boy ve kutup kapısı ile delik engel sayılır
 // guard stones (é É) count as timing (they swap on every jump); the bell puzzle (ß Š ø) is an obstacle
 // seesaw pivot (ï Ï) counts as timing (creak / hard landing); the beam parts and planks below are obstacles (HAZARD), not timing
-// harika.ts: top, baloncuk, kanca, yelkenli taş, buz bloğu, ateş ve fener zamanlama; ray, boya, gül, yansı ve izafiyet engel sayılır
+// wonders.ts: top, baloncuk, kanca, yelkenli taş, buz bloğu, ateş ve fener zamanlama; ray, boya, gül, yansı ve izafiyet engel sayılır
 const TIMING = new Set([...'MNX><[]_-/,çşığü`YHJ{}ÇöÖïÏâûÛéÉÁôêÊìÌàÓčČēŝŴŌŊŋ'])
 /** engel sayılan öbür karolar: diken, su, dash ve kanat halkası, yay, uçuş tüyü, düşmanlar, halat, bant, kapılar, evren taşları */
 const HAZARD = new Set([...'^v~W*S9O4efhcuxjyULR78123()0ëŞĞñÑÜÄßŠøáòóíÍžīąęįųĄĘĮŏĝůŵĭĩĬō'])

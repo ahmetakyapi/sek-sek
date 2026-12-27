@@ -73,7 +73,7 @@ export const PING_KEYS: readonly (readonly string[])[] = [
   ['Digit1', 'Digit2', 'Digit3', 'Digit4'],
   ['Digit7', 'Digit8', 'Digit9', 'Digit0'],
 ]
-export const PING_ORDER: readonly PingKind[] = ['here', 'wait', 'danger', 'nice']
+const PING_ORDER: readonly PingKind[] = ['here', 'wait', 'danger', 'nice']
 export const PING_TEXT: Record<PingKind, string> = { here: 'Burada!', wait: 'Bekle!', danger: 'Dikkat!', nice: 'Aferin!' }
 
 /** Basılan tuş bir işaret mi (oyuncunun atadığı tuşlardan biriyse hareket tuşu sayılır, işaret değil) */

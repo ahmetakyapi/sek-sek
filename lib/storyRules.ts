@@ -13,7 +13,7 @@ const MAX_KEYS = 400
 const MAX_KEY_LEN = 60
 
 export const bondOf = (m = 0) => (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1)
-export const hasMet = (m = 0) => (m & MET_BIT) !== 0
+const hasMet = (m = 0) => (m & MET_BIT) !== 0
 export const hasAsked = (m: number, i: number) => (m & ASK_BIT[i]) !== 0
 
 /** bit ekler; yeni kayıt döner (özgün nesne değişmez) */

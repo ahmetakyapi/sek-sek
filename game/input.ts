@@ -21,7 +21,7 @@ export const DEFAULT_KEYS: KeyBindings = {
  * kimsede yok: tek kişilikte dash Boşluk, iki kişide alışkanlıkla basılınca öbürünü atıyordu. Bir tuş yalnız bir
  * oyuncunun bir eylemidir (`bindDuo`). Zıpla tuşu yukarıdır da (halat, kapı). Oyun kolu: 1. kol sola, 2. kol sağa.
  */
-export type DuoBindings = Record<KeyAction, string[]>
+type DuoBindings = Record<KeyAction, string[]>
 export type DuoKeys = [DuoBindings, DuoBindings]
 export const DEFAULT_DUO: DuoKeys = [
   { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], dash: ['KeyF'] },

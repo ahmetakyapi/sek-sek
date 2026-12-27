@@ -1,6 +1,6 @@
 /**
  * Şehir görselleri: oyunun kendi tuvalinden alınır (arayüz katmanı girmez).
- *   public/sehirler/<id>.webp  800x420  (şehir kartları, bölüm başlığı)
+ *   public/cities/<id>.webp  800x420  (şehir kartları, bölüm başlığı)
  *   assets/cities/<id>.png     720x590  (skor kartpostalı)
  * Önce `npm run dev -- -p 3100`, sonra: node scripts/art/banners.cjs [şehir ...] [--port=3100]
  */
@@ -26,7 +26,7 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
   const all = ids.length ? ids : fs.readdirSync(path.join(root, 'game', 'finales')).map((f) => f.replace('.ts', '')).filter((f) => f !== 'index' && f !== 'types')
   const b = await chromium.launch()
   for (const id of all) {
-    for (const [w, h, out] of [[800, 420, `public/sehirler/${id}.png`], [720, 590, `assets/cities/${id}.png`]]) {
+    for (const [w, h, out] of [[800, 420, `public/cities/${id}.png`], [720, 590, `assets/cities/${id}.png`]]) {
       const pg = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
       // sıcak yenileme oyun açılınca kesilir: o sırada kaydedilen bir oyun dosyası tuvali boşaltıyordu (baştan kesilirse sayfa açılmaz)
       let hot = true
@@ -61,13 +61,13 @@ const save = { character: 'uktun', heroSeen: { lina: true, teo: true, defne: tru
     }
     // kartlar webp olarak sunulur
     // sharp (already a dependency) instead of python PIL, which is not installed everywhere
-    fs.writeFileSync(path.join(root, `public/sehirler/${id}.webp`), await require('sharp')(path.join(root, `public/sehirler/${id}.png`)).removeAlpha().webp({ quality: 86, effort: 6 }).toBuffer())
-    fs.unlinkSync(path.join(root, `public/sehirler/${id}.png`))
+    fs.writeFileSync(path.join(root, `public/cities/${id}.webp`), await require('sharp')(path.join(root, `public/cities/${id}.png`)).removeAlpha().webp({ quality: 86, effort: 6 }).toBuffer())
+    fs.unlinkSync(path.join(root, `public/cities/${id}.png`))
     // kartpostal sahnesi skor kartı fonksiyonuyla Vercel'e gider: 256 renkli paletli PNG (piksel sanatında gözle fark yok, ~5 kat küçük)
     const card = path.join(root, `assets/cities/${id}.png`)
     fs.writeFileSync(card, await require('sharp')(card).removeAlpha().png({ palette: true, quality: 95, effort: 10, compressionLevel: 9, dither: 0.6 }).toBuffer())
     // yüklü makinede sahne çizilmeden çekilen kare tek renktir ve yüz bayta iner
-    const small = [card, path.join(root, `public/sehirler/${id}.webp`)].filter((f) => fs.statSync(f).size < 5000)
+    const small = [card, path.join(root, `public/cities/${id}.webp`)].filter((f) => fs.statSync(f).size < 5000)
     if (small.length) {
       process.exitCode = 1
       console.log('BOŞ KARE', id, small.join(' '), '(yeniden koş)')

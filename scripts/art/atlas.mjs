@@ -63,7 +63,7 @@ const ink = svg(`
   <path d="${line('lakes')}" fill="#92c4bd" stroke="#568887" stroke-width="2"/>
   <path d="${home}" fill="none" stroke="#775f45" stroke-width="3" opacity=".88"/>`)
 await sharp(rgb, { raw: { width, height, channels: 3 } }).composite([{ input: ink }])
-  .webp({ quality: 88, effort: 5 }).toFile('public/atlas/anadolu.webp')
+  .webp({ quality: 88, effort: 5 }).toFile('public/atlas/anatolia.webp')
 
 // Defterlerin mevcut izdüşümlerine arazi gölgesi düşür. Renk ve sınırları SVG belirler.
 const rad = Math.PI / 180
@@ -89,6 +89,6 @@ async function relief(name, w, h, west, east, north, k = 1) {
   await sharp(shade, { raw: { width: w, height: h, channels: 1 } })
     .webp({ quality: 75 }).toFile(`public/atlas/${name}.webp`)
 }
-await relief('avrupa', 1000, 760, -17.67, 36.63, 61.27)
+await relief('europe', 1000, 760, -17.67, 36.63, 61.27)
 await relief('amerika', 800, 989, -126, -30, 51, .8)
 await relief('asya', 1000, 751, 58, 150, 55)

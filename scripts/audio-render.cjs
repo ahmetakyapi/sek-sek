@@ -2,7 +2,7 @@
  * Sesi dinlemeden kanıtla: oyunun ses motoru tarayıcıda çevrimdışı ses bağlamıyla (OfflineAudioContext, sahte saat)
  * çalınır; oyunun tek bestesi jenerik (başı, bütün formu, ikinci tur, menüden şehre kesintisiz geçiş), boss dövüşü (kabarıp sönen), molada boğukluk, müziğin üstünde efektler ve bütün efektler tek tek WAV olarak yazılır. Her parça için tepe,
  * RMS ve NaN ölçülür: sessiz kalan, NaN üreten, patlayan (tepe ≥ 0,98) ya da aşırı yüksek parça FAIL. Ayrıntılı çözümleme (LUFS, frekans dengesi,
- * tekrar): python3 scripts/audio-render-analiz.py <klasör>. TEL=1 yalnız tel akordu için
+ * tekrar): python3 scripts/audio-render-analysis.py <klasör>. TEL=1 yalnız tel akordu için
  * tek notalar üretir; ONLY=ad,ad yalnız o parçaları. Kullanım: sunucu açıkken  PORT=3000 node scripts/audio-render.cjs [klasör]
  */
 const { chromium } = require('playwright')

@@ -9,23 +9,22 @@
  * Kuralsız tam şehirde ölçülmüş çözücü süresinin yarısı daha sıkı bir sınırdır (`cityFloorMs`).
  */
 import { GHOST_HZ } from '@/game/ghost'
-import { CANNON, HOOK, RAIL } from '@/game/harika'
+import { CANNON, HOOK, RAIL } from '@/game/wonders'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
-import { gunlukParkur } from '@/game/gunlukParkur'
+import { gunlukParkur } from '@/game/dailyCourses'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
 import { SOLVER_TIME } from '@/game/medals'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun, tournamentV2 } from './extras'
-import { GAUNTLET_SIZE, harvestCity, isParkur, mirrorDaily, plusOfHead, plusOpen } from './dailyPlus'
-import { mirrorLevel } from '@/game/mirror'
+import { GAUNTLET_SIZE, harvestCity, isParkur, plusOfHead, plusOpen } from './dailyPlus'
 
 /** oyuncunun yatayda erişebileceği en yüksek hız (px/sn) */
 export const VMAX_X = PHYS.dashSpeed
 /** dikeyde: yay fırlatışı en hızlısı (düşüş 300, dash 285) */
-export const VMAX_Y = PHYS.springV
+const VMAX_Y = PHYS.springV
 /** fiziksel en kısa sürenin bu kadarı alt sınırdır */
-export const SAFETY = 0.6
+const SAFETY = 0.6
 
 interface Geo {
   start: { x: number; y: number }
@@ -67,7 +66,7 @@ function geo(level: LevelDef): Geo {
 export const minTimeMs = (level: LevelDef) => Math.floor(((geo(level).dist / VMAX_X) * SAFETY) * 1000)
 
 /** kuralsız tam şehirde alt sınır: çözücü süresinin bu kadarı (24 Aralık 2026: canlıdaki 341 kaydın en hızlısı 0,88 katıydı) */
-export const CITY_SAFETY = 0.5
+const CITY_SAFETY = 0.5
 /**
  * Şehrin baştan sona, kuralsız koşulduğu tabloların alt sınırı (ms): dash sınırı engeli, beklemeyi ve boss'u saymadığı için gerçek
  * koşunun çok altındadır. Kural fiziği yolu kısaltabilir: kurallı, günlük, aynalı ve kesit tablolar `minTimeMs` ile kalır.
@@ -98,7 +97,6 @@ const byId = new Map(ALL_LEVELS.map((l) => [l.id, l]))
  * `cityFloorMs`; ötekiler `minTimeMs`. Mücadele (`mucadele:<id>`) ve eski turnuva
  * (`turnuva:<hafta>:<id>`): kesilen harita. Günlük (`gunluk:<gün>`): o günün şehri (skor süre + ceza, süreden kısa
  * olamaz; Hızlı Dünya yalnız duvar saatini hızlandırır, oyun süresini değil). Bilinmeyen anahtar: 0 (yalnız genel sınır).
- * Ayna Yolu sunucuya yazılmaz; aynalı harita da aynı mesafeyi ister (`minTimeMs` mutlak değerle ölçer).
  */
 export function minScoreMs(key: string): number {
   const [head, ...rest] = key.split(':')
@@ -112,16 +110,16 @@ export function minScoreMs(key: string): number {
     return c ? minTimeMs(challengeLevel(c)) : 0
   }
   if (head === 'gunluk-b') return BOSS_FLOOR_MS
-  // Günün Çeşitleri (lib/dailyPlus.ts): Boss Üçlüsü üç arena için sabit alt sınır; Ayna aynalı haritanın, Çeşni günün şehrinin,
+  // Günün Çeşitleri (lib/dailyPlus.ts): Boss Üçlüsü üç arena için sabit alt sınır; Çeşni günün şehrinin,
   // Hasat kendi şehrinin yolu; Günün Parkurları o gün üretilen haritanın yolu. Çeşit açılmadan önceki gün ya da havuz boşken 0 değil Infinity: hiçbir süre kabul edilmez
   const plus = plusOfHead(head)
   if (plus) {
     if (!plusOpen(rest[0])) return Infinity
     if (isParkur(plus)) return minTimeMs(challengeLevel(gunlukParkur(plus, rest[0])))
     if (plus === 'boss3') return BOSS_FLOOR_MS * GAUNTLET_SIZE
-    const id = plus === 'ayna' ? mirrorDaily(rest[0], ALL_LEVELS) : plus === 'hasat' ? harvestCity(rest[0], ALL_LEVELS) : dailyRun(rest[0], ALL_LEVELS).levelId
-    const l = id ? byId.get(id) : undefined
-    return l ? minTimeMs(plus === 'ayna' ? mirrorLevel(l) : l) : Infinity
+    const id = plus === 'hasat' ? harvestCity(rest[0], ALL_LEVELS) : dailyRun(rest[0], ALL_LEVELS).levelId
+    const l = byId.get(id)
+    return l ? minTimeMs(l) : Infinity
   }
   if (head === 'bossrush') return BOSS_FLOOR_MS * (Number(rest[1]) || 1)
   // Kurallı Koşu ve Sinir Bozucu: şehrin kendi yolu (skor süreden kısa olamaz). Süre oyun saatidir: Turbo dünyayı hızlandırır
@@ -149,9 +147,9 @@ export function minScoreMs(key: string): number {
     const l = byId.get(rest[0])
     return l ? cityFloorMs(l) : 0
   }
-  // Kum Saati: satır kesit sayısı + toplam süredir (lib/kumsaati.ts kumEncode); alt sınır yazımdan önce kumCheck'te, kesit kesit
+  // Kum Saati: satır kesit sayısı + toplam süredir (lib/hourglass.ts kumEncode); alt sınır yazımdan önce kumCheck'te, kesit kesit
   if (head === 'kumsaati') return 0
-  if (head === 'tur' || head === 'aynatur') return LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + (head === 'tur' ? cityFloorMs(l) : minTimeMs(l)), 0)
+  if (head === 'tur') return LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + cityFloorMs(l), 0)
   const l = byId.get(key.split('@')[0])
   return l ? cityFloorMs(l) : 0
 }

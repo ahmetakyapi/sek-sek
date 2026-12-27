@@ -20,7 +20,7 @@ import styles from './About.module.css'
 const DIFF_COLOR: Record<string, string> = { Kolay: '#7fc97a', Orta: '#ffcc66', Zor: '#f08a4a', 'Çok Zor': '#e5484d' }
 const DIFFS = ['Kolay', 'Orta', 'Zor', 'Çok Zor'] as const
 
-/** Terimin simgesi: sahnesinden kesilmiş küçük resim (`public/resimler/sozluk.webp`, `scripts/art/sozluk.cjs`) */
+/** Terimin simgesi: sahnesinden kesilmiş küçük resim (`public/images/glossary.webp`, `scripts/art/glossary.cjs`) */
 const iconAt = (i: number) => ({ backgroundPosition: `${((i % ICON_COLS) * 100) / (ICON_COLS - 1)}% ${(Math.floor(i / ICON_COLS) * 100) / (TERMS.length / ICON_COLS - 1)}%` })
 
 type Tab = 'hikaye' | 'yolcular' | 'rota' | 'sozluk' | 'kunye'

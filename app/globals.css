@@ -1418,10 +1418,10 @@ blockquote {
   position: absolute;
   pointer-events: none;
   inset: 0;
-  background: linear-gradient(100deg, #1115279c, #10162816), #121727 url('/resimler/atolye.webp') 73% center / cover;
+  background: linear-gradient(100deg, #1115279c, #10162816), #121727 url('/images/workshop.webp') 73% center / cover;
 }
 .game-root:is([data-screen=shop],[data-screen=character]) .room-scene {
-  background-image: linear-gradient(90deg, #0d172e52, #1419302b), url('/resimler/gok.webp');
+  background-image: linear-gradient(90deg, #0d172e52, #1419302b), url('/images/sky.webp');
 }
 .room-scene::before {
   content: "";
@@ -1439,7 +1439,7 @@ blockquote {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #12192d url('/resimler/gok.webp') center / cover;
+  background: #12192d url('/images/sky.webp') center / cover;
 }
 .title-scene img { object-position: 60% 45%; }
 .title-scene img[data-cover] { object-position: 61% 17%; }
@@ -1961,7 +1961,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   height: clamp(142px, 29dvh, 286px);
   overflow: hidden;
   border-radius: 12px;
-  background: #2a3046 url('/resimler/teras.webp') center bottom / cover;
+  background: #2a3046 url('/images/terrace.webp') center bottom / cover;
 }
 .starter-art > span { position: absolute; inset: 6px 2px 12px; width: auto; height: auto; }
 .gallery-panel { max-height: calc(100dvh - var(--safe-top) - 24px - env(safe-area-inset-bottom)); overflow-y: auto; }
@@ -2217,7 +2217,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 /* Çentik / durum çubuğu şeridi: iOS 26 Safari bu şeridin altına giren içeriği bulanık gösterir. Opak bir örtü
    koyunca şerit düz renk olur; HUD şeridin 12 px altından (--safe-top), menü katmanı (Overlay) şeridin altından başlar. */
 html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: transparent !important; text-shadow: none !important; }
-/* kod inmeden dokunulan ana düğme bekliyor (lib/erkenDokunus.ts) */
+/* kod inmeden dokunulan ana düğme bekliyor (lib/earlyTap.ts) */
 [data-bekliyor] { animation: bekliyor 1s ease-in-out infinite alternate; }
 @keyframes bekliyor { to { opacity: .55; } }
 :root { --safe-top: max(12px, calc(env(safe-area-inset-top) + 12px)); }
@@ -2389,7 +2389,7 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
 
 /* ── Profil (components/ProfileView.tsx) ─────────────────────────────────────────────
    Kimlik kartı (atkı tonunda: `--tint`), özet şeridi, vitrin ve "Şehir Şehir" tablosu; oyun içinde (Defter) ve
-   /oyuncu/<ad> sayfasında aynı. `.pf-fit`: ebeveynin yüksekliğine sığar, yalnız şehir tablosu kayar. */
+   /player/<ad> sayfasında aynı. `.pf-fit`: ebeveynin yüksekliğine sığar, yalnız şehir tablosu kayar. */
 .pf {
   display: grid;
   gap: 12px;
@@ -5051,6 +5051,21 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   height: 3px;
 }
 .flag-track i { flex: 1; border-radius: 2px; background: #9db8f144; }
+/* yolcunun adı (27 Aralık 2026, kullanıcı: "kullanıcı adı da yazsa, göz yormasın"): kartın altında, zeminsiz küçük satır */
+.hud-me {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 8px;
+  max-width: min(100%, 180px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff6e4b8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #0c142bcc, 0 0 5px #0c142b80;
+}
 .flag-track i[data-on=true] { background: var(--color-teal); }
 .hero-card, .intro-more, .traveller-choice .border-2 { border-radius: 12px; }
 .hero-card[aria-checked=true] {

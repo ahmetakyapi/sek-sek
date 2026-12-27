@@ -5,8 +5,8 @@ import { emptyInput, type Input } from '../game/types'
 import { draftCity } from '../lib/draft'
 
 /**
- * Sabit adım ve tohumlu rastgelelik (CLAUDE.md "Bölüm ölçütleri" 5, akicilik.md): aynı şehir + aynı giriş dizisi
- * her makinede aynı oyunu üretmeli. Çözücü, doğrulama botları, hayalet tekrarı, Ayna Yolu ve sunucudaki hile önleme
+ * Sabit adım ve tohumlu rastgelelik (CLAUDE.md "Bölüm ölçütleri" 5, smoothness.md): aynı şehir + aynı giriş dizisi
+ * her makinede aynı oyunu üretmeli. Çözücü, doğrulama botları, hayalet tekrarı ve sunucudaki hile önleme
  * buna yaslanır; sim içinde tek bir `Math.random()` ya da saat okuması bunların hepsini sessizce yalancı yapar.
  * Her test birkaç farklı defterden, düşmanlı ve boss'lu şehir seçer; giriş dizisi tohumlu üreteçle kurulur.
  */

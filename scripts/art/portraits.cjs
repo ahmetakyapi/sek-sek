@@ -1,15 +1,15 @@
 /**
  * Portreler: game/portraitDraw.ts'in vektör büstlerini dosyaya basar.
- *   public/portreler/<kılık>.png          384x456  (skor kartpostalı; Portrait bileşeninde tuval çizilene dek görünen ilk kare)
- *   public/portreler/<kahraman>-<atkı>.png  dört yolcunun öteki atkı renkleriyle hâli (lib/extras.ts SCARVES; skor kartı `k` ile seçer)
- *   public/portreler/buyuk/<kahraman>.png    960x1140, yalnız --indir ile (Hakkında sayfasındaki "Çizimi İndir"; betiksiz çalışır)
+ *   public/portraits/<kılık>.png          384x456  (skor kartpostalı; Portrait bileşeninde tuval çizilene dek görünen ilk kare)
+ *   public/portraits/<kahraman>-<atkı>.png  dört yolcunun öteki atkı renkleriyle hâli (lib/extras.ts SCARVES; skor kartı `k` ile seçer)
+ *   public/portraits/large/<kahraman>.png    960x1140, yalnız --indir ile (Hakkında sayfasındaki "Çizimi İndir"; betiksiz çalışır)
  * portraitDraw.ts, heroDraw.ts LOOKS ya da SCARVES değişince yeniden üret.
  *
  *   node scripts/art/portraits.cjs                 dosyaları üretir
  *   node scripts/art/portraits.cjs --yalniz=lina,teo  yalnız bu kılıkların dosyalarını üretir (öbürleri yerinde kalır)
  *   node scripts/art/portraits.cjs --foy [çıktı]   yalnız föy: bütün kılıklar büyük, küçük, yüz kırpımı, göz kırpma ve atkı renkleri
  *   node scripts/art/portraits.cjs --buyuk [çıktı] dört yolcu ve genç 440 px genişlikte yan yana, altta 40 px (ayrıntıya ve karışmaya bakmak için)
- *   node scripts/art/portraits.cjs --indir         yalnız yedi yolcunun indirilecek büyük portresi (public/portreler/buyuk/)
+ *   node scripts/art/portraits.cjs --indir         yalnız yedi yolcunun indirilecek büyük portresi (public/portraits/large/)
  */
 const { chromium } = require('playwright')
 const esbuild = require('esbuild')
@@ -88,21 +88,21 @@ window.sheet = () => {
   pg.on('pageerror', (e) => console.log('HATA:', e.message))
   await pg.goto('file://' + path.join(dir, 'index.html'))
   if (download) {
-    const target = path.join(root, 'public', 'portreler', 'buyuk')
+    const target = path.join(root, 'public', 'portraits', 'large')
     fs.mkdirSync(target, { recursive: true })
     for (const k of HEROES) {
       const data = await pg.evaluate(([look, w, h]) => window.one(look, null, w, h), [k, BIG_W, BIG_H])
       const file = path.join(target, `${k}.png`)
       fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'))
       quantize(file)
-      console.log('ok', `buyuk/${k}.png`)
+      console.log('ok', `large/${k}.png`)
     }
   } else if (out) {
     await pg.evaluate((b) => (b ? window.big() : window.sheet()), big >= 0)
     await (await pg.$('canvas')).screenshot({ path: out })
     console.log(out)
   } else {
-    const target = path.join(root, 'public', 'portreler')
+    const target = path.join(root, 'public', 'portraits')
     fs.mkdirSync(target, { recursive: true })
     const { looks, scarves } = await pg.evaluate(() => ({ looks: Object.keys(S.LOOKS), scarves: S.SCARVES.map((x) => x.id) }))
     // her kılık varsayılan atkıyla; yedi yolcu ayrıca öteki atkı renkleriyle (ilk atkı adsız dosyadır)

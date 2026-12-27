@@ -1,3 +1,3 @@
 'use client'
 
-export { default } from '@/components/Takildi'
+export { default } from '@/components/CrashScreen'

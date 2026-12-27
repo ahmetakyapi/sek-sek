@@ -5,7 +5,7 @@ import { LIMITS, hit, ipKey, tooMany } from '@/lib/rateLimit'
 export const dynamic = 'force-dynamic'
 
 /**
- * GET ?name=<yolcu> → { profile } (salt okunur): `/oyuncu/<ad>` sayfasının gösterdiği veri, oyun içi yolcu ayrıntısı
+ * GET ?name=<yolcu> → { profile } (salt okunur): `/player/<ad>` sayfasının gösterdiği veri, oyun içi yolcu ayrıntısı
  * (Skor Tablosu) için. Yazma yok; yalnız herkese açık sayfadaki bilgiler döner. IP başına saatte sınırlı.
  */
 export async function GET(req: NextRequest) {

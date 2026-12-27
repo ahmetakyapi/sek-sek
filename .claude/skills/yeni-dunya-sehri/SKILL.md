@@ -12,7 +12,7 @@ Avrupa Defteri 11 Aralık 2026'da Atina ve Roma ile açıldı (kullanıcı: "Avr
 şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin on iki maddesi,
 `city-check` OK); bu yetenek yalnız farkları ve defter düzenini anlatır. Önce `yeni-sehir`i oku.
 
-Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
+Sıradaki şehirler, mekanik ve yolcu adayları: `docs/roadmap.md`.
 
 ## Defter düzeni (değiştirmeden önce bil)
 
@@ -20,7 +20,7 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
   (+ `*_PLAN: BookPlace[]`: defterin sırası, "Yakında" görünenler dahil, ad/ülke/kısaltma TR+EN). `WORLD_BOOKS` her defteri bir
   kayıtla tutar (ad, `region`, alt yazı, plaka şeridi, renk, dizi, plan); `bookById`, `bookPlace(id)` (defter + sıra),
   `nextInBook(id)`. `ALL_LEVELS = [...LEVELS, ...defterler]` oyunun yükleme sırasıdır.
-- `LevelDef.book` (`BookId`: 'avrupa' | 'amerika' | 'asya', `game/types.ts`) ve `country`: Türkiye'ye özgü her şey (il sayıları, `unlocked` sırası, Ayna Yolu, Tam Tur, Boss Rush,
+- `LevelDef.book` (`BookId`: 'avrupa' | 'amerika' | 'asya', `game/types.ts`) ve `country`: Türkiye'ye özgü her şey (il sayıları, `unlocked` sırası, Tam Tur, Boss Rush,
   günlük şehir, kural listeleri, Türkiye haritası, plaka testi, `MAP_VERSION`/`ORDERS`) `LEVELS` kullanır ve defteri görmez.
   Yükleme, bölüm sonu, şehir kartı, `cityVersion`, skor API'si (`LEVEL_IDS`), hile önleme (`byId`) ve doğrulama betikleri `ALL_LEVELS`.
 - Açılma: `bookOpen(id, best)`: defterin ilki her zaman açık, sonraki bir öncekini bitirince. Türkiye ilerlemesine bağlı değil.
@@ -33,7 +33,7 @@ Sıradaki şehirler, mekanik ve yolcu adayları: `docs/yol-haritasi.md`.
   `.bk-amerika` deniz yeşili + pirinç, `.bk-asya` lake kırmızısı + altın, globals.css), biten şehir kadar dolan halka (Avrupa yıldız,
   Amerika pusula, Asya fener), İstanbul'dan çıkan rotanın çizildiği harita (`components/bookMaps.ts` `BOOK_MAPS`; Avrupa
   `components/euMap.ts`: Natural Earth 1:50m, Merkator 1000×760; Amerika `amMap.ts` (Miller) ve Asya `asMap.ts` (Merkator)
-  `scripts/art/kita-haritalari.mjs` üretir: yeni plan şehrinde pinini (ve gerekirse ülkesini) oraya ekleyip komutu çalıştır; pini olmayan
+  `scripts/art/continent-maps.mjs` üretir: yeni plan şehrinde pinini (ve gerekirse ülkesini) oraya ekleyip komutu çalıştır; pini olmayan
   plan şehri varsa ekran haritasız açılır), kağıt uçak sıradaki şehre süzülür, haritanın altında seçili şehrin notu, sağda kartlar (`li[data-city]`). Bölüm sonunda "Sıradaki" defterin sıradaki şehri (`nextInBook`; başka deftere geçmez), sonda "▶ <defter adı>" (`endLabel`).
 - İngilizce ad: `content.en.ts`'te `name` (Athens, Rome); Türkiye illeri adını korur.
 
@@ -44,16 +44,16 @@ npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --pla
 npx tsx scripts/new-city.ts paris --defter avrupa --ad Paris --ad-en Paris --plaka 33 --ulke Fransa --ulke-en France --kod FR
 npx tsx scripts/new-city.ts lima --defter amerika --ad Lima --plaka 51 --ulke Peru --kod PE --konum -77.04,-12.05 --yon down   # Amerika/Asya: harita iğnesi de yazılır
 npx tsx scripts/new-city.ts --toplu dalga.json        # birden çok şehir (her satır yukarıdaki bayraklar: id, defter, ad, ad-en, plaka, ulke, ulke-en, kod, konum, yon)
-npx tsc --noEmit && npx tsx scripts/sehir-hizli.ts paris        # saniyeler: ölçüt, metin, meydan yolu, baş payı, erişim, tasarım, benzerlik
+npx tsc --noEmit && npx tsx scripts/city-quick.ts paris        # saniyeler: ölçüt, metin, meydan yolu, baş payı, erişim, tasarım, benzerlik
 ```
 
-Dalga dosyası örneği (`scripts/sehir-dalgasi.ts`): `[{ "id": "lyon", "defter": "avrupa", "ad": "Lyon", "ad-en": "Lyon", "plaka": 33,
+Dalga dosyası örneği (`scripts/city-batch.ts`): `[{ "id": "lyon", "defter": "avrupa", "ad": "Lyon", "ad-en": "Lyon", "plaka": 33,
 "ulke": "Fransa", "ulke-en": "France", "kod": "FR", "konum": "4.83,45.76" }]`. Birden çok şehir birlikte: `yeni-sehir` "Paralel şehir dalgası"
 (ajan başına `JOBS=2`, şehir başına bir tasarımcı, 3-4 şehre bir çizer, rapordan önceki denetim) ve "Sık tuzaklar" tablosu.
 
 Betik (18 Aralık 2026) yurt dışı şehrinin eski elle kayıtlarını da yazar: `scripts/art/banners.cjs` ve `scripts/preview.cjs` BOOKS listeleri,
-`lib/poolOrder.ts` satırı (şehrin seçim havuzlarına girdiği pazartesi), Amerika/Asya için `scripts/art/kita-haritalari.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
-`node scripts/art/kita-haritalari.mjs`) ve sonunda eksik kalanları (Avrupa iğnesi, ülke bayrağı `COUNTRY_FLAG`, kutu dışı şehir için ek) listeler.
+`lib/poolOrder.ts` satırı (şehrin seçim havuzlarına girdiği pazartesi), Amerika/Asya için `scripts/art/continent-maps.mjs` iğnesi (`--konum boylam,enlem --yon`; sonra
+`node scripts/art/continent-maps.mjs`) ve sonunda eksik kalanları (Avrupa iğnesi, ülke bayrağı `COUNTRY_FLAG`, kutu dışı şehir için ek) listeler.
 `--defter` şehri `EUROPE`'a yazar, Türkiye'ye özgü kayıtları atlar (harita, plaka testi, sürüm, sürüm notu, sayılar, README), plan
 listesinde yoksa `EUROPE_PLAN`'a ekler. Her tablo (art, boss, bossDraw, KEEPSAKES, LOOK, SCALES, finale, hikâye, flagMoments, features,
 medals, customLevel, ci) TASLAK değerle gelir; `city-check` defterli şehirde Türkiye haritasını, plaka listesini ve README'yi aramaz.
@@ -64,13 +64,13 @@ Planın sırası `EUROPE_PLAN`'dır: yeni şehri plandaki sırasına göre ekle 
 - **En az altı gerçek yer + meydan yolu yeri** (ana yol en az 6 parça, CLAUDE.md 12. madde; ilk defter şehirleri daha kısaydı). Şehrin
   herkesin tanıdığı yerleri: Atina'da Plaka, Agora, Likavitos, Panathinaiko, Akropolis; Roma'da Tiber, Trevi, Forum, Palatino, Kolezyum yeraltı. Bilgi (facts) doğrulanmış olsun; emin değilsen yuvarla.
 - **Hatıra yiyecek ya da el işi** (zeytin, gelato…), **boss şehrin simgesinden** (Atina sikkesinin baykuşu, Kolezyum aslanı) ve
-  hareketi fikrine göre (`.claude/rules/boss.md`). Boss adı kişi adı taşımaz (`metin.md`).
+  hareketi fikrine göre (`.claude/rules/boss.md`). Boss adı kişi adı taşımaz (`copy.md`).
 - **Kişiler yerel adlı** (Stavros, Eleni; Marco, Giulia): adları bütün depoda ara, hiçbiri tekrar etmez. Söz Türkçe yazılır, yerel
   selam bir iki kelime kalabilir ("Kaliméra", "Ciao"). Esnaf (1. kişi) şehrin ustasıdır, yanında tezgâh `s`.
 - **Ad yazımı ve tekdüzelik (18 Aralık 2026, kullanıcı):** plandaki `name` Türkçe yazım (Kopenhag, Katmandu), `nameEn` İngilizce
   yazım (Copenhagen, Kathmandu); İngilizce arayüz adı plandan gelir (`lib/i18n.tsx` `localize`), `LEVELS_EN.name` yalnız farklıysa.
   Metinlerde her dil kendi yazımını kullanır (`tests/books.test.ts`). Parçalar birbirine benzemez; mekanikler birlikte çalışır
-  (`bolumler.md` 18 Aralık maddeleri).
+  (`levels.md` 18 Aralık maddeleri).
 - **Görünüm:** gök, mimari, ağaç ve renk o ülkenin (beyaz badana ve Ege mavisi, okra ve kiremit, Roma çamı); dost hayvan ile düşman
   aynı tür değil, boss türüyle düşman çakışmaz. Zemin malzemesi şehrin taşı (mermer, travertin, tuğla, bazalt…).
 - **Müzik:** `music.ts` SCALES şehrin kipine yakın dizi (Atina dor, Roma majör); yalnız efektler.
@@ -82,17 +82,17 @@ detaylar çok güzel olsun". Aday fikirler (her biri sim + çözücü + çizim +
 
 | Defter / şehir | Fikir | Kısa kural taslağı |
 |---|---|---|
-| Amsterdam | **Yapıldı:** açılır köprü `,` ve kanal teknesi `-` | `bolumler.md` lejantı; Amsterdam kullanır |
+| Amsterdam | **Yapıldı:** açılır köprü `,` ve kanal teknesi `-` | `levels.md` lejantı; Amsterdam kullanır |
 | Prag | **Yapıldı:** tramvay `/` (teknenin sokak görünümü) | Prag kullanır |
 | Paris | Metro vagonu (yatay hızlı platform, tünelde) | sabit hatta gider gelir, durakta bekler; içine binilir |
 | Prag | Astronomik saat dişlisi (dönen platform) | saat yönünde döner, tepe noktada kısa bekler |
 | Viyana | Vals pisti (ritimle kayan zemin) | ritim bloklarının yatay akrabası; 3/4 tempoda yön değiştirir |
-| Amerika (New York) | **Yapıldı (12 Aralık 2026):** yangın merdiveni `` ` `` | altına gelene iner, tutunulup tırmanılır, yalnız kalınca toplanır; `bolumler.md` |
-| Asya (Tokyo, Kyoto) | **Yapıldı (12 Aralık 2026):** bambu yayı `ı` (sağa) `ğ` (sola) | üstünde durana eğilir, dolunca ya da zıplayınca yönlü fırlatır; `bolumler.md` |
-| Asya (Pekin) | **Yapıldı (12 Aralık 2026):** uçurtma ipi `ü` | tutamağa asılanı rüzgârla hattın sonuna taşır, bırakınca hız kalır; `bolumler.md` |
+| Amerika (New York) | **Yapıldı (12 Aralık 2026):** yangın merdiveni `` ` `` | altına gelene iner, tutunulup tırmanılır, yalnız kalınca toplanır; `levels.md` |
+| Asya (Tokyo, Kyoto) | **Yapıldı (12 Aralık 2026):** bambu yayı `ı` (sağa) `ğ` (sola) | üstünde durana eğilir, dolunca ya da zıplayınca yönlü fırlatır; `levels.md` |
+| Asya (Pekin) | **Yapıldı (12 Aralık 2026):** uçurtma ipi `ü` | tutamağa asılanı rüzgârla hattın sonuna taşır, bırakınca hız kalır; `levels.md` |
 | Asya (Tokyo) | Rüzgâr çanı | (aday) |
 
-Bir fikri seçince `yeni-mekanik` yeteneğini izle, `bolumler.md`'ye kesin ölçüyü yaz, sonra şehrin tasarımcısına ver.
+Bir fikri seçince `yeni-mekanik` yeteneğini izle, `levels.md`'ye kesin ölçüyü yaz, sonra şehrin tasarımcısına ver.
 
 ## 4. Paralel iş ve kanıt
 
@@ -108,35 +108,35 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 1. `game/types.ts` `BookId`'ye değer; `game/levels.ts`'te `AMERICA` kalıbında dizi + `*_PLAN`, `for` döngüsüne ekle, `WORLD_BOOKS`'a kayıt.
 2. `scripts/new-city.ts` `BOOKS` tablosuna dizi ve plan adı.
 3. `app/globals.css` `.plate[data-book="…"]::before` şerit rengi; `lib/ui.en.ts` defterin adı, `region`, `blurb`.
-4. Haritası: `components/bookMaps.ts` `BOOK_MAPS`'e kayıt (harita verisi `scripts/art/kita-haritalari.mjs` kalıbında; `slack` açık denizin yanı, `corner` yakınlaştırma düğmelerinin şehirsiz köşesi), `BOOK_CLASS` ve `globals.css` `.eu-book.bk-<id>` teması, `BookMap.tsx` `LOOK` (halka + araç). Haritası yoksa ekran kart listesiyle açılır.
+4. Haritası: `components/bookMaps.ts` `BOOK_MAPS`'e kayıt (harita verisi `scripts/art/continent-maps.mjs` kalıbında; `slack` açık denizin yanı, `corner` yakınlaştırma düğmelerinin şehirsiz köşesi), `BOOK_CLASS` ve `globals.css` `.eu-book.bk-<id>` teması, `BookMap.tsx` `LOOK` (halka + araç). Haritası yoksa ekran kart listesiyle açılır.
 5. Testler: `tests/books.test.ts` bütün defterleri dolaşır; `story` ve `customLevel` testleri `ALL_LEVELS` okur.
 
 ## Öğrenilenler
 
-- **Hızlı yol (18 Aralık 2026, Edinburgh, Honolulu, Kathmandu, Petra):** `npx tsx scripts/sehir-hizli.ts <id…>` çözücüsüz denetimi (city-check, check-text,
-  verify-prelude, audit-clearance; 18 Aralık akşamından beri audit-reach, tasarım denetimi ve benzerlik de) paralel ve saniyeler içinde koşar; ağır `verify-all.sh`'tan önce her tasarım turunda bunu kullan. `scripts/degisen.ts` yeni şehrin
+- **Hızlı yol (18 Aralık 2026, Edinburgh, Honolulu, Kathmandu, Petra):** `npx tsx scripts/city-quick.ts <id…>` çözücüsüz denetimi (city-check, check-text,
+  verify-prelude, audit-clearance; 18 Aralık akşamından beri audit-reach, tasarım denetimi ve benzerlik de) paralel ve saniyeler içinde koşar; ağır `verify-all.sh`'tan önce her tasarım turunda bunu kullan. `scripts/changed.ts` yeni şehrin
   `levels.ts`, `boss.ts`, `types.ts`, `features.ts`, `medals.ts`... satırlarını **şehir verisi** sayar (`cityDataOnly`: yalnız değişen şehrin kimliğini anan
   ya da kendi bloğuna düşen farklar): bütün testler ve nöbetçi şehirler yerine yalnız `DATA_TESTS` ve değişen şehirler koşar; CI aynı kuralı kullanır.
-  Çözücü adımları artık şehir × adım paralel koşar (`degisen.ts` `runCities`). Bir kayıt dosyasında şehir dışı tek satır da değişirse dosya motor sayılır (güvenli yön).
+  Çözücü adımları artık şehir × adım paralel koşar (`changed.ts` `runCities`). Bir kayıt dosyasında şehir dışı tek satır da değişirse dosya motor sayılır (güvenli yön).
 - **Kıta kutusunun dışındaki şehir (Honolulu, Petra):** iğne için küçük bir ek (inset) çizilir (Reykjavik gibi); kutuyu büyütmek bütün iğneleri kaydırır.
 
 - **Zorlu bölüm ve hız (15 Aralık 2026, Chicago ve Hong Kong):** `new-city.ts` yalnız Çok Zor kabul eder ve şehri
   `game/challenge.ts` `ZORLU` ve `COK_ZOR`'a ekler. Boss kaydını ajanlardan önce yaz; şehir başına bir tasarımcı metin bloklarını da yazar
   (ortak dosyada yalnız kendi bloğu), tek çizer iki şehrin çizimini yapar. Kartlar (`banners.cjs`) harita bitince ana oturumda.
 
-- **Türkiye'ye özgü sayım `LEVELS`'tan.** Defter şehri `LEVELS`'a girerse "81 il", `unlocked`, Ayna Yolu ve günlük şehir bozulur;
+- **Türkiye'ye özgü sayım `LEVELS`'tan.** Defter şehri `LEVELS`'a girerse "81 il", `unlocked` ve günlük şehir bozulur;
   `new-city.ts`'yi `--defter`'siz koşma.
 - **Oyunun yükleme sırası `ALL_LEVELS`.** `Game.tsx`'te dizinle şehir okuyan yer (`level`, `loadLevel`, müzik, hikâye konuşması)
   `ALL_LEVELS[idx]` okur; Türkiye listesi gösteren yer (`LEVELS.map`) defteri görmez, bu doğrudur.
 - **Ülke bayrağı.** Yeni bir ülkenin şehri eklenince `game/render.ts` `COUNTRY_FLAG`'e o ülkenin bayrağını ekle; yoksa bayrak
   noktalarında Türk bayrağı dalgalanır. `tests/books.test.ts` her defter ülkesinin bayrağı olduğunu denetler.
-- **Manzara.** Şehrin `art.ts` katmanları bitince `node scripts/art/manzara.cjs <id>` onlardan yağlıboya manzarayı
-  (`public/resimler/<id>.webp`) ve `sceneFocus.json` odağını üretir; ardından `npx tsx scripts/art/postcards.ts` küçük kartı
+- **Manzara.** Şehrin `art.ts` katmanları bitince `node scripts/art/scenery.cjs <id>` onlardan yağlıboya manzarayı
+  (`public/images/<id>.webp`) ve `sceneFocus.json` odağını üretir; ardından `npx tsx scripts/art/postcards.ts` küçük kartı
   yazar. Resme bak: simge kadrajda kesiliyorsa betikteki `SHIFT`'e şehrin kaymasını ekle. Katman değişince yeniden üret.
 - **Defter büyüyünce başarım düşmez.** `lib/achievements.ts` `isEarned` önce `save.ach`'a bakar; "defteri bitir" türü başarım
   yeni şehirle geri alınmaz (`tests/bookEnding.test.ts`). Son şehrin metninde "defter burada biter" deme.
 - **`new-city.ts` çapaları tam imzaya bağlanır.** Aşırı yüklenmiş fonksiyonda (`buildLayers`) kısa çapa iki yere uyar.
-- **Kıta haritasına iğne önce.** Yeni şehrin iğnesi `scripts/art/kita-haritalari.mjs`'e eklenip betik koşulmadan
+- **Kıta haritasına iğne önce.** Yeni şehrin iğnesi `scripts/art/continent-maps.mjs`'e eklenip betik koşulmadan
   (`components/amMap.ts`, `asMap.ts`…) defter haritası çöker; `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS
   listelerine de şehri ekle, yoksa önizleme defteri açamaz. Boyalı manzara yoksa boss portresi ve hatıra resmi
   `node scripts/art/vector-portraits.cjs <id>` ile vektör çizimden üretilir.
@@ -149,8 +149,8 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 - **Boss arenasında rüzgâr (18 Aralık 2026, Honolulu).** `level.wind` boss kapışmasında da işler (`sim.ts` `windAt()`); `wind: 130`
   Dev Tiki'yi bot için yenilmez yaptı (0 ve 100 geçti, 115 ve 130 kaldı). Rüzgârlı şehirde `bossbot`'u rüzgâr değerinden **sonra**
   koş; rüzgâr değişirse bütün zinciri (özellikle LEVELS ve RESPAWN) yeniden doğrula, tabeladaki rüzgâr metnini `check-text` ile denetle.
-- **Önce parça parça, sonda bir kez `verify-all` (19 Aralık 2026).** Her parça yazılınca `npx tsx scripts/sehir-hizli.ts <id> --parca <n>` (hızlı adımlar +
-  o parça çözücüyle, tam ve zayıf oyuncu, saniyeler; `--parca` tek başına hepsi). Altın süre: `node scripts/kos.mjs scripts/solver-time.ts <id>` parça toplamıdır
+- **Önce parça parça, sonda bir kez `verify-all` (19 Aralık 2026).** Her parça yazılınca `npx tsx scripts/city-quick.ts <id> --parca <n>` (hızlı adımlar +
+  o parça çözücüyle, tam ve zayıf oyuncu, saniyeler; `--parca` tek başına hepsi). Altın süre: `node scripts/run.mjs scripts/solver-time.ts <id>` parça toplamıdır
   (`--tam` eski tam harita kipi, uzun şehirde yakınsamaz). `verify-respawn` her (bayrak, durum) çiftinden yalnız sonraki bayrağa dek çözer.
 - **Basma plakasız ulaşılan bayrak.** `verify-respawn` düğme durumuna bakar: plakaya basmadan alınabilen bayrak FAIL verir; bayrağı
   plakanın ardına koy. Baca duvarı zemine dek inmezse baca tırmanılamaz. Tehlike sayacında (CALM) `V` ve `A` tehlike sayılmaz.
@@ -159,8 +159,8 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
   mercek koymak yerine düşüşü ölümcül (diken) yap: durum sayısı katlanmaz.
 - **Süre ve makine.** Paylaşılan makinede (yük 5-10) bir şehrin `verify-levels` adımı 15-30 dk sürer (`verify-respawn` 19 Aralık'tan beri dakikalar); adımları
   `setsid nohup` ile ayır, ajanlar `pkill -f verify` ile genel süreç öldürmesin (başkasının koşusunu keser). 18 Aralık 2026 akşamından
-  beri koşucu (`scripts/kosucu.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
-  TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/dogrulama.md`).
+  beri koşucu (`scripts/runner.ts`) yük çekirdek sayısını aşınca yeni adım başlatmaz, her adım `ADIM_SURE` (varsayılan 1200 sn) sonunda
+  TIMEOUT yazıp süreç grubuyla ölür; ajan başına `JOBS=2` ver (`.claude/rules/verification.md`).
 - **Geri çıkışı olmayan oda (23 Aralık 2026, Dublin).** Aynaya, çarka ya da anahtara basmadan düşülebilen her odada geri çıkış bacası bırak:
   LEVELS, RESPAWN ve ITEMS geçti, kapanı ancak ENEMIES'teki zayıf oyuncu buldu. Vana en yakın havuza bağlanır, kendi havuzunun dibine
   koy; havuzu salla tam kapla (yüzme hâlleri çözücüyü patlatır). Parça tek başına `HIZLI` sürede bitmiyorsa haritayı sadeleştir.
@@ -171,8 +171,8 @@ yazılınca defter kartı ana menüde kendiliğinden belirir. Yepyeni bir defter
 `yeni-sehir` "Bitti" listesinin tamamı, ek olarak yurt dışına özgü şunlar çıktıyla gösterilir (her biri bir kez canlıda
 kırıldığı ya da sessizce yanlış göründüğü için listede):
 
-- `npx vitest run tests/books.test.ts tests/dunyaModlar.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, havuz boyu).
-- Kıta haritası iğnesi yazıldı ve `node scripts/art/kita-haritalari.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
+- `npx vitest run tests/books.test.ts tests/worldModes.test.ts` geçti (ad yazımı TR/EN, ülke bayrağı, havuz boyu).
+- Kıta haritası iğnesi yazıldı ve `node scripts/art/continent-maps.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
 - Şehrin kimliği `lib/storage.ts` `WORLD_NEWS`'e yazıldı (yeni dalgada liste yenilenir); sürüm notu `lib/releaseNotes.ts` `RELEASE_NOTES`'ta listedeki bir şehre
   bağlı. Listede olmayan defter şehrinin notu oyuncuya hiç görünmez (22 Aralık 2026'ya dek böyleydi).
 - `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS listelerinde şehir var; şehir kartı açılıp bakıldı.

@@ -1,4 +1,4 @@
-/** Amerika Defteri haritası: elle sadeleştirilmiş kıyı ve sınırlar, Miller silindirik, 800 genişlik, boylam -126…-30, enlem 51…-56. Üreten: `node scripts/art/kita-haritalari.mjs` (elle değiştirme). */
+/** Amerika Defteri haritası: elle sadeleştirilmiş kıyı ve sınırlar, Miller silindirik, 800 genişlik, boylam -126…-30, enlem 51…-56. Üreten: `node scripts/art/continent-maps.mjs` (elle değiştirme). */
 export const AM_MAP_W = 800
 export const AM_MAP_H = 989
 /** plandaki ülkeler (kısaltma → yol) */

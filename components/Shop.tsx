@@ -13,7 +13,7 @@ import { COLOR_PRESETS, CUSTOM_COLOR_AXES, CUSTOM_COLOR_PRICE, LOOK_AXES, axisDe
 import { isDance } from '@/game/dances'
 import type { DemoMode } from '@/game/stance'
 import { ALL_SCARVES, REWARD_SCARVES, SCARVES, type Scarf } from '@/lib/extras'
-import { type Deal } from '@/lib/gorevler'
+import { type Deal } from '@/lib/quests'
 import { OUTFIT_SLOTS, bundleStatus, kitParts, outfitKit, outfitOwned, setKit, setParts, setStatus, setsFor, wearSet, wearingSet, type OutfitSet, type Outfits } from '@/game/sets'
 import { useLang, useT } from '@/lib/i18n'
 import { SHOP_CATEGORIES, applyPreset, categoryOf, customLocksNeeded, customLocksPrice, customOwned, festiveItems, hexToHsl, hslToHex, isNewSince, isSeasonal, isYilbasi, landingTab, memberSets, normalizeHex, offerIndex, presetActive, presetStatus, presetsFor, searchCloset, suggestOutfit, tabsOf, type Hit, type ShopCategory, type ShopTab } from '@/lib/wardrobe'
@@ -235,7 +235,7 @@ export default function Shop({
   /** kazanılan toplam parça (cüzdan yolcu başına: kazanç eksi o yolcunun aldıkları) */
   earnedTotal: number
   parts: WalletParts
-  /** Günün Vitrini: her yolcunun bugünkü indirimli öğeleri (lib/gorevler.ts vitrinFor) */
+  /** Günün Vitrini: her yolcunun bugünkü indirimli öğeleri (lib/quests.ts vitrinFor) */
   deals: Record<Hero, Deal[]>
   /** vitrinden indirimli alınanların farkı: cüzdana geri eklenir (walletOf tam fiyatı düşer) */
   refunds: Record<Hero, number>
@@ -1097,7 +1097,7 @@ export default function Shop({
         <header className={styles.head}>
           <h2 className="font-display">{t('Mağaza')}</h2>
           <span className={styles.wallet} title={t('Cüzdan')}>
-            <Collectible name="kese" size={24} />
+            <Collectible name="pouch" size={24} />
             {t('{n} Parça', { n: wallet })}
           </span>
           {affordTotal > 0 && (

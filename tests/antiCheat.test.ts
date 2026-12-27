@@ -6,10 +6,9 @@ import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '../game/levels'
 import { BELT, FAST_RUN, NITRO, PHYS, World, restore, snapshot } from '../game/sim'
 import { T } from '../game/types'
 import { GHOST_HZ } from '../game/ghost'
-import { mirrorLevel } from '../game/mirror'
 import { BOSS_FLOOR_MS, VMAX_X, cityFloorMs, ghostProblem, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { dailyRun, tournamentIds } from '../lib/extras'
-import { GAUNTLET_SIZE, harvestCity, mirrorDaily } from '../lib/dailyPlus'
+import { GAUNTLET_SIZE, harvestCity } from '../lib/dailyPlus'
 import { holdPlates, runMacro, solve } from '../scripts/solver'
 
 /**
@@ -39,10 +38,8 @@ describe('hile önleme: alt süre sınırı', () => {
     expect(minScoreMs('tur')).toBe(LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minScoreMs(`${l.id}@s`), 0))
   })
 
-  it('kural fiziği yolu kısaltabilir: kurallı, günlük ve aynalı tablolar dash sınırında kalır', () => {
+  it('kural fiziği yolu kısaltabilir: kurallı ve günlük tablolar dash sınırında kalır', () => {
     for (const l of LEVELS) expect(minScoreMs(`etkinlik:2026-H52:${l.id}`), l.id).toBe(minTimeMs(l))
-    expect(minScoreMs('aynatur')).toBe(LEVELS.slice(0, FIRST_BOOK).reduce((a, l) => a + minTimeMs(l), 0))
-    expect(minScoreMs('aynatur')).toBeLessThan(minScoreMs('tur'))
   })
 
   it('mücadele ve turnuva kesitleri: çözücünün en hızlı süresi (par) sınırın üstünde', () => {
@@ -81,9 +78,6 @@ describe('hile önleme: alt süre sınırı', () => {
     }
   })
 
-  it('Ayna Yolu aynı mesafeyi ister', () => {
-    for (const l of LEVELS.slice(0, 5)) expect(Math.abs(minTimeMs(mirrorLevel(l)) - minTimeMs(l)), l.id).toBeLessThan(200)
-  })
 })
 
 describe('hile önleme: güç kuralları', () => {
@@ -224,10 +218,7 @@ describe('Günün Çeşitleri alt sınırı', () => {
   const day = '2026-12-23'
   const lv = (id: string) => ALL_LEVELS.find((l) => l.id === id)!
 
-  it('Ayna aynalı haritanın, Çeşni günün şehrinin, Hasat kendi şehrinin yolundan kısa kabul etmez', () => {
-    const mirror = mirrorDaily(day, ALL_LEVELS)!
-    expect(minScoreMs(`gunluk-a:${day}`)).toBe(minTimeMs(mirrorLevel(lv(mirror))))
-    expect(minScoreMs(`gunluk-a:${day}`)).toBeGreaterThan(3000)
+  it('Çeşni günün şehrinin, Hasat kendi şehrinin yolundan kısa kabul etmez', () => {
     expect(minScoreMs(`gunluk-x:${day}`)).toBe(minTimeMs(lv(dailyRun(day, ALL_LEVELS).levelId)))
     expect(minScoreMs(`gunluk-t:${day}`)).toBe(minTimeMs(lv(harvestCity(day, ALL_LEVELS))))
     expect(minScoreMs(`gunluk-t:${day}`)).toBeGreaterThan(3000)
@@ -239,7 +230,7 @@ describe('Günün Çeşitleri alt sınırı', () => {
   })
 
   it('çeşit açılmadan önceki günde hiçbir süre kabul edilmez (Infinity)', () => {
-    for (const head of ['gunluk-a', 'gunluk-r', 'gunluk-x', 'gunluk-t', 'gunluk-p1', 'gunluk-p2', 'gunluk-p3']) {
+    for (const head of ['gunluk-r', 'gunluk-x', 'gunluk-t', 'gunluk-p1', 'gunluk-p2', 'gunluk-p3']) {
       expect(minScoreMs(`${head}:2026-12-20`)).toBe(Infinity)
       expect(Number.isFinite(minScoreMs(`${head}:2026-12-21`))).toBe(true)
     }

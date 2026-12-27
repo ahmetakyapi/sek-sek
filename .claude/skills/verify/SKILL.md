@@ -13,7 +13,7 @@ description: Sek-Sek'te bir değişikliğin gerçekten çalıştığını commit
 ```sh
 npm ci --no-audit --no-fund
 bash scripts/check.sh            # tip (ölü kod dahil) + city-check + etkilenen testler, ~40 sn
-npx tsx scripts/degisen.ts --plan  # değişiklik hangi testlere ve şehirlere dokunuyor
+npx tsx scripts/changed.ts --plan  # değişiklik hangi testlere ve şehirlere dokunuyor
 ```
 
 Gerçek veritabanı gerekmez: skor testi bellek içi Postgres kullanır; `.env*`
@@ -23,7 +23,7 @@ okunmaz, istenmez.
 
 | Değişen | Çalıştır |
 |---|---|
-| Şehir haritası, meydan yolu, boss | `npx tsx scripts/sehir-hizli.ts <id>` → `/dogrula <id>` (verify-all zinciri, `JOBS=2`, kendi `OUT`'u) |
+| Şehir haritası, meydan yolu, boss | `npx tsx scripts/city-quick.ts <id>` → `/dogrula <id>` (verify-all zinciri, `JOBS=2`, kendi `OUT`'u) |
 | Fizik, çözücü, mekanik | `/dogrula karo:<harf>` (etkilenen şehirler), yayından önce `npm run test:degisen -- --hepsi` |
 | Menü, ekran, metin, dokunmatik | [ekran-turu](../ekran-turu/SKILL.md) (`scripts/audit-menus.cjs`, 390 ve 1280 genişlik, TR + EN) |
 | Çizim, oyun içi görünüm | `node scripts/preview.cjs <id> [yer] <çıktı.png>` (`--telefon` ile de), görüntüyü Read ile aç |

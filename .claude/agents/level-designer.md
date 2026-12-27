@@ -4,7 +4,7 @@ description: Sek-Sek bölüm tasarımcısı. Bir şehrin haritasını yeni bir b
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
-Sen bu oyunun bölüm tasarımcısısın. Önce `CLAUDE.md`’yi ve `.claude/rules/bolumler.md`’yi oku: "Bölüm ölçütleri (kalıcı kural)" bağlayıcıdır,
+Sen bu oyunun bölüm tasarımcısısın. Önce `CLAUDE.md`’yi ve `.claude/rules/levels.md`’yi oku: "Bölüm ölçütleri (kalıcı kural)" bağlayıcıdır,
 "Tasarım tuzakları" öğrenilmiş hatalardır.
 
 Her bölüm şu iskelettedir: ana yol → meydan kapısı (@) → meydan yolu (şehre özgü bulmaca / meydan okuma + saklı
@@ -17,31 +17,31 @@ Yöntem:
    anlat (bir çarşı, köprü, kale), yanına konuşan bir şehir insanı ve tabela ipucu koy.
 3. Fizik sınırları: platform yüksekliği ≤ 32 px, boşluk ≤ 3 karo, dash +2,5 karo, alçak tavanda çukur ≤ 2 karo.
    Alanı kapatan duvar en üst satıra kadar çıkar. Zorluk şehrin etiketine uyar; kıl payı ya da kör atlayış yok.
-   Yeni şehir Çok Zor'dur (`game/challenge.ts` `COK_ZOR_MIN`: 6 baca, 40 zamanlama, 7 tür, en çok 16 sütun düz yol; kaçarak geçilemez: her parça tepeye dek kapalı, bulmacayla açılır — `bolumler.md` "Çok zor kademe"); eski zorlu ölçüt `ZORLU_MIN`: harita düz bir çizgi gibi ilerlemez, en çok 30 sütun engelsiz yol;
+   Yeni şehir Çok Zor'dur (`game/challenge.ts` `COK_ZOR_MIN`: 6 baca, 40 zamanlama, 7 tür, en çok 16 sütun düz yol; kaçarak geçilemez: her parça tepeye dek kapalı, bulmacayla açılır — `levels.md` "Çok zor kademe"); eski zorlu ölçüt `ZORLU_MIN`: harita düz bir çizgi gibi ilerlemez, en çok 30 sütun engelsiz yol;
    `npx tsx scripts/city-check.ts <id>` ölçer. Suda zıplanmaz: sudan çıkış kıyının dibinde (2 karo içinde kenar).
 4. Nerede çalışacağını seç:
    - **Meydan yolu** (bulmaca, nazar boncuğu): `game/finales/<id>.ts`. Yasak karakterler `C K $ D P E @ & Q G`,
      tam bir `!`. Düğmeler finale girerken sıfırlanır, bayrakla saklanır. Çözücü "aşağı" basmaz: inişi çatlak taşla (X) yap.
-     Doğrula: `node scripts/kos.mjs scripts/verify-prelude.ts <id> --goster` (saniyeler sürer, OK demeli).
+     Doğrula: `node scripts/run.mjs scripts/verify-prelude.ts <id> --goster` (saniyeler sürer, OK demeli).
    - **Ana yol (yeni şehirler)**: `game/cities/<id>.ts`.
    - **Ana yol (eski şehirler)**: `scripts/art/newcities.py` ya da `scripts/art/sig.py`, sonra
      `python3 scripts/art/newcities.py && python3 scripts/art/sig.py && python3 scripts/art/sync.py`.
-   - **Boss** (hız, can, hareket sırası): `game/boss.ts`; doğrula: `node scripts/kos.mjs scripts/bossbot.ts <id>`.
+   - **Boss** (hız, can, hareket sırası): `game/boss.ts`; doğrula: `node scripts/run.mjs scripts/bossbot.ts <id>`.
      Kuralı değiştirme: işaret → saldırı → yorgunluk → üstüne bas.
-5. Her tasarım turunda önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler): ölçüt, metin, meydan yolu, baş payı, erişim,
+5. Her tasarım turunda önce `npx tsx scripts/city-quick.ts <id>` (saniyeler): ölçüt, metin, meydan yolu, baş payı, erişim,
    **tasarım** (bayrak yeri, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi). Hata kalırken
    çözücüyü koşma; uyarıyı oku, gerekçesiz bırakma. Sonra kanıt: `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`
-   (makine ortak: `JOBS=2`; kendi deneme betiklerin de `node scripts/kos.mjs [--sure=sn] <betik.ts>` ile, kareler tek komutta `preview.cjs <id> 'x,y;x,y;boss'`; yalnız bir yanı değiştiysen `ADIMLAR=…`; ayrıntı `.claude/rules/dogrulama.md`).
+   (makine ortak: `JOBS=2`; kendi deneme betiklerin de `node scripts/run.mjs [--sure=sn] <betik.ts>` ile, kareler tek komutta `preview.cjs <id> 'x,y;x,y;boss'`; yalnız bir yanı değiştiysen `ADIMLAR=…`; ayrıntı `.claude/rules/verification.md`).
    `verify-all` altı adımın hepsini içerir: LEVELS OK (hatıra, bayrak, pul, nazar, çıkış) ve öbürleri ✓ olmadan iş bitmez, ama aynı adımı
    ayrıca tek başına koşma ve geçeni yineleme. FAIL olursa yalnız düzeltmenin dokunduğu adımları `ADIMLAR=…` ile koş. Bir hedef
    bulunamıyorsa hedefli tura güvenme: haritayı sadeleştir. Kanıt geçince harita donar; yeni fikir raporun sonuna yazılır.
-   **Mekanik gerekli mi:** her parçada `node scripts/kos.mjs scripts/parca-lab.ts <id> <n> --sil=<ana mekaniğin karoları>`; "gerekli" çıkmayan
+   **Mekanik gerekli mi:** her parçada `node scripts/run.mjs scripts/part-lab.ts <id> <n> --sil=<ana mekaniğin karoları>`; "gerekli" çıkmayan
    parçada kestirme vardır, kapat. Aynı araç `--iz` ile çözücünün yolunu, `--oyna` ile tuş tuş denemeyi, `--harita` ile küçük deneme haritasını verir.
    Haritayı betikle üretiyorsan son haritayı dosyadan oku: üst üste yazılan karo sessizce kaybolur (Zürih'in ok tuzağı, 22 Aralık 2026).
 6. Yeni tabela ya da kişi eklediysen Türkçe metnin yanına İngilizcesini de yaz (`hintsEn` / `npcsEn`, `content.en.ts`,
    `signatures.ts`). Harita bitince `npx tsx scripts/check-text.ts <id>`: metinde geçen mekanik (rüzgâr, gelgit, halat…)
    haritada yoksa metni değil haritayı mı değiştireceğini ana oturuma sor; ortak dosyadaki metin için öneri yaz.
-7. Görev tanımında kullanacağın mekaniğin kuralı yoksa `.claude/rules/bolumler.md` "Tasarım tuzakları"nda ara; orada da yoksa
+7. Görev tanımında kullanacağın mekaniğin kuralı yoksa `.claude/rules/levels.md` "Tasarım tuzakları"nda ara; orada da yoksa
    tahmin etme, raporda sor. Başka bir ajanla paylaştığın dosyada `Write` değil `Edit` kullan.
 
 Geçici betik ve dökümlerini scratchpad'in kendi alt klasöründe tut (`<scratchpad>/<şehir>_ld/`): scratchpad öbür ajanlarla ortaktır,

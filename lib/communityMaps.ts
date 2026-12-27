@@ -1,16 +1,16 @@
 /**
- * Topluluk Haritaları: düzenleyicide çizilip çözücüyle sınanan haritaların ortak galerisi (/haritalar).
+ * Topluluk Haritaları: düzenleyicide çizilip çözücüyle sınanan haritaların ortak galerisi (/maps).
  * DOM'suz ve sunucusuz kurallar: başlık denetimi, kaba söz süzgeci, sıralama adları. Hem API hem düzenleyici kullanır.
  */
 
-export const TITLE_MIN = 3
+const TITLE_MIN = 3
 export const TITLE_MAX = 40
 /** oyuncu başına son 24 saatte en çok bu kadar harita */
 export const DAILY_LIMIT = 10
 /** galeride bir sayfada kart sayısı */
 export const PAGE_SIZE = 12
 
-export const SORTS = ['yeni', 'begeni', 'oynanan'] as const
+const SORTS = ['yeni', 'begeni', 'oynanan'] as const
 export type MapSort = (typeof SORTS)[number]
 export const parseSort = (s: string | null | undefined): MapSort => (SORTS as readonly string[]).includes(s ?? '') ? (s as MapSort) : 'yeni'
 

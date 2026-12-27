@@ -23,7 +23,7 @@ const TOLERANCE = 2
 const IDS = ['istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay']
 const best = Object.fromEntries(IDS.map((id, i) => [id, { timeMs: 60000 + i * 7000, deaths: i % 4, items: [true, i % 2 === 0, i % 3 === 0] }]))
 const SAVE = { heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, character: 'uktun', seenStory: true, tutorial: false, unlocked: 16, best: { ...best, corum: { timeMs: 140000, deaths: 9, items: [true, true, true] } }, challenges: { 'corum-leblebi-2': 15200 }, ach: { firstCity: true }, stamps: { istanbul: true }, charms: { istanbul: true, bursa: true }, bosses: { istanbul: true, edirne: true, kocaeli: true, bursa: true }, skippedName: true, mapVersion: 8, migrated: true, accountVersion: 2, stats: { runs: 40, deaths: 120, jumps: 3000, dashes: 500, stomps: 40, playMs: 5400000 } }
-/** bütün şehirlerin kimlikleri (oyunun kendisinden): final ve Ayna Yolu için hepsi bitmiş yolcu */
+/** bütün şehirlerin kimlikleri (oyunun kendisinden): final için hepsi bitmiş yolcu */
 const LEVEL_IDS = JSON.parse(require('node:child_process').execSync(`npx tsx -e "import { LEVELS } from './game/levels'; console.log(JSON.stringify(LEVELS.map((l) => l.id)))"`, { encoding: 'utf8' }))
 const ALL = { ...SAVE, unlocked: 99, best: Object.fromEntries(LEVEL_IDS.map((id, i) => [id, { timeMs: 60000 + i * 1000, deaths: 1, items: [true, true, true] }])), sawEnding: true }
 /** Avrupa Defteri'nin bütün şehirleri bitmiş, hatıraları toplanmış, defter sonu görülmüş yolcu (kartpostal kazanılmış) */
@@ -141,11 +141,6 @@ const SCREENS = {
   'coop-boss': [SAVE, ['Modlar', 'Co-op', 'tab:Boss Kapışması']],
   'coop-parkur': [SAVE, ['Modlar', 'Co-op', 'tab:Parkur']],
   kovalamaca: [SAVE, ['Modlar', 'Sinir Bozucu', 'Kovalamaca']],
-  'gezgin-turu': [SAVE, ['Modlar', 'Keşfet', 'Gezgin Turu']],
-  // Parkur Zinciri: Usta açık, Efsane kilitli; üç Usta bitmiş (Efsane açık); can bitince "Zincir Koptu"
-  zincir: [ALL, ['Modlar', 'Mücadeleler', 'Parkur Zinciri']],
-  'zincir-efsane': [{ ...ALL, challenges: { 'usta-anahtar-cezaevi': 30000, 'usta-sandik-ferhat': 40000, 'usta-zindan-ishakpasa': 50000 }, chains: { usta: { ms: 312400, lives: 3, n: 10 } } }, ['Modlar', 'Mücadeleler', 'Parkur Zinciri']],
-  'zincir-koptu': [ALL, ['Modlar', 'Mücadeleler', 'Parkur Zinciri', '▶ Zinciri Başlat', 'wait:900', "eval:(()=>{const w=window.__mk.world();for(let i=0;i<5;i++)w.events.push({type:'death'})})()", 'wait:900']],
   'sakin-gezi': [SAVE, ['Modlar', 'Keşfet', 'Sakin Gezi']],
   'hikaye-kur': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi']],
   'hikaye-konus': [STORY, ['Modlar', 'Keşfet', 'Hikâye Gezisi', '▶ Geziye Başla', 'wait:900', TO_NPC, 'wait:500', 'key:e', 'wait:2600']],
@@ -194,9 +189,9 @@ const SCREENS = {
   'bolum-sonu-tam': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH.replace('w.pickups[0].taken=true', 'w.pickups.forEach((o)=>(o.taken=true)),w.stampTaken=w.charmTaken=true'), 'wait:1200']],
   'bolum-sonu-paylas': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900', 'tab:Paylaş']],
   'gunluk-sonu': [SAVE, ['Modlar', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  'yetenek-parkurlari': [SAVE, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları']],
+  'mucadeleler-ozel': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Özel']],
   'mucadeleler-kesit': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler']],
-  'mucadele-sonu-siradaki': [ALL, ['Modlar', 'Mücadeleler', 'Yetenek Parkurları', 'eval:document.querySelector(".pixel-btn.primary").click()', 'wait:900', FINISH, 'wait:900']],
+  'mucadele-sonu-siradaki': [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Özel', 'eval:document.querySelector(".pixel-btn.primary").click()', 'wait:900', FINISH, 'wait:900']],
   'mucadele-sonu': [SAVE, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Kesitler', 'Madalyaya Yakın', '▶ Yeniden Oyna', 'wait:600', FINISH, 'wait:900']],
   'defter-basarim': [SAVE, ['^Yol Defteri', 'tab:Başarımlar']],
   'defter-album': [SAVE, ['^Yol Defteri', 'tab:Albüm']],
@@ -259,10 +254,9 @@ const SCREENS = {
   // ilk açılış rehberi (3 adım; yalnız bu senaryoda gösterilir)
   'dukkan-rehber': [SAVE, ['Mağaza', 'wait:300', 'Sonraki', 'wait:200']],
   'dukkan-renkler-en': [{ ...SAVE, lang: 'en' }, ['Shop', 'tab:Look', 'tab:Colours']],
-  'ayna-yolu': [ALL, ['Modlar', 'Speedrun', 'Ayna Yolu']],
   mucadeleler: [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler']],
   'ofke-parkurlari': [ALL, ['Modlar', 'Sinir Bozucu', 'Öfke Parkurları']],
-  'kacis-odalari': [ALL, ['Modlar', 'Mücadeleler', 'Kaçış Odaları']],
+  'mucadeleler-ozel-acik': [ALL, ['Modlar', 'Mücadeleler', 'Mücadeleler', 'tab:Özel']],
   topluluk: [ALL, ['Modlar', 'Atölye', 'Topluluk Haritaları', 'wait:800']],
   // final ilk kez: Bayburt'u bitiren, finali henüz görmemiş yolcu (görmüş olan Bayburt'tan sonra Rize'ye geçer)
   final: [{ ...ALL, sawEnding: false }, ['Devam Et', 'Başla', 'wait:600', FINISH, '▶ Defteri Kapat', 'see:h2:has-text("Bütün Yol, Bir Bakışta")', 'wait:600'], '?sehir=bayburt'],
@@ -289,7 +283,7 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
     for (const [name, [save, steps, query]] of screens) {
       const ctx = await browser.newContext({ locale: process.env.AUDIT_LANG === 'en' ? 'en-US' : 'tr-TR', viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SCALE) || 1, hasTouch: w < 1000 && h < 700 })
       // her modun "nasıl oynanır" kartı görülmüş sayılır (yalnız kartın kendi ekranı hariç): menü adımları kartta takılmasın
-      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'powers', 'mirror', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'chain', 'rooms', 'editor', 'community', 'duel', 'coop', 'gezgin', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'aynaTour', 'daily', 'trio', 'tournament'])))
+      if (name !== 'modlar-nasil') await ctx.addInitScript(() => localStorage.setItem('seksek:modeIntro', JSON.stringify(['rules', 'plus', 'challenges', 'tour', 'rush', 'tower', 'chase', 'rage', 'rageCourses', 'editor', 'community', 'duel', 'coop', 'calm', 'story', 'cark', 'quiz', 'event', 'kumsaati', 'kupa', 'rushKabus', 'rushCifte', 'daily', 'trio', 'tournament'])))
       // geliştirme rozeti sol alttaki düğmeyi örter ve tıklamayı yutar
       await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>nextjs-portal{display:none!important}</style>')))
       if (name !== 'dukkan-rehber') await ctx.addInitScript(() => localStorage.setItem('seksek:shopGuide', '1'))

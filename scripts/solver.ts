@@ -5,9 +5,9 @@
  */
 import type { LevelDef } from '../game/types'
 import { BEAM_GATE, BREATH, CHIME_GATE, DOOR, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
-import { bridgeEnd, poolMoving } from '../game/duzenek'
-import { CANNON, PAINT_WALL, RIDE, RIDE_TURNS, TWIN_GATE } from '../game/harika'
-import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/spor'
+import { bridgeEnd, poolMoving } from '../game/contraptions'
+import { CANNON, PAINT_WALL, RIDE, RIDE_TURNS, TWIN_GATE } from '../game/wonders'
+import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/sports'
 import { T, emptyInput, type Input } from '../game/types'
 
 const DT = 1 / 120
@@ -369,7 +369,7 @@ function guardChimeKey(s: Snapshot, w: World, x: number, y: number): string {
 }
 
 /**
- * Hâller (haller.ts): ters yerçekimi, boy, kutup, geçilen kapı; duran dünyanın kalan süresi (0,25 sn) ve yakındaki boş kum saatleri;
+ * Hâller (states.ts): ters yerçekimi, boy, kutup, geçilen kapı; duran dünyanın kalan süresi (0,25 sn) ve yakındaki boş kum saatleri;
  * plakasının ya da kapısının 40 sütun yakınındaki yankı (bekleyen basışlar 0,2 sn'lik dilimlerle). Yoksa boş: eski anahtarlar değişmez.
  */
 function stateKey(s: Snapshot, w: World): string {
@@ -390,8 +390,8 @@ function stateKey(s: Snapshot, w: World): string {
 }
 
 /**
- * Düzenekler (duzenek.ts): 12 sütun yakında çözülen köprünün yönü ve 0,2 sn'lik (boşken 0,5 sn'lik) dilimi; 24 sütun yakındaki havuzun hedefi ve
- * giden suyun üç karoluk dilimi; dik durmayan sütunun hâli. Spor (spor.ts): vurulmuş hedefler, eldeki top ve top eldeyken (hokeyde pakın 4
+ * Düzenekler (contraptions.ts): 12 sütun yakında çözülen köprünün yönü ve 0,2 sn'lik (boşken 0,5 sn'lik) dilimi; 24 sütun yakındaki havuzun hedefi ve
+ * giden suyun üç karoluk dilimi; dik durmayan sütunun hâli. Spor (sports.ts): vurulmuş hedefler, eldeki top ve top eldeyken (hokeyde pakın 4
  * sütun yakınında) raylı hedef ve engellerin evresi (12 dilim); havadaki top anahtarda yoktur, çünkü `runMacro` atışın sonucunu bekler. Masa
  * tenisinde robotun 14 sütun yakınında servis evresi (0,2 sn) ve topun karşılanıp karşılanmadığı; sek sekte turda basılan kare. Haritada yokken boş: başka şehirlerin anahtarı değişmez.
  */
@@ -438,7 +438,7 @@ function duzenekKey(s: Snapshot, w: World, x: number): string {
 }
 
 /**
- * On şehrin mekanikleri (harika.ts): yolcuyu taşıyan ve raydaki hızı (30 px/sn), topta namlunun adımı, baloncukta kalan süre (yarım sn); az önce
+ * On şehrin mekanikleri (wonders.ts): yolcuyu taşıyan ve raydaki hızı (30 px/sn), topta namlunun adımı, baloncukta kalan süre (yarım sn); az önce
  * bırakılan taşıyan; boya, ateş (saniye), rüzgâr, yanan nilüferler, 16 sütun yakındaki boş baloncuklar, 14 sütun yakındaki fenerler. Haritada yokken boş.
  */
 function harikaKey(s: Snapshot, w: World): string {
@@ -589,8 +589,6 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   if (level.map.some((r) => r.includes('Ō'))) for (const dir of [-1, 1] as const) ms.push({ dir, hold: 0.3, jump: 0, jump2: 0, dashAt: 0.04, dashDir: [dir, 0], wait: 0 })
   // ikizli haritada (`ĭ`) çiçeğin aynası çoğu kez bacanın içindedir: zıpla, yukarı dash ile ağza gir, sekerek tırman
   if (level.map.some((r) => r.includes('ĭ'))) for (const dir of [-1, 0, 1] as const) for (const dashAt of [0.2, 0.3, 0.4]) for (const repeat of [0.27, 0.34]) ms.push({ dir, hold: dir === 0 ? 0 : 0.25, jump: 0.12, jump2: 0, dashAt, dashDir: [0, -1], wait: 0, repeat })
-  // ilerleme yönü: Ayna Yolu'nda çıkış solda, arama da sola doğru ilerlemeyi öne alır
-  const mx = (x: number) => (level.mirror ? w.cols * T - x : x)
   let far = { x: w.player.x, y: w.player.y }
   if (opts.start) restore(w, opts.start)
   const arrivals: SolveResult['arrivals'] = []
@@ -721,13 +719,13 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   const sport = (q: Snapshot) => {
     const { sinavlar } = w.spor!
     const done = q.spor!.hits.filter((h) => h.every(Boolean)).length * 100 * T
-    const base = target ? done - Math.hypot(q.player.x - target.x, q.player.y - target.y) : done + mx(q.player.x) - q.player.y * 0.3
+    const base = target ? done - Math.hypot(q.player.x - target.x, q.player.y - target.y) : done + q.player.x - q.player.y * 0.3
     for (const [i, c] of sinavlar.entries()) {
       const hits = q.spor!.hits[i].filter(Boolean).length
       if (hits === c.hedefler.length || !c.gates.length) continue
       const gate = (c.gates[0] % w.cols) * T
       const off = Math.abs(q.player.x + 6 - sporSpot(w, i, q))
-      if (off < 24 * T && mx(q.player.x) < mx(gate) && (!target || mx(target.x) > mx(gate))) return done + (target ? -Math.abs(target.x - gate) : mx(gate)) + (hits * 8 + (q.spor!.sek[i]?.[0] ?? 0)) * T - off
+      if (off < 24 * T && q.player.x < gate && (!target || target.x > gate)) return done + (target ? -Math.abs(target.x - gate) : gate) + (hits * 8 + (q.spor!.sek[i]?.[0] ?? 0)) * T - off
     }
     return base
   }
@@ -744,7 +742,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   /** hedefli aşamada aynı yerde (8 × 4 karo, aynı boya ve bayrak) açılan durum sayısı: hedefe kuş uçuşu yakın ama kapalı yer bütçeyi yemez */
   const crowd = new Map<string, number>()
   const spot = (q: Snapshot) => `${Math.floor(q.player.x / (8 * T))}.${Math.floor(q.player.y / (4 * T))}.${q.player.paint}.${q.checkpointIndex}`
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) - (crowd.get(spot(q)) ?? 0) * 0.5 * T : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : mx(q.player.x) - q.player.y * 0.3 + ((mx(q.player.x) * 7 + q.player.y * 13) % 40)))
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) - (crowd.get(spot(q)) ?? 0) * 0.5 * T : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : q.player.x - q.player.y * 0.3 + ((q.player.x * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)
@@ -880,7 +878,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         // yerde, halatta/teleferikte asılı, suda, termalde, uçuşta ya da kapıdan yeni çıkmış durum yeni dal olur (havada kalan olmaz)
         if (w.deaths > deaths || w.complete || !canBranch(w.player)) continue
         if (w.player.x > segCap) continue
-        if (mx(w.player.x) > mx(far.x)) far = { x: w.player.x, y: w.player.y }
+        if (w.player.x > far.x) far = { x: w.player.x, y: w.player.y }
         const ns = snapshot(w)
         const k = key(ns, w)
         if (byTime) {

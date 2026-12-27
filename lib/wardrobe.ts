@@ -2,7 +2,7 @@ import { SLOTS, forHero, hasAccessory, type Kit, type Hero, type AccessoryId, ty
 import { CHARACTERS } from '../game/characters'
 import { COLOR_PRESETS, CUSTOM_COLOR_AXES, CUSTOM_COLOR_PRICE, CUSTOM_KEY, LOOK_AXES, axisDef, hasLook, isCustomColor, lookKey, normalizeLook, optionsFor, type Axis, type ColorPreset, type CustomColorAxis, type LookPrefs } from '../game/looks'
 import { setParts, setsFor, type OutfitSet, type SetPart } from '../game/sets'
-import type { Deal } from './gorevler'
+import type { Deal } from './quests'
 
 /** Günün Vitrini tek parça alırken her sekmede geçerli. Aynı ad farklı eksenlerde bulunabilir. */
 export function offerIndex(deals: readonly Deal[], id: string, axis?: Axis) {
@@ -58,8 +58,8 @@ export function landingTab(cat: ShopCategory, festive: boolean, last?: ShopTab):
 /* ── Yılbaşı sezonu ──────────────────────────────────────────────────────────────────── */
 
 /** sezon penceresi (ay-gün, uçlar dahil): 20 Aralık - 6 Ocak */
-export const YILBASI_START = '12-20'
-export const YILBASI_END = '01-06'
+const YILBASI_START = '12-20'
+const YILBASI_END = '01-06'
 /** `yyyy-aa-gg` günü Yılbaşı penceresinde mi (yıl sınırını aşar) */
 export function isYilbasi(day: string): boolean {
   const m = /^\d{4}-(\d{2}-\d{2})$/.exec(day)

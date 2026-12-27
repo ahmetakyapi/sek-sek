@@ -7,7 +7,7 @@ import { RuleIcon } from '@/components/RuleArt'
 import { Board } from '@/components/ScoreBoard'
 import { Overlay, SectionTitle, ic } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
-import { PARKUR_KINDS, PARKUR_SHORT, gunlukParkur, type ParkurKind } from '@/game/gunlukParkur'
+import { PARKUR_KINDS, PARKUR_SHORT, gunlukParkur, type ParkurKind } from '@/game/dailyCourses'
 import { cityThumb } from '@/game/paintings'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { DAILY_RULES, dayLabel, istanbulDay, type DailyRule, type TrioMark } from '@/lib/extras'
@@ -17,7 +17,7 @@ import { formatTime } from '@/lib/storage'
 import type { BoardKind } from '@/components/ScoreBoard'
 
 /** tablo türü: çeşit → Board `kind` (sunucu anahtarı lib/dailyPlus.ts PLUS_HEAD) */
-export const PLUS_BOARD = PLUS_HEAD as Record<PlusMode, BoardKind>
+const PLUS_BOARD = PLUS_HEAD as Record<PlusMode, BoardKind>
 
 export const plusToday = (mode: PlusMode, day: string) => plusTodayOf(mode, day, ALL_LEVELS, LEVELS)
 
@@ -36,9 +36,7 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
   const opens = dayLabel(DAILY_PLUS_FROM, today, lng === 'en' ? 'en' : 'tr').date
   const done = PLUS_MODES.filter((m) => bestOf(mark, today, m) !== undefined).length
   const desc = (mode: PlusMode, rule?: DailyRule): string =>
-    mode === 'ayna'
-      ? t('Şehir aynada: harita sağdan sola çevrilir. Serbest tekrar, en iyi süren sayılır.')
-      : mode === 'boss3'
+    mode === 'boss3'
         ? t('Üç boss arka arkaya; süre ve düşüş birikir. Serbest tekrar.')
         : mode === 'cesni'
           ? t('Günün şehrine ek kural: {rule}. İstersen gir; skorun ×{m} çarpanla sayılır.', { rule: rule ? t(DAILY_RULES[rule].name) : '', m: String(TWIST_MULT).replace('.', lng === 'en' ? '.' : ',') })
@@ -52,7 +50,7 @@ export function PlusHub({ mark, player, onStart, onBack, initial }: { mark: Trio
               {t('Günün Çeşitleri')}
               <span className="border-2 border-gold/70 bg-gold/10 px-2 py-0.5 font-mono text-[13px] font-bold leading-snug text-gold">{open ? t('{n}/{m} bitti', { n: done, m: PLUS_MODES.length }) : t('{date} Tarihinde Açılır', { date: opens })}</span>
             </h2>
-            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Günlük Meydan Okuma’nın yanında her gün üç yeni parkur ve dört ek koşu: hepsi serbest tekrar, her günün en iyisi sıralanır.')}</p>
+            <p className="mt-1.5 text-[14px] text-muted max-sm:hidden short:hidden">{t('Günlük Meydan Okuma’nın yanında her gün üç yeni parkur ve üç ek koşu: hepsi serbest tekrar, her günün en iyisi sıralanır.')}</p>
           </div>
           <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={onBack}>
             {ic(t('← Geri'))}
@@ -182,7 +180,7 @@ export interface PlusResult {
   relaxed?: boolean
 }
 
-export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, onNext, nextName, onModes, onLogin }: { result: PlusResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; onRetry: () => void; onHub: () => void; onNext?: () => void; nextName?: string; onModes: () => void; onLogin: () => void }) {
+export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, onNext, nextName, onModes, onLogin }: { result: PlusResult; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (ScoreError) */ hata?: React.ReactNode; onRetry: () => void; onHub: () => void; onNext?: () => void; nextName?: string; onModes: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const { mode, day } = result

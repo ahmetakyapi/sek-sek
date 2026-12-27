@@ -1,6 +1,6 @@
 /**
  * Herkese açık yolcu profili (sunucu): skor tablosundaki şehir satırları (süre, sıra, oynanma) + hesaba kayıtlı defter
- * (yolcu, kombin, atkı, pul, nazar, boss, başarım, vitrin) + Haftalık Turnuva kürsüleri. `/oyuncu/<ad>` sayfası ve
+ * (yolcu, kombin, atkı, pul, nazar, boss, başarım, vitrin) + Haftalık Turnuva kürsüleri. `/player/<ad>` sayfası ve
  * oyun içi yolcu ayrıntısının ucu (`GET /api/players/profile`) aynı işlevi kullanır.
  */
 import { and, eq, inArray, sql } from 'drizzle-orm'

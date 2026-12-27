@@ -142,11 +142,11 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
           {t('Üye olarak kuralları kabul edersin:')}{' '}
           {/* uygulamada düz bağlantı oyunu baştan yükler (Capacitor) */}
           {IS_APP ? (
-            <Link className="text-accent-2 underline underline-offset-4" href="/kosullar">
+            <Link className="text-accent-2 underline underline-offset-4" href="/terms">
               {t('Koşullar')}
             </Link>
           ) : (
-            <a className="text-accent-2 underline underline-offset-4" href="/kosullar" target="_blank" rel="noopener">
+            <a className="text-accent-2 underline underline-offset-4" href="/terms" target="_blank" rel="noopener">
               {t('Koşullar')}
             </a>
           )}

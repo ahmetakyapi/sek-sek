@@ -3,10 +3,10 @@ import { emptyInput, type CityKey, type Input, type LevelDef } from '@/game/type
 import { customLevel } from '@/lib/customLevel'
 
 /** r: sağa, j: zıpla, d: dash; saniye olarak [tuş, basış, bırakış] */
-export type Press = readonly ['r' | 'j' | 'd', number, number]
+type Press = readonly ['r' | 'j' | 'd', number, number]
 
 export interface Term {
-  /** simgenin sahnedeki ortası: sütun ve zeminden yükseklik (karo); resmi `scripts/art/sozluk.cjs` basar */
+  /** simgenin sahnedeki ortası: sütun ve zeminden yükseklik (karo); resmi `scripts/art/glossary.cjs` basar */
   at: readonly [number, number]
   city: CityKey
   title: string

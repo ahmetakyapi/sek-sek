@@ -75,7 +75,7 @@ export function localize(level: LevelDef, lang: Lang): LevelDef {
   if (lang === 'tr' || !LEVELS_EN) return level
   const hit = cache.get(level.id)
   if (hit) return hit
-  // şehirden türetilen haritalar (mücadele, Ayna Yolu, özel harita): tabela ve kişi yok, şehrin metinleri çevrilir
+  // şehirden türetilen haritalar (mücadele, özel harita): tabela ve kişi yok, şehrin metinleri çevrilir
   if (!LEVELS_EN[level.id] && !level.hints.length && !level.npcs.length) {
     const base = LEVELS_EN[level.city]
     if (!base) return level

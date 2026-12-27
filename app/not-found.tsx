@@ -18,7 +18,7 @@ export default function NotFound() {
           <Link href="/" className="pixel-btn primary px-6">
             ▶ Oyuna Dön
           </Link>
-          <Link href="/siralama" className="pixel-btn px-6">
+          <Link href="/leaderboard" className="pixel-btn px-6">
             <BtnIcon kind="trophy" />Sıralama
           </Link>
         </div>

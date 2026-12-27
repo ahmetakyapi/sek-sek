@@ -17,7 +17,7 @@ import { LangProvider, useLang, useT, type Lang } from '@/lib/i18n'
 import { IS_APP } from '@/lib/site'
 
 /**
- * Topluluk Haritaları galerisi (/haritalar): yolcuların düzenleyicide çizip yayınladığı haritalar. Kartta haritanın
+ * Topluluk Haritaları galerisi (/maps): yolcuların düzenleyicide çizip yayınladığı haritalar. Kartta haritanın
  * küçük önizlemesi, yazar, şehir teması, beğeni ve oynanma. "Oyna" sayacı artırıp oyuna `?ozel=<kod>` ile geçer.
  */
 
@@ -71,7 +71,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
           {nav || IS_APP ? (
             <span className="text-accent-2">{m.author}</span>
           ) : (
-            <Link href={`/oyuncu/${encodeURIComponent(m.author)}`} className="text-accent-2 hover:text-cream">
+            <Link href={`/player/${encodeURIComponent(m.author)}`} className="text-accent-2 hover:text-cream">
               {m.author}
             </Link>
           )}
@@ -101,7 +101,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
             {t('Düzenleyicide Aç')}
           </button>
         ) : (
-          <Link href={m.mine ? `/duzenle?kod=${m.code}&yayin=${m.id}` : `/duzenle?kod=${m.code}`} className="ml-auto whitespace-nowrap text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream">
+          <Link href={m.mine ? `/editor?kod=${m.code}&yayin=${m.id}` : `/editor?kod=${m.code}`} className="ml-auto whitespace-nowrap text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-cream">
             {t('Düzenleyicide Aç')}
           </Link>
         )}
@@ -317,7 +317,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
   )
 }
 
-/** "Harita Çiz": oyunun içinde düzenleyici ekranı, sayfada /duzenle */
+/** "Harita Çiz": oyunun içinde düzenleyici ekranı, sayfada /editor */
 function DrawLink() {
   const t = useT()
   const nav = useInGameNav()
@@ -327,7 +327,7 @@ function DrawLink() {
       {t('Harita Çiz')}
     </button>
   ) : (
-    <Link href="/duzenle" className="pixel-btn primary py-2 text-sm">
+    <Link href="/editor" className="pixel-btn primary py-2 text-sm">
       <BtnIcon kind="pencil" />
       {t('Harita Çiz')}
     </Link>

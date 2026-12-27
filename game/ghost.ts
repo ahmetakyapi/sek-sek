@@ -17,7 +17,7 @@ export interface GhostRun {
   step?: number
 }
 
-export function poseOf(w: World) {
+function poseOf(w: World) {
   const p = w.player
   const pose = p.dashTime > 0 ? 4 : !p.grounded ? (p.vy < -40 ? 2 : 3) : Math.abs(p.vx) > 8 ? 1 : 0
   return pose + (p.facing < 0 ? 8 : 0)

@@ -11,8 +11,8 @@ import { World } from '../game/sim'
 import { BOSS_FLOOR_MS, cityFloorMs, minScoreMs, minTimeMs, pickupsOf } from '../lib/antiCheat'
 import { DAILY_PLUS_FROM, TWIST_MULT, dailyTwist, harvestCity, harvestScore, twistScore } from '../lib/dailyPlus'
 import { dailyBoss, dailyRun, dailyScore, istanbulDay, netTime, shiftDay, tournamentFor, tournamentIds, tournamentWeek } from '../lib/extras'
-import { cityOfWeek, eventFor, mondayOf, monthCityKey, seasonBoardKeys, seasonBoardPoints, weekCityKey, weekMonth } from '../lib/gorevler'
-import { KUM_BANK, kumBonusMs, kumCourse, kumKey, kumOrder, kumWeek } from '../lib/kumsaati'
+import { cityOfWeek, eventFor, mondayOf, monthCityKey, seasonBoardKeys, seasonBoardPoints, weekCityKey, weekMonth } from '../lib/quests'
+import { KUM_BANK, kumBonusMs, kumCourse, kumKey, kumOrder, kumWeek } from '../lib/hourglass'
 import { runPoints } from '../lib/points'
 import { parseShare } from '../lib/share'
 
@@ -302,7 +302,8 @@ describe('skor tablosu', () => {
     // tam tur: otuz şehir, 3 saati aşabilir; otuz şehrin en kısa toplamından hızlısı reddedilir
     expect((await run(P[0], 'tur', 4 * 3_600_000, 12, 0)).status).toBe(200)
     expect((await run(P[1], 'tur', 30000, 0, 0)).status).toBe(422)
-    expect((await run(P[1], 'aynatur', 13 * 3_600_000, 0, 0)).status).toBe(400)
+    // kaldırılan modların tablosuna skor yazılmaz
+    for (const level of ['aynatur', 'gunluk-a']) expect((await run(P[1], level, 4 * 3_600_000, 0, 0, { day: '2026-12-23' })).status).toBe(400)
     expect((await get('level=tur')).scores.map((r) => r.name)).toEqual(['Ayşe'])
     const r = await post({ playerId: P[0].id, token: P[0].token, batch: [{ level: 'tur', timeMs: 4 * 3_600_000, deaths: 0, items: 0 }] })
     expect(r.j).toMatchObject({ synced: 0 })
@@ -543,17 +544,13 @@ describe('Günün Çeşitleri: Ayna, Boss Üçlüsü, Çeşni, Hasat (21 Aralık
   const go = (p: (typeof R)[number], level: string, timeMs: number, extra: Record<string, unknown> = {}) =>
     post({ level, day, playerId: p.id, token: p.token, timeMs, deaths: 0, items: 0, ...extra })
 
-  it('Ayna ve Boss Üçlüsü: alt sınırın altı 422, üstü kabul; düşük süre önde; öteki tablolara karışmaz', async () => {
-    const aFloor = minScoreMs(`gunluk-a:${day}`)
-    expect((await go(R[0], 'gunluk-a', aFloor - 1)).status).toBe(422)
-    expect((await go(R[0], 'gunluk-a', aFloor + 30000)).status).toBe(200)
-    expect((await go(R[1], 'gunluk-a', aFloor + 20000, { deaths: 2 })).status).toBe(200)
-    expect((await get(`level=gunluk-a&day=${day}`)).scores.map((r) => r.name)).toEqual(['İpek', 'Hakan'])
+  it('Boss Üçlüsü: alt sınırın altı 422, üstü kabul; düşük süre önde; öteki tablolara karışmaz', async () => {
     const rFloor = minScoreMs(`gunluk-r:${day}`)
     expect(rFloor).toBe(BOSS_FLOOR_MS * 3)
     expect((await go(R[0], 'gunluk-r', rFloor - 1)).status).toBe(422)
     expect((await go(R[0], 'gunluk-r', rFloor + 40000)).status).toBe(200)
-    expect((await get(`level=gunluk-r&day=${day}`)).scores).toHaveLength(1)
+    expect((await go(R[1], 'gunluk-r', rFloor + 20000, { deaths: 2 })).status).toBe(200)
+    expect((await get(`level=gunluk-r&day=${day}`)).scores.map((r) => r.name)).toEqual(['İpek', 'Hakan'])
     expect((await get(`level=gunluk-b&day=${day}`)).scores.some((r) => r.name === 'Hakan')).toBe(false)
     expect((await get(`level=gunluk&day=${day}`)).scores.some((r) => r.name === 'İpek')).toBe(false)
   })
@@ -606,8 +603,8 @@ describe('Günün Çeşitleri: Ayna, Boss Üçlüsü, Çeşni, Hasat (21 Aralık
   })
 
   it('geçersiz gün (ezberlenmiş eski gün) ve bozuk gün reddedilir', async () => {
-    expect((await go(R[0], 'gunluk-a', 90000, { day: shiftDay(day, -5) })).status).toBe(400)
-    expect((await get('level=gunluk-a&day=2026-13-99')).total).toBe(0)
+    expect((await go(R[0], 'gunluk-r', 90000, { day: shiftDay(day, -5) })).status).toBe(400)
+    expect((await get('level=gunluk-r&day=2026-13-99')).total).toBe(0)
   })
 })
 
@@ -617,11 +614,11 @@ describe('Günün Çeşitleri kapısı (20 Aralık 2026: henüz kapalı)', () =>
     const today = istanbulDay(new Date())
     expect(today).toBe('2026-12-20')
     for (const day of [today, shiftDay(today, 1)].filter((d) => d < DAILY_PLUS_FROM)) {
-      for (const level of ['gunluk-a', 'gunluk-r']) expect((await run(P[0], level, 600000, 0, 0, { day })).status).toBe(400)
+      for (const level of ['gunluk-r']) expect((await run(P[0], level, 600000, 0, 0, { day })).status).toBe(400)
       for (const level of ['gunluk-x', 'gunluk-t']) expect((await run(P[0], level, 600000, 0, 0, { day, rawMs: 600000 })).status).toBe(400)
     }
     // 21 Aralık yarındır: dayOk izin verir, kapı değil çeşidin kendi açılışı karar verir
-    expect((await run(P[0], 'gunluk-a', 600000, 0, 0, { day: DAILY_PLUS_FROM })).status).toBe(200)
+    expect((await run(P[0], 'gunluk-r', 600000, 0, 0, { day: DAILY_PLUS_FROM })).status).toBe(200)
   })
 })
 

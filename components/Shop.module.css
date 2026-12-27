@@ -146,12 +146,12 @@
   color: #151632;
   background: linear-gradient(165deg, #1b214b 10%, #615495 55%, #c48594 76%, #272a59 95%);
 }
-.scene[data-scene=night] { background: var(--color-ink) url('/resimler/atolye.webp') 77% center / cover; }
-.scene[data-scene=ridge] { background: var(--color-ink) url('/resimler/kart/bursa.webp') 28% center / cover; }
-.scene[data-scene=dunes] { background: var(--color-ink) url('/resimler/kart/nevsehir.webp') center / cover; }
-.scene[data-scene=coast] { background: var(--color-ink) url('/resimler/kart/sinop.webp') 63% center / cover; }
-.scene[data-scene=town] { background: var(--color-ink) url('/resimler/kart/istanbul.webp') 22% center / cover; }
-.stage .scene { background: var(--color-ink) url('/resimler/teras.webp') center bottom / 100% 100% no-repeat; }
+.scene[data-scene=night] { background: var(--color-ink) url('/images/workshop.webp') 77% center / cover; }
+.scene[data-scene=ridge] { background: var(--color-ink) url('/images/cards/bursa.webp') 28% center / cover; }
+.scene[data-scene=dunes] { background: var(--color-ink) url('/images/cards/nevsehir.webp') center / cover; }
+.scene[data-scene=coast] { background: var(--color-ink) url('/images/cards/sinop.webp') 63% center / cover; }
+.scene[data-scene=town] { background: var(--color-ink) url('/images/cards/istanbul.webp') 22% center / cover; }
+.stage .scene { background: var(--color-ink) url('/images/terrace.webp') center bottom / 100% 100% no-repeat; }
 .stage .scene::before {
   position: absolute;
   inset: 0;

@@ -21,7 +21,7 @@
 - **Yüz hep oyuncuya biraz dönük (23 Aralık 2026, kullanıcı).** Sert yan profil ve uzun burun istenmiyor; dans pozunda kol halka gibi katlanmaz, el omuza yapışmaz.
 - **Ters yerçekimi ve küçülme çok beğenildi (23 Aralık 2026, kullanıcı).** Yeni hâl mekanikleri de böyle olsun: ne olacağı önceden görünür, kadraj sakin, yazı yolcunun yanında.
 - **Dans tuşu ve hareketler (23 Aralık 2026, kullanıcı).** Oyunda dans tuşu her basışta başka dansa geçer, dans şarkısı çalar. Hareket ve kıyafet işi yan, ön, arka ve dans
-  duruşlarının hepsine büyük boyda bakılmadan bitmiş sayılmaz (`hareket.cjs --ne=set` ve `--ne=arka`). Metinde başka oyunun adı geçmez.
+  duruşlarının hepsine büyük boyda bakılmadan bitmiş sayılmaz (`motion.cjs --ne=set` ve `--ne=arka`). Metinde başka oyunun adı geçmez.
 - **Kamera sıradaki adımı göstermeli (23 Aralık 2026, kullanıcı).** Düşülecek ve geçilecek yer kadrajda ya da kenarda işaretli olmalı; yoksa engel haksız gelir.
 - **Bulmaca kaçılarak geçilmez (23 Aralık 2026).** Kilit mekaniği haritadan silip çözücüyü koş: yine geçiyorsa kestirme vardır (Montreal'de donmadan yüzerek geçiliyordu).
 - Küçük düzeltmeler büyük dalgayı (yeni şehirler) beklemeden yayınlanır (23 Aralık 2026, kullanıcı).
@@ -47,10 +47,10 @@
 
 ## Araçlar ve paralel çalışma (18 Aralık 2026 dalgasından)
 
-- Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok çekirdek - 1 çözücü koşan ajan (bulutta 3); her çözücü betiği `kos.mjs` ile sıraya girer (23 Aralık 2026); koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/dogrulama.md`).
-- Şehir yazarken her turda `sehir-hizli` (tasarım denetimi ve benzerlik dahil), kanıt için `verify-all <id>`. Deneme-yanılma tuzakları (bayrak yeri, çatlak taş + diken, sarkaç + `M`, kopya parça) artık saniyede söylenir.
+- Yerel makine 10 çekirdek ve ortak (bulut kabı daha az). On şehir ajanı JOBS'suz koşunca yük 35'e çıktı, şehir başına `verify-all` ~25 dk sürdü. Ajan başına `JOBS=2`, aynı anda en çok çekirdek - 1 çözücü koşan ajan (bulutta 3); her çözücü betiği `run.mjs` ile sıraya girer (23 Aralık 2026); koşucular yükü okur, takılan adım `ADIM_SURE` sonunda TIMEOUT olur (`.claude/rules/verification.md`).
+- Şehir yazarken her turda `city-quick` (tasarım denetimi ve benzerlik dahil), kanıt için `verify-all <id>`. Deneme-yanılma tuzakları (bayrak yeri, çatlak taş + diken, sarkaç + `M`, kopya parça) artık saniyede söylenir.
 - Birden çok şehir iskeleti `new-city.ts --toplu`. Ortak dosyayı betikle baştan yazma, kullanılmayan değişken bırakma: ikisi de başka ajanların işini bozdu.
-- Karakter "kâğıt gibi" şikâyetinin kökü yatay ezmeydi (21 Aralık 2026). Çözüm çizimin yüzeyinde dönmesi (`game/yawWarp.ts`); ezmeyi azaltmak ya da ayrı ön görünüş eklemek yetmemişti. Poz işine başlamadan `scripts/art/hareket.cjs` şeridine bak: tek pozluk föy geçiş hatasını göstermez.
+- Karakter "kâğıt gibi" şikâyetinin kökü yatay ezmeydi (21 Aralık 2026). Çözüm çizimin yüzeyinde dönmesi (`game/yawWarp.ts`); ezmeyi azaltmak ya da ayrı ön görünüş eklemek yetmemişti. Poz işine başlamadan `scripts/art/motion.cjs` şeridine bak: tek pozluk föy geçiş hatasını göstermez.
 - Kullanıcı günlük içerik hemen bitmesin istiyor (21 Aralık 2026). Elle harita çizmek yerine kanıtlı parçaları diken üretici: her gün üç yeni parkur, bakım yok.
 - Kamera bacada zaten yumuşak (21 Aralık 2026, izle ölçüldü): duvardan duvara sekerken ayrı kural denemesi kazanç vermedi, geri alındı.
 - Bir muhafız test yazınca bir kez bilerek bozup kırmızı gördüğünü doğrula: "ok tuzakları aynı hizada" testi ok tuzağı katı karo olduğu için hiçbir şey yakalamıyordu.
@@ -64,7 +64,7 @@
 - Bot boyunu yolla birlikte izlemez: küçük ve büyük geçilen iki yol aynı karodan geçerse şaşırıp takılır. Yolları birer karo ayır.
 - Çözücü önbelleği boşken `verify-enemies` bir Çok Zor şehirde 20 dakikayı aşabilir: `TOHUM=31|7|19` ile tohumları yan yana koş.
 - Geç yüklenen ekranı tarayıcıda, açılıştan sonra gelen bütün `.js` isteklerini keserek dene: parça adları tahmin edildiği gibi çıkmıyor.
-- Kullanıcı "kusursuz olana kadar oyna, puanla, düzelt, yayınla" döngüsünü istiyor. Föyler `scripts/oyna.ts` ile üç boyda (yatay, `--dikey`,
+- Kullanıcı "kusursuz olana kadar oyna, puanla, düzelt, yayınla" döngüsünü istiyor. Föyler `scripts/autoplay.ts` ile üç boyda (yatay, `--dikey`,
   `--masaustu`): yatayda temiz görünen kart ve söz çakışması dikeyde çıktı.
 - `audit-menus.cjs` varsayılan kapısı 3000'dir; geliştirme sunucusu başka kapıdaysa `PORT=` ver. "Execution context was destroyed" çoğu kez boş kapıdır.
 
@@ -73,7 +73,7 @@
 - Kullanıcı "her şeyi tara, puan ver, sonra 10 seviyesine getir" istedi. En düşük puanlar tek tek işlerden değil farktan çıktı: aynı oyunda 105
   şehir boyalı manzaralı, 61'i değildi; lamba ve ağaçlar 136 şehirde pikseldi. Yeni bir görünüm bütün şehirlere yayılmadan bitmiş sayılmaz
   (`tests/cityLook.test.ts` resim, kart, lamba ve ağacı denetler).
-- Manzara `scripts/art/manzara.cjs` ile üretilir. Döşeme ekleri tek şeritte birleşip bir kez gölge almalı; ayrı gölgelenince dikey çizgi çıkıyor.
+- Manzara `scripts/art/scenery.cjs` ile üretilir. Döşeme ekleri tek şeritte birleşip bir kez gölge almalı; ayrı gölgelenince dikey çizgi çıkıyor.
 - Ağaç tacını üst üste dairelerle çizme, balon gibi duruyor; `marketArt.ts` `leafCrown` fırçası kullanılır.
 - Gri taşlı şehirde manzarayı soldurma: orada ayrımı renk yapar (`backdropHaze` `hue`).
 - Fizik payı eklemek (duvar payı, dash'i kesen zıplama) 166 şehri birden değiştirir: menzili eski motorla yan yana ölç, bütün şehirleri baştan arka planda tara
@@ -82,10 +82,12 @@
 - Haritada anahtarı atlayıp aşağı inen oyuncu geri çıkabilmeli: Edinburgh'daki kilit yayındaydı, onu yalnız `verify-respawn`in "anahtar yok" durumu yakaladı.
 - Harita düzeltmesi altın süreyi kısaltıyorsa eski `SOLVER_TIME` durur (kazanılmış madalya düşmesin), ölçülen değer satırın yorumuna yazılır.
 - `verify-perf` bu bulut kabında yayındaki sürümde de sınırı aşar (ekran kartı yok): tek başına FAIL kanıt değildir, eski sürümü ayrı worktree'de derleyip yan yana ölç.
-- Elle oynayan taze oyuncu, botların göremediğini bulur: yolu örten kart, geç gelen ipucu, üstünden uçulan bayrak (`scripts/elle.mjs`, kâğıdı `ekran-turu/oyuncu.md`). Üç oyuncu,
+- Elle oynayan taze oyuncu, botların göremediğini bulur: yolu örten kart, geç gelen ipucu, üstünden uçulan bayrak (`scripts/hand-play.mjs`, kâğıdı `ekran-turu/player.md`). Üç oyuncu,
   çözücü ve derleme aynı anda koşunca yük 30'u geçiyor ve adımlar zaman aşımına düşüyor: üç oyuncu varken en çok bir doğrulama. Oyuncular üretim derlemesinde oynar; dev sunucusunda dosya düzenlemek kaydı bozar.
 - Durup nişan alınan yere (bambu yayı, bacanın dibi, ray çıkışı) düşman yürüyemesin: yanına bir taş koymak yeter (Kyoto, Chiang Mai).
 - Dash çıkışında yatık gövde 5-6 karede dikilir; 3 karede sıçrama gibi okunuyor. Kol yüzün önünden geçmez.
+- Az mod, az başlık (27 Aralık 2026, kullanıcı): var olanı tersten ya da art arda oynatan mod eklenmez, yeni fikir önce var olan kutucuğa çeşit olur. Dosya, klasör, rota ve görsel adı İngilizce;
+  yalnız şehir ve portre kimliği (kayıt anahtarı) Türkçe kalır. Adı değişen sayfa `next.config.ts` `OLD_PATHS`e yazılır. Oyun içinde yolcunun adı kartın altında küçük ve zeminsizdir.
 
 ## Birlikte çalışma
 

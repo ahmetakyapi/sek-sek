@@ -4,7 +4,7 @@
  * DOM'suz: Game.tsx her düşüşte `noteFall` çağırır, testler doğrudan çalıştırır.
  */
 import { BOSS_TIPS, MECH_TIPS, type Tip } from '@/game/tips'
-import { RIDE } from '@/game/harika'
+import { RIDE } from '@/game/wonders'
 import { PHYS, type World } from '@/game/sim'
 
 /** ipucunun çıktığı düşüş sayıları (aynı bayraktan) */
@@ -72,7 +72,7 @@ const makesWave = (w: World, cause: FallCause) => [w.boss, w.boss2].some((b) => 
 const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
 
 /** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
-const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory', 'bubble'])
+const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'bar', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory', 'bubble'])
 const MECH_AT = new Map<string, string>()
 for (const m of MECH_TIPS) if (FALL_MECHS.has(m.id)) for (const c of m.chars) MECH_AT.set(c, m.id)
 
@@ -139,7 +139,7 @@ const WORDS: Partial<Record<string, RegExp>> = {
   pit: /zıpla|dash|sek|jump|bounce/i,
   arrow: /(?<!\p{L})ok(un|u|lar|ların|ları)?(?!\p{L})|arrow/iu,
   hammer: /tokma|çekiç|pres|hammer|stamp|press/i,
-  enemy: /bas|dash|yengeç|arı|kirpi|kurt|stomp/i,
+  enemy: /bas(?!am|ıl|ınc)|dash|yengeç|arı(?!z)|kirpi|kurt|stomp/i,
   breath: /nefes|dal|yüz|breath|dive|swim/i,
   towel: /teyze|havlu|sırt|auntie|towel|back/i,
   'mech:crumble': /çatlak|çürük|crack|crumbl/i,
@@ -158,13 +158,15 @@ const WORDS: Partial<Record<string, RegExp>> = {
   'mech:bubble': /baloncu|bubble/i,
   'mech:ice': /buz|ıslak|kay|ice|wet|slip/i,
 }
+/** sözcük başında arar: “arı” sözü “halatlarına”nın içinde bulunuyor, fareye çarpana halat anlatılıyordu (Buenos Aires, elle oynandı) */
+const WORD_START = new Map(Object.entries(WORDS).map(([k, re]) => [k, new RegExp(`(?<!\\p{L})(?:${re!.source})`, 'iu')]))
 /** şeritte iki satıra sığan en uzun tabela sözü */
 export const SIGN_MAX = 120
 
 /** Uzun tabeladan nedenle ilgili tek cümle; sığan ilgili cümle yoksa null (yanlış sözü hatırlatmaktansa susar). */
 export function signLine(text: string, cause: FallCause): string | null {
   const sentences = text.split(/(?<=[.!?])\s+/)
-  const re = WORDS[cause]
+  const re = WORD_START.get(cause)
   return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX)) || null
 }
 

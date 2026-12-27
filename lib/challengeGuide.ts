@@ -1,13 +1,29 @@
 import { CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
 
-export const tierOrder = ['kesit', 'usta', 'akis', 'efsane', 'evren', 'kabus'] as const
+export const tierOrder = ['kesit', 'usta', 'akis', 'efsane', 'evren', 'kabus', 'yetenek', 'oda'] as const
 export type ChallengeTier = (typeof tierOrder)[number]
-export const kindOf = (c: Challenge): ChallengeTier => c.tier ?? (c.map ? 'usta' : 'kesit')
+const ROOMS = new Set(ESCAPE_ROOMS.map((c) => c.id))
+export const kindOf = (c: Challenge): ChallengeTier => (c.power ? 'yetenek' : ROOMS.has(c.id) ? 'oda' : c.tier ?? (c.map ? 'usta' : 'kesit'))
+
+/**
+ * Mücadeleler ekranının başlıkları (27 Aralık 2026, kullanıcı: "mücadelelerde çok fazla başlık oldu, birleştirelim"): sekiz tür
+ * dört başlıkta. Tür kaybolmaz; satırın rengi, adı ve kilidi yine türündür. Rekor ve sıralama parkurun kendi kimliğinde kalır.
+ */
+export const CHALLENGE_TABS = [
+  { id: 'kesit', kinds: ['kesit'] },
+  { id: 'usta', kinds: ['usta', 'akis'] },
+  { id: 'efsane', kinds: ['efsane', 'evren', 'kabus'] },
+  { id: 'ozel', kinds: ['yetenek', 'oda'] },
+] as const satisfies readonly { id: string; kinds: readonly ChallengeTier[] }[]
+export type ChallengeTab = (typeof CHALLENGE_TABS)[number]['id']
+export const tabOf = (c: Challenge): ChallengeTab => CHALLENGE_TABS.find((x) => (x.kinds as readonly ChallengeTier[]).includes(kindOf(c)))!.id
 
 /** Sabit parkur haritaları için zorluğu ilk kullanımda bir kere hesapla. Yıldızlar, liste, devam ve bitiş aynı sırayı paylaşır. */
 const groups = new Map<ChallengeTier, Challenge[]>()
 export function coursesIn(tier: ChallengeTier): Challenge[] {
   if (tier === 'kesit') return CHALLENGES
+  if (tier === 'yetenek') return POWER_COURSES
+  if (tier === 'oda') return ESCAPE_ROOMS
   const hit = groups.get(tier)
   if (hit) return hit
   const sorted = MASTER_COURSES.filter((c) => kindOf(c) === tier)
@@ -18,9 +34,12 @@ export function coursesIn(tier: ChallengeTier): Challenge[] {
   return sorted
 }
 
+/** Mücadeleler ekranındaki bütün parkurlar, sekme ve tür sırasıyla */
+export const MENU_COURSES: Challenge[] = CHALLENGE_TABS.flatMap((x) => x.kinds.flatMap(coursesIn))
+/** bir başlığın parkurları */
+export const coursesOfTab = (tab: ChallengeTab) => MENU_COURSES.filter((c) => tabOf(c) === tab)
+
 export function challengeGroup(c: Challenge) {
-  if (c.power) return POWER_COURSES
-  if (ESCAPE_ROOMS.some((x) => x.id === c.id)) return ESCAPE_ROOMS
   if (RAGE_COURSES.some((x) => x.id === c.id)) return RAGE_COURSES
   return coursesIn(kindOf(c))
 }

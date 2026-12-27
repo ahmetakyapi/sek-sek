@@ -8,8 +8,8 @@ argument-hint: "<modun adı ve fikri>"
 
 Mod: $ARGUMENTS
 
-Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/rules/modlar.md` "Yeni mod", "Modlar ekranı";
-`.claude/rules/sunucu.md` "Her moda sıralama"). Modlar ekranının düzen kuralları (tek rozet, tek durum satırı, aile grupları) `modlar.md`'de.
+Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/rules/modes.md` "Yeni mod", "Modlar ekranı";
+`.claude/rules/server.md` "Her moda sıralama"). Modlar ekranının düzen kuralları (tek rozet, tek durum satırı, aile grupları) `modes.md`'de.
 Önce benzer bir modu örnek al: tek şehirde kurallı koşu için Kurallı Koşu / Sinir Bozucu (`lib/extras.ts` `DAILY_RULES`),
 şehirler zinciri için Boss Rush (`rushRef`; Maraton 5 Aralık 2026'da kaldırıldı), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
 
@@ -56,8 +56,8 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~1 dk).
 - [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
   `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
-- Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `node scripts/kos.mjs scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
-- Sürüm notu: `lib/releaseNotes.ts` `RELEASE_NOTES` (yeni şehirle geliyorsa). Kuralı `.claude/rules/modlar.md`'ye kısa bölüm olarak yaz
+- Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `node scripts/run.mjs scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
+- Sürüm notu: `lib/releaseNotes.ts` `RELEASE_NOTES` (yeni şehirle geliyorsa). Kuralı `.claude/rules/modes.md`'ye kısa bölüm olarak yaz
   (CLAUDE.md'ye yalnız "Konu kuralları" tablosunda gerekiyorsa bir sözcük); yeni dosya açtıysan kuralın `paths:` listesine ekle.
 - [Ortak çalışmada](../../../CLAUDE.md#ortak-çalışma) saf mantık ve testleri ayır. `Game.tsx`, `Modes.tsx` ve `lib/extras.ts`
   için yazma sorumluluğunu netleştir. Son doğrulama ve istenen yayın ana oturumundur.
@@ -65,8 +65,8 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 ## Öğrenilenler
 
 - **Kutucuk değil çeşit (Modlar sadeleşmesi, 5 Aralık 2026).** Modlar ekranı 22 kutucuktan 10'a indi: birbirinin çeşidi olan modlar (Boss Rush / Kâbus / Çifte / Kule,
-  Mücadeleler / Odalar / Zincir / Kum Saati…) tek kutucuğun çeşit sayfasında durur. Yeni mod önce var olan kutucuğa çeşit olarak girer. Mod kaldırırken kayıt alanını,
-  bulut birleşmesini ve başarımı silme (Maraton: `save.maraton` kaldı, başarım Gezgin Turu'na bağlandı); yalnız ekranı, akışı ve kullanılmayan metni sil.
+  Mücadeleler / Kum Saati…) tek kutucuğun çeşit sayfasında durur. Yeni mod önce var olan kutucuğa çeşit olarak girer. Mod kaldırırken kayıt alanını ancak
+  kullanıcı isterse sil (27 Aralık 2026: `dropRetired`), kazanılmış başarımı koru; ekranı, akışı, metni, testini ve motor dalını birlikte çıkar.
 
 - **İki ölçütlü sıralama (Kum Saati, 4 Aralık 2026).** Skor tablosu yalnız en kısa `time_ms`i tutar (`least`). "Çok olan önde, eşitse kısa süre" gerekiyorsa
   sütun ekleme: iki değeri tek sayıya yaz (`(MAX − n) × 10⁷ + ms`, 2³¹'in altında kalsın), GET'te geri çöz; sıra, rekor ve "sıran" sorguları değişmeden çalışır.
@@ -87,5 +87,5 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 
 ## Kaçınılacak Hatalar
 
-- 2026-12-05: Maraton kaldırıldı ama `save.maraton` ve başarımı kaldı (başarım Gezgin Turu'na bağlandı): eski kayıtlar birleşmede bozulmasın diye mod kaldırırken yalnız ekran, akış ve metin gider.
+- 2026-12-05: Maraton kaldırıldı ama `save.maraton` ve başarımı kaldı: eski kayıtlar birleşmede bozulmasın diye mod kaldırırken yalnız ekran, akış ve metin gider.
 - 2026-12-05 (güç kuralları): tarihe bağlı havuzu doğrudan büyütmek bugünün ve geçmişin seçimini kaydırır, sunucu da aynı seçimi yeniden hesaplar; kapılı havuz ya da büyüme satırı yazılır.

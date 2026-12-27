@@ -6,7 +6,7 @@
  *   cins yaş ten iş saç renk [ek…]      'ko1arTg' = kadın, orta yaş, açık ten, aşçı, kızıl saç, çam yeşili, gözlüklü
  *
  * Oyuncu haritaları (düzenleyici) eski sekiz kalıbı kullanmayı sürdürür (`heroDraw.ts` LOOKS). Bütün kişilerin föyü:
- * `node scripts/art/insanlar.cjs [şehir…]`; kuralı `.claude/rules/cizim.md` "Şehir insanları".
+ * `node scripts/art/folk.cjs [şehir…]`; kuralı `.claude/rules/drawing.md` "Şehir insanları".
  */
 import type { AccessoryId, Kit } from './accessories'
 import type { Skin } from './heroDraw'
@@ -16,12 +16,12 @@ import { SKIN_TONES, light, shade, type Back, type Front } from './looks'
 const TEN = ['porselen', 'acik', 'bugday', 'bal', 'esmer', 'abanoz'] as const
 
 /** saç rengi; g ve w yaşlıda kır ve ak */
-export const FOLK_HAIR: Record<string, string> = {
+const FOLK_HAIR: Record<string, string> = {
   s: '#2a2226', c: '#4a2c22', k: '#6a3a24', u: '#96683e', b: '#b98a48', a: '#d9b662', r: '#b5532a', g: '#a19ca2', w: '#e6e1d8',
 }
 
 /** üst giysi rengi: gündelik, göz yormayan tonlar */
-export const FOLK_COAT: Record<string, string> = {
+const FOLK_COAT: Record<string, string> = {
   A: '#3a5078', B: '#2f7078', C: '#6f8a5a', D: '#86803f', E: '#d39a35', F: '#b9573a', G: '#8e3a48', H: '#c07a80', I: '#6a5490', J: '#a58cc4',
   K: '#5a92c4', L: '#3f9f94', M: '#e6dcc6', N: '#bfa37c', O: '#7a5440', P: '#565a6e', Q: '#dd7a3a', R: '#dc6858', S: '#f2eee4', T: '#3f6a4c',
 }
@@ -43,7 +43,7 @@ interface Job {
  * İş kılığı. Beyaz aşçı külahı yalnız mutfakta çalışana; ulusal kostüm kimseye yakıştırılmaz, yalnız işinde ya da gündelik
  * hayatta gerçekten giyen kişiye verilir (Emirlikler'de kandura, La Paz'da cholita melonu).
  */
-export const FOLK_JOBS: Record<string, Job> = {
+const FOLK_JOBS: Record<string, Job> = {
   a: { hat: 'toque', hatC: '#f6f2ea', prop: 'apron' },
   b: {},
   c: { head: 'kaptan' },

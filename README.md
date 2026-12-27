@@ -4,7 +4,7 @@
 
 **176 şehir · 528 hatıra · 7 yolcu**
 
-[**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/duzenle) · [Topluluk Haritaları](https://sek-sek.vercel.app/haritalar) · [Sıralama](https://sek-sek.vercel.app/siralama)
+[**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/editor) · [Topluluk Haritaları](https://sek-sek.vercel.app/maps) · [Sıralama](https://sek-sek.vercel.app/leaderboard)
 
 <img src="docs/img/title.png" alt="Sek-Sek ana menüsü: Nevşehir’de gün batımı, Uktun ve şehir seçici" width="100%">
 
@@ -28,24 +28,24 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://sek-sek.vercel.app/?sehir=istanbul"><img src="public/sehirler/istanbul.webp" alt="Türkiye yolculuğuna İstanbul’da başla" width="100%"></a>
+<a href="https://sek-sek.vercel.app/?sehir=istanbul"><img src="public/cities/istanbul.webp" alt="Türkiye yolculuğuna İstanbul’da başla" width="100%"></a>
 <br><strong>Türkiye · 81 şehir</strong><br>
 İstanbul’da Simitçi Hasan Amca’ya uğra. Yerebatan Sarnıcı’nda yüz, Kız Kulesi’ne giden vapuru yakala.
 </td>
 <td width="50%" valign="top">
-<a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/sehirler/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
+<a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/cities/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
 <br><strong>Avrupa · 35 şehir</strong><br>
 Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/sehirler/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
+<a href="https://sek-sek.vercel.app/?sehir=newyork"><img src="public/cities/newyork.webp" alt="Amerika Defteri’ni New York’ta aç" width="100%"></a>
 <br><strong>Amerika · 28 şehir</strong><br>
 New York’ta yangın merdiveninin altına gelince biraz bekle. Merdiven inince zıpla, tutun ve çatıya çık.
 </td>
 <td valign="top">
-<a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/sehirler/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
+<a href="https://sek-sek.vercel.app/?sehir=tokyo"><img src="public/cities/tokyo.webp" alt="Asya Defteri’ni Tokyo’da aç" width="100%"></a>
 <br><strong>Asya · 32 şehir</strong><br>
 Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pagodaya saçaktan saçağa tırman.
 </td>
@@ -61,7 +61,7 @@ Viyana’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/img/hammers.gif" alt="Gaziantep Bakırcılar Çarşısı’nda sırayla inip kalkan tokmaklar" width="100%"><br><strong>Gaziantep</strong> · Bakırcılar Çarşısı</td>
-<td width="50%" valign="top"><img src="public/sehirler/viyana.webp" alt="Viyana bölümünün oyun içi çizimi" width="100%"><br><strong>Viyana</strong> · Saraylar ve Valsler</td>
+<td width="50%" valign="top"><img src="public/cities/viyana.webp" alt="Viyana bölümünün oyun içi çizimi" width="100%"><br><strong>Viyana</strong> · Saraylar ve Valsler</td>
 </tr>
 </table>
 
@@ -117,10 +117,10 @@ atkıyı, saçı, teni, gözü, yüz ifadesini ve duruşu seçersin.
 - **Hikâye Gezisi** ile şehir insanlarını dinle ve defterin eksik sayfalarını tamamla. Manzarayı izlemek için **Sakin Gezi**’yi seç.
 - **Co-op** ile aynı ekranda birbirinizi kurtarın. **Düello** ile bölünmüş ekranda yarışın.
 - **Günlük Meydan Okuma**, **Günün Üçlüsü** ve **Haftalık Turnuva** ile sürelerini diğer oyuncularınkilerle karşılaştır.
-- Günlük Meydan Okuma’nın yanında dört çeşit daha var: **Günün Aynası**, **Boss Üçlüsü**, **Günün Çeşnisi** ve **Hasat**. Hepsi 21 Aralık 2026’da açılır. Haftalık Turnuva’nın yanında **Turnuva Serisi** de sıralanır.
+- Günlük Meydan Okuma’nın yanında altı ek koşu daha var: **Günün Parkurları** (sabah, öğle, gece), **Boss Üçlüsü**, **Günün Çeşnisi** ve **Hasat**. Haftalık Turnuva’nın yanında **Turnuva Serisi** de sıralanır.
 - **Akış**: duvar, baca, dash ve halat hamlelerini yere inmeden art arda yaparsan kombo sayacı dolar. **Akış Parkurları** bu zinciri sınar.
-- **Boss Rush**, **Ayna Yolu**, **Speedrun** ve **Sinir Bozucu** modlarında farklı kurallar dene.
-- [**Bölüm Düzenleyici**](https://sek-sek.vercel.app/duzenle) ile kendi haritanı çiz, çözücüyle sına ve bağlantısını arkadaşlarına gönder.
+- **Boss Rush**, **Speedrun** ve **Sinir Bozucu** modlarında farklı kurallar dene.
+- [**Bölüm Düzenleyici**](https://sek-sek.vercel.app/editor) ile kendi haritanı çiz, çözücüyle sına ve bağlantısını arkadaşlarına gönder.
 
 <img src="docs/img/mobile-dialog.png" alt="Telefonda yatay ekranda Mardin’de bir şehir insanıyla konuşma ve dokunmatik kontroller" width="100%">
 
@@ -144,7 +144,7 @@ Ayarlar’dan tuşları değiştirebilir, büyük yazıyı, renk körlüğü pal
 
 ## Şehir Rehberi
 
-<img src="public/sehirler/kyoto.webp" alt="Kyoto bölümünün oyun içi çizimi" width="100%">
+<img src="public/cities/kyoto.webp" alt="Kyoto bölümünün oyun içi çizimi" width="100%">
 
 *Kyoto’da Arashiyama’nın bambusu üstüne basınca eğilir. Tam eğilene kadar beklersen seni karşıya fırlatır.*
 

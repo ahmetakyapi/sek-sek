@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { harvestCity } from '../lib/dailyPlus'
 import { dailyRun, shiftDay, tournamentCities } from '../lib/extras'
-import { cityOfWeek } from '../lib/gorevler'
+import { cityOfWeek } from '../lib/quests'
 import { poolOrder, poolRows } from '../lib/poolOrder'
 import { joinMonday, joinPool } from '../scripts/pool-join'
 

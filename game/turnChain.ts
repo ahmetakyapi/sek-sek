@@ -112,15 +112,6 @@ export function sigmaAt(tt: number, oOld: number, hasFront = true): number {
 }
 
 /**
- * The head's timeline: the chest's, except that in the front window of a slow turn the head is already looking toward the new side
- * (60 % of the way) instead of resting at the front, so it is the first segment to cross and mirror.
- */
-export function headSigmaAt(tt: number, oOld: number, hasFront: boolean): number {
-  headInto(SCRATCH, tt, oOld, hasFront)
-  return SCRATCH.ht
-}
-
-/**
  * Advances the chain by `dt`.
  * @param o drawn orientation of the chest (+1 right, -1 left)
  * @param yaw the chest's final yaw (0 side .. 1 front)

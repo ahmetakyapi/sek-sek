@@ -31,18 +31,18 @@ export interface Challenge {
   /** Yalnız Yetenek Parkurlarında kullanılabilir. */
   power?: LevelDef['power']
   /**
-   * zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/efsane.ts), 'kabus' Kâbus Parkurları
-   * (game/puzzles/kabus*.ts), 'evren' Evren Parkurları (game/puzzles/evren-*.ts: Gün ve Gölge evrenleri arasında),
-   * 'akis' Akış Parkurları (game/puzzles/akis.ts: duvar, baca, dash, halat ve uçurtma hamleleri tek zincirde; görünüş şehri bitince açılır)
+   * zorluk kademesi: yoksa kesit ya da Usta Parkuru; 'efsane' Efsane Parkurları (game/puzzles/legend.ts), 'kabus' Kâbus Parkurları
+   * (game/puzzles/nightmare-*.ts), 'evren' Evren Parkurları (game/puzzles/universe-*.ts: Gün ve Gölge evrenleri arasında),
+   * 'akis' Akış Parkurları (game/puzzles/flow.ts: duvar, baca, dash, halat ve uçurtma hamleleri tek zincirde; görünüş şehri bitince açılır)
    */
   tier?: 'efsane' | 'kabus' | 'evren' | 'akis'
   /**
-   * Akış Parkurları (`tier: 'akis'`, game/puzzles/akis.ts): hedef akış zinciri, yani yolun tek uzun zincir olarak oynanınca
+   * Akış Parkurları (`tier: 'akis'`, game/puzzles/flow.ts): hedef akış zinciri, yani yolun tek uzun zincir olarak oynanınca
    * yapılan havadaki hamle sayısı (World.flow). Madalya süreyle verilir; zincir kartta hedef olarak görünür.
    * Ölçüm: `npx tsx scripts/flow-measure.ts <id>` (çözücünün yolunun zinciri; hedef bundan büyük olmamalı).
    */
   chain?: number
-  /** Günün Parkuru (`game/gunlukParkur.ts`): hangi parkur, hangi gün; listelerde durmaz, bitişi Günün Çeşitleri'ne yazılır */
+  /** Günün Parkuru (`game/dailyCourses.ts`): hangi parkur, hangi gün; listelerde durmaz, bitişi Günün Çeşitleri'ne yazılır */
   daily?: { kind: 'sabah' | 'ogle' | 'gece'; day: string }
 }
 
@@ -111,18 +111,6 @@ export function courseScore(c: Challenge): number {
   const hazards = (all.match(/[\^v<>Yefhcuxj]/g) ?? []).length
   const mechs = MECH_GROUPS.filter((g) => [...g].some((ch) => all.includes(ch))).length
   return (hazards / cols) * 100 + mechs * 3 + cols / 30 + goldOf(c) / 5
-}
-
-/**
- * Kademe içinde zorluk derecesi (1 Isınma, 2 Zor, 3 Acımasız): kademenin elle çizilmiş parkurları puana göre sıralanıp üçe
- * bölünür. Kesitte (şehrin zorluğu var) ve tek parkurlu kademede 0.
- */
-export function courseStars(c: Challenge, pool: readonly Challenge[]): 0 | 1 | 2 | 3 {
-  if (!c.map) return 0
-  const same = pool.filter((o) => o.map && (o.tier ?? '') === (c.tier ?? '')).sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
-  if (same.length < 2) return 0
-  const i = same.findIndex((o) => o.id === c.id)
-  return i < 0 ? 0 : ((Math.floor((i * 3) / same.length) + 1) as 1 | 2 | 3)
 }
 
 /** madalyalar (altın, gümüş, bronz; sn): gümüş altının 1,5 katı, bronz 2,2 katı */

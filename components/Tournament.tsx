@@ -339,7 +339,7 @@ export interface TournamentResult {
 }
 
 /** Turnuva 2.0 aşama sonu: net sürenin dökümü (ham süre, −hatıra, −pul, −nazar), haftanın toplamı, lig ve sıralama */
-export function TournamentEnd({ result, mark, player, status, rank, hata, weekRank, onRetry, onHub, onLogin }: { result: TournamentResult; mark: TournamentMark | null | undefined; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (SkorHatasi) */ hata?: React.ReactNode; weekRank?: { total: number; rank: number; players?: number } | null; onRetry: () => void; onHub: () => void; onLogin: () => void }) {
+export function TournamentEnd({ result, mark, player, status, rank, hata, weekRank, onRetry, onHub, onLogin }: { result: TournamentResult; mark: TournamentMark | null | undefined; player: string; status: 'idle' | 'sending' | 'sent' | 'error'; rank: number | null; /** gönderilemeyen skorun açıklaması (ScoreError) */ hata?: React.ReactNode; weekRank?: { total: number; rank: number; players?: number } | null; onRetry: () => void; onHub: () => void; onLogin: () => void }) {
   const t = useT()
   const lng = useLang()
   const lv = localize(ALL_LEVELS.find((l) => l.id === result.city)!, lng)

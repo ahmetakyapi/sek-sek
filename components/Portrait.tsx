@@ -140,7 +140,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
 /**
  * Büst portre (64:76). `id` oynanan karakter ya da şehir insanı kılığıdır; `scarf` verilirse oyuncunun seçtiği
  * atkı rengi, `accessory` verilirse Mağaza kombini giydirilir. Tuval çizilene dek (ve betiksiz)
- * public/portreler'deki hazır kare görünür (aksesuarlı ya da atkılı portrede görünmez: hazır kare aksesuarsızdır).
+ * public/portraits'deki hazır kare görünür (aksesuarlı ya da atkılı portrede görünmez: hazır kare aksesuarsızdır).
  * `face`: kare kadrajda yalnız baş (Mağaza'nın baş, yüz ve saç kartları: parça küçük boyda da seçilir; `transparent` ile).
  * `live={false}`: yalnız hazır kare (çok portreli sayfa: Hakkında); atkı ya da kombinle kullanılmaz.
  */
@@ -149,7 +149,7 @@ export default function Portrait({ id, className = '', scarf, accessory, transpa
   return (
     <span
       className={`relative block ${face ? 'aspect-square' : 'aspect-[64/76]'} bg-cover ${className}`}
-      style={transparent || scarf || (accessory && kitKey(accessory) !== kitKey(NO_KIT)) ? undefined : { backgroundImage: `url(/portreler/${id}.png)` }}
+      style={transparent || scarf || (accessory && kitKey(accessory) !== kitKey(NO_KIT)) ? undefined : { backgroundImage: `url(/portraits/${id}.png)` }}
       role={name ? 'img' : undefined}
       aria-label={name ? `${name} portresi` : undefined}
       aria-hidden={name ? undefined : true}
@@ -167,7 +167,7 @@ function PortraitCanvas({ id, scarf, accessory, transparent = false, face = fals
 /**
  * Kutuyu dolduran büst (19 Aralık 2026, sahibin kararı: yapay zekâ resimleri yerine oyunun kendi vektör portresi). Kare ya da
  * yatay kutuda (gösterge pulu, defter yüzü, yolcu kartı) varsayılan `cover`, kadraj tepeden; `contain` büstü kutuya sığdırır (galeri penceresi `PortraitFill`).
- * Hep public/portreler'deki durağan PNG basılır; `live` verilirse üstünde aynı kadrajda, cihaz çözünürlüğünde canlı tuval
+ * Hep public/portraits'deki durağan PNG basılır; `live` verilirse üstünde aynı kadrajda, cihaz çözünürlüğünde canlı tuval
  * çizilir. Çok portreli ekranda (yolcu seçici, Hakkında, defter) yalnız seçili portre canlıdır.
  */
 export function PortraitTile({ id, live = false, fit = 'cover', alt = '', className = '' }: { id: Look; live?: boolean; fit?: Fit; alt?: string; className?: string }) {
@@ -175,7 +175,7 @@ export function PortraitTile({ id, live = false, fit = 'cover', alt = '', classN
   return (
     <span className={`relative block h-full w-full overflow-hidden rounded-[inherit] ${className}`} role={alt ? 'img' : undefined} aria-label={alt || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda (iOS) next/image iyileştirmesi yok; PNG zaten boyutunda */}
-      <img src={`/portreler/${id}.png`} alt="" width={384} height={456} decoding="async" draggable={false} className={place} />
+      <img src={`/portraits/${id}.png`} alt="" width={384} height={456} decoding="async" draggable={false} className={place} />
       {live && <PortraitCanvas id={id} fit={fit} className={place} />}
     </span>
   )

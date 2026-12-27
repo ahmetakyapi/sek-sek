@@ -1,4 +1,4 @@
-import type { SporTuru } from './spor'
+import type { SporTuru } from './sports'
 
 export const T = 16
 
@@ -96,8 +96,6 @@ export interface LevelDef {
   noMercy?: boolean
   /** Fırtına (zor mod): rüzgâr (wind) birkaç saniyede bir yön değiştirir: önce arkadan, sonra karşıdan eser */
   storm?: boolean
-  /** Ayna Yolu: harita sağdan sola çevrilmiş (game/mirror.ts); hareketli platformlar da ayna fazında başlar */
-  mirror?: boolean
   /** final eklenince hesaplanır: finalin ipuçları ve kişileri listelerde nereden başlıyor */
   finaleAt?: { hint: number; npc: number }
   /** column where each road part after the first starts (terrain looks change per part; see `PART_LOOKS` in terrainDraw.ts) */
@@ -233,7 +231,7 @@ export type GameEvent =
   | { type: 'pillarCrack'; x: number; y: number }
   | { type: 'pillarFall'; x: number; y: number; rest: boolean }
   | { type: 'pillarBack'; x: number; y: number }
-  /** spor sınavı (spor.ts): top alındı, sektirildi, atıldı, yere/duvara değdi, çembere/panoya değdi, sayı (left: kalan hedef), kapı açıldı */
+  /** spor sınavı (sports.ts): top alındı, sektirildi, atıldı, yere/duvara değdi, çembere/panoya değdi, sayı (left: kalan hedef), kapı açıldı */
   | { type: 'ballPick'; x: number; y: number }
   | { type: 'ballDribble'; x: number; y: number }
   | { type: 'ballThrow'; x: number; y: number; tur: SporTuru }
@@ -248,8 +246,8 @@ export type GameEvent =
   | { type: 'sekStep'; x: number; y: number; step: number }
   | { type: 'sekFoul'; x: number; y: number; why: 'denge' | 'zemin' | 'tas' | 'kare' }
   | { type: 'sportDone'; x: number; y: number }
-  /** on şehrin mekanikleri (harika.ts); n: yeni renk, rüzgârın ya da bloğun yönü */
-  | { type: 'harika'; kind: import('./harika').HarikaKind; x: number; y: number; n: number }
+  /** on şehrin mekanikleri (wonders.ts); n: yeni renk, rüzgârın ya da bloğun yönü */
+  | { type: 'harika'; kind: import('./wonders').HarikaKind; x: number; y: number; n: number }
   | { type: 'breathIn' }
   | { type: 'breathOut' }
   | { type: 'freeze' }

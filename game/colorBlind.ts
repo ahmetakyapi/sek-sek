@@ -98,7 +98,7 @@ function lab(r: number, g: number, b: number): [number, number, number] {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 
 /** rengin bu körlükte nasıl göründüğü: Lab (kind verilmezse normal görüş) */
-export function labSeen(hex: string, kind?: CvdKind): [number, number, number] {
+function labSeen(hex: string, kind?: CvdKind): [number, number, number] {
   let [r, g, b] = parse(hex).map(toLin) as [number, number, number]
   if (kind) {
     const m = MATRIX[kind]

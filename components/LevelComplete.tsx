@@ -103,7 +103,7 @@ export function LevelComplete({
   const fmt = (n: number) => Math.round(n).toLocaleString(lng === 'en' ? 'en-US' : 'tr-TR')
 
   const query = shareQuery({ level: level.id, timeMs: result.timeMs, deaths: result.deaths, items: found, character: heroId, name: player?.name ?? '', scarf: scarfIdOf(save, heroId), lang: lng })
-  const shareUrl = () => `${siteOrigin()}/skor?${query}`
+  const shareUrl = () => `${siteOrigin()}/score?${query}`
   const shareText = t('Sek-Sek’te {city} şehrini {time} sürede geçtim ({deaths} düşüş, {found}/3 hatıra). Sen de dene!', { city: level.name, time: formatTime(result.timeMs), deaths: result.deaths, found })
   const share = async () => {
     const url = shareUrl()
@@ -624,7 +624,7 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={remote(`/skor/kart?${query}`)}
+          src={remote(`/score/card?${query}`)}
           alt={t('{city} Skor Kartı', { city: level.name })}
           width={1200}
           height={630}
@@ -645,7 +645,7 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
         </button>
         {/* uygulamada başka kökenden indirme yok: kart Paylaş ile gider */}
         {!IS_APP && (
-          <a className="lc-mini" href={`/skor/kart?${query}`} download={`sek-sek-${level.id}.png`}>
+          <a className="lc-mini" href={`/score/card?${query}`} download={`sek-sek-${level.id}.png`}>
             {t('Kartı İndir')}
           </a>
         )}

@@ -339,7 +339,7 @@ function Lookout({ hero, scarf, kit, level, best }: { hero: CharacterId; scarf: 
   return (
     <div className="cover-outlook" data-ready data-ledge={ledge}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={ledgeImg} className="cover-ledge" src="/resimler/seyir.webp" alt="" loading="lazy" onLoad={() => setLedge(true)} />
+      <img ref={ledgeImg} className="cover-ledge" src="/images/lookout.webp" alt="" loading="lazy" onLoad={() => setLedge(true)} />
       <div className="cover-lantern" />
       <HeroMini id={hero} scarf={scarf} kit={kit} tricks className="cover-traveller" />
       <div key={level.id} className="cover-inscription">
@@ -362,12 +362,12 @@ function StopLandscape({ id }: { id: string }) {
     <div className="postcard-drift absolute inset-0" aria-hidden>
       {back && back !== id && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="absolute inset-0 h-full w-full object-cover" src={`/resimler/${back}.webp`} data-cover={!hasPainting(back) || undefined} style={{ objectPosition: scenePosition(back) }} alt="" />
+        <img className="absolute inset-0 h-full w-full object-cover" src={`/images/${back}.webp`} data-cover={!hasPainting(back) || undefined} style={{ objectPosition: scenePosition(back) }} alt="" />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         key={id}
-        src={`/resimler/${id}.webp`}
+        src={`/images/${id}.webp`}
         fetchPriority="high"
         data-cover={!hasPainting(id) || undefined}
         style={{ objectPosition: scenePosition(id) }}
@@ -406,7 +406,7 @@ function Tile({ icon, hue, label, sub, onClick, tone, dot, badge, badgeLabel }: 
   return (
     <button style={{ ['--tone' as string]: hue }} className={`menu-tile group relative flex min-h-[56px] items-center gap-2.5 py-2 px-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1 ${tone === 'gold' ? 'modes-tile' : ''}`} onClick={onClick}>
       <span className="tile-icon flex h-9 w-9 shrink-0 items-center justify-center max-sm:h-7 max-sm:w-7 short:h-7 short:w-7">
-        <Collectible name={icon === 'modes' ? 'pusula' : icon === 'trophy' ? 'kupa' : icon === 'bag' ? 'atki' : 'sandik'} />
+        <Collectible name={icon === 'modes' ? 'compass' : icon === 'trophy' ? 'cup' : icon === 'bag' ? 'scarf' : 'chest'} />
       </span>
       <span className="min-w-0 flex-1 leading-tight ">
         <span className="flex items-center gap-1.5 font-display text-[16px] text-cream short:text-[14px]">

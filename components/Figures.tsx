@@ -28,7 +28,7 @@ export function BossFigure({ city, className = '', concealed }: { city: CityKey;
     <img
       key={city}
       alt=""
-      src={`/resimler/${bossArt(city)}.webp`}
+      src={`/images/${bossArt(city)}.webp`}
       width={256}
       height={256}
       loading="lazy"

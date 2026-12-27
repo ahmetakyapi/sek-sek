@@ -23,7 +23,7 @@ import { EditorScene, drawRows, drawTile, lookFor, paintSwatch, type Look, type 
 import type { SolveReply, SolveRequest } from './solve.worker'
 
 /**
- * Bölüm Düzenleyici (/duzenle): 24 satırlık özel harita çizilir, çözücüyle sınanır, kodu bağlantıyla paylaşılır.
+ * Bölüm Düzenleyici (/editor): 24 satırlık özel harita çizilir, çözücüyle sınanır, kodu bağlantıyla paylaşılır.
  * Izgara iki görünüşlüdür (editorScene.ts): Oyun (harita oyundaki gibi) ya da Şema (sade renkli kare + simge). Yalnız görünen
  * sütunlar çizilir (600 sütunluk harita da akıcı kalır); altındaki şerit bütün haritayı gösterir. Hızlı Deneme (EditorPlay.tsx)
  * ızgaranın yerinde oyunu oynatır, dönüşte koşunun izi ızgarada kalır.
@@ -2016,7 +2016,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                     {t('Topluluk Haritaları')} →
                   </button>
                 ) : (
-                  <Link href="/haritalar" className="text-[14px] text-cream underline underline-offset-4">
+                  <Link href="/maps" className="text-[14px] text-cream underline underline-offset-4">
                     {t('Topluluk Haritaları')} →
                   </Link>
                 )}
@@ -2030,7 +2030,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                   {t('Topluluk Haritaları')} →
                 </button>
               ) : (
-                <Link href="/haritalar" className="text-cream underline underline-offset-4">
+                <Link href="/maps" className="text-cream underline underline-offset-4">
                   {t('Topluluk Haritaları')} →
                 </Link>
               )}

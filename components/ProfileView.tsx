@@ -103,7 +103,7 @@ function Mark({ on, glyph, label }: { on: boolean; glyph: string; label: string 
 }
 
 /** Toplananlar: üç hatıra + pul, nazar, boss */
-export function Collected({ c }: { c: ProfileCity }) {
+function Collected({ c }: { c: ProfileCity }) {
   const t = useT()
   return (
     <span className="pf-col">
@@ -212,7 +212,7 @@ function MedalShelf({ data }: { data: ProfileData }) {
 /**
  * Yolcu profili: kimlik kartı (büyük portre, kombin, unvan, atkı, katılım, yol halkası), özet sayılar, vitrin ve
  * "Şehir Şehir" tablosu (süzgeç: Hepsi / Altın / %100 / Eksik; sıralama: plaka, süre, sıra; geçilmemiş şehirler tek
- * satırda plaka bulutu). Oyun içinde (Defter → Profil) ve herkese açık /oyuncu/<ad> sayfasında aynı bileşen; `fit`
+ * satırda plaka bulutu). Oyun içinde (Defter → Profil) ve herkese açık /player/<ad> sayfasında aynı bileşen; `fit`
  * verilince ebeveynin yüksekliğine sığar ve yalnız şehir tablosu kendi alanında kayar. `actions` kimlik kartının altına girer.
  */
 export default function ProfileView({ data, fit = false, actions, headingLevel = 2 }: { data: ProfileData; fit?: boolean; actions?: React.ReactNode; headingLevel?: 1 | 2 }) {

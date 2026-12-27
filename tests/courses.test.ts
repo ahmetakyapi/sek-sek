@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FLOW_COURSES } from '../game/puzzles/akis'
-import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, courseScore, courseStars, goldOf } from '../game/challenges'
+import { FLOW_COURSES } from '../game/puzzles/flow'
+import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, goldOf } from '../game/challenges'
 import { ALL_LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { T } from '../game/types'
@@ -88,7 +88,7 @@ describe('Usta ve Efsane Parkurları', () => {
   })
 })
 
-describe('Ustalık Parkurları (game/puzzles/ustalik.ts)', () => {
+describe('Ustalık Parkurları (game/puzzles/mastery.ts)', () => {
   it('her parkur kendi mekaniğini işler; Efsane listesi Usta listesinden sonra gelir', () => {
     const want: Record<string, string> = {
       'usta-islak-ayder': 'i',
@@ -113,23 +113,7 @@ describe('Ustalık Parkurları (game/puzzles/ustalik.ts)', () => {
   })
 })
 
-describe('kademe içi zorluk derecesi', () => {
-  it('her elle çizilmiş kademe Isınma, Zor, Acımasız olarak üçe bölünür; puanı yüksek olan daha zor', () => {
-    for (const tier of [undefined, 'efsane', 'kabus', 'evren'] as const) {
-      const pool = MASTER_COURSES.filter((c) => c.tier === tier)
-      if (pool.length < 3) continue
-      const sorted = [...pool].sort((a, b) => courseScore(a) - courseScore(b) || a.id.localeCompare(b.id))
-      const stars = sorted.map((c) => courseStars(c, MASTER_COURSES))
-      expect(stars[0]).toBe(1)
-      expect(stars[stars.length - 1]).toBe(3)
-      for (let i = 1; i < stars.length; i++) expect(stars[i]).toBeGreaterThanOrEqual(stars[i - 1])
-    }
-    // kesitte derece yok (şehrin zorluk etiketi var)
-    expect(courseStars({ id: 'x', level: 'van', name: 'x', from: 1, to: 2, par: 10 }, MASTER_COURSES)).toBe(0)
-  })
-})
-
-describe('Akış Parkurları (game/puzzles/akis.ts)', () => {
+describe('Akış Parkurları (game/puzzles/flow.ts)', () => {
   it('her parkur akış kademesinde, hedef zinciri var, haritada halat/uçurtma dışında zemin boşluğu dikenli ve TR + EN adı var', () => {
     expect(FLOW_COURSES.length).toBeGreaterThanOrEqual(4)
     for (const c of FLOW_COURSES) {

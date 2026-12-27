@@ -10,13 +10,13 @@ export const dynamic = 'force-static'
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { url: `${SITE}/`, changeFrequency: 'weekly', priority: 1 },
-    { url: `${SITE}/hakkinda`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE}/gizlilik`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${SITE}/kosullar`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${SITE}/destek`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${SITE}/siralama`, changeFrequency: 'daily', priority: 0.6 },
-    { url: `${SITE}/haritalar`, changeFrequency: 'weekly', priority: 0.5 },
-    { url: `${SITE}/duzenle`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE}/about`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE}/support`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE}/leaderboard`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${SITE}/maps`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${SITE}/editor`, changeFrequency: 'monthly', priority: 0.4 },
   ]
-  return [...pages, ...ALL_LEVELS.map((l) => ({ url: `${SITE}/sehir/${l.id}`, changeFrequency: 'monthly' as const, priority: 0.7 }))]
+  return [...pages, ...ALL_LEVELS.map((l) => ({ url: `${SITE}/city/${l.id}`, changeFrequency: 'monthly' as const, priority: 0.7 }))]
 }

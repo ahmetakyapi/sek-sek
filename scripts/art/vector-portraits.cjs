@@ -3,8 +3,8 @@
  * (13 Aralık 2026, San Francisco ve Jaipur). Boss `drawBoss` ile büyük boyda, şehre göre sıcak boyalı bir fonun (koyu ılık
  * gradyan, yumuşak ışık, bulanık simge yapı silueti, ışık zerreleri) önüne çizilir; hatıra `paintKeepsake` ile saydam zemine.
  *
- *   node scripts/art/vector-portraits.cjs <şehir ...>            → public/resimler/boss/<şehir>.webp (256×256 RGB)
- *                                                                public/resimler/hatira/<şehir>.webp (144×144 RGBA)
+ *   node scripts/art/vector-portraits.cjs <şehir ...>            → public/images/boss/<şehir>.webp (256×256 RGB)
+ *                                                                public/images/keepsakes/<şehir>.webp (144×144 RGBA)
  *   node scripts/art/vector-portraits.cjs <şehir ...> --foy out.png   yalnız inceleme föyü: her hareketin işareti ve saldırısı,
  *                                                                yorgun, uyku; portre ve hatıra (dosya yazmaz)
  *
@@ -755,8 +755,8 @@ window.sheet = (list) => {
     console.log(foy)
   } else
     for (const city of cities) {
-      const boss = path.join(root, 'public/resimler/boss', `${city}.webp`)
-      const item = path.join(root, 'public/resimler/hatira', `${city}.webp`)
+      const boss = path.join(root, 'public/images/boss', `${city}.webp`)
+      const item = path.join(root, 'public/images/keepsakes', `${city}.webp`)
       await sharp(await png(`window.portrait(${JSON.stringify(city)}).toDataURL('image/png')`)).removeAlpha().webp({ quality: 88 }).toFile(boss)
       await sharp(await png(`window.keepsake(${JSON.stringify(city)}).toDataURL('image/png')`)).ensureAlpha().webp({ quality: 90, alphaQuality: 100 }).toFile(item)
       console.log(path.relative(root, boss), path.relative(root, item))

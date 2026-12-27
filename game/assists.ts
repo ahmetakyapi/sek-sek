@@ -6,7 +6,7 @@
  * sessizce yanlış yere yazılmaz, hata verir (tests/sim.test.ts bütün yamaları dener).
  * Koordinatlar birleşmiş haritada: x sütun, y satır (0 = en üst).
  */
-export interface Assist {
+interface Assist {
   x: number
   y: number
   /** yamanın değiştireceği bölgenin şimdiki hali */
@@ -17,7 +17,7 @@ export interface Assist {
   why: string
 }
 
-export const ASSISTS: Record<string, Assist[]> = {
+const ASSISTS: Record<string, Assist[]> = {
   van: [
     { x: 53, y: 8, from: ['   ', ' # ', '###'], to: ['   ', '###', '%%%'], why: 'Tünel ağzı 1 karo yüksekti: gövde (26 px) sığmadığı halde yürüyerek giriliyordu. Tavan bir kademe yükseldi (içi 2 karo), üstteki süs yeni çatıya çıktı' },
   ],

@@ -45,7 +45,7 @@ const MUFFLE_OPEN = 9500
 
 /**
  * Çalgı başına düzeltme: bestedeki ses payları (music.ts) olduğu gibi kalır, karışım burada dengelenir. Ölçüm (audio-render +
- * audio-render-analiz.py): bas, ezgiden çok baskındı (güç %65-75'i 120 Hz altında); alt bas kısılıp ezgi çalgıları öne alındı,
+ * audio-render-analysis.py): bas, ezgiden çok baskındı (güç %65-75'i 120 Hz altında); alt bas kısılıp ezgi çalgıları öne alındı,
  * küçük hoparlörde duyulmayan alt notalar ikinci harmonikle taşınır. İkinci ölçüm (24 Kasım 2026, çalgı başına tek tek):
  * piyano tek başına karışımın tepesini belirliyor (tepe/RMS 21 dB), kanun (-49 LUFS), dem (-43), kenar vuruşu (-53) ve zil
  * (-62) neredeyse duyulmuyordu: ritim ve doku kayboluyor, müzik sönük ve tekdüze geliyordu. Piyano kısıldı, onlar açıldı.
@@ -60,7 +60,7 @@ const SFX_TRIM = 2
  * etmiyor, en alttaki birkaç adımda ses birden kesiliyordu (1 Aralık 2026, kullanıcı). Karesel eğri: %50 ≈ -12 dB, %25 ≈ -24 dB,
  * %10 ≈ -40 dB; her adım kulağa aşağı yukarı eşit gelir.
  */
-export const volumeGain = (v: number) => {
+const volumeGain = (v: number) => {
   const x = Math.max(0, Math.min(1, v))
   return x * x
 }
@@ -1215,7 +1215,7 @@ export class Sound {
         this.tone(48, 0.55, 'sine', 0.12, -16, now)
         return this.noise(0.25, 0.04, 380, now, 0.5, 'lowpass')
       case 'bossFx:fury':
-        // öfke evresi: bossRage'den daha derin, uzun uğultu (davulsuz, ses.md)
+        // öfke evresi: bossRage'den daha derin, uzun uğultu (davulsuz, audio.md)
         this.body(0.05, now)
         this.tone(55, 0.7, 'sine', 0.1, -6, now)
         return this.tone(82, 0.7, 'sine', 0.06, 12, now + 0.2)

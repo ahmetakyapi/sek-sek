@@ -1,17 +1,16 @@
 /**
- * Günün Çeşitleri (Daily Variants, 21 Aralık 2026'dan): Günlük Meydan Okuma'nın yanında, aynı günden türeyen yedi ek koşu.
+ * Günün Çeşitleri (Daily Variants, 21 Aralık 2026'dan): Günlük Meydan Okuma'nın yanında, aynı günden türeyen altı ek koşu.
  * Hepsi yalnız tarihe bağlıdır (sunucu ve istemci aynı sonucu bulur; geçmiş günler kaymaz) ve serbest tekrardır:
  * sıralamalı klasik günlük tek haklı kalır (lib/extras.ts `dailyTaken`), çeşitlerin skoru yalnız o günün en iyisidir.
  *
- *  - Ayna (`ayna`, `gunluk-a:<gün>`): kanıtlanmış bir şehrin aynalanmış haritası (`MIRROR_PROVEN`), ham süre.
  *  - Boss Üçlüsü (`boss3`, `gunluk-r:<gün>`): üç boss arenası arka arkaya, süre ve düşüş birikir.
  *  - Çeşni (`cesni`, `gunluk-x:<gün>`): günün şehri + günün ek kuralı; isteğe bağlı, skor `TWIST_MULT` ile çarpılır.
  *  - Hasat (`hasat`, `gunluk-t:<gün>`): her şeyi toplayan öne geçer (toplananların süre indirimi iki kat).
- *  - Günün Parkurları (`sabah`, `ogle`, `gece`; `gunluk-p1..p3:<gün>`): o gün üretilen üç yeni harita (game/gunlukParkur.ts), ham süre.
+ *  - Günün Parkurları (`sabah`, `ogle`, `gece`; `gunluk-p1..p3:<gün>`): o gün üretilen üç yeni harita (game/dailyCourses.ts), ham süre.
  *
  * Skorlar `lib/antiCheat.ts` alt sınırıyla korunur; çeşit başına tablo anahtarı aşağıda.
  */
-import { PARKUR_KINDS, PARKUR_NAME, parkurSehirleri, type ParkurKind } from '@/game/gunlukParkur'
+import { PARKUR_KINDS, PARKUR_NAME, parkurSehirleri, type ParkurKind } from '@/game/dailyCourses'
 import type { LevelDef } from '@/game/types'
 import { PICKUP_SECONDS, chainPick, dailyBoss, dailyPoolSize, dailyRun, hash, pickupBonusMs, ruleFits, type DailyRule, type Pickups } from './extras'
 import { poolOrder } from './poolOrder'
@@ -20,37 +19,15 @@ import { poolOrder } from './poolOrder'
 export const DAILY_PLUS_FROM = '2026-12-21'
 export const plusOpen = (day: string) => !!day && day >= DAILY_PLUS_FROM
 
-export type PlusMode = 'ayna' | 'boss3' | 'cesni' | 'hasat' | ParkurKind
-export const PLUS_MODES: PlusMode[] = [...PARKUR_KINDS, 'ayna', 'boss3', 'cesni', 'hasat']
+export type PlusMode = 'boss3' | 'cesni' | 'hasat' | ParkurKind
+export const PLUS_MODES: PlusMode[] = [...PARKUR_KINDS, 'boss3', 'cesni', 'hasat']
 /** çeşit o gün üretilen bir parkur mu */
 export const isParkur = (mode: PlusMode | null | undefined): mode is ParkurKind => (PARKUR_KINDS as readonly (string | null | undefined)[]).includes(mode)
-/** skor tablosu anahtarının başı (`gunluk-a:2026-12-21`) */
-export const PLUS_HEAD: Record<PlusMode, string> = { ayna: 'gunluk-a', boss3: 'gunluk-r', cesni: 'gunluk-x', hasat: 'gunluk-t', sabah: 'gunluk-p1', ogle: 'gunluk-p2', gece: 'gunluk-p3' }
+/** skor tablosu anahtarının başı (`gunluk-r:2026-12-21`) */
+export const PLUS_HEAD: Record<PlusMode, string> = { boss3: 'gunluk-r', cesni: 'gunluk-x', hasat: 'gunluk-t', sabah: 'gunluk-p1', ogle: 'gunluk-p2', gece: 'gunluk-p3' }
 export const plusKey = (mode: PlusMode, day: string) => `${PLUS_HEAD[mode]}:${day}`
 /** tablo anahtarının başından çeşit; çeşit değilse null */
 export const plusOfHead = (head: string): PlusMode | null => PLUS_MODES.find((m) => PLUS_HEAD[m] === head) ?? null
-
-/**
- * Aynası çözücüyle baştan sona bitirilen şehirler (`npx tsx scripts/verify-mirror.ts <şehir>`;
- * 18 Aralık 2026: günlük havuzundaki 26 Çok Zor şehir, TASLAK yeni şehirler hariç; 19 Aralık 2026: Bergen, Montevideo, Salzburg, Şanghay, Taipei, Vancouver, Porto, Varanasi, Floransa, Oaxaca ile 36). SIRA DEĞİŞMEZ, yeni şehir yalnız sona eklenir ve `MIRROR_POOL` satırı yazılır.
- */
-export const MIRROR_PROVEN: string[] = [
-  'amasya', 'mugla', 'bayburt', 'agri', 'denizli', 'karabuk', 'aydin', 'elazig', 'sirnak', 'reykjavik', 'edinburgh', 'kopenhag', 'dubrovnik',
-  'sevilla', 'krakov', 'neworleans', 'honolulu', 'quebec', 'cartagena', 'valparaiso', 'singapur', 'kathmandu', 'petra', 'hanoi', 'isfahan', 'dubai',
-  'bergen', 'montevideo', 'salzburg', 'sanghay', 'taipei', 'vancouver', 'porto', 'varanasi', 'floransa', 'oaxaca',
-]
-/** `[gün, o günden önceki günlerin havuz boyu]`; son satır üst sınır. Yeni şehir: gelecek bir güne satır ekle (geçmiş seçim kaymasın) */
-const MIRROR_POOL: [string, number][] = [['2026-12-21', 26], ['9999-12-31', 36]]
-export const mirrorPoolSize = (day: string) => Math.min(MIRROR_PROVEN.length, (MIRROR_POOL.find(([d]) => day < d) ?? MIRROR_POOL[MIRROR_POOL.length - 1])[1])
-
-/** Günün Aynası'nın şehri (`ALL_LEVELS` kimliği): ne dünkü ne de günün meydan okuma şehri; havuz boşsa null */
-export function mirrorDaily(day: string, levels: LevelDef[]): string | null {
-  const size = mirrorPoolSize(day)
-  if (size < 2) return null
-  const pool = MIRROR_PROVEN.slice(0, size)
-  const i = chainPick('gunluk-a', day, size, (d) => pool.indexOf(dailyRun(d, levels).levelId))
-  return pool[i]
-}
 
 /** Boss Üçlüsü'nün boss sayısı */
 export const GAUNTLET_SIZE = 3
@@ -72,12 +49,12 @@ export function dailyGauntlet(day: string, levels: LevelDef[], dailyLevels: Leve
 /** Çeşni'nin aday kuralları: yalnız görünümü ya da fiziği oynatan, tek can ve bayraksız olmayanlar (süre skoru anlamlı kalır) */
 export const TWIST_RULES: DailyRule[] = ['karanlik', 'basasagi', 'aynaekran', 'turbo', 'ay', 'firtina', 'gorunmez', 'hayalet', 'dar', 'agir', 'kisadash', 'afyok', 'deprem', 'kaygan', 'coken', 'ters', 'kovala']
 /** çeşidin adı (TR anahtar; İngilizcesi lib/ui.en.ts) */
-export const PLUS_NAME: Record<PlusMode, string> = { ayna: 'Günün Aynası', boss3: 'Boss Üçlüsü', cesni: 'Günün Çeşnisi', hasat: 'Hasat', ...PARKUR_NAME }
+export const PLUS_NAME: Record<PlusMode, string> = { boss3: 'Boss Üçlüsü', cesni: 'Günün Çeşnisi', hasat: 'Hasat', ...PARKUR_NAME }
 
 /** Çeşni skor çarpanı: ek kural isteğe bağlıdır, karşılığında skor %15 iyileşir (süre küçüldükçe iyi) */
 export const TWIST_MULT = 0.85
 /** Hasat'ın toplanan başına süre indirimi: günlükteki PICKUP_SECONDS'ın iki katı */
-export const HARVEST_MULT = 2
+const HARVEST_MULT = 2
 /** Hasat'ta düşüş başına eklenen saniye */
 export const HARVEST_DEATH_S = 5
 
@@ -114,6 +91,5 @@ export function plusToday(mode: PlusMode, day: string, levels: LevelDef[], bossL
   if (mode === 'boss3') return { levelIds: dailyGauntlet(day, bossLevels, levels).map((i) => bossLevels[i].id) }
   if (mode === 'cesni') return { levelIds: [dailyRun(day, levels).levelId], rule: dailyTwist(day, levels) }
   if (isParkur(mode)) return { levelIds: parkurSehirleri(mode, day).map((l) => l.id) }
-  const id = mode === 'ayna' ? mirrorDaily(day, levels) : harvestCity(day, levels)
-  return { levelIds: id ? [id] : [] }
+  return { levelIds: [harvestCity(day, levels)] }
 }

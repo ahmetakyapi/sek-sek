@@ -110,5 +110,5 @@ Sıradaki (tip denetimi 1 ve 2'yi kendisi gösterir: npx tsc --noEmit):
   1. components/Modes.tsx  open.${id} (kilidi) ve actions.${id} (başlatıcı), V kaydında açıklaması ve durumu
   2. components/Game.tsx   Screen türüne ekranı, start${Cap}, finish() dalı, modeLabel, menüye dönüşte sıfırlama
   3. ${logic}, ${test}  TASLAK mantığı kendi kuralınla değiştir; "TASLAK" ve "DRAFT" kalmasın: grep -rn "TASLAK\\|DRAFT" lib/modeHints.ts lib/ui.en.ts ${logic}
-  4. scripts/audit-menus.cjs  SCREENS'e yeni ekran; .claude/rules/modlar.md'ye kısa kural
+  4. scripts/audit-menus.cjs  SCREENS'e yeni ekran; .claude/rules/modes.md'ye kısa kural
 ${args.includes('--siralama') ? '  5. lib/scoreKey.ts, lib/antiCheat.ts, app/api/scores/route.web.ts, components/ScoreBoard.tsx ve testleri (sıralama)\n' : ''}`)

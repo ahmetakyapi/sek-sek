@@ -6,12 +6,12 @@
  * Menzil: dayanağın 3 karo yanı içinde ve en çok 4 karo yukarısı (zıplama + gövde boyu).
  * Gökyüzünde dayanaksız asılı duran şey, çözücü bir yol bulsa bile oyuncuya "ulaşılmaz" görünür: FAIL.
  *
- *   node scripts/kos.mjs scripts/audit-reach.ts [şehir]
+ *   node scripts/run.mjs scripts/audit-reach.ts [şehir]
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { BAMBOO, BREATH_L, BREATH_R, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, LEAF, MAGNET_BLUE, MAGNET_RED, MEM_REAL } from '../game/sim'
-import { MAGNET } from '../game/haller'
+import { MAGNET } from '../game/states'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T

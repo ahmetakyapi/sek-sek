@@ -10,7 +10,7 @@ verilmez, verilirse aynı körlüğü devralırsın: yalnız diff'e ve depoya ba
 1. Tek turda, paralel oku: `REVIEW.md` (en kötü sonuçlar ve ölçüt), `CLAUDE.md` (altın kurallar, bölüm ölçütleri),
    diff'in dokunduğu dosyaların `.claude/rules/*.md` kuralı (`paths:` hangi kuralın geçerli olduğunu söyler).
 2. Diff: brifteki aralık (`git diff <taban>...HEAD`) ya da `git diff HEAD`, önce `--stat`. Kilit dosyalarını, üretilmiş
-   görselleri (`public/resimler/`, `public/sehirler/`, föyler) ve tip/test hatalarını atla: onları `scripts/check.sh` ve CI yakalar.
+   görselleri (`public/images/`, `public/cities/`, föyler) ve tip/test hatalarını atla: onları `scripts/check.sh` ve CI yakalar.
 3. Bu depoya özgü bakılacaklar:
    - Kayıt (`lib/storage.ts`, `lib/cloud.ts`): yeni alan `mergeSaves` ve `cleanIncoming`'de mi, eski kayıt yüklenir mi, yazım `persist`/`patch` ile mi.
    - Tarihe bağlı seçim (`DAILY_POOL`, `CITY_GROWTH`, yeni şehir satırları `lib/poolOrder.ts`, `periodPick`, görev havuzları): havuz büyüdüyse geçmiş günlerin seçimi kayıyor mu (büyüme satırı var mı).

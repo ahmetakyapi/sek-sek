@@ -24,8 +24,8 @@ type Ctx = CanvasRenderingContext2D
 type Kind = 'mirrorhall' | 'wellhouse' | 'rauzagate' | 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
 
 const T = 16
-export const PANEL_W = 320
-export const PANEL_H = 384
+const PANEL_W = 320
+const PANEL_H = 384
 const K = 2
 /** a hall's wall goes on above the map's top row, as far as the camera can see */
 const OVER = 40 * T

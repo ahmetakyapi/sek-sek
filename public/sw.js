@@ -8,16 +8,16 @@
  *  - /api/* asla önbelleğe alınmaz (skor, hesap, hayalet: hep canlı).
  *  - Sürüm adı değişince eski önbellekler silinir.
  */
-const VERSION = 'seksek-v8'
+const VERSION = 'seksek-v9'
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.png', '/apple-icon.png', '/logo-emblem.png',
-  '/resimler/teras.webp', '/resimler/dokular.webp',
-  '/portreler/uktun.png', '/portreler/memo.png',
-  '/resimler/modlar.webp', '/resimler/hatira/istanbul.webp', '/resimler/boss/istanbul.webp',
-  '/resimler/istanbul.webp', '/resimler/gok.webp', '/atlas/anadolu.webp', '/atlas/avrupa.webp', '/atlas/amerika.webp', '/atlas/asya.webp']
+  '/images/terrace.webp', '/images/textures.webp',
+  '/portraits/uktun.png', '/portraits/memo.png',
+  '/images/modes.webp', '/images/keepsakes/istanbul.webp', '/images/boss/istanbul.webp',
+  '/images/istanbul.webp', '/images/sky.webp', '/atlas/anatolia.webp', '/atlas/europe.webp', '/atlas/americas.webp', '/atlas/asia.webp']
 
 const sameOrigin = (url) => url.origin === self.location.origin
 const isHashed = (url) => url.pathname.startsWith('/_next/static/')
-const isStatic = (url) => isHashed(url) || /^\/(sehirler|portreler|resimler)\//.test(url.pathname) || SHELL.includes(url.pathname)
+const isStatic = (url) => isHashed(url) || /^\/(cities|portraits|images)\//.test(url.pathname) || SHELL.includes(url.pathname)
 
 /** "/" sayfasının yüklediği /_next/static dosyaları: ilk ziyarette sayfa denetim altında değilken indirildiler */
 async function precacheShell(cache) {

@@ -34,7 +34,7 @@ rekora fark, ikili unvanlar, "Tekrar" / "Başka Şehir". Sunucu sıralaması yok
 **İki gövde kuralı (24 Aralık 2026).** Dünyanın nesnesi iki yolcuya aynı davranır. "Biri üstünde, içinde, basıyor mu" sorusu `sim.ts` `bodies()`
 (ayaktakiler; eşin adımında da ikisi) ve `ridden(pl)` ile sorulur, `this.player` ile değil. Saatler ve dolum sayaçları `step`te bir kez akar; toplama `take*` ile
 toplayanın kendi adımında olur (puan `credit` ile ona yazılır). Plaka iki yolcudan biri basınca döner; taş ve renkli blok kimsenin içinde katılaşmaz.
-1. oyuncu balondayken halkalar, plakalar, aynalar ve tahterevalliler işler, boss eşi hedefler. Yeni nesnenin satırını `tests/ikiGovde.test.ts` tablosuna ekle.
+1. oyuncu balondayken halkalar, plakalar, aynalar ve tahterevalliler işler, boss eşi hedefler. Yeni nesnenin satırını `tests/twoBodies.test.ts` tablosuna ekle.
 
 Boss Kapışması (`CoopSetup` kipi): seçilen boss'un arenası (`coopLevel`), isteğe bağlı ikinci boss `LevelDef.bossOf2`
 (`World.boss2`: kapı ikisi de düşünce açılır; biri saldırırken öbürü en çok 1,5 sn sırasını bekler, `.claude/rules/boss.md`) ve zorluk `bossBoost` (kademe + hız; Normal, Öfkeli, Kâbus). Kamera ikisinin ortasına

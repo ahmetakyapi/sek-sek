@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 
 /**
  * Oyun içi gezinme (1 Aralık 2026, kullanıcı kararı: her iş oyunun menülerinden yapılır, oyun başka sayfaya götürmez).
- * Bölüm Düzenleyici ve Topluluk Haritaları hem kendi sayfalarında (`/duzenle`, `/haritalar`) hem oyunun içinde ekran olarak
+ * Bölüm Düzenleyici ve Topluluk Haritaları hem kendi sayfalarında (`/editor`, `/maps`) hem oyunun içinde ekran olarak
  * açılır; oyunun içindeyken bu bağlam doludur ve bağlantılar yerine bunlar çağrılır. Sayfada bağlam boştur, eski bağlantılar işler.
  */
 export interface InGameNav {

@@ -4,7 +4,7 @@ const TAU = 2 * PI
 const PEARL = '#fff8dd'
 
 /** Çiftin rengi, kenarı ve halesi. Renkten bağımsız işaret, merkezdeki sabit nokta sayısı. */
-export const PORTAL_COLORS: Record<number, [string, string, string]> = {
+const PORTAL_COLORS: Record<number, [string, string, string]> = {
   1: ['#4fd6cc', '#1f8a84', 'rgba(79,214,204,0.22)'],
   2: ['#ff8a6a', '#b84a32', 'rgba(255,138,106,0.22)'],
   3: ['#f6c651', '#a87a1c', 'rgba(246,198,81,0.22)'],

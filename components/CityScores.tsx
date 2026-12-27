@@ -16,7 +16,7 @@ import { formatTime } from '@/lib/storage'
 type State = { status: 'load' } | { status: 'err' } | { status: 'ok'; data: CityScores }
 
 /** Şehrin skorları: önbellek, iptal ve Tekrar Dene burada; şehir ya da oyuncu değişince yeniden yüklenir */
-export function useCityScores(level: string, me: string, enabled = true) {
+function useCityScores(level: string, me: string, enabled = true) {
   const [state, setState] = useState<State>(() => {
     const hit = cachedCityScores(level, me)
     return hit ? { status: 'ok', data: hit } : { status: 'load' }

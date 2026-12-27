@@ -147,7 +147,7 @@ export default function PlayerDrawer({
   const total = d ? totalTime(d) : 0
   const best = d ? topCities(d, 4) : []
   const pins = d ? d.pins.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a) : []
-  const href = `/oyuncu/${encodeURIComponent(row.name)}`
+  const href = `/player/${encodeURIComponent(row.name)}`
 
   return createPortal(
     <div className="pd-root" style={{ ['--tint' as string]: tint }}>
@@ -280,7 +280,7 @@ export default function PlayerDrawer({
 
         <footer className="pd-foot">
           {/* oyunda başka sayfaya gidilmez: bağlantı kopyalanır; herkese açık sayfada (oyun dışı) profil açılır. Uygulamada
-              /oyuncu sayfası yok (sunucuda çizilir): bağlantı kopyalanır */}
+              /player sayfası yok (sunucuda çizilir): bağlantı kopyalanır */}
           {inGame || IS_APP ? (
             <ProfileLink name={row.name} className="pixel-btn primary pd-btn" />
           ) : (

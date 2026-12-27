@@ -3,7 +3,7 @@
  *
  * Yöntem: kısa ufuklu deneme-yanılma (her 0,15 sn'de bir avuç tuş dizisini 1,6 sn ileri oynatır,
  * en iyisinin ilk adımını uygular). Tohumlu sözde-rastgele: aynı girdiyle hep aynı dövüş.
- * `node scripts/kos.mjs scripts/bossbot.ts [şehir]` dört botla dövüşür (CI ve `npm run test:degisen` etkilenen şehirlerde koşar; 14 Aralık 2026'ya dek
+ * `node scripts/run.mjs scripts/bossbot.ts [şehir]` dört botla dövüşür (CI ve `npm run test:degisen` etkilenen şehirlerde koşar; 14 Aralık 2026'ya dek
  * aynı dövüşler `tests/bossbots-*.test.ts` olarak tam test takımında da koşuyordu, sürenin ~%85'i oydu); kural `tests/boss.test.ts`te.
  *
  * İki görüş vardır:
@@ -167,8 +167,8 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
     w.enemies.length = 0
     w.turrets.length = 0
     if (!w.boss) return { won: false, deaths: 0, seconds: 0, hpLeft: -1 }
-    // arenanın bayrağı yolun sonundaki bayraktır (Ayna Yolu'nda en solda)
-    const flag = [...w.checkpoints].sort((x, y) => (level.mirror ? x.x - y.x : y.x - x.x))[0]
+    // arenanın bayrağı yolun sonundaki bayraktır
+    const flag = [...w.checkpoints].sort((x, y) => y.x - x.x)[0]
     const p = w.player
     p.x = flag.x + 2
     p.y = flag.y + flag.h - p.h
@@ -244,8 +244,7 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
 }
 
 if (process.argv[1]?.endsWith('bossbot.ts')) {
-  // AYNA=1: Ayna Yolu'nun aynalanmış arenasında dövüşür
-  // Geçici deneme boss'u (kayıt değişmez): MOVES=shield,quake [FURY=summon] [TIER=3] [HP=4] [SPEED=1.05] node scripts/kos.mjs scripts/bossbot.ts <şehir>
+  // Geçici deneme boss'u (kayıt değişmez): MOVES=shield,quake [FURY=summon] [TIER=3] [HP=4] [SPEED=1.05] node scripts/run.mjs scripts/bossbot.ts <şehir>
   // süreç içinde o şehrin boss'unu değiştirir; levels içe aktarılmadan önce uygulanır (arena hamleye göre kurulur)
   const patch = async () => {
     const { BOSSES } = await import('../game/boss')
@@ -259,12 +258,11 @@ if (process.argv[1]?.endsWith('bossbot.ts')) {
       if (process.env.SPEED) d.speed = Number(process.env.SPEED)
     }
   }
-  void patch().then(() => Promise.all([import('../game/levels'), import('../game/mirror'), import('../game/boss')])).then(([{ ALL_LEVELS: LEVELS }, { mirrorLevel }, { BOSSES }]) => {
+  void patch().then(() => Promise.all([import('../game/levels'), import('../game/boss')])).then(([{ ALL_LEVELS: LEVELS }, { BOSSES }]) => {
     const only = process.argv.slice(2)
     const show = (r: BotResult) => (r.won ? `${String(Math.round(r.seconds)).padStart(3)} sn, ${r.deaths} düşüş` : `yenemedi (kalan can ${r.hpLeft}, ${r.deaths} düşüş)`)
     let fail = false
-    for (const l0 of LEVELS.filter((x) => !only.length || only.includes(x.id))) {
-      const l = process.env.AYNA ? mirrorLevel(l0) : l0
+    for (const l of LEVELS.filter((x) => !only.length || only.includes(x.id))) {
       const t0 = Date.now()
       // Bot kısa ufuklu bir arama: yarı kaotiktir (başka tohumla aynı boss'u farklı sürede yener, kıyıdaki şehirde bazen yenemez).
       // Kanıtladığı şey "güvenli bir cevap var"dır: tek tohum (7) kullanılır, onunla yenemiyorsa gerçekten FAIL'dir

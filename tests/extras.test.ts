@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS } from '../game/levels'
 import { World } from '../game/sim'
-import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, GEZGIN_SIZES, gezginFor, gezginKey, gezginSeed, gezginTotal, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
+import { SCARVES, markTournament, mergeTournament, tournamentFor, tournamentTotal, completes, dailyChallenge, dailyRun, ruleFits, ruleLimit, dailyScore, dayKey, duelFirst, duelResult, duelScoreWith, rushPlan, istanbulDay, liveStreak, markDaily, meets, mergeDaily, shiftDay, weekKey, weeklyChallenge, type DuelRounds, swapPhase, SWAP, RAGE_RULES, ruleLevel, SLIPPERY_OK, CRUMBLE_OK, MOON_OK, STORM_OK, HEAVY_OK, SHORT_DASH_OK, NO_MERCY_OK, dailyTaken, dailyTryKey, ruleText, dailyBoss, dailyMini, cleanTrio, markTrio, mergeTrio, settleTrio, trioCount, trioParts, RULES, POWER_RULES, FREE_RULES, POWER_RULES_FROM, DAILY_RULES, dailyRules, hash, WING_ALWAYS_OK, FAST_RUN_OK, GLIDE_OK } from '../lib/extras'
 import { bossLevel } from '../game/levels'
 import { SOLVER_TIME } from '../game/medals'
 import { FRESH_RULES, FRESH_RULES_FROM, livesLeft, DAILY_HARD_FROM, LEAGUES, NET_DAILY_FROM, PICKUP_SECONDS, TOURNAMENT2_FROM, dailyAdjust, dailyNet, leagueOf, missingFor, netTime, packPickups, pickupBonusMs, tournamentCities, tournamentIds, tournamentV2, unpackPickups } from '../lib/extras'
-import { mirrorLevel } from '../game/mirror'
 import { liveTournamentRun, prevWeek, settleTournamentRun } from '../lib/extras'
-import { DAILY_PLUS_FROM, GAUNTLET_SIZE, MIRROR_PROVEN, PLUS_HEAD, PLUS_MODES, TWIST_MULT, TWIST_RULES, dailyGauntlet, dailyTwist, harvestCity, harvestScore, mirrorDaily, plusKey, plusOfHead, plusOpen, twistScore } from '../lib/dailyPlus'
+import { DAILY_PLUS_FROM, GAUNTLET_SIZE, PLUS_HEAD, PLUS_MODES, TWIST_MULT, TWIST_RULES, dailyGauntlet, dailyTwist, harvestCity, harvestScore, plusKey, plusOfHead, plusOpen, twistScore } from '../lib/dailyPlus'
 import { ACCESSORIES, HEROES, NO_KIT, closetPrice, earned, forHero, kitFor, poolOf, kitKey, walletOf } from '../game/accessories'
 import { AXES, HAIR_COLORS, HAIR_STYLES, LOOK_AXES, OUTFIT_COLORS, SKIN_TONES, STANCES, hasLook, lookKey, normalizeLook, optionsFor } from '../game/looks'
 import { drawHero, gaitInto, newPose, resolveSkin, LOOKS } from '../game/heroDraw'
@@ -15,7 +14,7 @@ import { idlePose } from '../game/stance'
 import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { ACHIEVEMENTS, freshAchievements, isEarned } from '../lib/achievements'
 import { defaultSave, mergeSaves, nextUnplayed, resumeFor, roamCity } from '../lib/storage'
-import { ustaDone, ustaTask } from '../lib/ustalar'
+import { ustaDone, ustaTask } from '../lib/cityMasters'
 import { FAMILY, MODES, NAME, TILES, TILE_ORDER, matchesQuery, neighbor, recommend, tileById, tileForDigit, tileMatches, tileOf, type ModeId } from '../lib/modeHints'
 
 describe('günün şehri ve haftanın görevi', () => {
@@ -421,25 +420,6 @@ describe('Turnuva 2.0', () => {
   })
 })
 
-describe('Ayna Yolu', () => {
-  it('harita sağdan sola döner, oklar ters bakar, rüzgâr ters eser; toplanan ve konuşan çıkar', () => {
-    for (const l of LEVELS) {
-      const m = mirrorLevel(l)
-      const w = Math.max(...l.map.map((r) => r.length))
-      expect(m.map.every((r) => r.length === w), l.id).toBe(true)
-      expect(m.map.join(''), l.id).not.toMatch(/[C$!n?]/)
-      const count = (map: string[], c: string) => map.join('').split(c).length - 1
-      expect(count(m.map, '<')).toBe(count(l.map, '>'))
-      expect(count(m.map, 'P')).toBe(1)
-      expect(m.wind ?? 0).toBe(l.wind ? -l.wind : 0)
-      const a = new World(l)
-      const b = new World(m)
-      // başlangıç tam ayna yerinde
-      expect(b.start.x).toBeCloseTo(a.cols * 16 - a.start.x - 12)
-    }
-  })
-})
-
 describe('Mağaza', () => {
   it('cüzdan kazanılan parçadan o karakterin aldıklarının fiyatı düşülerek hesaplanır, eksiye inmez', () => {
     expect(walletOf(40, {}, 'uktun')).toBe(40)
@@ -651,27 +631,6 @@ describe('sinir bozucu modlar', () => {
     }
     expect(jumpApex(ruleLevel('agir', lv))).toBeLessThan(jumpApex(lv) - 4)
   })
-  it('Gezgin Turu: tohum aynı kesitleri verir, şehirler tekrar etmez', () => {
-    expect(gezginFor('yol', 4)).toEqual(gezginFor('YOL', 4))
-    expect(gezginSeed(' ağ ac!! ')).toBe('AĞAC')
-    for (const seed of ['YOL', 'ABCDE', '20261121', 'ÇAY']) {
-      for (const n of GEZGIN_SIZES) {
-        const ids = gezginFor(seed, n)
-        expect(ids.length).toBe(n)
-        expect(new Set(ids.map((id) => CHALLENGES.find((c) => c.id === id)!.level)).size).toBe(n)
-      }
-    }
-    expect(gezginFor('A', 3)).not.toEqual(gezginFor('B', 3))
-    expect(gezginKey('yol', 4)).toBe('YOL:4')
-    const ids = gezginFor('YOL', 3)
-    expect(gezginTotal(ids, { [ids[0]]: 1000, [ids[1]]: 2000 })).toBeNull()
-    expect(gezginTotal(ids, { [ids[0]]: 1000, [ids[1]]: 2000, [ids[2]]: 3000 })).toBe(6000)
-  })
-  it('Gezgin Turu rekoru bulutla birleşir: küçük olan kalır', () => {
-    const a = { ...defaultSave(), gezgin: { 'YOL:4': 90000, 'AB:3': 50000 } }
-    const b = { ...defaultSave(), gezgin: { 'YOL:4': 80000 } }
-    expect(mergeSaves(a, b).gezgin).toEqual({ 'YOL:4': 80000, 'AB:3': 50000 })
-  })
   it('Sakin Gezi: düşüş sayılmaz', () => {
     const w = new World({ ...LEVELS[0], calm: true })
     w.kill()
@@ -753,7 +712,7 @@ describe('Günün Üçlüsü', () => {
 })
 
 describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
-  const base = { cities: 0, ruleRecords: 0, bossesBeaten: 0, rushNeeds: 3, rushPlayed: false, dailyUsed: false, trioDone: 0, mirrorOpen: false, mirrorDone: 0, challengeDone: 0 }
+  const base = { cities: 0, ruleRecords: 0, bossesBeaten: 0, rushNeeds: 3, rushPlayed: false, dailyUsed: false, trioDone: 0, challengeDone: 0 }
 
   it('aramada Türkçe harf farkı ve büyük küçük harf yok sayılır', () => {
     expect(matchesQuery('mucadele', ['Mücadeleler'])).toBe(true)
@@ -802,7 +761,6 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(tileMatches(tileById('sinir'), 'kangal')).toEqual(['chase'])
     expect(tileMatches(tileById('boss'), 'kule')).toEqual(['tower'])
     expect(tileMatches(tileById('mucadele'), 'kum saati')).toEqual(['kumsaati'])
-    expect(tileMatches(tileById('kesif'), 'maraton')).toEqual(['gezgin'])
     expect(tileMatches(tileById('kupa'), 'karadeniz')).toEqual(['kupa'])
     expect(tileMatches(tileById('boss'), 'boss')).toEqual(tileById('boss').variants)
     expect(tileMatches(tileById('boss'), '')).toEqual(tileById('boss').variants)
@@ -817,7 +775,6 @@ describe('Modlar ekranı: arama, süzgeç, öneri, gezinti', () => {
     expect(recommend({ ...base, cities: 2, dailyUsed: true, trioDone: 3 })[0].id).toBe('rules')
     expect(recommend({ ...base, cities: 8, dailyUsed: true, trioDone: 3, bossesBeaten: 4, ruleRecords: 2 })[0].id).toBe('rush')
     expect(recommend({ ...base, cities: 8, dailyUsed: false })[0].id).toBe('daily')
-    expect(recommend({ ...base, cities: 30, dailyUsed: true, trioDone: 3, ruleRecords: 1, bossesBeaten: 9, rushPlayed: true, mirrorOpen: true })[0].id).toBe('mirror')
     // Bölge Kupası: açık bölge var, hiç kupa yok → önerilir; kupa kazanınca önerilmez
     expect(recommend({ ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true, kupaOpen: true })[0].id).toBe('kupa')
     expect(recommend({ ...base, cities: 12, dailyUsed: true, trioDone: 3, ruleRecords: 3, bossesBeaten: 9, rushPlayed: true, kupaOpen: true, kupaWon: 1 }).map((r) => r.id)).not.toContain('kupa')
@@ -883,24 +840,9 @@ describe('Günün Çeşitleri', () => {
     expect(plusOpen('')).toBe(false)
     const keys = PLUS_MODES.map((m) => plusKey(m, '2026-12-21'))
     expect(new Set(keys).size).toBe(PLUS_MODES.length)
-    expect(keys).toEqual(['gunluk-p1:2026-12-21', 'gunluk-p2:2026-12-21', 'gunluk-p3:2026-12-21', 'gunluk-a:2026-12-21', 'gunluk-r:2026-12-21', 'gunluk-x:2026-12-21', 'gunluk-t:2026-12-21'])
+    expect(keys).toEqual(['gunluk-p1:2026-12-21', 'gunluk-p2:2026-12-21', 'gunluk-p3:2026-12-21', 'gunluk-r:2026-12-21', 'gunluk-x:2026-12-21', 'gunluk-t:2026-12-21'])
     for (const m of PLUS_MODES) expect(plusOfHead(PLUS_HEAD[m])).toBe(m)
     expect(plusOfHead('gunluk-m')).toBeNull()
-  })
-
-  it('Günün Aynası: kanıtlı havuzdan, günün meydan okuma şehrinden ve dünden farklı, herkes için aynı', () => {
-    let prev = ''
-    for (const d of days) {
-      const c = mirrorDaily(d, ALL_LEVELS)!
-      expect(MIRROR_PROVEN).toContain(c)
-      expect(c).toBe(mirrorDaily(d, ALL_LEVELS))
-      expect(c).not.toBe(dailyRun(d, ALL_LEVELS).levelId)
-      expect(c).not.toBe(prev)
-      prev = c
-    }
-    expect(new Set(days.map((d) => mirrorDaily(d, ALL_LEVELS))).size).toBeGreaterThan(10)
-    // havuzdaki her şehir gerçek bir Çok Zor şehir (çözücü kanıtı scripts/verify-mirror.ts)
-    for (const id of MIRROR_PROVEN) expect(byId.get(id)?.difficulty).toBe('Çok Zor')
   })
 
   it('Boss Üçlüsü: üç farklı arena, ilki Günün Boss\'u, günün meydan okuma şehri yok, tarihe bağlı', () => {
@@ -960,27 +902,27 @@ describe('Günün Çeşitleri', () => {
 
   it('iz: çeşit parçası en iyi süreyle tutulur, ilk bitiş sayaçta bir kez sayılır, yeni günde parçalar sıfırlanır ama sayaç sürer', () => {
     const d = '2026-12-21'
-    let a = markTrio(null, d, 'ayna', 90000)
-    expect(a).toMatchObject({ best: true, mark: { ayna: 90000, plus: 1 } })
-    a = markTrio(a.mark, d, 'ayna', 95000)
+    let a = markTrio(null, d, 'cesni', 90000)
+    expect(a).toMatchObject({ best: true, mark: { cesni: 90000, plus: 1 } })
+    a = markTrio(a.mark, d, 'cesni', 95000)
     expect(a.best).toBe(false)
-    expect(a.mark).toMatchObject({ ayna: 90000, plus: 1 })
+    expect(a.mark).toMatchObject({ cesni: 90000, plus: 1 })
     // daha iyi süre aynı çeşidin sayacını artırmaz
-    a = markTrio(a.mark, d, 'ayna', 80000)
-    expect(a.mark).toMatchObject({ ayna: 80000, plus: 1 })
+    a = markTrio(a.mark, d, 'cesni', 80000)
+    expect(a.mark).toMatchObject({ cesni: 80000, plus: 1 })
     a = markTrio(a.mark, d, 'hasat', 50000)
-    expect(a.mark).toMatchObject({ ayna: 80000, hasat: 50000, plus: 2 })
+    expect(a.mark).toMatchObject({ cesni: 80000, hasat: 50000, plus: 2 })
     // klasik parçalar sayaca girmez
     expect(markTrio(a.mark, d, 'mini', 20000).mark.plus).toBe(2)
     const n = markTrio(a.mark, shiftDay(d, 1), 'boss3', 70000).mark
     expect(n).toMatchObject({ day: shiftDay(d, 1), boss3: 70000, plus: 3 })
-    expect(n.ayna).toBeUndefined()
+    expect(n.cesni).toBeUndefined()
   })
 
   it('iki cihazın izi: aynı günde en iyi süreler, sayaç büyük olan; eski kayıt (çeşitsiz) bozulmaz; bozuk iz biçime zorlanır', () => {
-    const x = { day: '2026-12-21', ayna: 90000, plus: 2, days: 1, last: '2026-12-20' }
-    const y = { day: '2026-12-21', ayna: 85000, cesni: 60000, gece: 70000, plus: 4, days: 0, last: '' }
-    expect(mergeTrio(x, y)).toMatchObject({ ayna: 85000, cesni: 60000, gece: 70000, plus: 4, days: 1 })
+    const x = { day: '2026-12-21', sabah: 90000, plus: 2, days: 1, last: '2026-12-20' }
+    const y = { day: '2026-12-21', sabah: 85000, cesni: 60000, gece: 70000, plus: 4, days: 0, last: '' }
+    expect(mergeTrio(x, y)).toMatchObject({ sabah: 85000, cesni: 60000, gece: 70000, plus: 4, days: 1 })
     expect(cleanTrio(JSON.parse(JSON.stringify(y)))).toMatchObject({ gece: 70000 })
     // sayaç hiçbir birleşmede azalmaz (gün farklı olsa da)
     expect(mergeTrio({ ...x, day: '2026-12-22' }, y)!.plus).toBe(4)
@@ -989,7 +931,7 @@ describe('Günün Çeşitleri', () => {
     expect(mergeTrio(old, old)).toEqual(old)
     expect(cleanTrio(old)).toMatchObject({ mini: 20000, days: 2 })
     expect(cleanTrio(old)!.plus).toBeUndefined()
-    expect(cleanTrio({ day: '2026-12-21', ayna: -5, boss3: 'x', cesni: 1e12, hasat: 42000, plus: 1e9, days: 0, last: '' })).toMatchObject({ ayna: undefined, boss3: undefined, cesni: undefined, hasat: 42000, plus: 5000 })
+    expect(cleanTrio({ day: '2026-12-21', sabah: -5, boss3: 'x', cesni: 1e12, hasat: 42000, plus: 1e9, days: 0, last: '' })).toMatchObject({ sabah: undefined, boss3: undefined, cesni: undefined, hasat: 42000, plus: 5000 })
   })
 })
 

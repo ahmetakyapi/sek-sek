@@ -6,7 +6,7 @@ paths:
   - "scripts/bossbot.ts"
   - "tests/boss.test.ts"
   - "tests/bossMemory.test.ts"
-  - "public/resimler/boss/*.webp"
+  - "public/images/boss/*.webp"
   - "components/Figures.tsx"
 ---
 
@@ -21,7 +21,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 - **Kenardan basış sayılır (26 Aralık 2026, elle oynanan Oslo).** Yorgun boss'un tepesini aşıp omzuna inen yolcu kutuya yandan giriyor, basış yutuluyordu (taranan inişlerin
   %3-6'sı). Düşüş hızı zıplayışın tepesini söyler (`BOSS.stompG`): tepe boss'u aşmışsa isabettir. İnişin dalgası yoldayken etiket "Dalgayı Atla!", havada top varken "Topa Dikkat!" der, sonra "Şimdi Bas!".
 - **Co-op'ta iki hedef.** `BossHost.partner` eştir: 1. oyuncu düşmüşken (kurtarma balonu) boss ayaktaki eşi hedefleyip hamlesini sürdürür, kalkanın plakasına
-  ikisinden biri basar. Boss koduna oyuncuya bağlı yeni kural yazarken eşi de say (`tests/ikiGovde.test.ts`).
+  ikisinden biri basar. Boss koduna oyuncuya bağlı yeni kural yazarken eşi de say (`tests/twoBodies.test.ts`).
 
 - **Kilit görünür, uyanma haber verir (27 Aralık 2026, elle oynanan Guanajuato).** Oyuncuyu izleyen iniş halkası kesik çizgili ve boştur; kilitlenince dolar ve oku çıkar (`target` `chasing`: `lunge`, `snare`).
   Atıştan uzağa kaçana yorgunluk yetişecek kadar uzar (`reachPad`, en çok `chargeWait`). Ayılırken "Uyandı, Çekil!" yazar, gövde `wakeSoft` sn yakmaz; hamlenin kendisi yakar.
@@ -33,7 +33,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   Kışın Kralı, Fenerli Fıçı ve Ova Kartalı bu yaklaşımı gösterir. Kişi adı, ad soyad veya bir kişiye ait eşya kalıbı kullanma.
   `game/boss.ts` içindeki `name` ve `nameEn` aynı fikri taşımalı. Hikâye ve konuşmaları da denetle.
   `tests/bossMemory.test.ts` her dilde adların benzersizliğini ve yeniden karşılaşma sözlerinin 40 karaktere sığmasını sınar.
-- `ALL_LEVELS`'taki her şehrin portresi `public/resimler/boss/<city>.webp` altında. `game/paintings.ts` içindeki `bossArt` yolunu kullan.
+- `ALL_LEVELS`'taki her şehrin portresi `public/images/boss/<city>.webp` altında. `game/paintings.ts` içindeki `bossArt` yolunu kullan.
   `components/Figures.tsx` kilitli kartta resmi indirmeden silüet gösterir. Görsel yüklenemezse aynı şehrin yerel çizimine döner.
   Portredeki ayırt edici öğeler, `game/bossDraw.ts` içindeki hareketli çizim ve şehir adı eşleşmeli.
 - Yeni boss: `BOSSES` (ad TR/EN, can ≥ 3, `moves` sırası, hız, `tier`, kutu, nasıl yenileceğini söyleyen `taunt` TR/EN) +
@@ -84,7 +84,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   "Yer çatlayınca sahanlığa çık ya da boşlukta dur!" / "When the ground cracks, climb the ledge or stand in the gaps!" ·
   "Işınlanacağı halkadan çekil, dalgayı atla!" / "Leave the ring it will land on, then hop the wave!" · öfke: "Yarı canda öfkelenir: …"/"At half health it rages: …".
   **Hangi şehir fikrine hangisi:** kalkan, zırh, kapı, cam, kubbe → `shield`; kalabalık, sürü, çırak, yavru, arı → `summon`; deprem, çökme, buz, zemin → `quake`; ışık, ayna, duman, tüy, kapı ışığı → `teleport`.
-  Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 node scripts/kos.mjs scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
+  Geçici deneme (kayıt değişmeden): `MOVES=shield,quake FURY=summon TIER=3 HP=5 node scripts/run.mjs scripts/bossbot.ts <şehir>` o şehrin boss'unu süreç içinde değiştirir.
   Genel çizim `game/bossFx.ts` (`drawBossAura`: kalkan, plaka ve ışık bağı, öfke ışığı; mermi türleri `minion`, `quake`); sesler `bossFx:*` (davulsuz).
   Yaratıklar (`minion`) halkadan ilk 0,28 sn'de yerden toprak saçarak çıkar (ilk yaratıkta "Üstlerinden Atla!" yazısı) ve şehre özgü çizilir (`drawMinion`: Kopenhag kurşun asker, Sevilla mantar,
   Quebec kardan adam…; tabeladaki "çırak/yavru" sözüne uyar). Yeni `summon` boss'u kendi yaratığını `drawMinion`'a ekler, yoksa yumuşak top çizilir.
@@ -119,7 +119,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   Kaçın: `snare` ile `lunge`/`hop` aynı listede (sıçrayış iki kez öğretilir), `skip` ile `squeeze` (ikisi de "zamanında zıpla"), `skip`+`teleport` (zayıf bot 107 sn, 4 düşüş).
   Kod: `skipBeats`/`skipRope`, `bossShadow` (iz `Boss.trail`, dizi yerinde değişmez), `clearTraps`, `bounceOrb` (sim dash'te çağırır); yakan bölge `bossZone`,
   mermi türleri `trap | orb | back`. Co-op: gölge birinci oyuncunun izidir, ikisini de yakar; halat bir oyuncu düşünce donmaz (yoksa yerde yapışıp eşi yakardı).
-  Çizim `bossFx.ts` `skipAt`, `shadowAt`, `trapAt`/`trapReach`, `orbAt`. Bakmak için `node scripts/art/hareket.cjs --ne=hamle --kim=<şehir> --hamle=skip,shadow,snare,rally`.
+  Çizim `bossFx.ts` `skipAt`, `shadowAt`, `trapAt`/`trapReach`, `orbAt`. Bakmak için `node scripts/art/motion.cjs --ne=hamle --kim=<şehir> --hamle=skip,shadow,snare,rally`.
   **Tabela kalıbı:** "Halatı çevirince kaçma, yere inerken üstünden zıpla." / "When it swings the rope, do not run: jump as it comes down." ·
   "Gölgen bir saniye arkandan gelir: durma, dönerken üstünden atla." / "Your shadow follows a second behind: never stop, and jump over it when you turn." ·
   "Kapanın yanında dur, sana sıçrayınca kaç; kapan onu yakalar." / "Stand beside a trap and run when it leaps; the trap will catch it." ·
@@ -127,7 +127,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 - **Gövde hissi (21 Aralık 2026, bütün boss'lar, yalnız görünüm).** `paintBoss`: işarette önce toplanma, sonra tutuş (`WINDUP` hamleye göre
   yaslanma), atışta kamçı gibi öne savrulma, inişte ezilip yaylanma (`landT`), yorgunlukta soluk soluğa sallanma, vurulunca titreme ve geri
   tepme, öfkeye geçişte şahlanma ve halka (`rageT`). Bu saatler süre ve teması etkilemez. Yatay ölçek 0,88-1,18, dikey 0,80-1,15 dışına
-  çıkmaz. Bakmak için `node scripts/art/hareket.cjs --ne=hamle --hamle=crush,pull` (gerçek `updateBoss` ile işaret, saldırı, yorgun, vurulma şeridi).
+  çıkmaz. Bakmak için `node scripts/art/motion.cjs --ne=hamle --hamle=crush,pull` (gerçek `updateBoss` ile işaret, saldırı, yorgun, vurulma şeridi).
 - **Zenginleşen eski boss'lar (21 Aralık 2026).** Yedi Orta/Zor boss aynı `charge+throw+hop` listesini paylaşıyordu, Adana'nın tek hamlesi vardı.
   Değişenler (`moves[0]` aynı): Adana `volley`, Hatay `swipe`, Konya `pull`, Mardin `swipe`, Karabük `crush`+`throw`, Kahramanmaraş `pull`,
   Manisa `decoy` (iki yüzlü sikke), Gümüşhane `quake` (maden göçüğü), Aksaray `summon` (yavru develer), Sakarya `sweep` (su dalgası).
@@ -155,7 +155,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
     Kod: `BOSS` sabitleri (`lunge*`, `pull*`, `swipe*`, `crush*`), `bossPull` (sim `moveX` ile uygular: duvar/sahanlık sığınak), `bossZone` (savurma ve ısırık bölgesi, `touchBoss`
     öldürür; `swipeReach`/`swipeDouble` boyu ve çift savuruşu verir; ısırık `pull` hamlesinin `n` 1 evresi), `bossCues` (halka/şerit/bölge). Görünüm `bossFx.ts` (`drawBossCues`, `drawBossAura` rüzgâr çizgileri), ses `bossFx:lunge|pull|swipe|crush`.
-    Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 node scripts/kos.mjs scripts/bossbot.ts <şehir>`.
+    Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 node scripts/run.mjs scripts/bossbot.ts <şehir>`.
     Kanıt `tests/boss.test.ts` "boss motoru" (tohum, torba, duyarlılık, işaret ≥ 0,6, her yeni hamlenin işaret/saldırı/yorgunluk izi).
   - **Omurga ve gövde (ortak katman, `bossDraw.ts` `paintBoss` + `paintBody`).** Şehir çizimleri değişmedi; gövde ara tuvale çizilir ve ince
     yatay şeritlerle ekrana basılır, şeritler tabandan tepeye artan kaydırılır: **omurga bükülmesi** (`Fx.a1` gövde, `a2` baş). İşarette hamleye
@@ -214,7 +214,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   0,45 sn (`BOSS.chainMin`); kademe 2-3'te yorgunluk en az 1,6 sn (`BOSS.tiredMin`). Öfke son iki canda (dört canlıda). Öfke işareti ve yorgunluğu kısaltmaz.
   Kaçışsız örüntü olmaz: aynı anda hem atlanması hem altından geçilmesi gereken iki şey, köşeye sıkıştıran tek hamle yok;
   her saldırının güvenli bir cevabı bulunur. `taunt` kademe davranışını da söyler ("duvardan sekip bir daha gelir").
-- Kanıt: `node scripts/kos.mjs scripts/bossbot.ts <şehir>` + `tests/boss.test.ts`. Dört bot da yenmeli: tam görüşlü bot ve zayıf oyuncu
+- Kanıt: `node scripts/run.mjs scripts/bossbot.ts <şehir>` + `tests/boss.test.ts`. Dört bot da yenmeli: tam görüşlü bot ve zayıf oyuncu
   botu (güvenli cevap var), **insan paylı** bot ve zayıfı (`sight: 'telegraph'`: yalnız gösterilmiş işaretin sonucunu
   öngörür, yeni işarette ileri oynatma kesilir, kararı 0,15 sn geç uygular). Kademe 1'de insan paylı bot en çok iki kez
   düşer (test bekler); kademe 3'te birkaç düşüş beklenen şeydir.
@@ -225,7 +225,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
 ## CLAUDE.md'den taşınanlar (26 Kasım 2026)
 
-**Boss değiştirmek.** `game/boss.ts` (BOSSES: can, hareket sırası, hız; BOSS: süreler) → `node scripts/kos.mjs scripts/bossbot.ts <id>`
+**Boss değiştirmek.** `game/boss.ts` (BOSSES: can, hareket sırası, hız; BOSS: süreler) → `node scripts/run.mjs scripts/bossbot.ts <id>`
 (bot ve zayıf oyuncu botu yenmeli). Çizimi `game/bossDraw.ts`. Kural her şehirde aynı kalsın: işaret → saldırı → yorgunluk → üstüne bas.
 Zorluk kademeyle gelir (yukarıdaki kademe tablosu).
 

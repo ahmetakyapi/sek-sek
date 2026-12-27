@@ -11,7 +11,7 @@
  * İki tur: tam oyuncu ve zayıf oyuncu (audit-difficulty'deki gibi: zıplama %5 alçak, koşu %8 yavaş).
  *
  * Ölçüt: bölüm biter · bayraklar arası bir parçada en çok MAX_SEG ölüm · aynı yerde en çok MAX_SPOT ölüm.
- * Kullanım: node scripts/kos.mjs scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
+ * Kullanım: node scripts/run.mjs scripts/verify-enemies.ts [şehir] [--ayrinti] [--dusmansiz]
  *   --dusmanli: yalnız düşman bulunan parçalar (bayraktan bayrağa) oynanır; ok tuzağı değişmeyen haritaya düşman eklenince yeter, kat kat hızlıdır
  *   --liste: --dusmanli --ayrinti ile yalnız seçilen parçaları yazar, oynamaz
  *   --ayrinti: her koşunun ölümleri, dar pencereleri · --dusmansiz: karşılaştırma koşusu (düşman ve ok yok)
@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
-import { HARIKA_CHARS } from '../game/harika'
+import { HARIKA_CHARS } from '../game/wonders'
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { PHYS, SPIKE_DOWN, SPIKE_UP, WATER, World, hammerState, restore, snapshot, type Enemy, type Snapshot } from '../game/sim'
 import { T, emptyInput, type LevelDef } from '../game/types'

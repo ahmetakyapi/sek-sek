@@ -11,7 +11,7 @@ type LabelAt = 'up' | 'down' | 'left' | 'right'
  * Yurt dışı defterinin haritası (defter ekranı `BookMap.tsx` ve defter sonu `BookEnding.tsx` ortak kullanır). Kara ve
  * plandaki ülkeler (`country`, kısaltma → yol: ülkede biten/açık şehre göre boyanır), şehir iğneleri, yolculuğun
  * çıktığı yer (İstanbul: haritadaysa iğne, değilse kenarda ok) ve süsler. Avrupa Natural Earth'ten (`euMap.ts`),
- * Amerika ve Asya elle (`scripts/art/kita-haritalari.mjs` → `amMap.ts`, `asMap.ts`).
+ * Amerika ve Asya elle (`scripts/art/continent-maps.mjs` → `amMap.ts`, `asMap.ts`).
  */
 export interface BookMap {
   w: number
@@ -48,7 +48,7 @@ export interface BookMap {
 /** defterin haritası; haritası olmayan defter (ileride yenisi) kart listesiyle açılır */
 export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
   avrupa: {
-    relief: '/atlas/avrupa.webp',
+    relief: '/atlas/europe.webp',
     w: EU_MAP_W,
     h: EU_MAP_H,
     land: EU_LAND,
@@ -63,7 +63,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     compass: [66, 560],
   },
   amerika: {
-    relief: '/atlas/amerika.webp',
+    relief: '/atlas/americas.webp',
     w: AM_MAP_W,
     h: AM_MAP_H,
     land: AM_LAND,
@@ -81,7 +81,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     compass: AM_COMPASS,
   },
   asya: {
-    relief: '/atlas/asya.webp',
+    relief: '/atlas/asia.webp',
     w: AS_MAP_W,
     h: AS_MAP_H,
     land: AS_LAND,

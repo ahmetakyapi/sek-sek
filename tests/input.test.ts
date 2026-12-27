@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_KEYS, InputManager, mirrorInput, KEY_ACTIONS, bindKey, keyLabel, normalizeKeys, DEFAULT_DUO, bindDuo, normalizeDuo } from '../game/input'
 import { emptyInput } from '../game/types'
-import { mk, step } from './yardim/dunya'
+import { mk, step } from './helpers/world'
 
 describe('ters tuş kuralı', () => {
   it('dash yönü yürüyüşle birlikte döner: aynı anda basılan sol ve dash tek yöne gider', () => {

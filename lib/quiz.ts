@@ -5,7 +5,7 @@ import { english } from './english'
 
 /**
  * Defter Bilmecesi: oyunun kendi verisinden (LEVELS, BOSSES, content.en) üretilen şehir bilgi yarışması. Saf ve testli
- * (tests/carkQuiz.test.ts): aynı tohum aynı sınavı verir, bir şehir aynı sınavda iki kez doğru yanıt olmaz, seçenekler benzersizdir.
+ * (tests/wheelQuiz.test.ts): aynı tohum aynı sınavı verir, bir şehir aynı sınavda iki kez doğru yanıt olmaz, seçenekler benzersizdir.
  * Sorular yalnız oyuncunun bitirdiği şehirlerden gelir (defterine yazdığı şehirleri sorar); seçenekler de onlardan.
  */
 
@@ -28,8 +28,8 @@ export const QUIZ_MIN = 4
 /** ilk tam puanın (on soruda on) ödülü: Mağaza parçası */
 export const QUIZ_PRIZE = 10
 /** soru başına süre bonusu: bu süreye dek tam, sonra azalır, QUIZ_SLOW_MS'te biter */
-export const QUIZ_FAST_MS = 3000
-export const QUIZ_SLOW_MS = 15000
+const QUIZ_FAST_MS = 3000
+const QUIZ_SLOW_MS = 15000
 
 /** metninde TASLAK geçen şehir: bilmeceye ve çarka girmez (tanımı lib/draft.ts) */
 export { draftCity }

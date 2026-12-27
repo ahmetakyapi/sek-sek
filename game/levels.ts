@@ -180,7 +180,7 @@ import type { BookId, LevelDef } from './types'
  *  5  hazine sandığı (anahtarla açılır)   6  gizli köprü taşı (sandık açılınca katılaşır; BRIDGE)
  *  -  kanal teknesi   /  tramvay (binilen araç, 3 karo; hattın sonu | ya da duvar; VEHICLE)   ,  açılır köprü (DRAW_CYCLE)
  *  ı ğ  bambu yayı (üstünde durana eğilir, ı sağa ğ sola fırlatır; BAMBOO)   ü  uçurtma ipi (asılana rüzgârla taşır; KITE)
- *  tamamı ve öbür karolar: .claude/rules/bolumler.md lejantı
+ *  tamamı ve öbür karolar: .claude/rules/levels.md lejantı
  *  süs: l fener · t ağaç · k şehrin hayvanı · w pencere · a kemer · o kasa/küp · b bayrak süsü
  */
 
@@ -5556,7 +5556,7 @@ export const EUROPE: LevelDef[] = [
   },
 ]
 
-/** Amerika Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
+/** Amerika Defteri (yol haritası: `docs/roadmap.md`); şehirleri `scripts/new-city.ts --defter amerika` yazar */
 export const AMERICA: LevelDef[] = [
   {
     id: 'newyork',
@@ -6721,7 +6721,7 @@ export const AMERICA: LevelDef[] = [
   },
 ]
 
-/** Asya Defteri (yol haritası: `docs/yol-haritasi.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
+/** Asya Defteri (yol haritası: `docs/roadmap.md`); şehirleri `scripts/new-city.ts --defter asya` yazar */
 export const ASIA: LevelDef[] = [
   {
     id: 'tokyo',
@@ -8238,5 +8238,5 @@ export const nextInBook = (id: string) => {
   return next ? ALL_LEVELS.indexOf(next) : null
 }
 
-/** İlk defterin şehir sayısı: final sahnesi ve Ayna Yolu buna bağlı. İkinci defter (Rize'den Denizli'ye) bunun ardından gelir. */
+/** İlk defterin şehir sayısı: final sahnesi ve Tam Tur buna bağlı. İkinci defter (Rize'den Denizli'ye) bunun ardından gelir. */
 export const FIRST_BOOK = LEVELS.findIndex((l) => l.id === 'rize')

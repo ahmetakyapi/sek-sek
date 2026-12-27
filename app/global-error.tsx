@@ -1,13 +1,13 @@
 'use client'
 
-import Takildi from '@/components/Takildi'
+import CrashScreen from '@/components/CrashScreen'
 
 /** Kök düzen de çökerse: kendi `html`ini getirir */
 export default function GlobalError() {
   return (
     <html lang="tr">
       <body>
-        <Takildi />
+        <CrashScreen />
       </body>
     </html>
   )

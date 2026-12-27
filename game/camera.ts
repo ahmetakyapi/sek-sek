@@ -6,7 +6,7 @@
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
 import { BLOCK_A, BLOCK_B, CRUMBLE, FAST_RUN, MEM_FAKE, MEM_REAL, NITRO, ONEWAY, PHYS, REALM_SHADE, REALM_SUN, RHYTHM_A, RHYTHM_B, SHORT_DASH, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
-import { RIDE } from './harika'
+import { RIDE } from './wonders'
 import { T } from './types'
 import { platePoints, type Boss } from './boss'
 
@@ -254,7 +254,7 @@ export function spring(cur: number, vel: number, target: number, dt: number, kee
  * düz `approach` hedefi kare boyunca sonundaki değerde sabit sayar, hızla kayan hedefte (kenardan düşüş) 30 Hz kadraj 960 Hz'den
  * bir kare önde gidiyordu (21 Aralık 2026, kamera izi: masaüstü 17 px). Sabit hedefte `approach` ile aynıdır.
  */
-export function approachRamp(cur: number, from: number, to: number, dt: number, keep: number) {
+function approachRamp(cur: number, from: number, to: number, dt: number, keep: number) {
   if (dt <= 0) return cur
   const tau = -1 / Math.log(keep)
   const lag = ((to - from) / dt) * tau
@@ -310,7 +310,7 @@ export function kickShift(age: number, dx: number, dy: number, gain = 1): [numbe
  * Aşağı bakış (dünya pikseli): karakterin baktığı yönde birkaç karo içinde bir düşüş varsa, ineceği yer görünsün diye
  * kadraj aşağı kayar; düşerken de aşağıya bakılır. Yüksek bir duvarın üstünde oyuncu boşluğa kör atlamaz.
  */
-export function lookDown(w: World, vh: number, floorY?: number, peek?: number): number {
+function lookDown(w: World, vh: number, floorY?: number, peek?: number): number {
   const p = w.player
   if (p.inv) return 0
   // measured from the last standing height while the player is above it (a jump or an upward dash is not a ledge ahead)
@@ -886,7 +886,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
 }
 
 /** Bacanın ortası (dünya pikseli): karakter hizasında iki yanında (4 karo içinde) duvar varsa iki duvarın arası, yoksa null */
-export function chimneyMid(w: World): number | null {
+function chimneyMid(w: World): number | null {
   const p = w.player
   if (p.dead || p.grounded || !inChimney(w)) return null
   const cy = Math.floor((p.y + p.h / 2) / T)
@@ -1101,7 +1101,7 @@ export function cutTarget(w: World, cam: { x: number; y: number }, vw: number, v
 export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: number, calm = false) {
   // kadraj sınır dışından başlarsa (ilk kare) önce sınıra: hız hesabı ve yay sınırın ötesindeki yerden kalkmasın
   ;[cam.x, cam.y] = clampCam(w, cam.x, cam.y, vw, vh, cam.below)
-  // ölü bölge tutulan hedefe uygulanır (akicilik.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
+  // ölü bölge tutulan hedefe uygulanır (smoothness.md: kameraya değil hedefe); kameraya bağlıyken yay geri çekmiyor,
   // kadraj kalan hızıyla kayıyor ve sönüm kare süresine bağlı kalıyordu (19 Aralık 2026, inceleme)
   const boss = bossFrame(w, vw, vh, cam.bossTx ?? cam.x, dt, cam.pads)
   cam.bossTx = boss ? boss[0] : undefined

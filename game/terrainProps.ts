@@ -3,7 +3,7 @@
  *
  * Artists declare, per city and road part, what stands along the walked edge (`props`), what hangs on vertical wall faces (`wall`)
  * and one surface accent, in `PART_PROPS` below (next to the `PART_LOOKS` table in terrainDraw.ts: part i here is part i there).
- * A part without an entry gets `autoProps`, so every city already varies from part to part. See `.claude/rules/cizim.md`.
+ * A part without an entry gets `autoProps`, so every city already varies from part to part. See `.claude/rules/drawing.md`.
  *
  * Rules that keep the props safe (every draw function obeys them, `tests/terrainProps.test.ts` pins them):
  *  - low: ground props stay under 24 px (1.5 tiles), most under 12; nothing reads as a platform or a hazard;

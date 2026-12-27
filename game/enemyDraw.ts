@@ -9757,7 +9757,7 @@ export function paintKeepsake(c: CanvasRenderingContext2D, city: CityKey, x: num
 /* ── Ortak nesneler ───────────────────────────────────────────── */
 
 // Düzenleyici küçük resimleri oyundaki geçitle aynı çizimi kullanır.
-export { PORTAL_COLORS, drawPortal } from './portalDraw'
+export { drawPortal } from './portalDraw'
 
 /**
  * Gizli köprü taşı (karonun sol üstü (x, y), ekran pikseli, karo 16 birim). Sandık açılmadan: soluk kesik hatlı hayalet;

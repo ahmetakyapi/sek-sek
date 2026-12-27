@@ -6,13 +6,13 @@ import { useT } from '@/lib/i18n'
 
 /**
  * Oyun içinde profil bağlantısı (1 Aralık 2026, kullanıcı kararı: oyun başka sayfaya götürmez). Basınca
- * `/oyuncu/<ad>` adresi panoya kopyalanır; paylaşmak isteyen yapıştırır, oyuncu ekranından ayrılmaz.
+ * `/player/<ad>` adresi panoya kopyalanır; paylaşmak isteyen yapıştırır, oyuncu ekranından ayrılmaz.
  */
 export function ProfileLink({ name, className = '', label }: { name: string; className?: string; label?: string }) {
   const t = useT()
   const [done, setDone] = useState(false)
   const copy = async () => {
-    const url = `${siteOrigin()}/oyuncu/${encodeURIComponent(name)}`
+    const url = `${siteOrigin()}/player/${encodeURIComponent(name)}`
     try {
       await navigator.clipboard.writeText(url)
       setDone(true)

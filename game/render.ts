@@ -9,14 +9,14 @@ import { SCENE_DOWN, SCENE_UP, SCENE_W, scenePaint } from './streetScenes'
 import { IndoorWalls } from './interiors'
 import { drawBeamBend, drawBeamGate, drawBeamLamp, drawBeamMirror, drawBeamRay, drawBeamReceiver, drawSeesaw } from './beamDraw'
 import { CHIME_COLORS, drawChimeBell, drawChimeBoard, drawChimeGate, drawGuardStone } from './guardDraw'
-import { ECHO } from './haller'
-import { drawHaller, drawHallerOver, drawEchoHalo, drawSmallLight } from './hallerDraw'
-import { drawDuzenek, drawPoolFront, type Frame } from './duzenekDraw'
-import { BAR, POOL } from './duzenek'
-import { drawSpor, drawSporOver } from './sporDraw'
-import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './harikaDraw'
-import { RAIL, RIDE as CARRY, railSlope, twinOf } from './harika'
-import type { SporTuru } from './spor'
+import { ECHO } from './states'
+import { drawHaller, drawHallerOver, drawEchoHalo, drawSmallLight } from './stateDraw'
+import { drawDuzenek, drawPoolFront, type Frame } from './contraptionDraw'
+import { BAR, POOL } from './contraptions'
+import { drawSpor, drawSporOver } from './sportDraw'
+import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
+import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
+import type { SporTuru } from './sports'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
 import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
@@ -655,7 +655,7 @@ export class Renderer {
       this.layerFor = key
       this.layerJobs = []
       // resimli şehirde katmanların hiçbiri çizilmez: kurulmaz da
-      if (this.art?.ready && this.art.name !== 'gok') return true
+      if (this.art?.ready && this.art.name !== 'sky') return true
       const mood = this.atmo.mood
       const layers = buildLayers(this.city, k)
       this.layerJobs = [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k), () => paintLayer(layers.near, mood, 1, 37, k)]
@@ -847,7 +847,7 @@ export class Renderer {
     } else if (stage === 2) {
       this.skyCanvas(CITY[this.city].sky)
       // Akıcı kademede ana tuvale basılan katman kopyaları ve satır taraması (`drawParallax`)
-      if (this.tier < 2 && !(this.art?.ready && this.art.name !== 'gok')) this.parallaxStrips()
+      if (this.tier < 2 && !(this.art?.ready && this.art.name !== 'sky')) this.parallaxStrips()
     }
     // zemin hücreleri: ilk karenin en ağır işi (70 kadar hücre), birkaç kareye bölünür
     else if (!this.ensureTerrain(w).prime(this.camX, this.camY, this.canvas.width, this.canvas.height, 8)) this.warmStage = stage
@@ -893,13 +893,13 @@ export class Renderer {
     const art = this.art?.ready ? this.art : null
     // Manzarayı dünya tamponuna küçültüp 4–8 kat büyütmek, özellikle temel kademede
     // evleri ve ağaçları karelere ayırır. Ana tuvalin piksel bütçesinde bir kez hazırla.
-    const target = art && art.name !== 'gok' ? this.canvas : this.buf
+    const target = art && art.name !== 'sky' ? this.canvas : this.buf
     const key = `${art?.name ?? ''}:${target.width}x${target.height}:${sky.join()}:${this.atmo?.mood.key.join() ?? ''}`
     if (this.skyCache?.key === key) return this.skyCache.cv
     const cv = document.createElement('canvas')
     cv.width = target.width
     cv.height = target.height
-    if (art && art.name !== 'gok') {
+    if (art && art.name !== 'sky') {
       paintBackdrop(cv, art, CITY[this.city].tile)
       this.skyCache = { key, cv }
       return cv
@@ -1392,7 +1392,7 @@ export class Renderer {
     }
   }
 
-  /** on şehrin mekanikleri (harika.ts): tutma, fırlama, patlama, boyanma, yanma */
+  /** on şehrin mekanikleri (wonders.ts): tutma, fırlama, patlama, boyanma, yanma */
   private harikaFx(e: Extract<GameEvent, { type: 'harika' }>, w: World) {
     const { x, y, n } = e
     const ring = (size: number, life: number, color: string, delay = 0) => this.addFx({ kind: 'ring', x, y, life, dir: 0, size, color }, delay)
@@ -1943,7 +1943,7 @@ export class Renderer {
     setHiCtx(this.bk > 1 ? b : null)
     // gökyüzü: yumuşak geçişli boyalı gök
     const backdrop = this.skyCanvas(s.sky)
-    const painted = this.art?.ready && this.art.name !== 'gok'
+    const painted = this.art?.ready && this.art.name !== 'sky'
     // Akıcı kademede resimsiz şehirde güneş, bulut ve paralaks katmanları ana tuvale ekran pikseline oturarak basılır
     // (`drawParallax`); İstanbul'un Boğaz şeridi uzak ile orta katman arasında tampona çizildiği için eski yolda kalır
     const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers
@@ -1962,7 +1962,7 @@ export class Renderer {
       const pan = this.tier === 2 ? far : Math.round(far)
       this.ctx.imageSmoothingEnabled = true
       const way = Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-      this.ctx.drawImage(this.litSky(backdrop, s.sky[0], w.level.mirror ? 1 - way : way), -pan, 0)
+      this.ctx.drawImage(this.litSky(backdrop, s.sky[0], way), -pan, 0)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
       if (hdSky) {
@@ -9923,7 +9923,7 @@ export class Renderer {
     for (const e of w.enemies) {
       if (!visible(e)) continue
       // Teyzenin dönüşü saldırı sayacına değil, kendi saatine bağlı.
-      const left = e.kind === 'aunt' && e.state === 'windup' ? auntFacing(w.clock, e.phase0 ?? 0, !!w.level.mirror).left : e.timer
+      const left = e.kind === 'aunt' && e.state === 'windup' ? auntFacing(w.clock, e.phase0 ?? 0).left : e.timer
       // yüzü teyzenin görüş yönüdür, köpekbalığı uzundur: ikisi anında döner
       const dir = e.dir > 0 ? 1 : -1
       const f = this.still || e.kind === 'aunt' || e.kind === 'shark' ? null : facingOf(e, dir, this.t, TURN_SEC.enemy)
@@ -9983,7 +9983,7 @@ export class Renderer {
 
   /** vals pistleri: taşın üstünde balıksırtı parke, yönü ve vuruşu ara değerli saatten (tideT; görünür alanla sınırlı) */
   private drawWaltzHD(w: World, cx: number, cy: number) {
-    const ph = waltzPhase(this.tideT, w.level.mirror)
+    const ph = waltzPhase(this.tideT)
     for (const idx of w.waltz) {
       const tx = idx % w.cols
       const ty = Math.floor(idx / w.cols)
@@ -10499,7 +10499,7 @@ export class Renderer {
         c.save()
         c.fillStyle = 'rgba(255,255,255,0.28)'
         for (let k = -9; k <= 9; k++) {
-          const a = (k / 9) * SWING.amp * s.sign
+          const a = (k / 9) * SWING.amp
           c.beginPath()
           c.arc((s.x + s.len * Math.sin(a) - cx) * sc, (s.y + s.len * Math.cos(a) - cy) * sc, sc * 0.7, 0, Math.PI * 2)
           c.fill()
@@ -10771,7 +10771,7 @@ export class Renderer {
     const c = this.ctx
     const sc = this.scale
     for (const k of w.crates) {
-      // buz bloğunu harikaDraw.ts çizer
+      // buz bloğunu wonderDraw.ts çizer
       if (k.sunk > 0 || k.ice) continue
       const x = (k.x - cx) * sc
       const y = (k.y - cy) * sc
@@ -11753,7 +11753,7 @@ export class Renderer {
 
   private carryBuf: Pose = newPose()
   /**
-   * harika.ts'in taşıdığı yolcu: rayda eğime yatan kayak çömelişi, topta namlu boyunca (yalnız baş dışarıda kalır), toptan gidiş yönüne
+   * wonders.ts'in taşıdığı yolcu: rayda eğime yatan kayak çömelişi, topta namlu boyunca (yalnız baş dışarıda kalır), toptan gidiş yönüne
    * gergin uçuş, baloncuğun ortasında bağdaş, kancada ellerinden asılı. Açı taşıyana binince ve yön değişince kısa gecikmeyle oturur.
    */
   private carryPose(p: Player, anim: HeroAnim) {
@@ -13861,7 +13861,7 @@ interface HeroAnim {
   holdDy: number
   holdRot: number
   holdPivot: number
-  /** taşınan yolcunun (harika.ts) gecikmeli açısı */
+  /** taşınan yolcunun (wonders.ts) gecikmeli açısı */
   carry: number
   /** dash bitince toparlanma süresi, dash'in son pozu ve dönüşü */
   rec: number
@@ -14352,8 +14352,8 @@ const AUNT_HM: [string, string][] = [
 
 /** Yurt dışı defterlerinde checkpoint bayrağı: ülkenin bayrağı, kumaşın (u yatay, v dikey; 0..1) bir noktasının rengi.
  *  Her defter şehrinin `country`si burada olmalı (yoksa Türk bayrağı çizilir; `tests/books.test.ts` bekler). */
-export const FLAG_W = 17
-export const FLAG_H = 11
+const FLAG_W = 17
+const FLAG_H = 11
 
 /** ülke bayrağının kareleri renge göre toplanmış: aynı sütunda alt alta aynı renk tek şerittir (sütun, ilk satır, son satır) */
 const clothCells = new WeakMap<(u: number, v: number) => string, Map<number, [string, [number, number, number][]][]>>()

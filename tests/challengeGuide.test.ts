@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CHALLENGES, ESCAPE_ROOMS, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, challengeMedals, courseStars } from '../game/challenges'
-import { challengeGroup, challengeTargets, coursesIn, nextMedal, tierOrder } from '../lib/challengeGuide'
+import { CHALLENGES, ESCAPE_ROOMS, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, challengeMedals } from '../game/challenges'
+import { CHALLENGE_TABS, MENU_COURSES, challengeGroup, challengeTargets, coursesIn, coursesOfTab, nextMedal, tierOrder } from '../lib/challengeGuide'
 
 describe('Mücadele hedefleri', () => {
   it('yetenekler şehir kilidi istemez ve sonraki parkur kendi listesinde kalır', () => {
@@ -47,12 +47,18 @@ describe('Mücadele hedefleri', () => {
     for (const tier of tierOrder) {
       const list = coursesIn(tier)
       expect(challengeGroup(list[0])).toBe(list)
-      const stars = list.map((c) => courseStars(c, list))
-      expect(stars).toEqual([...stars].sort())
+      if (tier === 'yetenek' || tier === 'oda') continue
       if (tier !== 'usta' && tier !== 'kesit' && tier !== 'akis') {
         expect(challengeTargets(list, new Set(list.map((c) => c.level)), {}).fresh).toEqual([])
       }
     }
     for (const list of [ESCAPE_ROOMS, RAGE_COURSES]) expect(challengeGroup(list[0])).toBe(list)
+  })
+  it('dört başlık her türü ve her parkuru tam bir kez taşır', () => {
+    expect(CHALLENGE_TABS.flatMap((x) => [...x.kinds])).toEqual([...tierOrder])
+    const ids = CHALLENGE_TABS.flatMap((x) => coursesOfTab(x.id)).map((c) => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toEqual(MENU_COURSES.map((c) => c.id))
+    expect(ids.length).toBe(tierOrder.reduce((n, k) => n + coursesIn(k).length, 0))
   })
 })

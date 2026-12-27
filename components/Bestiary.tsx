@@ -91,7 +91,7 @@ function enemyEntry(id: string, kind: EnemyKind, city: LevelDef['city'], note: s
 }
 
 /** Bölümün haritasından kim var, kim yok: dost hayvan ve tehlikeler */
-export function bestiary(level: LevelDef): Entry[] {
+function bestiary(level: LevelDef): Entry[] {
   const s = CITY[level.city]
   const has = (ch: string) => level.map.some((r) => r.includes(ch))
   const out: Entry[] = []

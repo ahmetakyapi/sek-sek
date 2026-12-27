@@ -17,17 +17,17 @@
 import { LEVELS } from '@/game/levels'
 import type { CityKey, LevelDef, Npc, StockLook } from '@/game/types'
 import { chimeProblem } from '@/game/chimes'
-import { harikaProblem } from '@/game/harika'
-import { sporProblem } from '@/game/spor'
+import { harikaProblem } from '@/game/wonders'
+import { sporProblem } from '@/game/sports'
 import { isRude } from './communityMaps'
 
 export const ROWS = 24
 export const MIN_W = 40
 export const MAX_W = 600
 /** facts üç kart: daha fazla hatıranın bilgi kartı olmaz */
-export const MAX_ITEMS = 3
-/** sandık çözücünün durum sayısını katlar (.claude/rules/bolumler.md: şehir başına en çok iki) */
-export const MAX_CRATES = 2
+const MAX_ITEMS = 3
+/** sandık çözücünün durum sayısını katlar (.claude/rules/levels.md: şehir başına en çok iki) */
+const MAX_CRATES = 2
 /** yalnız bir tane olabilen simgeler: yenisi konunca düzenleyici eskisini kaldırır */
 export const SINGLES = ['P', 'E', '$', '!', 'K', '5'] as const
 
@@ -101,8 +101,8 @@ export const MAP_DESC_MAX = 140
 /** Boss Tasarımcısı'nın hız seçenekleri (yüzde): yavaş, normal, hızlı, çok hızlı. Kural ve işaret süreleri hızla birlikte ölçeklenir. */
 export const BOSS_SPEEDS = [80, 100, 115, 130] as const
 export const BOSS_HP_MAX = 3
-export const MAX_SIGNS = 8
-export const MAX_NPCS = 4
+const MAX_SIGNS = 8
+const MAX_NPCS = 4
 export const SIGN_MAX = 140
 export const NPC_NAME_MAX = 24
 export const NPC_TEXT_MAX = 160

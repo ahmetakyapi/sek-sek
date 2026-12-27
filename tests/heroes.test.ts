@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { HEROES, closetPrice, forHero, kitFor, ownedKey, walletOf } from '../game/accessories'
-import { CHARACTERS, CHARACTER_IDS, europeDone, heroOpen, isCharacterId, playableHero, unlockNeed } from '../game/characters'
+import { CHARACTERS, CHARACTER_IDS, heroOpen, isCharacterId, playableHero, unlockNeed } from '../game/characters'
 import { NPC_LOOKS } from '../lib/customLevel'
 import { CHARACTERS_EN } from '../game/content.en'
 import { LOOKS, PLATE, brushAt, forkAt, newPose, withOwnHead } from '../game/heroDraw'
@@ -18,13 +18,13 @@ const done = { timeMs: 90000, deaths: 0, items: [false, false, false] as [boolea
 
 it('her kılığın çizimi, her yolcunun İstanbul kapağı var', () => {
   for (const id of [...CHARACTER_IDS, ...NPC_LOOKS]) expect(LOOKS[id as keyof typeof LOOKS], id).toBeDefined()
-  for (const id of CHARACTER_IDS) expect(existsSync(`public/resimler/${id}.webp`), id).toBe(true)
+  for (const id of CHARACTER_IDS) expect(existsSync(`public/images/${id}.webp`), id).toBe(true)
 })
 
 it('her şehrin boss portresi ve hatırası var', () => {
   for (const l of ALL_LEVELS) {
     for (const asset of [bossArt(l.city), keepsakeArt(l.city)]) {
-      const file = `public/resimler/${asset}.webp`
+      const file = `public/images/${asset}.webp`
       expect(existsSync(file), file).toBe(true)
     }
   }
@@ -51,7 +51,6 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     expect(heroOpen('lina', { atina: done })).toBe(true)
     const three = Object.fromEntries(EUROPE.slice(0, 3).map((l) => [l.id, done]))
     expect(heroOpen('teo', { atina: done, istanbul: done, edirne: done, bursa: done })).toBe(false)
-    expect(europeDone({ ...three, istanbul: done })).toBe(3)
     expect(heroOpen('teo', three)).toBe(true)
     expect(unlockNeed('lina', {}, false)?.text).toBe('Atina’yı Bitir')
     expect(unlockNeed('lina', {}, true)?.text).toBe('Finish Athens')

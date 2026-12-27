@@ -37,25 +37,25 @@ afterEach(() => void vi.useRealTimers())
 describe('service worker', () => {
   it('görsel önbellekten hemen gelir, arkada bir kez tazelenir; özetli dosya yeniden sorulmaz', async () => {
     const w = worker(async () => res('yeni'))
-    w.store.set('/portreler/uktun.png', res('eski'))
+    w.store.set('/portraits/uktun.png', res('eski'))
     w.store.set('/_next/static/a.js', res('js'))
-    const first = w.get('/portreler/uktun.png')
+    const first = w.get('/portraits/uktun.png')
     expect(await first.body).toBe('eski')
     await first.rest()
-    expect(await w.get('/portreler/uktun.png').body).toBe('yeni')
+    expect(await w.get('/portraits/uktun.png').body).toBe('yeni')
     expect(await w.get('/_next/static/a.js').body).toBe('js')
-    expect(w.asked).toEqual(['/portreler/uktun.png'])
+    expect(w.asked).toEqual(['/portraits/uktun.png'])
   })
 
   it('önbellekte olmayan görsel ağdan gelir ve saklanır; tazeleme düşerse eldeki kalır', async () => {
     let up = true
     const w = worker(async () => (up ? res('ağ') : Promise.reject(new Error('ağ yok'))))
-    expect(await w.get('/resimler/porto.webp').body).toBe('ağ')
+    expect(await w.get('/images/porto.webp').body).toBe('ağ')
     up = false
-    const again = w.get('/resimler/porto.webp')
+    const again = w.get('/images/porto.webp')
     expect(await again.body).toBe('ağ')
     await again.rest()
-    expect(w.store.get('/resimler/porto.webp')?.body).toBe('ağ')
+    expect(w.store.get('/images/porto.webp')?.body).toBe('ağ')
   })
 
   it('ağ 3,5 saniyede yanıt vermezse önbellekteki sayfa açılır, geç yanıt önbelleği tazeler', async () => {
@@ -79,13 +79,13 @@ describe('service worker', () => {
     let answer: (r: Res) => void = () => {}
     const slow = worker(() => new Promise<Res>((r) => (answer = r)))
     slow.store.set('/', res('ana'))
-    const page = slow.get('/siralama', 'navigate')
+    const page = slow.get('/leaderboard', 'navigate')
     await vi.advanceTimersByTimeAsync(5000)
     answer(res('sıralama'))
     expect(await page.body).toBe('sıralama')
     const off = worker(() => Promise.reject(new Error('ağ yok')))
     off.store.set('/', res('ana'))
-    expect(await off.get('/siralama', 'navigate').body).toBe('ana')
+    expect(await off.get('/leaderboard', 'navigate').body).toBe('ana')
   })
 
   it('önbellek dolu olsa da sayfa ağdan yeni gelir', async () => {

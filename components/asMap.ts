@@ -1,4 +1,4 @@
-/** Asya Defteri haritası: elle sadeleştirilmiş kıyı ve sınırlar, Merkator, 1000 genişlik, boylam 58…150, enlem 55…-3. Üreten: `node scripts/art/kita-haritalari.mjs` (elle değiştirme). */
+/** Asya Defteri haritası: elle sadeleştirilmiş kıyı ve sınırlar, Merkator, 1000 genişlik, boylam 58…150, enlem 55…-3. Üreten: `node scripts/art/continent-maps.mjs` (elle değiştirme). */
 export const AS_MAP_W = 1000
 export const AS_MAP_H = 751
 /** plandaki ülkeler (kısaltma → yol) */

@@ -7,7 +7,7 @@ import { scenePaint } from '@/game/streetScenes'
 import { townPaint } from '@/game/townStreet'
 
 describe('her şehrin manzarası ve sokağı', () => {
-  it('boyalı manzarası, odağı ve küçük kartı var (scripts/art/manzara.cjs, postcards.ts)', () => {
+  it('boyalı manzarası, odağı ve küçük kartı var (scripts/art/scenery.cjs, postcards.ts)', () => {
     const missing = ALL_LEVELS.filter(({ id }) => !hasPainting(id) || !existsSync(`public${cityImage(id)}`) || !existsSync(`public${cityThumb(id)}`))
     expect(missing.map((l) => l.id)).toEqual([])
   })

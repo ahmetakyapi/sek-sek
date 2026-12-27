@@ -11,9 +11,9 @@
  */
 import { IS_APP, SITE } from './site'
 
-const REMOTE = ['/api/', '/skor/kart']
+const REMOTE = ['/api/', '/score/card']
 const BACKUP_KEY = 'seksek:yedek'
-/** yarım koşunun yeri (`yarim.ts`): burada durur, çünkü bu modül açılışta yüklenir ve bölüm verisini çekmez */
+/** yarım koşunun yeri (`pausedRun.ts`): burada durur, çünkü bu modül açılışta yüklenir ve bölüm verisini çekmez */
 export const YARIM_KEY = 'seksek:yarim'
 
 let fetchPatched = false

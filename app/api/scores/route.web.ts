@@ -7,8 +7,8 @@ import { POINTS, runPoints } from '@/lib/points'
 import { db } from '@/lib/db'
 import { DAILY_RULES, dailyAdjust, dailyBossKey, dailyMiniKey, dailyNet, dailyRun, dailyScore, istanbulDay, netTime, packPickups, PICKUP_SECONDS, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentV2, tournamentWeek, unpackPickups, type Pickups } from '@/lib/extras'
 import { dailyTwist, harvestCity, harvestScore, plusKey, plusOfHead, plusOpen, twistScore } from '@/lib/dailyPlus'
-import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayOf, monthCityKey, monthCityKeys, monthOk, seasonBoardKeys, weekCityKey } from '@/lib/gorevler'
-import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/kumsaati'
+import { SEASON_BOARD, cityOfIsoWeek, cityOfWeek, eventKey, eventOfWeek, mondayOf, monthCityKey, monthCityKeys, monthOk, seasonBoardKeys, weekCityKey } from '@/lib/quests'
+import { kumCheck, kumDecode, kumEncode, kumKey, kumOrder } from '@/lib/hourglass'
 import { nameKey, verifyPlayer } from '@/lib/players'
 import { LIMITS, hit, ipKey, playerKey, tooMany } from '@/lib/rateLimit'
 import { BODY_MAX, readJson } from '@/lib/readJson'
@@ -109,12 +109,12 @@ async function board(key: string, order: SQL, me: string, limit: number, scope: 
  *   &yolda=1: bitirmeyenler, çok aşama önde, satırda `n`)
  * GET ?level=gunluk-y&day=2026-12-21              → Günlük Meydan Okuma'yı yarıda bırakanlar (o gün bitirmeyenler; çok oynayan önde, satırda süre ve düşüş)
  * GET ?level=gunluk-m|gunluk-b&day=2026-11-21     → Günün Mücadelesi / Günün Boss'u (en iyi süre)
- * GET ?level=gunluk-a|gunluk-r|gunluk-x|gunluk-t|gunluk-p1..p3&day=…  → Günün Çeşitleri: Ayna / Boss Üçlüsü / Çeşni / Hasat / Sabah, Öğle, Gece Parkuru (lib/dailyPlus.ts, 21 Aralık 2026'dan)
+ * GET ?level=gunluk-r|gunluk-x|gunluk-t|gunluk-p1..p3&day=…  → Günün Çeşitleri: Boss Üçlüsü / Çeşni / Hasat / Sabah, Öğle, Gece Parkuru (lib/dailyPlus.ts, 21 Aralık 2026'dan)
  * GET ?level=kural&city=<şehir>&rule=<kural>        → Kurallı Koşu ve Sinir Bozucu: şehir + kural başına (düşük skor önde)
  * GET ?level=bossrush&variant=duz|kabus|cifte&n=<boss sayısı> → Boss Rush: aynı sayıda boss'luk koşular (süre)
  * GET ?level=etkinlik&week=2026-H49                → Haftanın Etkinliği: üç şehrin hepsini bitirenler, toplam skor
  * GET ?level=kumsaati&week=2026-H49               → Kum Saati: haftanın koşuları (çok kesit önde, eşitse kısa toplam süre); satırda `n` kesit, `timeMs` toplam
- * GET ?level=sezon&month=2026-12                   → Sezon Sıralaması: ayın doğrulanmış günlük, turnuva ve etkinlik satırlarından puan (lib/gorevler.ts SEASON_BOARD)
+ * GET ?level=sezon&month=2026-12                   → Sezon Sıralaması: ayın doğrulanmış günlük, turnuva ve etkinlik satırlarından puan (lib/quests.ts SEASON_BOARD)
  * GET ?level=haftasehir&week=2026-H49             → Haftanın Şehri: o haftanın öne çıkan şehrinde o hafta koşulan en iyi süreler (satırlar şehir koşusundan türer)
  * GET ?level=ayin&month=2026-12                    → Ayın Gezgini: ayda bitirilen farklı şehir sayısı (eşitse puan toplamı, sonra süre)
  * Hepsinde &names=a,b,c: yalnız bu oyuncular (arkadaşlar) ve &me
@@ -252,7 +252,7 @@ export async function GET(req: NextRequest) {
       if (!(RUSH_VARIANTS as readonly string[]).includes(variant) || !Number.isInteger(n) || n < 1 || n > LEVELS.length) return bad('Geçersiz Boss Rush')
       return out(await board(rushScoreKey(variant, n), sql`s.time_ms asc, s.deaths asc, s.created_at asc`, me, lim(10), scope, find))
     }
-    // Kum Saati: kesit sayısı ve süre tabloda tek sayıdır (lib/kumsaati.ts kumEncode); yanıtta ikisine ayrılır
+    // Kum Saati: kesit sayısı ve süre tabloda tek sayıdır (lib/hourglass.ts kumEncode); yanıtta ikisine ayrılır
     if (level === 'kumsaati') {
       const week = q.get('week') ?? tournamentWeek(istanbulDay(new Date()))
       if (!/^\d{4}-H\d{2}$/.test(week) || !kumOrder(week).length) return bad('Geçersiz hafta')

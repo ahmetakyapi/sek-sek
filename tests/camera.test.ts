@@ -6,12 +6,12 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/kamera-sahne'
+import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/camera-scenes'
 import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
 import { dropHints, edgeHints, targetHint } from '../game/edgeHints'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
-import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/kamera-iz'
+import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/camera-trace'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { MEM_FAKE, MEM_REAL, World } from '../game/sim'
 import { BOSS, platePoints } from '../game/boss'
@@ -641,7 +641,7 @@ describe('alttaki yol kadrajda (20 Aralık 2026, kullanıcı: "aşağıda bir ş
 })
 
 /**
- * 19 Aralık 2026 kamera turu ("kamera göz yoruyor"): ölçüm aracı `scripts/kamera-iz.ts` çözücünün gerçek bölüm yolunu oyun
+ * 19 Aralık 2026 kamera turu ("kamera göz yoruyor"): ölçüm aracı `scripts/camera-trace.ts` çözücünün gerçek bölüm yolunu oyun
  * döngüsüyle 30/60/120 Hz'de oynatır. Önce/sonra: dikey salınım masaüstünde dakikada 41 → 23, kare başına dikey hız sıçraması
  * (bölüm dibine çarpma) 160-170 → ~30 px/sn, 960 Hz'e fark 30 Hz'de 35-130 → ≤10 px, duruşta geri tepme 5-11 → 0 px, düz yolda
  * zıplarken kadraj 3-9 → 0 px, boss dövüşünde karakter kenar bandında karelerin %25'i → %8. Eşikler bu ölçümün kalıcı hâlidir.
@@ -941,7 +941,7 @@ describe('landscape frame: small ground strip, calm upward dash', () => {
 })
 
 /**
- * 19 Aralık 2026 ikinci kamera turu ("hâlâ göz yoruyor"): `scripts/kamera-iz.ts` on senaryoda (gerçek bölüm yolu, ileri-geri
+ * 19 Aralık 2026 ikinci kamera turu ("hâlâ göz yoruyor"): `scripts/camera-trace.ts` on senaryoda (gerçek bölüm yolu, ileri-geri
  * tıkırdatma, yeniden doğuş) bağlama göre ölçer. Önce/sonra (60 Hz): ileri-geri yatay yön değişimi telefonda dakikada 120 → 30,
  * masaüstünde 30 → 0; bacada 77-116 → 26-39; masaüstü dikey sarsıntı (jerkY95) 19-57 bin → 4-13 bin px/sn³, dikey yön
  * değişimi 34-68 → 22-38; bölüm açılışında kadraj kayması 2-37 px → 0; paralaks katmanı kare adımı hatası 3-4 px → ≤1 px.
@@ -1329,7 +1329,7 @@ describe('paralaks katmanları ekran pikseliyle kayar (adım hatası ≤ 1 px)',
 /**
  * 21 Aralık 2026 (kullanıcı: "kamera bir yerden atlarken çok aşağı iniyor, çok hareket ediyor; alttaki engeli, ineceği yeri
  * göstermiyor; yerin o kadar altını göstermeye gerek yok; yukarı çıkarken yukarıyı tam göstermiyor"). Yapay sahneler
- * `scripts/kamera-sahne.ts` (aynı betik sayıları yazar). Önce/sonra masaüstünde: bacada başın üstü 1,8 → ~6 karo, dikenli
+ * `scripts/camera-scenes.ts` (aynı betik sayıları yazar). Önce/sonra masaüstünde: bacada başın üstü 1,8 → ~6 karo, dikenli
  * çukurun üstünden aynı yüksekliğe atlayışta kadraj ~29 px iniyordu → ~0, 4 karo aşağı inişte iniş yeri ekranın %84'ünde → %80.
  */
 describe('atlayış kadrajı: aşağı inmez, alttakini ve yukarıyı gösterir', () => {

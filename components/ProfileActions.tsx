@@ -60,7 +60,7 @@ export default function ProfileActions({ name, raceCity, cardQuery }: { name: st
         </Link>
       )}
       {cardQuery && (
-        <Link href={`/skor?${cardQuery}`} className="pixel-btn inline-flex items-center px-3 text-[14px]">
+        <Link href={`/score?${cardQuery}`} className="pixel-btn inline-flex items-center px-3 text-[14px]">
           <BtnIcon kind="save" />
           {t('Skor Kartı')}
         </Link>

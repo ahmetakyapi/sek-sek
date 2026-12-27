@@ -21,7 +21,7 @@ export function appHeight(s: ViewportSample): number {
 }
 
 /** ana ekran uygulaması (display-mode standalone/fullscreen, navigator.standalone) ya da Capacitor kabuğu */
-export function isStandalone(): boolean {
+function isStandalone(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean }
   return IS_APP || nav.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches
 }

@@ -72,8 +72,8 @@ export const FLIP_T = 0.36
 /** takla için tepede altta en az bu kadar boşluk (dünya px): kısa düşüşte takla yarıda kesilip pozu sıçratmasın */
 export const FLIP_ROOM = 30
 /** taklanın koşu eşiği (koşu hızının oranı) ve tam zıplama eşiği (kalkış hızının oranı) */
-export const FLIP_RUN = 0.6
-export const FLIP_FULL = 0.85
+const FLIP_RUN = 0.6
+const FLIP_FULL = 0.85
 
 /**
  * Takla kuralı (14 Aralık 2026, kullanıcı: neye göre attığı belli değildi, tutarlı olsun): koşarken tam zıplamada her
@@ -200,7 +200,7 @@ export function armTo(out: [number, number], near: boolean, hx: number, hy: numb
  * rastgelelik yok, tampona yazar. dy, dx: boyun oranı (yukarı ve ileri +).
  */
 export const TRICK_T = 1.4
-export type TrickFx = 'map' | 'selfie' | 'pan' | 'swirl'
+type TrickFx = 'map' | 'selfie' | 'pan' | 'swirl'
 export interface Trick {
   dy: number
   dx: number
@@ -439,7 +439,7 @@ export function teeterInto(out: Pose, base: Pose, t: number, side: number, k: nu
 }
 
 /**
- * Jimnastik çubuğu (duzenek.ts BAR): eller `grip`teki gibi çubukta. `ang` dönüş yönünde ölçülen açı (rad, 0 çubuğun altı, artı ileri), `fwd` 1:
+ * Jimnastik çubuğu (contraptions.ts BAR): eller `grip`teki gibi çubukta. `ang` dönüş yönünde ölçülen açı (rad, 0 çubuğun altı, artı ileri), `fwd` 1:
  * yüzü dönüş yönünde. Alttan geçerken gövde gerilir, yükselirken bacaklar öne katlanır (ayaklar çeker), tepede düzleşir, inerken geride kalır.
  */
 export function barPoseInto(out: Pose, grip: Pose, ang: number, fwd: number): Pose {
@@ -457,7 +457,7 @@ export function barPoseInto(out: Pose, grip: Pose, ang: number, fwd: number): Po
   return out
 }
 
-/** harika.ts: rayda kayak çömelişi (kollar geride dengede), topun içinde dimdik, toptan uçarken gergin gövde, baloncukta bağdaş */
+/** wonders.ts: rayda kayak çömelişi (kollar geride dengede), topun içinde dimdik, toptan uçarken gergin gövde, baloncukta bağdaş */
 const SKI: Pose = { legs: [[40, 84], [54, 92]], arms: [[-66, -34], [40, 84]], tilt: 0.36, head: -0.2, ground: true, hair: 1.1, lift: 0.1, feet: [0, 0], gaze: 0.6 }
 export const LOADED: Pose = { legs: [[-2, 2], [3, 4]], arms: [[-3, 3], [6, 10]], tilt: 0, head: -0.06, hair: 0.2, feet: [30, 30], gaze: 0.5 }
 export const SHOT: Pose = { legs: [[-8, 4], [6, 16]], arms: [[134, 172], [-20, -30]], twist: -0.6, hair: 1.3, lift: -1, tilt: 0, head: -0.14, reach: [1.24, 1], feet: [60, 54], gaze: 0.8 }
@@ -490,19 +490,16 @@ export function bubbleInto(out: Pose, steer: number, t: number): Pose {
   return out
 }
 
-/** how long a chain move lasts (s): the gap between two wall jumps is ~0.2-0.35 s */
-export const CHAIN_T = 0.3
-
 /** swoop (Uktun): arms spread like wings, body stretched along the wind, legs trailing */
-export const SWOOP: Pose = { legs: [[-26, 20], [-8, 40]], arms: [[-125, -105], [138, 112]], lean: -0.6, tilt: 0.34, hair: 1.3, head: -0.2, lift: 0.6, feet: [50, 44], reach: [1.05, 1.08], palm: 1 }
+const SWOOP: Pose = { legs: [[-26, 20], [-8, 40]], arms: [[-125, -105], [138, 112]], lean: -0.6, tilt: 0.34, hair: 1.3, head: -0.2, lift: 0.6, feet: [50, 44], reach: [1.05, 1.08], palm: 1 }
 /** ram (Memo): compact, fists forward, knees driving, head down behind the shoulders */
-export const RAM: Pose = { legs: [[52, 78], [10, 44]], arms: [[84, 108], [96, 118]], tilt: 0.42, hair: 0.7, head: 0.18, lean: -0.8, feet: [30, 24], palm: 0 }
+const RAM: Pose = { legs: [[52, 78], [10, 44]], arms: [[84, 108], [96, 118]], tilt: 0.42, hair: 0.7, head: 0.18, lean: -0.8, feet: [30, 24], palm: 0 }
 /** turn (Defne): one leg kicks out, arms open, the shoulders swing round toward us */
-export const TURN: Pose = { legs: [[58, 48], [-40, 36]], arms: [[-78, -52], [86, 60]], tilt: 0.12, hair: 1.1, head: -0.1, twist: 1, feet: [36, 40], mood: 'happy', palm: 1 }
+const TURN: Pose = { legs: [[58, 48], [-40, 36]], arms: [[-78, -52], [86, 60]], tilt: 0.12, hair: 1.1, head: -0.1, twist: 1, feet: [36, 40], mood: 'happy', palm: 1 }
 /** horon (Ayaz): near knee up, the far leg planted, arms down and shaking, a grin */
-export const HORON: Pose = { legs: [[4, 18], [106, 108]], arms: [[-14, -6], [16, -6]], tilt: 0, hair: 0.5, head: 0.04, feet: [44, 8], mood: 'happy' }
+const HORON: Pose = { legs: [[4, 18], [106, 108]], arms: [[-14, -6], [16, -6]], tilt: 0, hair: 0.5, head: 0.04, feet: [44, 8], mood: 'happy' }
 /** pirouette (Lale): arms overhead in a ring, one leg tucked to the knee, on the toes */
-export const PIROUETTE: Pose = { legs: [[-4, 6], [64, 84]], arms: [[162, 170], [-168, -176]], tilt: -0.02, hair: 1, head: -0.1, feet: [62, 54], mood: 'happy', palm: 1 }
+const PIROUETTE: Pose = { legs: [[-4, 6], [64, 84]], arms: [[162, 170], [-168, -176]], tilt: -0.02, hair: 1, head: -0.1, feet: [62, 54], mood: 'happy', palm: 1 }
 /** wind dash (Uktun): the body slants forward (heroAnim adds ~55°), chin up, arms and scarf stream straight back, legs trail */
 export const WIND_DASH: Pose = { legs: [[-26, 10], [2, 30]], arms: [[-62, -44], [-44, -24]], lean: -1.2, tilt: 0.04, hair: 1.3, head: -0.5, lift: -1.2, feet: [54, 40], palm: 1 }
 /** ram dash (Memo): both fists forward, wide driving stance */

@@ -33,22 +33,22 @@ import { RESCUE_TIME, type PingKind } from '@/game/sim'
 const STEP = 1 / 120
 
 /** Co-op Boss Kapışması: bir ya da iki boss aynı arenada; zorluk boss'un kademesini ve hızını artırır (kural aynı) */
-export interface CoopBoss {
+interface CoopBoss {
   /** birinci boss'un şehri (LEVELS dizini): arena da onun */
   a: number
   /** ikinci boss (yoksa null) */
   b: number | null
   diff: 0 | 1 | 2
 }
-export const COOP_DIFF = [
+const COOP_DIFF = [
   { name: 'Normal', text: 'Boss’lar kendi hızında.', boost: undefined },
   { name: 'Öfkeli', text: 'En az orta kademe, %15 hızlı: öngörülü nişan, dört sıçrayış.', boost: { tier: 2 as const, speed: 1.15 } },
   { name: 'Kâbus', text: 'En yüksek kademe, %30 hızlı: şok dalgası, çift dalış, sahte kabarma.', boost: { tier: 3 as const, speed: 1.3 } },
 ] as const
 
 /** ortak can seçenekleri: 0 sınırsız */
-export const COOP_LIVES = [0, 10, 5, 3] as const
-export type CoopLives = (typeof COOP_LIVES)[number]
+const COOP_LIVES = [0, 10, 5, 3] as const
+type CoopLives = (typeof COOP_LIVES)[number]
 
 /**
  * Co-op kurulumu: kip (şehir yolu, boss'lar, mücadele parkuru), iki kılık ve isteğe bağlı kurallar.
@@ -71,7 +71,7 @@ export interface CoopPlan {
 }
 
 /** Co-op'un bölümü: şehir yolu, mücadele parkuru ya da seçilen boss'ların arenası */
-export function coopLevel(plan: CoopPlan): LevelDef {
+function coopLevel(plan: CoopPlan): LevelDef {
   if (plan.mode === 'parkur') {
     const c = ALL_CHALLENGES.find((x) => x.id === plan.course)
     if (c) return challengeLevel(c)
@@ -83,14 +83,12 @@ export function coopLevel(plan: CoopPlan): LevelDef {
 }
 
 /** Zamana Karşı'nın sınırı (sn): şehir ve parkurda gümüş madalya, boss'ta boss başına 75 sn (zorluk kısaltır) */
-export function coopLimit(plan: CoopPlan, level: LevelDef): number | null {
+function coopLimit(plan: CoopPlan, level: LevelDef): number | null {
   if (!plan.clock) return null
   if (plan.mode === 'boss') return Math.round((plan.boss.b !== null ? 140 : 75) * [1, 0.9, 0.8][plan.boss.diff])
   return level.medals[1]
 }
 
-export type { CoopShare }
-export { coopAwards }
 
 export interface CoopResult {
   timeMs: number

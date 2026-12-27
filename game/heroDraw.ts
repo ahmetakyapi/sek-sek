@@ -2127,7 +2127,7 @@ function morph(c: CanvasRenderingContext2D, m: Morph, k: number, ox: number, oy:
  * noktalar yuvarlak yüze yatar. Burun `lift` payıdır (`NOSES`): ucu yüzün kenarını geçtiği sürece hattın kendisidir, dönünce içeri kayar.
  */
 /** yolcu tam yandan yürürken de yüzü bu kadar oyuncuya döner: iki göz ve yuvarlak yanak görünür (23 Aralık 2026, kullanıcı: sert yan profil "çok kötü") */
-export const FACE_MIN = 0.4
+const FACE_MIN = 0.4
 const FACE_SIDE = [-15, -2, -16, -20, 16, -22.4, 16.6, -6.4, 16.8, -4.6, 16.4, -2.8, 16.2, -1, 16, 0.6, 16.2, 2.2, 16.4, 3.6, 16.4, 4.8, 16.1, 5.6, 16, 6.4, 15.9, 7.4, 15.7, 8.3, 15.3, 9.2]
 const SKULL = {
   ops: 'MBBBBBBBB',

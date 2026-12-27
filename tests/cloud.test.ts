@@ -3,7 +3,7 @@ import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { syncBests } from '../lib/cloud'
 import { cityVersion } from '../lib/mapVersion'
 import { travellerTitle } from '../lib/extras'
-import { freshSplits, titleFacts, beatsBest, deviceLang, loadSave, kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
+import { freshSplits, titleFacts, beatsBest, deviceLang, loadSave, kitOf, scarfIdOf, MAP_VERSION, ackMapNews, WORLD_NEWS, cleanIncoming, clearProgress, cloudPart, defaultSave, dropRetired, isRenewed, mapNews, mergeSaves, normalizeSave, wipeOldCities, type Save } from '../lib/storage'
 
 const save = (p: Partial<Save>): Save => ({ ...defaultSave(), ...p })
 
@@ -292,6 +292,24 @@ describe('karakter başına görünüm (saç, ten, kıyafet, ifade, duruş)', ()
     const s = save({ looks: { uktun: { hs: 'at', hc: 'mavi', sk: 'bal', oc: 'mor', op: 'yildiz', ey: 'yesil', ex: 'neseli', st: 'bel', rs: 'tirisa' }, memo: { hs: 'topuz', hc: 'siyah', sk: 'esmer', oc: 'krem', op: 'ekose', ey: 'altin', ex: 'kurnaz', st: 'bagli', rs: 'omuz' } } })
     expect(JSON.stringify(cloudPart(s).looks).length).toBeLessThan(400)
     expect(clearProgress(s).looks).toBeUndefined()
+  })
+})
+
+describe('kaldırılan modların kayıtları', () => {
+  const old = () => ({ ...defaultSave(), ayna: { oslo: 1 }, aynaTur: { timeMs: 1, deaths: 0 }, chains: { usta: { ms: 1, lives: 1, n: 1 } }, gezgin: { 'YOL:4': 90000 }, trio: { day: '2026-12-23', ayna: 5000, hasat: 6000, plus: 2, days: 1, last: '' }, challenges: { x: 9000 }, tur: { timeMs: 5, deaths: 1 } }) as unknown as Save
+
+  it('yerelde, buluttan gelirken ve birleşirken silinir; öteki kayıtlar ve Gezgin ile kazanılan başarım kalır', () => {
+    for (const s of [normalizeSave(old()), mergeSaves(defaultSave(), old()), mergeSaves(old(), defaultSave()), normalizeSave(cleanIncoming(old() as unknown as Record<string, unknown>))]) {
+      for (const k of ['ayna', 'aynaTur', 'chains', 'gezgin']) expect(k in s, k).toBe(false)
+      expect('ayna' in s.trio!).toBe(false)
+      expect(s.trio).toMatchObject({ hasat: 6000, plus: 2, days: 1 })
+      expect(s.ach?.marathon).toBe(true)
+      expect(s.challenges).toEqual({ x: 9000 })
+      expect(s.tur).toEqual({ timeMs: 5, deaths: 1 })
+    }
+    const clean = normalizeSave(defaultSave())
+    expect(dropRetired(clean)).toBe(clean)
+    expect(clean.ach?.marathon).toBeUndefined()
   })
 })
 

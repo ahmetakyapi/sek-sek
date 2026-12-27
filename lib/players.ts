@@ -36,7 +36,7 @@ export async function checkPasswordOrDummy(pw: string, stored: string | null | u
   return ok && !!stored
 }
 
-export async function checkPassword(pw: string, stored: string) {
+async function checkPassword(pw: string, stored: string) {
   const [kind, salt, hash] = stored.split('$')
   if (kind !== 'scrypt' || !salt || !hash) return false
   const key = await scryptAsync(pw, Buffer.from(salt, 'hex'), 32)
@@ -77,7 +77,7 @@ export async function verifyPlayer(id: unknown, token: unknown) {
  * Yerel depo silinse bile (Safari'nin 7 gün kuralı, temizlik) oyuncu yeniden giriş yapmadan tanınır.
  * Değer: <oyuncu kimliği>.<oturum anahtarı>; veritabanında anahtarın yalnız özeti durur.
  */
-export const SESSION_COOKIE = 'seksek_oturum'
+const SESSION_COOKIE = 'seksek_oturum'
 const COOKIE_AGE = 400 * 24 * 3600
 
 export function setSessionCookie(res: NextResponse, id: string, token: string) {

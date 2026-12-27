@@ -37,7 +37,7 @@ export const LIMITS = {
   mapPublishIp: { action: 'harita-yayin-ip', max: 30, windowSec: 60 * 60 },
   // yayındaki haritayı güncelleme / silme: oyuncu başına
   mapEdit: { action: 'harita-duzenle', max: 60, windowSec: 60 * 60 },
-  // salt okunur yolcu profili (Skor Tablosu'ndaki ayrıntı ve /oyuncu/<ad> sayfası, ortak sayaç): IP başına geniş bir tavan, adları taramayı keser
+  // salt okunur yolcu profili (Skor Tablosu'ndaki ayrıntı ve /player/<ad> sayfası, ortak sayaç): IP başına geniş bir tavan, adları taramayı keser
   profile: { action: 'profil', max: 600, windowSec: 60 * 60 },
   // skor tablosu okuma: uçtaki önbelleği kaçıran istekler sayılır; ortak IP'nin (okul, mobil ağ) bütün oyuncularına yetecek kadar geniş
   scoreRead: { action: 'skor-oku', max: 6000, windowSec: 60 * 60 },

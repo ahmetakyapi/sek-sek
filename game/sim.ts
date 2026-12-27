@@ -1,10 +1,10 @@
 import { BOSSES, bossPull, bounceOrb, makeBoss, popTwin, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
 import { T as TILE, type GameEvent, type Input, type LevelDef } from './types'
 import { chimeGroups, type ChimeCell } from './chimes'
-import { BAR, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './duzenek'
-import { SPORT_GATE, buildSpor, packSpor, resetSpor, sekSolid, sporDash, stepSpor, unpackSpor, type Spor, type SporSave } from './spor'
-import { FLAME, VANE, PAINT_WALL, TWIN_GATE, bubbleSaves, buildHarika, floatsOn, moveHarika, moveSail, packHarika, resetHarika, saveHarika, slideIce, stepHarika, strikeIce, timeHolds, unpackHarika, type Harika, type HarikaSave } from './harika'
-import { FREEZE, MAGNET, SMALL, echoGates, echoNow, stateGates, type EchoGate, type EchoPlate, type StateGate } from './haller'
+import { BAR, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './contraptions'
+import { SPORT_GATE, buildSpor, packSpor, resetSpor, sekSolid, sporDash, stepSpor, unpackSpor, type Spor, type SporSave } from './sports'
+import { FLAME, VANE, PAINT_WALL, TWIN_GATE, bubbleSaves, buildHarika, floatsOn, moveHarika, moveSail, packHarika, resetHarika, saveHarika, slideIce, stepHarika, strikeIce, timeHolds, unpackHarika, type Harika, type HarikaSave } from './wonders'
+import { FREEZE, MAGNET, SMALL, echoGates, echoNow, stateGates, type EchoGate, type EchoPlate, type StateGate } from './states'
 
 /** karo boyu yerel sabit: fizik onu karede binlerce kez okur, modül erişimcisinden okumak çözücünün ve testlerin süresine ~%20 ekliyordu */
 const T = TILE
@@ -194,7 +194,7 @@ export const STORM = { freq: 0.7 }
  */
 export const RHYTHM = { half: 1.6, warn: 0.45 }
 /**
- * Gelgit (A karoları): `period` saniyelik döngü, saatten (aynalı haritada da aynı). Yüksekte `hold` saniye durur,
+ * Gelgit (A karoları): `period` saniyelik döngü, saatten. Yüksekte `hold` saniye durur,
  * `move` saniyede iner, alçakta `hold` saniye durur, `move` saniyede yükselir. Değişimden `warn` saniye önce suyun
  * varacağı çizgide köpük yanıp söner (render). Birbirine değen gelgit kareleri bir havuzdur: havuzun suyu düz durur,
  * yüksekte en üst karesine dek dolar, alçakta tamamen çekilir (kalıcı su isteniyorsa altına `W` konur).
@@ -257,7 +257,7 @@ export const FLIGHT = { time: 2.5, rise: 120, accel: 900, glide: 70, warn: 0.6, 
  * Yürüyen bant (`7` sağa, `8` sola): katı zemindir (her yönden taş gibi). Üstünde duran oyuncu (gövde ortasının altındaki
  * karo bant) `speed` px/sn ile bandın yönüne taşınır: koşu 100 px/sn olduğundan banda karşı yürüyen 40 px/sn ilerler, bantla
  * giden 160 px/sn. Banttan zıplayan, bandın hızının `carry` katını yatay hız olarak alır (bant atlayışı uzatır ya da kısaltır).
- * Saate bağlı değildir; aynalı haritada `7` ile `8` yer değiştirir. Dash ve havada bant etkisizdir.
+ * Saate bağlı değildir. Dash ve havada bant etkisizdir.
  */
 export const BELT = { speed: 60, carry: 0.8 }
 
@@ -291,11 +291,10 @@ export const FALLS = { gravity: 1.8, up: 2, fallMax: 1.6 }
  */
 export const AUNT = { turn: 2.8, warn: 0.7, sight: 9 * 16, rows: 3 * 16, shriek: 0.9, towel: { speed: 185, g: 520, w: 10, h: 6 } }
 /** teyzenin verilen saatte baktığı yön ve dönmeye ne kaldığı (ofset haritadaki sütundan) */
-export function auntFacing(clock: number, offset: number, mirror = false): { dir: 1 | -1; left: number } {
+export function auntFacing(clock: number, offset: number): { dir: 1 | -1; left: number } {
   const t = clock + offset
   const k = Math.floor(t / AUNT.turn)
-  const d = (k % 2 === 0 ? 1 : -1) * (mirror ? -1 : 1)
-  return { dir: d as 1 | -1, left: AUNT.turn - (t - k * AUNT.turn) }
+  return { dir: k % 2 === 0 ? 1 : -1, left: AUNT.turn - (t - k * AUNT.turn) }
 }
 
 /**
@@ -310,7 +309,7 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  * Binilen araç (`-` kanal teknesi: su üstünde, Amsterdam ve Paris'in Seine kıyısı; `/` tramvay: sokakta rayda, Prag ve
  * Viyana). İki görünüm, aynı fizik: bir satırdaki bitişik karolar tek araçtır (3 karo), üstüne yalnız yukarıdan inilen bir
  * tahtadır (yandan itmez, ezmez). Hattı aracın satırında iki yana `|` işaretine ya da katı bir karoya dek uzanır; araç hattın
- * bir ucunda durur ve öbür ucuna (uzun yana; eşitse sağa, aynalı haritada sola) gider. Biniş: üstüne inen oyuncuyla `board`
+ * bir ucunda durur ve öbür ucuna (uzun yana; eşitse sağa) gider. Biniş: üstüne inen oyuncuyla `board`
  * saniye sonra `speed` px/sn ile yola çıkar, hattın sonunda durur ve en az `rest` saniye bekler. Üstünde kimse kalmayınca
  * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca durak
  * yanından binen ileri, karşı yandan binen durağa gider. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
@@ -345,7 +344,7 @@ export function drawPhase(clock: number): { up: boolean; warn: boolean; ph: numb
  * 4 karo yukarıyla, dipteki 4 karo aşağıyla aynı hizada; 2 karoluk göbekte 9'daki tepsinin sol ucu göbeğin sol karosundan 4 karo,
  * 3'tekinin sağ ucu sağ karosundan 4 karo ötede (9 ile 3'ün dış uçları arası 10 karo: dash'li zıplayış aşamaz). Dönmeden `warn` sn
  * önce göbekteki çekiç zile vurur, mücevher yanıp söner (render) ve yakındaki (14 karo) oyuncuya tik-tak (`gearTick`). Tepsi
- * üstündekini taşır; taşırken oyuncu taşa girecekse tepsiden düşer (kimse sıkışmaz). Aynalı haritada saatin tersine döner.
+ * üstündekini taşır; taşırken oyuncu taşa girecekse tepsiden düşer (kimse sıkışmaz).
  */
 export const GEAR = { r: 4 * T, rest: 1.4, turn: 1.4, warn: 0.45 }
 /** dişlinin verilen saatteki dönüşü (radyan, saat yönünde artar), evre içindeki saniye, uyarı anı mı, dönüyor mu */
@@ -363,23 +362,23 @@ export function gearPhase(clock: number): { turned: number; ph: number; warn: bo
  * (`World.waltz` karoları ayrı tutar); üstünde duran bandın hızıyla (`BELT.speed`) taşınır, pistten zıplayan hızın `BELT.carry`
  * katını yanına alır (bantla aynı). Yönü saate bağlı: ölçü `beat` sn'lik üç vuruştur (BİR-iki-üç); çift ölçüde sağa, tek ölçüde
  * sola iter (saat 0'da sağa). Bütün pistler aynı anda döner. Ölçünün üçüncü vuruşu uyarıdır: kakma lambaları ve oklar yanıp söner,
- * gelecek yönün oku belirir (render), yakındaki (14 karo) oyuncuya iki yumuşak çan (`waltzTurn`). Aynalı haritada yön ters.
+ * gelecek yönün oku belirir (render), yakındaki (14 karo) oyuncuya iki yumuşak çan (`waltzTurn`).
  * Ölçü: bir ölçüde duran oyuncu `BELT.speed * 3 * beat` = 108 px (~6,75 karo) kayar.
  */
 export const WALTZ = { beat: 0.6 }
 /** vals pistinin verilen saatteki yönü, ölçünün kaçıncı vuruşu (0: BİR), uyarı vuruşu mu ve vuruş içindeki pay (0..1) */
-export function waltzPhase(clock: number, mirror = false): { dir: 1 | -1; beat: number; warn: boolean; u: number } {
+export function waltzPhase(clock: number): { dir: 1 | -1; beat: number; warn: boolean; u: number } {
   const n = Math.floor(clock / WALTZ.beat)
   const bar = Math.floor(n / 3)
   const beat = ((n % 3) + 3) % 3
-  const dir = ((bar % 2 === 0 ? 1 : -1) * (mirror ? -1 : 1)) as 1 | -1
+  const dir = bar % 2 === 0 ? 1 : -1
   return { dir, beat, warn: beat === 2, u: clock / WALTZ.beat - n }
 }
 
 /**
  * Yangın merdiveni (LADDER): toplanıkken inik kalan üst karo sayısı, inmeden önce tıngırdama (sn), iniş hızı (px/sn),
  * yanında kimse kalmayınca toplanmadan önce bekleme (sn), toplanma uyarısı (sn, beklemenin sonunda), toplanma hızı (px/sn).
- * Ölçü (`bolumler.md`): inik merdivenin alt ucu yürüme satırının en çok 2 karo üstünde (zıplayan tutunur), toplanık
+ * Ölçü (`levels.md`): inik merdivenin alt ucu yürüme satırının en çok 2 karo üstünde (zıplayan tutunur), toplanık
  * hâlinin alt ucu en az 4 karo üstünde (merdiven inmeden tutunulmaz). Sütunu boyunca katı karo yok.
  */
 export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 0.6, rise: 80 }
@@ -393,7 +392,7 @@ export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 
  * (eğildiği yönün tersine) `sideLo` → `sideHi` (eğilmeyle doğrusal). Gerilmişken (titrerken) zıplayan "tam zamanında" fırlar:
  * iki hız `perfect` katı. Fırlayan `keep` sn boyunca havada yön tuşuyla az döner (FLING_CONTROL) ve zıplama tuşunu bıraksa da
  * kısa zıplamaya düşmez: atış yayı oyuncunun elinden çok bambunun. Üstünden yürüyerek inen fırlamaz; bambu `back` sn'de doğrulur.
- * Ölçüler `bolumler.md`'de (`tests/mechanics*.test.ts` "bambu yayı" ölçer). Aynalı haritada `ı` ile `ğ` yer değiştirir.
+ * Ölçüler `levels.md`'de (`tests/mechanics*.test.ts` "bambu yayı" ölçer).
  */
 export const BAMBOO = { charge: 0.75, hold: 0.5, back: 0.12, sink: 10, sway: 6, upLo: 340, upHi: 450, sideLo: 120, sideHi: 230, perfect: 1.08, keep: 0.5 }
 /** bambudan fırlayan ya da uçurtmadan bırakan oyuncunun `Player.fling` süresince havadaki ivme katı (atış yayı korunur) */
@@ -404,7 +403,7 @@ export const FLING_CONTROL = 0.15
  * tepesine yakın, `y0`); uçurtma ipin üstünde süzülür (çizim). Havadaki oyuncunun gövdesinin üstü tutamağa değince tutunur
  * (`Player.hang` 3), altında asılı kalır. Hattı tutamağın satırında, uçurtmanın gideceği yöne `|` işaretine ya da katı bir karoya
  * dek uzanır (en çok `maxRun` karo). Yönü rüzgârdan: haritanın rüzgârı (`level.wind`) varsa onun estiği yöne, yoksa hattın uzun
- * yanına (eşitse sağa; aynalı haritada sola). Tutunulunca `accel` ile hızlanıp `speed` px/sn ile hattın sonuna gider; rüzgâr
+ * yanına (eşitse sağa). Tutunulunca `accel` ile hızlanıp `speed` px/sn ile hattın sonuna gider; rüzgâr
  * gidiş yönünde estikçe (esinti dalgasıyla) `gust` katı kadar hızlanır. Yol boyunca süzülerek yükselip alçalır: tutamak
  * hattın ortasında `swell` px yukarıda, iki ucunda kendi satırında (sinüs yayı). Hattın sonunda yolcusunu tutup havada bekler.
  * Zıplayınca bırakılır: oyuncu uçurtmanın hızını yanına alır (momentum) ve `keep` sn havada az döner (FLING_CONTROL); dash da
@@ -438,7 +437,7 @@ export interface Kite {
  * sonra (üstünde biri kalmazsa sayaç sıfırlanır) her eksende `speed` px/sn (köşegende ~90) hattın sonuna gider, en az `rest` sn bekler;
  * yolcusuz `lonely` sn sonra `back` px/sn ile evine döner (dönen kabine binen durakta yeniden kalkar). Üstünden zıplayan kabinin
  * yatay hızının `carry` katını alır (yukarı giderken ayrıca platform kuralı: dikey hızın yarısı). Üstündekini taşa sokmaz (tavana
- * sürülürse kabinden düşer). Ölünce kabinler evine döner. Ölçü ve harita yazımı: `.claude/rules/bolumler.md`.
+ * sürülürse kabinden düşer). Ölünce kabinler evine döner. Ölçü ve harita yazımı: `.claude/rules/levels.md`.
  */
 export const FUNI = { speed: 64, back: 96, board: 0.8, rest: 1, lonely: 2.5, maxRun: 16, carry: 0.6 }
 
@@ -469,7 +468,7 @@ export const SEESAW = { hard: 280, creak: 0.6, launchX: 125, launchY: 330, popY:
  * Sarkaç halat / salıncak (`ö`, `Ö`; Kopenhag Tivoli'nin salıncakları, Cartagena limanının gemi halatları; 18 Aralık 2026): tavandaki bir
  * noktaya asılı, saate bağlı sallanan halat. Bir sütundaki üst üste `ö` (ya da `Ö`) karoları tek halattır: en üstteki karonun tepesinin
  * 2 px altı askı noktası, en alttaki karonun tepesinin 2 px altı tutamağın dinlenme yeridir (uzunluk = (karo sayısı - 1) × 16 px, en az 3
- * karo, en çok 12). `ö` saat 0'da dikten sağa doğru, `Ö` ters evrede (sola doğru) başlar; aynalı haritada ikisi de ters. Açı yalnız
+ * karo, en çok 12). `ö` saat 0'da dikten sağa doğru, `Ö` ters evrede (sola doğru) başlar. Açı yalnız
  * saatten: θ = `amp` · sin(ω · clock + evre), ω = √(`grav` / uzunluk) (gerçek sarkaç gibi uzun halat yavaş). Havadaki oyuncunun gövdesinin
  * üstü tutamağa değince (`reachX/reachUp/reachDown`, uçurtmadan cömert) tutunur (`Player.hang` 4) ve altında asılı sallanır. Zıplayınca
  * (ya da ↓) halatın o anki teğetsel hızını (L · θ' · (cosθ, -sinθ)) alarak bırakır; zıplamada ayrıca `boost` px/sn yukarı itilir ve
@@ -485,7 +484,6 @@ export interface Swing {
   len: number
   omega: number
   phase: number
-  sign: 1 | -1
   /** anlık açı (rad, dikten sağa artı) */
   ang: number
   /** tutamağın yeri */
@@ -593,10 +591,10 @@ export function breathPhase(clock: number, off: number): { shut: boolean; left: 
 }
 
 /** `t` anındaki sarkaç durumu (clock-based: oyuncu, çizim ve çözücü aynı işi görür) */
-export function swingAt(s: Pick<Swing, 'x' | 'y' | 'len' | 'omega' | 'phase' | 'sign'>, clock: number) {
+export function swingAt(s: Pick<Swing, 'x' | 'y' | 'len' | 'omega' | 'phase'>, clock: number) {
   const a = s.omega * clock + s.phase
-  const ang = s.sign * SWING.amp * Math.sin(a)
-  const av = s.sign * SWING.amp * s.omega * Math.cos(a)
+  const ang = SWING.amp * Math.sin(a)
+  const av = SWING.amp * s.omega * Math.cos(a)
   return { ang, hx: s.x + s.len * Math.sin(ang), hy: s.y + s.len * Math.cos(ang), vx: s.len * av * Math.cos(ang), vy: -s.len * av * Math.sin(ang) }
 }
 
@@ -772,7 +770,7 @@ export interface Player extends Box {
   deadTimer: number
   runTime: number
   landTimer: number
-  /** 0: serbest · 1: halatta · 2: teleferikte · 3: uçurtmada (KITE) · 4: sarkaç halatta (SWING) · 5: jimnastik çubuğunda (duzenek.ts BAR) */
+  /** 0: serbest · 1: halatta · 2: teleferikte · 3: uçurtmada (KITE) · 4: sarkaç halatta (SWING) · 5: jimnastik çubuğunda (contraptions.ts BAR) */
   hang: 0 | 1 | 2 | 3 | 4 | 5
   /** tutunulan uçurtmanın sırası (World.kites); -1 yok */
   kite: number
@@ -823,7 +821,7 @@ export interface Player extends Box {
   gliding: boolean
   /** içinden geçilen evren kapısının sırası (World.realmGates): gövde ortası çıkana dek yeniden çevirmez; -1 yok */
   realmLock: number
-  /** yerçekimi ters: gövde tavanda yürür (haller.ts) */
+  /** yerçekimi ters: gövde tavanda yürür (states.ts) */
   inv: boolean
   /** küçülmüş (SMALL): fare deliğinden geçer, yaprak köprü onu taşır, plakaya basamaz */
   small: boolean
@@ -833,7 +831,7 @@ export interface Player extends Box {
   mag: -1 | 0 | 1
   /** içinden geçilen hâl kapısının sırası (World.stateGates); gövde ortası çıkana dek yeniden çevirmez; -1 yok */
   gateLock: number
-  /** harika.ts RIDE: 0 yok · 1 ray · 2 topun içinde · 3 toptan uçuyor · 4 baloncukta · 5 kancada; taşıyanın sırası, süresi, raydaki hızı */
+  /** wonders.ts RIDE: 0 yok · 1 ray · 2 topun içinde · 3 toptan uçuyor · 4 baloncukta · 5 kancada; taşıyanın sırası, süresi, raydaki hızı */
   ride: 0 | 1 | 2 | 3 | 4 | 5
   rideI: number
   rideT: number
@@ -861,10 +859,10 @@ export interface Platform extends Box {
   /** x/y: gidip gelir · o: çember çizer (sema) · b: binince yükselen balon · h: horon halkası (ritimle zıplar) · f: yüzen ada (basınca batar) ·
    *  v: binilen araç · g: saat dişlisinin tepsisi (GEAR; cx, cy, r, a0: kolun açısı) ·
    *  k: bambu yayının salı (BAMBOO; cx, cy: dik duruşta salın yeri, dir: fırlatma yönü, bend, bt; vt: son fırlatmadan beri sn) ·
-   *  t: terazinin kefesi (SCALE; yeri World.scales'ten) · w: havuzun şamandırası (duzenek.ts; pool, min ve max: güvertenin gidebildiği yer) ·
+   *  t: terazinin kefesi (SCALE; yeri World.scales'ten) · w: havuzun şamandırası (contraptions.ts; pool, min ve max: güvertenin gidebildiği yer) ·
    *  n: fünikülerin kabini (FUNI; home/hy: evin x ve güverte y'si, dir: yatay yön, rise: dikey yön (-1 yukarı), run: hat uzunluğu (her eksende px);
    *  durum vs/vt/vl araçtaki gibi) ·
-   *  s: yelkenli taş (harika.ts; home: ilk x) · l: dilek feneri (vs: 0 sönük, 1 yükseliyor, 2 tepede, 3 iniyor; vt: tepedeki süre) */
+   *  s: yelkenli taş (wonders.ts; home: ilk x) · l: dilek feneri (vs: 0 sönük, 1 yükseliyor, 2 tepede, 3 iniyor; vt: tepedeki süre) */
   axis: 'x' | 'y' | 'o' | 'b' | 'h' | 'f' | 'v' | 'g' | 'k' | 'n' | 't' | 'w' | 's' | 'l'
   /** şamandıranın havuzu (Duzenek.pools) */
   pool?: number
@@ -934,7 +932,7 @@ export interface Crate extends Box {
   /** döneceği yer: son alınan bayraktaki konumu (ölünce ve suya düşünce buraya döner; ilk hâli başlangıç yeri) */
   rx: number
   ry: number
-  /** buz bloğu (harika.ts): itilmez, dash ile kayar; kayma hızı ve haritadaki yeri */
+  /** buz bloğu (wonders.ts): itilmez, dash ile kayar; kayma hızı ve haritadaki yeri */
   ice?: boolean
   vx?: number
   hx?: number
@@ -1194,7 +1192,7 @@ export class World {
   /** y * cols + x of a mirror / a gate -> mirror index / receiver index of its group */
   private readonly mirrorAt = new Map<number, number>()
   private readonly gateOf = new Map<number, number>()
-  /** hâl kapıları (ters yerçekimi, boy, kutup), yankı plakaları ve kapıları, kum saatleri (haller.ts) */
+  /** hâl kapıları (ters yerçekimi, boy, kutup), yankı plakaları ve kapıları, kum saatleri (states.ts) */
   stateGates: StateGate[] = []
   echoPlates: EchoPlate[] = []
   echoGates: EchoGate[] = []
@@ -1251,11 +1249,11 @@ export class World {
   readonly breathHold = new Set<number>()
   /** fünikülerler (FUNI): kabinler platforms'ta (axis 'n') */
   hasFuni = false
-  /** halat köprüler, jimnastik çubukları, havuzlar ve devrilen sütunlar (duzenek.ts); haritada yoksa null */
+  /** halat köprüler, jimnastik çubukları, havuzlar ve devrilen sütunlar (contraptions.ts); haritada yoksa null */
   readonly duzenek: Duzenek | null
-  /** spor sınavları: top, hedef, tabela, kapı (spor.ts); haritada yoksa null */
+  /** spor sınavları: top, hedef, tabela, kapı (sports.ts); haritada yoksa null */
   readonly spor: Spor | null
-  /** on şehrin mekanikleri (harika.ts); haritada yoksa null */
+  /** on şehrin mekanikleri (wonders.ts); haritada yoksa null */
   readonly harika: Harika | null
   /** donduğu an oyuncunun içinde kalan donan su karoları: oyuncu çıkana dek su */
   readonly frostHold = new Set<number>()
@@ -1324,8 +1322,6 @@ export class World {
         const ch = row[tx] ?? ' '
         const px = tx * T
         const py = ty * T
-        // zamanlama fazları asıl haritadaki sütundan: aynalı harita aynı ritimde işler
-        const ox = level.mirror ? this.cols - 1 - tx : tx
         switch (ch) {
           case '#':
             this.set(tx, ty, SOLID)
@@ -1413,14 +1409,14 @@ export class World {
             // Esoli (köpekbalığı): suda devriye, yüzeni görünce titreyip uyarır, sonra hamle yapar; ezilmez, kaçılır
             if (ch === 'y') this.enemies.push({ ...enemy('shark', px - 6, py + 2, 28, 12), timer: 1 })
             // pirana: kısa mesafede çevik gidip gelir; basılır ya da dash'le vurulur
-            else if (ch === 'U') this.enemies.push({ ...enemy('piranha', px + 3, py + 4, 10, 8), phase: ox * 1.3 })
-            // havuz teyzesi: suyun içinde durur, saatle sağa sola bakar (ofset asıl haritadaki sütundan: aynada aynı ritim)
-            else if (ch === '"') this.enemies.push({ ...enemy('aunt', px, py - 4, 16, 18), phase0: (ox * 0.71) % AUNT.turn })
+            else if (ch === 'U') this.enemies.push({ ...enemy('piranha', px + 3, py + 4, 10, 8), phase: tx * 1.3 })
+            // havuz teyzesi: suyun içinde durur, saatle sağa sola bakar
+            else if (ch === '"') this.enemies.push({ ...enemy('aunt', px, py - 4, 16, 18), phase0: (tx * 0.71) % AUNT.turn })
             break
           case '>':
           case '<':
             this.set(tx, ty, TURRET)
-            this.turrets.push({ tx, ty, dir: ch === '>' ? 1 : -1, timer: 0.6 + ((ox * 7 + ty * 3) % 10) / 10 })
+            this.turrets.push({ tx, ty, dir: ch === '>' ? 1 : -1, timer: 0.6 + ((tx * 7 + ty * 3) % 10) / 10 })
             break
           case 'P':
             start = { x: px + (T - PW) / 2, y: py + T - PH }
@@ -1441,7 +1437,7 @@ export class World {
             this.enemies.push(enemy('ground', px + 2, py + 6, 12, 10))
             break
           case 'f':
-            this.enemies.push({ ...enemy('fly', px + 2, py + 4, 12, 8), phase: ox * 0.7 })
+            this.enemies.push({ ...enemy('fly', px + 2, py + 4, 12, 8), phase: tx * 0.7 })
             break
           case 'h':
             this.enemies.push(enemy('hopper', px + 2, py + 6, 12, 10))
@@ -1450,7 +1446,7 @@ export class World {
             this.enemies.push(enemy('charger', px + 1, py + 4, 14, 12))
             break
           case 'u':
-            this.enemies.push({ ...enemy('bat', px + 2, py + 4, 12, 8), phase: ox * 0.9 })
+            this.enemies.push({ ...enemy('bat', px + 2, py + 4, 12, 8), phase: tx * 0.9 })
             break
           case 'x':
             this.enemies.push(enemy('spiky', px + 2, py + 7, 12, 9))
@@ -1587,7 +1583,7 @@ export class World {
             while (map[ty + n]?.[tx] === ch) n++
             const len = Math.min(SWING.maxLen, Math.max(SWING.minLen, n) - 1) * T
             const omega = Math.sqrt(SWING.grav / len)
-            this.swings.push({ x: px + T / 2, y: py + 2, len, omega, phase: ch === 'Ö' ? Math.PI : 0, sign: level.mirror ? -1 : 1, ang: 0, hx: 0, hy: 0, vx: 0, vy: 0 })
+            this.swings.push({ x: px + T / 2, y: py + 2, len, omega, phase: ch === 'Ö' ? Math.PI : 0, ang: 0, hx: 0, hy: 0, vx: 0, vy: 0 })
             this.hasSwing = true
             break
           }
@@ -1756,7 +1752,7 @@ export class World {
           case 'Y': {
             let d = ty + 1
             while (d < map.length && !'#I=X78ş'.includes(map[d][tx] ?? ' ')) d++
-            this.hammers.push({ x: px, top: py, bottom: (d - 1) * T, offset: (ox * 0.37) % HAMMER_CYCLE })
+            this.hammers.push({ x: px, top: py, bottom: (d - 1) * T, offset: (tx * 0.37) % HAMMER_CYCLE })
             break
           }
           case 'a':
@@ -1787,10 +1783,7 @@ export class World {
       arr.forEach((a, i) => (a.index = i))
     }
     byX(this.pickups)
-    // bayrağın sırası yolun sırasıdır: aynada yol sağdan sola gider. Soldan sıralanınca ilk bayrak hepsini alınmış sayıyor,
-    // Ayna Yolu'nda ölen hep yolun başına dönüyordu (inceleme, 27 Aralık 2026)
     byX(this.checkpoints)
-    if (level.mirror) this.checkpoints.reverse().forEach((c, i) => (c.index = i))
     byX(this.signs)
     byX(this.npcs)
     this.duzenek = buildDuzenek(map, this.cols)
@@ -1798,8 +1791,8 @@ export class World {
       for (const k of this.duzenek.poolOf.keys()) this.tiles[k] = POOL
       this.platforms.push(...buildBuoys(this.duzenek, map, this.cols))
     }
-    this.spor = buildSpor(map, this.cols, level.mirror)
-    this.harika = buildHarika(map, this.cols, level.mirror)
+    this.spor = buildSpor(map, this.cols)
+    this.harika = buildHarika(map, this.cols)
     if (this.harika) for (const k of this.harika.walls.keys()) this.tiles[k] = PAINT_WALL
     if (this.hasSwing) this.updateSwings()
     if (this.hasSeesaw) this.buildSeesaws()
@@ -1915,19 +1908,17 @@ export class World {
   }
 
   /**
-   * Saat dişlisi (GEAR): göbek karoların ortasında, satırın alt kenarında; dört tepsi 12, 3, 6, 9'dan başlar. Aynalı haritada
-   * saatin tersine döner (asıl dişlinin ayna görüntüsü: kolların takımı simetrik).
+   * Saat dişlisi (GEAR): göbek karoların ortasında, satırın alt kenarında; dört tepsi 12, 3, 6, 9'dan başlar.
    */
   private makeGear(tx: number, ty: number, n: number) {
     const w = n * T
     const cx = tx * T + w / 2
     const cy = (ty + 1) * T
-    const dir: 1 | -1 = this.level.mirror ? -1 : 1
-    this.gears.push({ cx, cy, r: GEAR.r, w, dir })
+    this.gears.push({ cx, cy, r: GEAR.r, w, dir: 1 })
     for (let i = 0; i < 4; i++) {
       const a0 = (i * Math.PI) / 2
       const a = a0 - Math.PI / 2
-      this.platforms.push({ x: cx + Math.cos(a) * GEAR.r - w / 2, y: cy + Math.sin(a) * GEAR.r, w, h: 6, axis: 'g', min: 0, max: 0, dir, speed: 0, dx: 0, dy: 0, cx, cy, r: GEAR.r, a0 })
+      this.platforms.push({ x: cx + Math.cos(a) * GEAR.r - w / 2, y: cy + Math.sin(a) * GEAR.r, w, h: 6, axis: 'g', min: 0, max: 0, dir: 1, speed: 0, dx: 0, dy: 0, cx, cy, r: GEAR.r, a0 })
     }
     this.hasGear = true
   }
@@ -1942,10 +1933,8 @@ export class World {
       // merkez yerleştirilen yerde; 2 karo yarıçapla döner, komşular ters yönde
       const cx = x + w / 2
       const cy = y + 4
-      // aynalı haritada dönüş, asıl haritadaki halkanın tam ayna görüntüsü: aynı başlangıç, ters yön
-      const otx = this.level.mirror ? this.cols - tx - n : tx
-      const a0 = this.level.mirror ? Math.PI - (otx % 2) * Math.PI : (tx % 2) * Math.PI
-      const dir: 1 | -1 = (otx % 4 < 2) !== !!this.level.mirror ? 1 : -1
+      const a0 = (tx % 2) * Math.PI
+      const dir = tx % 4 < 2 ? 1 : -1
       const r = 2 * T
       return { x: cx + Math.cos(a0) * r - w / 2, y: cy + Math.sin(a0) * r, w, h: 6, axis, min: 0, max: 0, dir, speed: 1.35, dx: 0, dy: 0, cx, cy, r, a0 }
     }
@@ -1986,13 +1975,11 @@ export class World {
       max = (d - 1) * T
     }
     if (axis === 's') return { x, y, w, h: 6, axis, min, max, dir: 1, speed: 0, dx: 0, dy: 0, home: x }
-    // aynalı haritada yatay platform ilk önce sola gider (asıl haritanın ayna görüntüsü)
-    return { x, y, w, h: 6, axis, min, max, dir: axis === 'x' && this.level.mirror ? -1 : 1, speed: axis === 'x' ? 42 : 36, dx: 0, dy: 0 }
+    return { x, y, w, h: 6, axis, min, max, dir: 1, speed: axis === 'x' ? 42 : 36, dx: 0, dy: 0 }
   }
 
   /**
-   * Binilen aracın hattı: aracın satırında iki yana `|` ya da katı karoya dek. Araç uzun yana gider (eşitse sağa; aynalı
-   * haritada sola). Güverte: teknede su yüzünün 3 px üstü (su yüzü karonun 4 px altında), tramvayda sokağın 10 px üstü.
+   * Binilen aracın hattı: aracın satırında iki yana `|` ya da katı karoya dek. Araç uzun yana gider (eşitse sağa). Güverte: teknede su yüzünün 3 px üstü (su yüzü karonun 4 px altında), tramvayda sokağın 10 px üstü.
    */
   private makeVehicle(row: string, tx: number, ty: number, n: number, look: 'boat' | 'tram'): Platform {
     const w = n * T
@@ -2006,14 +1993,14 @@ export class World {
     const max = r * T - w
     const left = x - min
     const right = max - x
-    const dir: 1 | -1 = right > left ? 1 : right < left ? -1 : this.level.mirror ? -1 : 1
+    const dir: 1 | -1 = right >= left ? 1 : -1
     const y = ty * T + (look === 'boat' ? 1 : 6)
     return { x, y, w, h: 6, axis: 'v', min, max, dir, speed: VEHICLE.speed, dx: 0, dy: 0, look, home: x, vs: 0, vt: 0, vl: VEHICLE.lonely }
   }
 
   /**
    * Uçurtma (KITE): hattı tutamağın satırında, gideceği yöne durak karosuna (VEHICLE_STOP: `|`, duvar, öbür katı karolar) dek.
-   * Yön haritanın rüzgârından (aynalı haritada rüzgâr da ters eser); rüzgârsız haritada uzun yana (eşitse sağa, aynada sola).
+   * Yön haritanın rüzgârından; rüzgârsız haritada uzun yana (eşitse sağa).
    */
   private makeKite(row: string, tx: number, ty: number): Kite {
     const stop = (c: string | undefined) => c === undefined || VEHICLE_STOP.includes(c)
@@ -2025,7 +2012,7 @@ export class World {
     const right = run(1)
     const left = run(-1)
     const wind = this.level.wind ?? 0
-    const dir: 1 | -1 = wind > 0 ? 1 : wind < 0 ? -1 : right > left ? 1 : right < left ? -1 : this.level.mirror ? -1 : 1
+    const dir: 1 | -1 = wind > 0 ? 1 : wind < 0 ? -1 : right >= left ? 1 : -1
     const home = tx * T + T / 2
     const y0 = ty * T + 2
     return { home, end: home + dir * (dir > 0 ? right : left) * T, y0, dir, x: home, y: y0, v: 0, s: 0, lonely: KITE.lonely }
@@ -2122,10 +2109,8 @@ export class World {
 
   /** Terazi (SCALE): aynı satırdaki kefeleri eşler, iki kefenin gidebileceği yolu ölçer */
   private buildScales() {
-    // eşleme asıl haritanın soldan sağa sırasıyla: aynalı haritada aynı kefeler eştir
-    const dir = this.level.mirror ? -1 : 1
     const ids = this.platforms.flatMap((pl, i) => (pl.axis === 't' ? [i] : []))
-    ids.sort((i, j) => this.platforms[i].y - this.platforms[j].y || dir * (this.platforms[i].x - this.platforms[j].x))
+    ids.sort((i, j) => this.platforms[i].y - this.platforms[j].y || this.platforms[i].x - this.platforms[j].x)
     const open = (tx: number, ty: number) => {
       const t = this.raw(tx, ty)
       return t === EMPTY || t === ONEWAY || t === ROPE || t === CABLE || t === LADDER || t === LIFT || t === WATERFALL
@@ -2191,22 +2176,19 @@ export class World {
     }
   }
 
-  /** Nefes bacası (BREATH): her yüzün faz kayması asıl haritadaki sol yüzün sütunundan; eşi olmayan yüz kendi sütunundan */
+  /** Nefes bacası (BREATH): her yüzün faz kayması sol yüzün sütunundan; eşi olmayan yüz kendi sütunundan */
   private buildBreaths() {
-    const ox = (tx: number) => (this.level.mirror ? this.cols - 1 - tx : tx)
     const put = (tx: number, ty: number, col: number) => this.breaths.set(ty * this.cols + tx, ((col % 4) * BREATH.half) / 2)
     for (let ty = 0; ty < this.rows; ty++)
       for (let tx = 0; tx < this.cols; tx++) {
         const t = this.raw(tx, ty)
-        if (t === BREATH_R && !this.breaths.has(ty * this.cols + tx)) put(tx, ty, ox(tx))
+        if (t === BREATH_R && !this.breaths.has(ty * this.cols + tx)) put(tx, ty, tx)
         if (t !== BREATH_L) continue
         let r = tx + 1
         while (r - tx <= BREATH.span && this.raw(r, ty) !== BREATH_R && this.raw(r, ty) !== BREATH_L) r++
         const pair = this.raw(r, ty) === BREATH_R
-        // aynalı haritada asıl sol yüz şimdiki sağ yüzdür
-        const col = pair && this.level.mirror ? ox(r) : ox(tx)
-        put(tx, ty, col)
-        if (pair) put(r, ty, col)
+        put(tx, ty, tx)
+        if (pair) put(r, ty, tx)
       }
     this.breathOffs = [...new Set(this.breaths.values())]
   }
@@ -2593,7 +2575,7 @@ export class World {
       for (let n = 1; n <= max; n++) if ([SOLID, ICE, WET, ONEWAY].includes(this.raw(tx, ty + dir * n))) return n
       return 0
     }
-    chimeGroups(this.level.map, this.level.mirror).forEach((g, i) => {
+    chimeGroups(this.level.map).forEach((g, i) => {
       const bells = g.bells.map((c, kind) => this.chimeBells.push({ ...c, puzzle: i, kind, ring: 0, wrong: false, cord: Math.max(0, reachTo(c.tx, c.ty, -1, 8) - 1) }) - 1)
       for (const c of g.gates) this.chimeGateOf.set(c.ty * this.cols + c.tx, i)
       this.chimes.push({ x0: g.x0, x1: g.x1, ty: g.ty, bells, gates: g.gates, order: g.order, progress: 0, solved: false, openAt: -9, feet: reachTo(Math.floor((g.x0 + g.x1) / 2), g.ty, 1, 6) })
@@ -3027,7 +3009,7 @@ export class World {
     }
     // yaprak köprü yalnız küçülmüş yolcuyu taşır
     if (t === LEAF) return this.player.small ? ONEWAY : EMPTY
-    // düzenekler (duzenek.ts): örülü kalas tahta, havuz o anki seviyesine göre su; sütunun katılığını isSolid verir
+    // düzenekler (contraptions.ts): örülü kalas tahta, havuz o anki seviyesine göre su; sütunun katılığını isSolid verir
     if (this.duzenek) {
       if (t === SLACK) return plankOn(this.duzenek.bridgeOf.get(ty * this.cols + tx)!, tx) ? ONEWAY : EMPTY
       if (t === POOL) return ty * T + T / 2 > this.duzenek.pools[this.duzenek.poolOf.get(ty * this.cols + tx)!].y ? SWIM : EMPTY
@@ -3174,7 +3156,7 @@ export class World {
     return false
   }
 
-  /** ayakta ya da yatık bir sütunun (duzenek.ts) şu an katı karosu mu */
+  /** ayakta ya da yatık bir sütunun (contraptions.ts) şu an katı karosu mu */
   pillarAt(tx: number, ty: number) {
     const d = this.duzenek!
     const k = ty * this.cols + tx
@@ -3240,7 +3222,7 @@ export class World {
 
     const clock0 = this.clock
     // kum saati: dünya durur (saat işlemez, platform, köprü, taş, düşman ve ok bekler); yolcu, sandık ve boss sürer
-    // izafiyet bölgesinde duran yolcuyu bekler (harika.ts)
+    // izafiyet bölgesinde duran yolcuyu bekler (wonders.ts)
     const wdt = this.freeze > 0 || (this.harika?.zones.length && timeHolds(this.harika, this.bodies())) ? 0 : dt
     if (this.freeze > 0) {
       const before = this.freeze
@@ -3704,7 +3686,7 @@ export class World {
     this.events.push({ type: 'bambooFling', x: pl.x + pl.w / 2, y: pl.y, power: c })
   }
 
-  /** ritim takımı şu an katı mı (saatten; aynalı haritada da aynı ritim) */
+  /** ritim takımı şu an katı mı (saatten) */
   rhythmOn(t: number): boolean {
     const phase = Math.floor(this.clock / RHYTHM.half) % 2
     return t === RHYTHM_A ? phase === 0 : phase === 1
@@ -3912,7 +3894,7 @@ export class World {
     if (this.stateGates.length) this.tryStateGate()
   }
 
-  /** Hâl kapısı (haller.ts): gövde ortası kapıya girince bir kez çevirir. Büyürken gövdeye taş gelecekse hâl değişmez. */
+  /** Hâl kapısı (states.ts): gövde ortası kapıya girince bir kez çevirir. Büyürken gövdeye taş gelecekse hâl değişmez. */
   private tryStateGate() {
     const p = this.player
     const cx = p.x + p.w / 2
@@ -4024,7 +4006,7 @@ export class World {
   private movePlayer(dt: number, input: Input) {
     const p = this.player
     const wasGrounded = p.grounded
-    // elinde top olanın dash tuşu topu atar, masa tenisinde gelen topa vurur (spor.ts)
+    // elinde top olanın dash tuşu topu atar, masa tenisinde gelen topa vurur (sports.ts)
     if (input.dashPressed && this.spor && !this.flip && sporDash(this, p)) input = { ...input, dashPressed: false }
 
     // zamanlayıcılar
@@ -4492,7 +4474,7 @@ export class World {
         }
       }
     }
-    // jimnastik çubuğu: gövde ortası çubuğa yakınsa, geldiği yönde dönmeye başlar (duzenek.ts BAR)
+    // jimnastik çubuğu: gövde ortası çubuğa yakınsa, geldiği yönde dönmeye başlar (contraptions.ts BAR)
     if (!p.hang && this.duzenek) {
       const cx = p.x + p.w / 2
       const cy = p.y + p.h / 2
@@ -4960,7 +4942,7 @@ export class World {
         p.onWet = this.tile(cx, ty) === WET
         if (this.hasBelt && !this.flip) p.belt = this.belts.get(ty * this.cols + cx) ?? 0
         // vals pisti bant gibi taşır; yönü ölçüden (WALTZ)
-        if (this.hasWaltz && !this.flip && this.waltz.has(ty * this.cols + cx)) p.belt = waltzPhase(this.clock, this.level.mirror).dir
+        if (this.hasWaltz && !this.flip && this.waltz.has(ty * this.cols + cx)) p.belt = waltzPhase(this.clock).dir
       }
     } else {
       p.y = ny
@@ -5062,7 +5044,7 @@ export class World {
         }
         case 'aunt': {
           // yönü ve "Hı?" işareti saatten; çığlıktan sonra bir süre bağırır (çizim), kural değişmez
-          const f = auntFacing(this.clock, e.phase0 ?? 0, !!this.level.mirror)
+          const f = auntFacing(this.clock, e.phase0 ?? 0)
           e.dir = f.dir
           if (e.state === 'charge') {
             e.timer -= dt
@@ -5569,7 +5551,7 @@ export class World {
     const b = this.boss
     let arena = -1
     // boss'un ötesine konmuş bayrak (özel harita) sayılmaz: yalnız meydana girmeden geçilen son bayrak
-    if (b && !p.dead && b.state !== 'sleep' && b.state !== 'down') for (const cp of this.checkpoints) if (this.level.mirror ? cp.x > b.max : cp.x < b.min) arena = Math.max(arena, cp.index)
+    if (b && !p.dead && b.state !== 'sleep' && b.state !== 'down') for (const cp of this.checkpoints) if (cp.x < b.min) arena = Math.max(arena, cp.index)
     for (const cp of this.checkpoints) {
       if (!cp.active && (cp.index === arena || (cp.x < bx + bw && cp.x + cp.w > bx && cp.y < by + bh && cp.y + cp.h > by))) {
         cp.active = true

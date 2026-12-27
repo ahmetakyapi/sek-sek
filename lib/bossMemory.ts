@@ -9,7 +9,7 @@
  */
 
 /** bir boss'un izi: f dövüş (uyandırılan ayrı karşılaşma), d düşüş, w yenme, l son yenişin süresi (ms), b en iyisi (ms) */
-export interface BossMark {
+interface BossMark {
   f: number
   d: number
   w: number

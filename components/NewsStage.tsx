@@ -40,8 +40,8 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
   const i = Math.min(at, notes.length - 1)
   const [title, body, art, go] = notes[i]
   const city = cityOf(go)
-  const still = (k: number) => (notes[k][2] ? `/resimler/yenilik/${notes[k][2]}.webp` : cityThumb(fallback[k]))
-  const clip = (k: number) => (cityOf(notes[k][3]) ? `/resimler/yenilik/${notes[k][2]}-klip.webp` : null)
+  const still = (k: number) => (notes[k][2] ? `/images/news/${notes[k][2]}.webp` : cityThumb(fallback[k]))
+  const clip = (k: number) => (cityOf(notes[k][3]) ? `/images/news/${notes[k][2]}-clip.webp` : null)
   const go2 = (k: number) => {
     setHold(true)
     setAt((k + notes.length) % notes.length)

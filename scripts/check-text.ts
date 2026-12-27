@@ -32,7 +32,7 @@ export interface Mech {
 /** sözcük sınırı Türkçe harflerle (JS'in \b'si ı, ş, ğ'yi harf saymaz) */
 const w = (s: string) => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'u')
 
-/** mekanik sözcükleri ve haritadaki karşılıkları (lejant: .claude/rules/bolumler.md) */
+/** mekanik sözcükleri ve haritadaki karşılıkları (lejant: .claude/rules/levels.md) */
 export const MECHS: Mech[] = [
   { name: 'rüzgâr', re: /rüzg[âa]r|esinti/, flag: (l) => !!l.wind || l.map.some((r) => r.includes('ŵ')) },
   { name: 'gelgit', re: /gelgit|med[- ]cezir/, chars: 'A' },

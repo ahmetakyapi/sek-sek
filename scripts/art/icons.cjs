@@ -160,11 +160,11 @@ window.sheet = () => {
   if (og) {
     // yazı oyunun kendi yazı tipleriyle dizilsin diye sahne çalışan sitenin içinde kurulur
     const p = await b.newPage({ viewport: { width: 1200, height: 630 } })
-    await p.goto(`http://localhost:${(process.argv.find((a) => a.startsWith('--port=')) ?? '--port=3100').slice(7)}/hakkinda`)
+    await p.goto(`http://localhost:${(process.argv.find((a) => a.startsWith('--port=')) ?? '--port=3100').slice(7)}/about`)
     await p.waitForTimeout(800)
     await p.addScriptTag({ path: bundle })
     // şehir başına bir kart görseli var: sayı elle yazılmaz
-    const cities = fs.readdirSync(path.join(root, 'public/sehirler')).filter((f) => f.endsWith('.webp')).length
+    const cities = fs.readdirSync(path.join(root, 'public/cities')).filter((f) => f.endsWith('.webp')).length
     await p.evaluate((cities) => {
       const el = document.createElement('div')
       el.innerHTML = `

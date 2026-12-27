@@ -2,7 +2,7 @@ import coordinates from './sceneFocus.json'
 import type { CityKey } from './types'
 
 /** Sahnenin odak noktası, kırpılmadan önceki resmin genişlik ve yüksekliğine göre. Resmi henüz gelmeyen şehir burada yoktur
- *  (yerel katmanlarla çizilir); resim gelince `public/resimler/<şehir>.webp` + buraya odak. */
+ *  (yerel katmanlarla çizilir); resim gelince `public/images/<şehir>.webp` + buraya odak. */
 const focus: Partial<Record<CityKey, number[]>> = coordinates
 
 export const hasPainting = (city: string): city is CityKey => Object.hasOwn(focus, city)
@@ -13,16 +13,16 @@ export function scenePosition(name: string) {
   return `${x * 100}% ${y * 100}%`
 }
 
-export const keepsakeArt = (city: CityKey) => `hatira/${city}`
+export const keepsakeArt = (city: CityKey) => `keepsakes/${city}`
 export const bossArt = (city: CityKey) => `boss/${city}`
-export const cityThumb = (city: string) => hasPainting(city) ? `/resimler/kart/${city}.webp` : cityImage(city)
-export const cityImage = (city: string) => `/${hasPainting(city) ? 'resimler' : 'sehirler'}/${city}.webp`
+export const cityThumb = (city: string) => hasPainting(city) ? `/images/cards/${city}.webp` : cityImage(city)
+export const cityImage = (city: string) => `/${hasPainting(city) ? 'images' : 'cities'}/${city}.webp`
 
 /** Ayrı bir yükleme ekranı yok. Görsel çözülene kadar ve çevrimdışıysa yerel katmanlar çalışır. */
 type Painting = { image: HTMLImageElement; ready: boolean; name: string }
 const cache = new Map<string, Painting>()
 export function painting(city: string): Painting | null {
-  return loadArt(hasPainting(city) ? city : 'gok')
+  return loadArt(hasPainting(city) ? city : 'sky')
 }
 
 export function loadArt(name: string): Painting | null {
@@ -41,15 +41,15 @@ export function loadArt(name: string): Painting | null {
     if (cache.get(name) === entry) cache.delete(name)
     // Çevrimdışı ilk kez açılan durakta, kabukta saklanan ortak gök ve yerel kent katmanları kalır.
     if (hasPainting(entry.name)) {
-      entry.name = 'gok'
-      image.src = '/resimler/gok.webp'
+      entry.name = 'sky'
+      image.src = '/images/sky.webp'
     }
   }
   image.onload = () => {
     if (image.decode) void image.decode().then(ready, ready)
     else ready()
   }
-  image.src = `/resimler/${name}.webp`
+  image.src = `/images/${name}.webp`
   cache.set(name, entry)
   if (cache.size > 3) cache.delete(cache.keys().next().value!)
   return entry
@@ -94,7 +94,7 @@ const hexRgb = (h: string): [number, number, number] => {
 
 export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting, tile = '#9a7a5a') {
   const { image, name } = art
-  const sky = name === 'gok'
+  const sky = name === 'sky'
   if (!sky) canvas.width += Math.round(canvas.width * 0.095)
   const { width, height } = canvas
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)

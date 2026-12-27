@@ -39,7 +39,7 @@ export const SCARVES: Scarf[] = [
 /**
  * Ödül atkıları: nazar boncuğuyla değil görevlerle açılır (`need` kullanılmaz). `sezon-01`…`sezon-12` ayın Sezon Yolu'nun
  * 15. basamağı (her yıl aynı ay aynı atkı), `hafta-*` Haftalık Sandık'ın dönen ödülü, `takvim-yolcu` Yolcu Takvimi'nin yedinci günü. Sahiplik kayıttan hesaplanır
- * (lib/gorevler.ts `rewardScarves`); renk yalnız atkıya boyanır, yeni çizim yok.
+ * (lib/quests.ts `rewardScarves`); renk yalnız atkıya boyanır, yeni çizim yok.
  */
 export const REWARD_SCARVES: Scarf[] = [
   { id: 'sezon-01', name: 'Kar Beyazı', nameEn: 'Snow White', color: '#eef3fa', shade: '#9fb2cc', need: 0 },
@@ -60,12 +60,12 @@ export const REWARD_SCARVES: Scarf[] = [
   { id: 'hafta-bakir', name: 'Bakır', nameEn: 'Copper', color: '#b8673a', shade: '#844420', need: 0 },
   { id: 'hafta-gul', name: 'Gül Kurusu', nameEn: 'Dusty Rose', color: '#c27a86', shade: '#8e525c', need: 0 },
   { id: 'hafta-hardal', name: 'Hardal', nameEn: 'Mustard', color: '#c9a227', shade: '#927414', need: 0 },
-  // Yolcu Takvimi'nin ilk yedi günü (lib/gorevler.ts TAKVIM_SCARF)
+  // Yolcu Takvimi'nin ilk yedi günü (lib/quests.ts TAKVIM_SCARF)
   { id: 'takvim-yolcu', name: 'Yolcu Laciverdi', nameEn: 'Wayfarer Indigo', color: '#4a5cb8', shade: '#2e3a80', need: 0 },
   // 5 Aralık 2026: Sezon Yolu'nun son basamağı (PEAK_SCARF) ve dört hafta Haftanın Şehri (WEEK_CITY_SCARF)
   { id: 'sezon-zirve', name: 'Zirve Altını', nameEn: 'Summit Gold', color: '#f0c548', shade: '#b48a1c', need: 0 },
   { id: 'pusula', name: 'Pusula Kırmızısı', nameEn: 'Compass Red', color: '#c8463c', shade: '#8c2a24', need: 0 },
-  // 19 Aralık 2026: yılbaşı atkıları, her Aralık sezonunda açılır (lib/gorevler.ts YILBASI_SCARVES)
+  // 19 Aralık 2026: yılbaşı atkıları, her Aralık sezonunda açılır (lib/quests.ts YILBASI_SCARVES)
   { id: 'yilbasi-ladin', name: 'Yılbaşı Ladini', nameEn: 'New Year Spruce', color: '#2e6a4a', shade: '#1c4a32', need: 0, season: 'yilbasi' },
   { id: 'yilbasi-kirmizi', name: 'Yılbaşı Kırmızısı', nameEn: 'New Year Red', color: '#d0222e', shade: '#8a121e', need: 0, season: 'yilbasi' },
 ]
@@ -323,7 +323,7 @@ export const RAGE_PROVEN = [
   'karaman', 'cankiri', 'kirklareli', 'yozgat', 'bilecik', 'batman', 'yalova', 'sakarya', 'usak', 'bartin',
 ]
 /** Fırtına'nın rüzgâr ivmesi (px/s²): Bayburt'un karşı rüzgârından güçlü, yön değiştirir */
-export const STORM_WIND = 230
+const STORM_WIND = 230
 export const SLIPPERY_OK: string[] = RAGE_PROVEN
 export const CRUMBLE_OK: string[] = RAGE_PROVEN
 /** Ay Yerçekimi ve Fırtına'yla çıkışa varılabildiği kanıtlanmış şehirler (`verify-rage.ts <ay|firtina> --hepsi`) */
@@ -342,7 +342,7 @@ export const NO_MERCY_OK: string[] = ['istanbul', 'edirne', 'kocaeli', 'bursa', 
  * (x≈111'de takılır, Ay Yerçekimi gibi): orada açılmaz. Listede olmayan şehri `--hepsi` ile dene (yoksa betik onu atlar);
  * haritası değişen şehirde yeniden koş.
  */
-export const POWER_PROVEN: string[] = [
+const POWER_PROVEN: string[] = [
   'istanbul', 'edirne', 'kocaeli', 'bursa', 'eskisehir', 'canakkale', 'izmir', 'antalya', 'ankara', 'konya', 'nevsehir', 'kayseri', 'adana', 'hatay', 'gaziantep', 'sanliurfa', 'diyarbakir', 'mardin', 'malatya', 'corum', 'sinop', 'trabzon', 'sivas', 'van', 'erzurum', 'ardahan', 'amasya', 'mugla', 'bayburt',
   'rize', 'artvin', 'kars', 'bitlis', 'agri', 'giresun', 'tokat', 'denizli', 'zonguldak', 'mersin', 'karabuk', 'aydin', 'balikesir', 'elazig', 'afyon', 'bingol', 'adiyaman', 'kastamonu', 'kutahya', 'samsun', 'isparta', 'kahramanmaras', 'manisa', 'bolu', 'erzincan', 'tekirdag', 'gumushane', 'tunceli', 'burdur', 'aksaray', 'hakkari', 'sakarya', 'usak', 'nigde', 'siirt', 'kirklareli', 'yozgat', 'karaman', 'cankiri', 'bilecik', 'kirsehir', 'osmaniye', 'batman', 'igdir', 'kilis', 'mus', 'sirnak', 'yalova', 'duzce', 'bartin', 'kirikkale',
 ]
@@ -511,8 +511,8 @@ export function dailyRun(day: string, all: LevelDef[]): DailyRun {
  * DAILY_MISSING saniye ekler (Hatıra Avı kendi 20 saniyesiyle kalır). Ceza süreye eklenir, düşmez: skor haritanın
  * fiziksel alt sınırının altına inmez (hile önleme). Önceki günlerin skoru eski kuralla kalır.
  */
-export const DAILY_ITEMS_FROM = '2026-11-24'
-export const DAILY_MISSING = 5
+const DAILY_ITEMS_FROM = '2026-11-24'
+const DAILY_MISSING = 5
 /** kuralın metnine eklenen hatıra notu (kural kendi cezasını yazmıyorsa); yoksa 0 */
 export const extraMissing = (rule: DailyRule, day: string) => (DAILY_RULES[rule].perMissing ? 0 : missingFor(rule, day))
 /** günün kuralında eksik hatıra başına saniye (net süre günlerinde yalnız kuralın kendi cezası: Hatıra Avı) */
@@ -526,7 +526,7 @@ export const ruleText = (rule: DailyRule, ranked: boolean) => (ranked && DAILY_R
  * 24 Kasım 2026: Tek Can'da şehrin başına dönüş anlaşılmıyordu (bayraklar bozuk sanıldı); başa dönüş artık açıkça yazar.
  * 21 Aralık 2026: günün şehri İsfahan'da yan yana duran bayraklar seyreltildi (harita değişti); yarıda kalan koşular yeniden oynanır.
  */
-export const DAILY_GRANTS: Record<string, number> = { '2026-11-24': 1, '2026-12-21': 1 }
+const DAILY_GRANTS: Record<string, number> = { '2026-11-24': 1, '2026-12-21': 1 }
 /** `save.dailyTry`a yazılan değer: hak geri verilen günde `gün~n` (dizgi olarak eski değerden büyük, bulut birleşmesi bozulmaz) */
 export const dailyTryKey = (day: string) => (DAILY_GRANTS[day] ? `${day}~${DAILY_GRANTS[day]}` : day)
 /** bugünün hakkı kullanıldı mı: başlandıysa (yarıda bırakılsa da) ya da bitirildiyse (hak geri verilen günde yalnız yeni deneme sayılır) */
@@ -563,7 +563,7 @@ export const NET_DAILY_FROM = '2026-12-17'
 export const dailyNet = (day: string) => !!day && day >= NET_DAILY_FROM
 
 /** Artan Ceza'nın tavanı: beşinci düşüşten sonra her düşüş aynı (5 × adım); zorlanan oyuncunun skoru sonsuza kaçmaz */
-export const STEP_CAP = 5
+const STEP_CAP = 5
 /** kuralın düşüşlere yazdığı toplam ceza (sn) */
 export function deathPenalty(rule: DailyRule, deaths: number) {
   const r = DAILY_RULES[rule]
@@ -667,7 +667,6 @@ export interface TrioMark {
   mini?: number
   boss?: number
   /** Günün Çeşitleri (lib/dailyPlus.ts, 21 Aralık 2026'dan): bugünün en iyi skoru (ms), çeşit başına */
-  ayna?: number
   boss3?: number
   cesni?: number
   hasat?: number
@@ -681,10 +680,10 @@ export interface TrioMark {
 }
 
 /** Günün Çeşitleri'nin kimlikleri (iz alanı adlarıyla aynı) */
-export const PLUS_PARTS = ['ayna', 'boss3', 'cesni', 'hasat', 'sabah', 'ogle', 'gece'] as const
+const PLUS_PARTS = ['boss3', 'cesni', 'hasat', 'sabah', 'ogle', 'gece'] as const
 export type PlusPart = (typeof PLUS_PARTS)[number]
 
-export const emptyTrio = (): TrioMark => ({ day: '', days: 0, last: '' })
+const emptyTrio = (): TrioMark => ({ day: '', days: 0, last: '' })
 
 /** Bir parça bitti: aynı gün en iyi süre kalır, yeni günde parçalar sıfırlanır; sayaç sürer */
 export function markTrio(m: TrioMark | null | undefined, day: string, part: 'mini' | 'boss' | PlusPart, timeMs: number): { mark: TrioMark; best: boolean } {
@@ -709,7 +708,7 @@ export function cleanTrio(x: unknown, today = istanbulDay(new Date())): TrioMark
   const ms = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 3 * 3_600_000 ? v : undefined)
   const days = typeof r.days === 'number' && Number.isInteger(r.days) ? Math.max(0, Math.min(5000, r.days)) : 0
   const plus = typeof r.plus === 'number' && Number.isInteger(r.plus) ? Math.max(0, Math.min(5000, r.plus)) : 0
-  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), ayna: ms(r.ayna), boss3: ms(r.boss3), cesni: ms(r.cesni), hasat: ms(r.hasat), sabah: ms(r.sabah), ogle: ms(r.ogle), gece: ms(r.gece), ...(plus ? { plus } : {}), days, last: day(r.last) }
+  return { day: day(r.day), mini: ms(r.mini), boss: ms(r.boss), boss3: ms(r.boss3), cesni: ms(r.cesni), hasat: ms(r.hasat), sabah: ms(r.sabah), ogle: ms(r.ogle), gece: ms(r.gece), ...(plus ? { plus } : {}), days, last: day(r.last) }
 }
 
 /** Üçü de bugün bitti mi (meydan okuma için bugünkü iz) */
@@ -735,8 +734,8 @@ export function mergeTrio(a: TrioMark | null | undefined, b: TrioMark | null | u
   return {
     day: neu.day,
     ...(same
-      ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss), ayna: min(a.ayna, b.ayna), boss3: min(a.boss3, b.boss3), cesni: min(a.cesni, b.cesni), hasat: min(a.hasat, b.hasat), sabah: min(a.sabah, b.sabah), ogle: min(a.ogle, b.ogle), gece: min(a.gece, b.gece) }
-      : { mini: neu.mini, boss: neu.boss, ayna: neu.ayna, boss3: neu.boss3, cesni: neu.cesni, hasat: neu.hasat, sabah: neu.sabah, ogle: neu.ogle, gece: neu.gece }),
+      ? { mini: min(a.mini, b.mini), boss: min(a.boss, b.boss), boss3: min(a.boss3, b.boss3), cesni: min(a.cesni, b.cesni), hasat: min(a.hasat, b.hasat), sabah: min(a.sabah, b.sabah), ogle: min(a.ogle, b.ogle), gece: min(a.gece, b.gece) }
+      : { mini: neu.mini, boss: neu.boss, boss3: neu.boss3, cesni: neu.cesni, hasat: neu.hasat, sabah: neu.sabah, ogle: neu.ogle, gece: neu.gece }),
     ...(Math.max(a.plus ?? 0, b.plus ?? 0) ? { plus: Math.max(a.plus ?? 0, b.plus ?? 0) } : {}),
     days: Math.max(a.days, b.days),
     last: a.last > b.last ? a.last : b.last,
@@ -895,7 +894,7 @@ export function travellerTitle(f: TitleFacts): string {
  * Haftalık Turnuva: her hafta (pazartesi-pazar, İstanbul saatiyle) herkes için aynı üç mücadele haritası. Sıralama üçünü de
  * bitirenlerin toplam süresiyle; skor satırları `turnuva:<hafta>:<mücadele>` anahtarıyla skor tablosunda durur.
  */
-export const TOURNAMENT_SIZE = 3
+const TOURNAMENT_SIZE = 3
 export const tournamentWeek = (day: string) => weekKey(new Date(`${day}T12:00:00`))
 export function tournamentFor(week: string): Challenge3 {
   const pool = CHALLENGES.map((c) => c.id)
@@ -909,31 +908,6 @@ export function tournamentFor(week: string): Challenge3 {
 }
 type Challenge3 = [string, string, string]
 
-/**
- * Gezgin Turu: tohumdan (yazılı bir söz) her seferinde aynı kesit dizisi çıkar; bir arkadaşa tohumu söylemek yeter.
- * Kesitler Mücadeleler'den gelir ve aynı şehirden ikisi aynı tura düşmez. Toplam, kesitlerin en iyi sürelerinin toplamıdır.
- */
-export const GEZGIN_SIZES = [3, 4, 5] as const
-/** tohum: boşluksuz, büyük harf (Türkçe harfler İngilizceye çevrilir), en çok 12 karakter */
-export const gezginSeed = (raw: string) =>
-  raw
-    .toLocaleUpperCase('tr')
-    .replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, '')
-    .slice(0, 12)
-export function gezginFor(seed: string, size: number): string[] {
-  const s = gezginSeed(seed) || 'YOL'
-  const n = Math.min(size, new Set(CHALLENGES.map((c) => c.level)).size)
-  const out: string[] = []
-  for (let i = 0; out.length < n && i < 500; i++) {
-    const c = CHALLENGES[hash(`gezgin:${s}:${i}`) % CHALLENGES.length]
-    if (!out.some((o) => CHALLENGES.find((x) => x.id === o)!.level === c.level)) out.push(c.id)
-  }
-  return out
-}
-/** cihazdaki rekorun anahtarı: tohum ve kesit sayısı */
-export const gezginKey = (seed: string, size: number) => `${gezginSeed(seed) || 'YOL'}:${size}`
-/** bütün kesitler bitmişse toplam süre (ms), yoksa null */
-export const gezginTotal = (ids: string[], best: Record<string, number> | undefined) => (ids.length && ids.every((id) => best?.[id] !== undefined) ? ids.reduce((a, id) => a + best![id], 0) : null)
 /** turnuva skorunun tablo anahtarı: eski haftalarda mücadele kimliği, Turnuva 2.0 haftalarında şehir kimliği */
 export const tournamentKey = (week: string, id: string) => `turnuva:${week}:${id}`
 

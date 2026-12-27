@@ -18,7 +18,7 @@ const skills = skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`)
 const rules = md('.claude/rules')
 const agents = md('.claude/agents')
 const commands = md('.claude/commands')
-const docs = ['CLAUDE.md', 'AGENTS.md', 'REVIEW.md', '.claude/proje-haritasi.md', '.claude/memory/MEMORY.md', ...rules, ...skills, ...agents, ...commands]
+const docs = ['CLAUDE.md', 'AGENTS.md', 'REVIEW.md', '.claude/project-map.md', '.claude/memory/MEMORY.md', ...rules, ...skills, ...agents, ...commands]
 
 /** YAML ön bilgisinin düz `anahtar: değer` satırları (bu depodaki ön bilgiler tek düzeyli; `paths:` listesi ayrıca okunur). */
 function front(text: string): Record<string, string> {

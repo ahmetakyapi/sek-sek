@@ -2,17 +2,17 @@
  * Yeniden doğuş denetimi: oyuncu hangi bayrakta, hangi düğme / anahtar durumuyla ölürse ölsün
  * oradan çıkışa varabiliyor mu? (verify-levels bölümü hiç ölmeden çözer; bu, ölümden sonrasını kanıtlar.)
  *
- * İş listesi kapanışı (`respawn-kapanis.ts`): her (bayrak, durum) çiftinde oyuncu öldürülüp yeniden doğurulur ve yalnız SONRAKİ bayrağa
+ * İş listesi kapanışı (`respawn-closure.ts`): her (bayrak, durum) çiftinde oyuncu öldürülüp yeniden doğurulur ve yalnız SONRAKİ bayrağa
  * (son bayraktan meydan kapısına, kapıdan çıkışa) dek çözülür; varılan her yeni (bayrak, durum) çifti iş listesine girer. Her çift
  * bir sonrakine, son çift çıkışa vardığı için "her bayrakta, her durumda doğan çıkışa varır" kapanışla kanıtlanır; her adım yalnız
  * bir parça çözer (eskisi her çifti çıkışa dek çözüyordu: harita × bayrak sayısı).
- * Kullanım: node scripts/kos.mjs scripts/verify-respawn.ts [şehir]   (EXTRA: bir varıştan sonra toplanan ek durum sayısı, varsayılan: plaka ya da anahtar varsa 150, yoksa 0)
+ * Kullanım: node scripts/run.mjs scripts/verify-respawn.ts [şehir]   (EXTRA: bir varıştan sonra toplanan ek durum sayısı, varsayılan: plaka ya da anahtar varsa 150, yoksa 0)
  */
 // Avrupa Defteri de doğrulanır (ALL_LEVELS: Türkiye + Avrupa)
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { World, restore, snapshot, type Snapshot } from '../game/sim'
 import { T } from '../game/types'
-import { closure, stageOfIndex, type Item } from './respawn-kapanis'
+import { closure, stageOfIndex, type Item } from './respawn-closure'
 import { solve, stateSpots } from './solver'
 
 interface Spot extends Item {

@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, bossLevel } from '../game/levels'
 import { AIR, AUNT, BELT, CHASE, CHIMNEY, EMPTY, FALLS, FAST_RUN, FLIGHT, GLIDE, FROST_CYCLE, SINK, WING, auntFacing, NITRO, PHYS, RHYTHM, SWIM, TIDE_CYCLE, World, restore, snapshot, tideFill, tidePhase } from '../game/sim'
 import { solve } from '../scripts/solver'
-import { mirrorLevel } from '../game/mirror'
 import { ALL_CHALLENGES } from '../game/challenges'
 import { T, emptyInput, type Input } from '../game/types'
-import { mk, step } from './yardim/dunya'
+import { mk, step } from './helpers/world'
 
 /** Mekanik testleri (ortak ve Türkiye defterlerinin mekanikleri: halat, su, gelgit, kapılar, güçler, baca). Dosyalar süreye göre bölünmüştür: vitest dosyaları paralel koşar, çözücü testi olan yeni mekanik en kısa dosyaya ya da kendi dosyasına yazılır. */
 /** İkinci defterin mekanikleri: halat (L), teleferik halatı (R), derin su (W). */
@@ -656,16 +655,6 @@ describe('gelgit (Mersin)', () => {
     expect(v.player.air).toBeLessThanOrEqual(AIR.max)
   })
 
-  it('Ayna Yolu: gelgit yalnız saate bağlı, aynalı harita aynı anda aynı suyu taşır', () => {
-    const w = mk(bay)
-    const m = new World({ ...LEVELS[0], map: bay.map((r) => [...r].reverse().join('')), wind: 0, mirror: true })
-    for (const c of [0.3, hold + 0.6, LOW, period - 0.7]) {
-      w.clock = c
-      m.clock = c
-      for (let ty = 2; ty <= 4; ty++) for (let tx = 4; tx <= 7; tx++) expect(m.tile(w.cols - 1 - tx, ty)).toBe(w.tile(tx, ty))
-    }
-  })
-
   it('anlık görüntü gelgiti saatle taşır (çözücü geri sarar)', () => {
     const w = mk(bay)
     w.clock = LOW
@@ -1060,11 +1049,10 @@ describe('donan su (Elazığ)', () => {
 describe('havuz teyzesi (Afyon)', () => {
   // sığ sıcak havuz; teyze ortada, oyuncu soldan gelir
   const map = ['                    ', '                    ', ' P                  ', '####WWWW"WWWWW######', '####WWWWWWWWWW######', '####################']
-  it('saatle sağa sola bakar, dönmeden önce işaret verir; aynada ters', () => {
+  it('saatle sağa sola bakar, dönmeden önce işaret verir', () => {
     const a = auntFacing(0, 0)
     expect(a.dir).toBe(1)
     expect(auntFacing(AUNT.turn + 0.01, 0).dir).toBe(-1)
-    expect(auntFacing(0, 0, true).dir).toBe(-1)
     expect(auntFacing(AUNT.turn - AUNT.warn / 2, 0).left).toBeLessThan(AUNT.warn)
   })
   it('baktığı yönde görünce bağırıp havlu fırlatır; duran oyuncuyu havlu vurur', () => {
@@ -1352,11 +1340,6 @@ describe('yürüyen bant (7 8)', () => {
     step(w, 1 / 120, { jump: true }, true)
     expect(w.player.vx).toBeCloseTo(BELT.speed * BELT.carry, 0)
     expect(w.player.belt).toBe(0)
-  })
-  it('aynalı haritada bandın yönü de döner', () => {
-    const level = mirrorLevel({ ...LEVELS[0], map: map('7777777777777777777777'), wind: 0 })
-    expect(level.map[3]).toContain('8')
-    expect(level.map[3]).not.toContain('7')
   })
 })
 

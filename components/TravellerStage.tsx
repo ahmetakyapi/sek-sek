@@ -29,7 +29,7 @@ const GREET_MS = 2600
 /**
  * Yolcu sahnesi (27 Aralık 2026, kullanıcı: "daha görsel animasyonlu olmalı"): seçilen yolcu memleketinin önünde canlı durur, sürüklenince
  * döner, düğmelerle koşar, zıplar, dans eder. Yedi yüz aynı sırada durur; seçim sahneyi ve metni yerinde değiştirir, aşağıya kart açılmaz.
- * Oyun içi "Oyun Hakkında" ve `/hakkinda` sayfası aynı bileşeni kullanır (`links`: sayfada "ile Oyna" bağlantısı).
+ * Oyun içi "Oyun Hakkında" ve `/about` sayfası aynı bileşeni kullanır (`links`: sayfada "ile Oyna" bağlantısı).
  */
 export default function TravellerStage({ first = 'uktun', best, links = false }: { first?: CharacterId; best?: Record<string, unknown>; links?: boolean }) {
   const t = useT()

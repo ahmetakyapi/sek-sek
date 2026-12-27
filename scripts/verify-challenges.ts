@@ -1,6 +1,6 @@
 /**
  * Mücadele haritalarını çözücüyle dener: başlangıçtan çıkışa varılıyor mu (game/challenges.ts).
- * Kullanım: node scripts/kos.mjs scripts/verify-challenges.ts [mücadele-id]
+ * Kullanım: node scripts/run.mjs scripts/verify-challenges.ts [mücadele-id]
  */
 import { ALL_CHALLENGES, challengeLevel } from '../game/challenges'
 import { T } from '../game/types'

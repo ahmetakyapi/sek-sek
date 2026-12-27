@@ -56,7 +56,7 @@ export interface ProfileData {
 const isHero = (h: unknown): h is Hero => isCharacterId(h)
 
 /**
- * Kayıttan gelen sayaç. Bulut kaydı istemciden gelir ve herkese açık profile (`/oyuncu/<ad>`, Skor Tablosu'ndaki yolcu
+ * Kayıttan gelen sayaç. Bulut kaydı istemciden gelir ve herkese açık profile (`/player/<ad>`, Skor Tablosu'ndaki yolcu
  * ayrıntısı) çıkar: nesne ya da metin gelirse React çizimde çöker, profili açan her yolcunun ekranı düşerdi. Yalnız sonlu,
  * negatif olmayan tamsayı geçer; gerisi 0.
  */

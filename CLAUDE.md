@@ -3,25 +3,25 @@
 Türkiye'nin 81 ilinde ve Avrupa, Amerika, Asya defterlerinde geçen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
-**Kaldığımız yer:** önce [yol haritasının](docs/yol-haritasi.md) "Kaldığımız yer" bölümünü oku: on yeni şehir ve Tur 1 düzeltmeleri bitti (26 Aralık 2026, 176 şehir), sırada Tur 2, malzeme [devir klasöründe](docs/devir/README.md), puanlar [ilerleme dosyasında](docs/ilerleme.md). Bütün şehirlerin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
-Önce bu rehberi ve göreve ilişkin `.claude/rules/` dosyalarını oku. Ayrıntılar [proje haritasında](.claude/proje-haritasi.md).
+**Kaldığımız yer:** önce [yol haritasının](docs/roadmap.md) "Kaldığımız yer" bölümünü oku: on yeni şehir ve Tur 1 düzeltmeleri bitti (26 Aralık 2026, 176 şehir), sırada Tur 2, malzeme [devir klasöründe](docs/handoff/README.md), puanlar [ilerleme dosyasında](docs/progress.md). Bütün şehirlerin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
+Önce bu rehberi ve göreve ilişkin `.claude/rules/` dosyalarını oku. Ayrıntılar [proje haritasında](.claude/project-map.md).
 Kullanıcı kalıcı tarayıcı izni verdi. Yerel Mac'te masaüstü Chrome çökebildiği için izole, geçici profilde başsız Playwright Chromium tercih et. Node ölçümlerini, gerçek ekran bulgularını ve cihazda açık kalanları ayrı bildir.
 
 Kalıcı tasarım tercihlerini ve doğrulamada öğrenilenleri [proje hafızasında](.claude/memory/MEMORY.md) tut.
 Mobil ve web ekranları değiştiğinde [ekran turunu](.claude/skills/ekran-turu/SKILL.md) izle.
 Şehir sayılarını `game/levels.ts` içindeki `LEVELS`, `WORLD_BOOKS` ve `ALL_LEVELS` üzerinden hesapla.
 
-Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim kurallarında](.claude/rules/cizim.md).
+Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim kurallarında](.claude/rules/drawing.md).
 
 ## Altın kurallar
 
 1. **Tek commit.** İsteğin tüm parçalarını tamamla. Yayın yetkisi ve doğrulama varsa ana oturum tek anlamlı commit ve tek push yapar.
    Ajanlar ara commit atmaz. İş sürerken hiçbir dala push yapılmaz.
 2. **Doğrulamadan push yok.** Son birleşik sürümde `npm run typecheck` → `npm run test:degisen` → `npm run build`.
-   `test:degisen` yalnız değişikliğin dokunduğu testleri ve şehirleri koşar (önce `npx tsx scripts/degisen.ts --plan`); şehir
-   yazarken önce `npx tsx scripts/sehir-hizli.ts <id>` (saniyeler; her parça yazılınca `--parca <n>` ile o parça çözücüyle), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
-   Motor değiştiyse önce `npx tsx scripts/fizik-esit.ts` (eski şehirler aynı oynuyor mu); fark varsa `npm run test:degisen -- --hepsi`.
-   Seçim kuralları, ortam değişkenleri, yavaş test muhafızı ve makine payı: [`.claude/rules/dogrulama.md`](.claude/rules/dogrulama.md).
+   `test:degisen` yalnız değişikliğin dokunduğu testleri ve şehirleri koşar (önce `npx tsx scripts/changed.ts --plan`); şehir
+   yazarken önce `npx tsx scripts/city-quick.ts <id>` (saniyeler; her parça yazılınca `--parca <n>` ile o parça çözücüyle), kanıt `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>`.
+   Motor değiştiyse önce `npx tsx scripts/physics-equal.ts` (eski şehirler aynı oynuyor mu); fark varsa `npm run test:degisen -- --hepsi`.
+   Seçim kuralları, ortam değişkenleri, yavaş test muhafızı ve makine payı: [`.claude/rules/verification.md`](.claude/rules/verification.md).
 3. **Sırlar depoya girmez.** `DATABASE_URL`, `VERCEL_TOKEN` yalnızca ortam değişkeninde; `.env*` gitignore’da.
    Oyunun Neon veritabanındaki tablolar `seksek_*` önekli.
 4. **Commit mesajı:** `feat|fix|refactor|docs(kapsam): açıklama`, Türkçe, gövdede madde madde ne değişti; model adı yok.
@@ -30,11 +30,11 @@ Görsel kimlikler, yolcu çizimleri ve küçük kartların yenilenmesi [çizim k
 6. **CI ve test bütçesi.** Değiştirdiğinin testini bir kez, tam takımı en sonda bir kez koş. Geçen koşu, bağlı olduğu dosyalar
    değişmedikçe geçerlidir; yinelenmez (riskli iş istisna: kayıt, göç, zor yakalanan hata). PR başına tek CI koşusu (tek workflow, tek iş;
    concurrency, `paths-ignore` ve `timeout-minutes` yerinde kalır). Yeni test koruduğu modülü içe aktarır;
-   bir şey yakalamayan test silinir. Ayrıntı `.claude/rules/dogrulama.md` "CI ve test bütçesi".
+   bir şey yakalamayan test silinir. Ayrıntı `.claude/rules/verification.md` "CI ve test bütçesi".
 
 ## Proje haritası
 
-Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, burada yalnız koddan görünmeyenler kalır:
+Klasör turu [proje haritasında](.claude/project-map.md); Claude kodu okur, burada yalnız koddan görünmeyenler kalır:
 `game/` DOM'suz çekirdek (testler onu doğrudan çağırır), şehir başına dosya `game/cities/` ve `game/finales/`. Yalnız sunucuda
 çalışan dosyalar `.web.ts(x)` uzantılıdır, çünkü iOS derlemesi (Capacitor, statik) onları dışarıda bırakır.
 
@@ -48,9 +48,9 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
   `components/Game.tsx`, `app/globals.css`, `game/levels.ts`, `game/render.ts`, `game/boss.ts`, `lib/ui.en.ts`
   ve ortak testler için aynı anda tek kişi yazar. Devralınca son hâli oku, yalnız ilgili bölümü değiştir ve diğer çalışmaları koru.
 - Her ajan değişen dosyaları, ölçüm veya test sonucunu ve açık kalan konuyu bildirir. Rapora körü körüne uyma, bağımsız düşün: iddiayı dosyada ve çıktıda gör.
-  Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/kosucu.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; çözücü çağıran her betik `node scripts/kos.mjs <betik.ts>` ile koşar (makine genelinde sıra, 1,2-1,4 kat hızlı; `npx tsx` değil); koşucular yük
+  Makine paylaşılır (yerelde 10 çekirdek, bulut kabında daha az; boş çekirdeği `npx tsx scripts/runner.ts is-sayisi` söyler): ajan başına `JOBS=2`, her `verify-all` koşusuna kendi `OUT="$(mktemp -d)"` dizini; çözücü çağıran her betik `node scripts/run.mjs <betik.ts>` ile koşar (makine genelinde sıra, 1,2-1,4 kat hızlı; `npx tsx` değil); koşucular yük
   çekirdek sayısını aşınca kendiliğinden bekler. Başka işin sürecini veya çıktısını temizleme (`pkill` yok).
-- Ajan raporundan önce: `npx tsx scripts/sehir-hizli.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
+- Ajan raporundan önce: `npx tsx scripts/city-quick.ts <id>` temiz (tasarım + benzerlik dahil), kendi dosyalarında
   `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` temiz (kalan kullanılmayan değişken başkasının denetimini de düşürür).
 - Ana oturum işler bitince birleşik farkı, TR/EN karşılıklarını ve kayıt uyumunu denetler. Son düzenlemeden etkilenen kontrolleri
   yineler ve yayın öncesi zinciri üstlenir. Kalıcı tercihleri hafızaya, uygulanabilir yöntemleri ilgili rehbere yaz.
@@ -64,15 +64,15 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 ### Hedefli kontroller
 
 İş sırasında ilgili satırı seç. Vitest dosyalarını `npx vitest run tests/<ad>.test.ts` biçiminde çağır. Hangisinin etkilendiğini
-`npx tsx scripts/degisen.ts --plan` söyler (`--taban HEAD`: yalnız commit'lenmemiş değişiklikler).
+`npx tsx scripts/changed.ts --plan` söyler (`--taban HEAD`: yalnız commit'lenmemiş değişiklikler).
 
 | Değişiklik | Doğrudan kontrol |
 |---|---|
 | Fizik, giriş ve kamera | `sim`, `mechanics*` (`npx vitest run mechanics`), `input`, `camera` |
-| Çizim ve menü | `perf`, `heroMoves`, `facing`, `turnChain`, `puruz` (uzuv sıçraması: `npx tsx scripts/art/puruz.ts`), film şeridi `node scripts/art/hareket.cjs`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
-| Şehir haritası ve metni | `npx tsx scripts/sehir-hizli.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı; ekranda oynat ve puanla: `npx tsx scripts/oyna.ts <id> <dizin>` (`ekran-turu` yeteneği) |
-| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `node scripts/kos.mjs scripts/bossbot.ts <id>` |
-| Parkur ve kilit | `courses`, `dunyaModlar`, `antiCheat`, `node scripts/kos.mjs scripts/verify-challenges.ts <id>`; Günün Parkurları `gunlukParkur`, `npx tsx scripts/gunluk-parca.ts --gun <gün> --n=8` |
+| Çizim ve menü | `perf`, `heroMoves`, `facing`, `turnChain`, `glitch` (uzuv sıçraması: `npx tsx scripts/art/glitch.ts`), film şeridi `node scripts/art/motion.cjs`, [ekran turu](.claude/skills/ekran-turu/SKILL.md) |
+| Şehir haritası ve metni | `npx tsx scripts/city-quick.ts <id>` (ölçüt, metin, meydan, baş payı, erişim, tasarım, benzerlik; saniyeler); parça yazılınca `--parca <n>`; altın süre `solver-time.ts` parça toplamı; ekranda oynat ve puanla: `npx tsx scripts/autoplay.ts <id> <dizin>` (`ekran-turu` yeteneği) |
+| Şehir ve boss | `npx tsx scripts/city-check.ts <id>`, `boss`, `bossMemory`, `node scripts/run.mjs scripts/bossbot.ts <id>` |
+| Parkur ve kilit | `courses`, `worldModes`, `antiCheat`, `node scripts/run.mjs scripts/verify-challenges.ts <id>`; Günün Parkurları `dailyCourses`, `npx tsx scripts/daily-parts.ts --gun <gün> --n=8` |
 | Metin ve hikâye | `checkText`, `story`, `npx tsx scripts/check-text.ts <id>` |
 | Kayıt ve skor | `cloud`, `scores`, `antiCheat` |
 
@@ -80,21 +80,21 @@ Klasör turu [proje haritasında](.claude/proje-haritasi.md); Claude kodu okur, 
 
 | İş | Nereden |
 |---|---|
-| Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id>` (TASLAK değerlerle her kayıt; birden çok şehir `--toplu dalga.json`) · denetim `npx tsx scripts/sehir-hizli.ts <id>` · paralel dalga tarifi yetenekte |
-| Yurt dışı şehri / yeni defter (Avrupa, Amerika, Asya) | `/yeni-dunya-sehri <ad>` yeteneği · iskelet: `npx tsx scripts/new-city.ts <id> --defter avrupa|amerika|asya --ad … --plaka <ülke kodu> --ulke … --kod XX` (Türkiye'ye özgü kayıtları atlar) · defter düzeni `WORLD_BOOKS` (`bookOpen`, `nextInBook`, `plateOf`) · sıradaki şehirler ve fikirler `docs/yol-haritasi.md` |
+| Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id>` (TASLAK değerlerle her kayıt; birden çok şehir `--toplu dalga.json`) · denetim `npx tsx scripts/city-quick.ts <id>` · paralel dalga tarifi yetenekte |
+| Yurt dışı şehri / yeni defter (Avrupa, Amerika, Asya) | `/yeni-dunya-sehri <ad>` yeteneği · iskelet: `npx tsx scripts/new-city.ts <id> --defter avrupa|amerika|asya --ad … --plaka <ülke kodu> --ulke … --kod XX` (Türkiye'ye özgü kayıtları atlar) · defter düzeni `WORLD_BOOKS` (`bookOpen`, `nextInBook`, `plateOf`) · sıradaki şehirler ve fikirler `docs/roadmap.md` |
 | Yeni mekanik / karo | `/yeni-mekanik` yeteneği (sim, çözücü, çizim, ses, düzenleyici, test, doğrulama botları); yeni şehirden **önce** |
-| Günlük/haftalık içerik, sezon ödülü | `lib/gorevler.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modlar.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`sunucu.md`) |
+| Günlük/haftalık içerik, sezon ödülü | `lib/quests.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modes.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`server.md`) |
 | Yeni mod | `/yeni-mod` yeteneği · iskelet tek komut: `npx tsx scripts/new-mode.ts <id> --ad=… --ad-en=… --kutucuk=…` (saf mantık + test, Modlar kutucuğu, oyun akışı, sıralama, menü denetimi) |
 | Yeni parkur (Yetenek ve Öfke dahil) | `/yeni-parkur` yeteneği (harita, `verify-challenges`, `par`, kilit, `tests/courses.test.ts`) |
 | Var olan şehre parça | `/yeni-parca` yeteneği (harita değişince madalya, mücadele, kural listeleri, ayna) |
-| Mobil ve web ekranları, metin, dokunmatik | `/ekran-turu` · `.claude/rules/arayuz.md` · `.claude/rules/metin.md` |
+| Mobil ve web ekranları, metin, dokunmatik | `/ekran-turu` · `.claude/rules/interface.md` · `.claude/rules/copy.md` |
 | Yayın istendiğinde | `/yayinla` yeteneği (doğrula → tek commit → main → Vercel READY → canlı sayfa) |
-| Harita, bulmaca, zorluk | `level-designer` ajanı · `.claude/rules/bolumler.md` |
-| Karakter, boss, kaplama çizimi | `artist` ajanı · `.claude/rules/cizim.md` |
+| Harita, bulmaca, zorluk | `level-designer` ajanı · `.claude/rules/levels.md` |
+| Karakter, boss, kaplama çizimi | `artist` ajanı · `.claude/rules/drawing.md` |
 | Boss davranışı | `.claude/rules/boss.md` |
-| Metin, menü, Title Case | `.claude/rules/metin.md` · `.claude/rules/arayuz.md` |
-| Şehir doğrulama | `verifier` ajanı ve `scripts/verify-all.sh`. Etkilenen şehirleri bulmak için `npx tsx scripts/sehir-bul.ts W A Z` |
-| Görselden/videodan yeni şehir, mod, kılık | `reference-to-game` skill (`.claude/skills/reference-to-game`, MIT; nereden geldiği ve oyunda nasıl kullanıldığı `KAYNAK.md`) |
+| Metin, menü, Title Case | `.claude/rules/copy.md` · `.claude/rules/interface.md` |
+| Şehir doğrulama | `verifier` ajanı ve `scripts/verify-all.sh`. Etkilenen şehirleri bulmak için `npx tsx scripts/find-city.ts W A Z` |
+| Görselden/videodan yeni şehir, mod, kılık | `reference-to-game` skill (`.claude/skills/reference-to-game`, MIT; nereden geldiği ve oyunda nasıl kullanıldığı `SOURCE.md`) |
 
 ## Bölüm ölçütleri (kalıcı kural)
 
@@ -112,7 +112,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 5. **Aynı mantık herkese.** Zorluk etikete uyar (Kolay: yürü + zıpla yeter; Orta: bir dash ya da duvar sekmesi;
    Zor: ikisi + zamanlama) ama hiçbir yerde kıl payı atlayış, kör atlayış ya da uzun cezalı tekrar olmaz.
    Fizik sabit adımlıdır (1/120 sn): her ekranda, her tazeleme hızında oyun aynı işler; hız ayarı fiziğe değil çizime yapılır.
-6. **Görsel dil.** El boyaması, sıcak, sinematik (25 Kasım 2026, kullanıcı kararı; referans video, kuralı `.claude/rules/cizim.md`).
+6. **Görsel dil.** El boyaması, sıcak, sinematik (25 Kasım 2026, kullanıcı kararı; referans video, kuralı `.claude/rules/drawing.md`).
    Oynanan her şey (karakterler, şehir insanları, boss’lar, zemin ve duvar, düşmanlar, dost hayvanlar, toplananlar) vektördür,
    ekran çözünürlüğünde çizilir (`heroDraw`, `bossDraw`, `terrainDraw`, `enemyDraw`): kendi renginin koyusundan ince hat, yumuşak
    hacim, kenar ışığı. Siyah mürekkep yalnız tehlikede (diken, ok tuzağı). Yeni karakter, canlı ya da kaplama piksel sprite
@@ -153,7 +153,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    kendi süs/sahne öğesini ve kendi mekanik birleşimini taşır; şehir en az bir yeni ya da o defterde ilk kez görülen mekanik getirir. Uzunluk
    yoğunluğu sulandırmaz (11. madde geçerli): `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 215 sn altı).
 
-## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/bolumler.md` "Tasarım tuzakları")
+## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/levels.md` "Tasarım tuzakları")
 
 - **Suda zıplanmaz** (16 Aralık 2026, kullanıcı): suda zıplama tuşu kulaçtır; yüzeyden sıçrayarak çıkış yalnız 2 karo yakınında
   yüzeyi aşan katı kenar varken (`shoreBeside`). Açık suyun ortasından yüksek taşa çıkış yolu çizme; çıkışı kıyının dibine koy.
@@ -168,31 +168,31 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 - Saate bağlı mekanikler (gelgit, ritim, termal, donan su, yüzen ada, havuz teyzesi) uyarır, kimseyi sıkıştırmaz; su altı süresi nefesten kısa.
 - "Dash + dash halkası + dash" zinciri ve nitro yalnız isteğe bağlı kestirme; zorunlu yol olmaz. Dost hayvan ile düşman aynı tür olmaz.
 
-## Akıcılık (kalıcı kural; tamamı `.claude/rules/akicilik.md`)
+## Akıcılık (kalıcı kural; tamamı `.claude/rules/smoothness.md`)
 
 Oyun her tazeleme hızında (60-240 Hz) ve her çözünürlükte aynı akar. Zamana bağla, kareye değil (`approach`, `spring`, `this.chance(p)`;
 kare başına `Math.random()` yok); kare içinde ağır iş yok (zemin önceden, bütçeyle); hareketli her şey ara değerlenir; tuval
-`game/graphics.ts` bütçesine uyar. Kamera ve tuval ölçümleri için [akıcılık rehberini](.claude/rules/akicilik.md) izle.
+`game/graphics.ts` bütçesine uyar. Kamera ve tuval ölçümleri için [akıcılık rehberini](.claude/rules/smoothness.md) izle.
 
 ## Konu kuralları (`.claude/rules/`, ilgili dosya okununca yüklenir)
 
 | Konu | Dosya | İçinde |
 |---|---|---|
-| Bölüm haritası | `bolumler.md` | lejant, çalışma döngüsü, harita değiştirmek, meydan yolu, madalyalar, ikinci defter, yeni şehir sırası, bütün tasarım tuzakları ve mekanik kuralları |
-| Çizim | `cizim.md` | görsel dil, atmosfer, konuşma balonu |
+| Bölüm haritası | `levels.md` | lejant, çalışma döngüsü, harita değiştirmek, meydan yolu, madalyalar, ikinci defter, yeni şehir sırası, bütün tasarım tuzakları ve mekanik kuralları |
+| Çizim | `drawing.md` | görsel dil, atmosfer, konuşma balonu |
 | Boss | `boss.md` | kural, kademe, boss değiştirmek |
-| Ses | `ses.md` | düşük kortizol, tek beste, doğa sesi |
-| Metin | `metin.md` | TR + EN, Title Case, metin eklemek |
-| Arayüz | `arayuz.md` | şehir kartı skor paneli, HeroPicker, sıralama ve profil, Ayarlar ve erişilebilirlik, şehir seçici, sürüm notu, renk ve yazı, Geri düğmesi, menülerde taşma yok |
-| Modlar | `modlar.md` | Modlar ekranı, Günlük ve kurallar, Görevler + Sezon Yolu + Haftanın Etkinliği + Yolcu Takvimi (sürekli içerik), Kum Saati, Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Ayna Yolu, Gezgin/Sakin Gezi, ustalar, yeni mod |
+| Ses | `audio.md` | düşük kortizol, tek beste, doğa sesi |
+| Metin | `copy.md` | TR + EN, Title Case, metin eklemek |
+| Arayüz | `interface.md` | şehir kartı skor paneli, HeroPicker, sıralama ve profil, Ayarlar ve erişilebilirlik, şehir seçici, sürüm notu, renk ve yazı, Geri düğmesi, menülerde taşma yok |
+| Modlar | `modes.md` | Modlar ekranı, Günlük ve kurallar, Görevler + Sezon Yolu + Haftanın Etkinliği + Yolcu Takvimi (sürekli içerik), Kum Saati, Sinir Bozucu ve fizik kuralları, Kovalamaca, mücadeleler, Turnuva, Üçlü, Speedrun, Boss Rush, Sakin Gezi, ustalar, yeni mod |
 | Co-op | `coop.md` | Co-op ve işbirliği, Boss Kapışması, Düello |
-| Hikâye | `hikaye.md` | Hikâye Gezisi diyalog verisi ve kaydı |
-| Mağaza | `magaza.md` | kılık, para, görünüm, duruş |
-| Düzenleyici | `duzenleyici.md` | /duzenle, harita kodu, Hızlı Deneme |
-| Sunucu | `sunucu.md` | mağaza şartları (hesap silme, şikâyet, engel), kayıt asla kaybolmaz, harita sürümü, skor tablosu, puan, sıralamalar, arkadaşlar, topluluk haritaları, hile önleme, güvenlik, veritabanı, hayalet, başarımlar |
-| Akıcılık | `akicilik.md` | kare hızından bağımsızlık, piksel bütçesi, kamera, dokunmatik, kanıt |
-| Doğrulama | `dogrulama.md` | hangi komut ne zaman, sehir-hizli adımları, tasarım denetimi, benzerlik, verify-all ortamı (JOBS, ADIMLAR, ADIM_SURE, OUT), makine payı, test seçimi, yavaş test muhafızı, CI bütçesi, önizleme |
-| Yayın | `yayin.md` | iOS uygulaması (Capacitor, `.web` dosyaları), çevrimdışı (sw.js), izleme, CI, fonksiyon boyutu |
+| Hikâye | `story.md` | Hikâye Gezisi diyalog verisi ve kaydı |
+| Mağaza | `shop.md` | kılık, para, görünüm, duruş |
+| Düzenleyici | `editor.md` | /editor, harita kodu, Hızlı Deneme |
+| Sunucu | `server.md` | mağaza şartları (hesap silme, şikâyet, engel), kayıt asla kaybolmaz, harita sürümü, skor tablosu, puan, sıralamalar, arkadaşlar, topluluk haritaları, hile önleme, güvenlik, veritabanı, hayalet, başarımlar |
+| Akıcılık | `smoothness.md` | kare hızından bağımsızlık, piksel bütçesi, kamera, dokunmatik, kanıt |
+| Doğrulama | `verification.md` | hangi komut ne zaman, city-quick adımları, tasarım denetimi, benzerlik, verify-all ortamı (JOBS, ADIMLAR, ADIM_SURE, OUT), makine payı, test seçimi, yavaş test muhafızı, CI bütçesi, önizleme |
+| Yayın | `release.md` | iOS uygulaması (Capacitor, `.web` dosyaları), çevrimdışı (sw.js), izleme, CI, fonksiyon boyutu |
 
 ## Yayın
 

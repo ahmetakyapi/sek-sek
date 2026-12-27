@@ -142,6 +142,9 @@ describe('takılana ipucu', () => {
     const long = 'Rynek: dikenli oluğu tezgâh çatılarından geç, çatlak çatıda durma. İlk bacada duvardan duvara sek, tepede simit var. İkinci bacada ok geçince sek.'
     expect(signLine(long, 'arrow')).toBe('İkinci bacada ok geçince sek.')
     expect(signLine(long, 'mech:realm')).toBeNull()
+    // “arı” yalnız sözcük başında aranır
+    expect(signLine('Puerto Madero: vinçlerin halatlarına zıplayıp tutun, halattan halata atla.', 'enemy')).toBeNull()
+    expect(signLine('Bahçe: Arı alçalınca tepesine bas.', 'enemy')).not.toBeNull()
     // kısa da olsa nedenle ilgisi yoksa susar: tokmağa takılana lobut kulvarı anlatılıyordu (Kuala Lumpur, elle oynandı)
     expect(signLine('Isınma Kulvarı: Topu eline al, hepsi devrilince kapı açılır.', 'hammer')).toBeNull()
   })
