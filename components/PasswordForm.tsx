@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useT } from '@/lib/i18n'
 import { useState } from 'react'
 import { useAccountRequest } from './useNameCheck'
@@ -50,12 +51,12 @@ export default function PasswordForm({ player }: { player: Player }) {
               placeholder={t('En az 6 karakter')}
               className="w-full min-w-0 flex-1 rounded-xl border border-line bg-ink/60 px-3 py-2.5 text-base text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/25"
             />
-            <button className="pixel-btn shrink-0 justify-center" disabled={!ready}>{busy ? t('Kaydediliyor…') : t('Şifreyi Kaydet')}</button>
+            <button className="pixel-btn shrink-0 justify-center" disabled={!ready}><BtnIcon kind="save" />{busy ? t('Kaydediliyor…') : t('Şifreyi Kaydet')}</button>
           </div>
         </form>
       ) : (
         // kaydedilince söz düğmenin yerine geçer: kısa ekranda satır eklenmez
-        !note?.ok && <button type="button" className="pixel-btn hit justify-center text-[13px]" onClick={() => (setNote(null), setOpen(true))}>{t('Yeni Şifre Belirle')}</button>
+        !note?.ok && <button type="button" className="pixel-btn hit justify-center text-[13px]" onClick={() => (setNote(null), setOpen(true))}><BtnIcon kind="key" />{t('Yeni Şifre Belirle')}</button>
       )}
       {note && <p role="status" className={`text-[13px] ${note.ok ? 'text-teal' : 'text-coral'}`}>{note.text}</p>}
     </div>

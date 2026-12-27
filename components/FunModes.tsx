@@ -1,4 +1,5 @@
 'use client'
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useState } from 'react'
 import { CityPicker } from '@/components/CityPicker'
 import { medalFor } from '@/components/medal'
@@ -77,6 +78,7 @@ export function GezginHub({ best, totals, onStart, onBack }: { best: Record<stri
             {ic(t('🎲 Rastgele'))}
           </button>
           <button className="pixel-btn px-3 py-1.5 text-[13px]" onClick={() => change(istanbulDay(new Date()).replaceAll('-', ''), size)}>
+            <BtnIcon kind="flag" />
             {t('Bugünün Tohumu')}
           </button>
           <span className="flex items-center gap-1" role="group" aria-label={t('Kesit Sayısı')}>

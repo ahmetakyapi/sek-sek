@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { cityImage } from '@/game/paintings'
 import { IS_APP, remote, siteOrigin } from '@/lib/site'
 import { invalidateRanks } from '@/lib/listRanks'
@@ -8,8 +9,9 @@ import HeroMini from '@/components/HeroMini'
 import AuthForm from '@/components/AuthForm'
 import { ItemIcon } from '@/components/HudBits'
 import { Board } from '@/components/ScoreBoard'
+import MedalTimeline from '@/components/MedalTimeline'
 import { CountUp } from '@/components/CountUp'
-import { MedalBadge, SectionTitle, Overlay, displayName, ic, medalFor, type Medal } from '@/components/ui'
+import { SectionTitle, Overlay, ic, medalFor, type Medal } from '@/components/ui'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS } from '@/game/levels'
 import type { CharacterId } from '@/game/characters'
@@ -20,7 +22,7 @@ import { POINTS, runPoints } from '@/lib/points'
 import { shareQuery } from '@/lib/share'
 import { uploadGhost } from '@/lib/cloud'
 import { scarfFor } from '@/lib/extras'
-import { formatGap, formatSec, formatTime, kitOf, scarfIdOf, type Player, type Save } from '@/lib/storage'
+import { formatSec, formatTime, kitOf, scarfIdOf, type Player, type Save } from '@/lib/storage'
 
 /** Şehir koşusunun sonucu: bölüm sonu ekranı bunu gösterir, skoru bununla gönderir */
 export interface RunResult {
@@ -178,18 +180,18 @@ export function LevelComplete({
     result.earned.length > 0 || result.rival || result.full ? (
       <>
         {result.earned.map((e) => (
-          <span key={e} className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-bold text-gold">
+          <span key={e} className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-bold text-gold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px]">
             ★ {t(e)}
           </span>
         ))}
         {result.rival && (
-          <span className={`border-2 px-2.5 py-1 text-[13px] font-semibold ${result.rival.beaten ? 'border-gold/80 bg-gold/10 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
+          <span className={`border-2 px-2.5 py-1 text-[13px] font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px] ${result.rival.beaten ? 'border-gold/80 bg-gold/10 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
             ◌ {result.rival.beaten ? t('{name} hayaletini {d} farkla geçtin', { name: result.rival.name, d: formatTime(result.rival.timeMs - result.timeMs) }) : t('{name} hayaleti {d} önde bitirdi', { name: result.rival.name, d: formatTime(result.timeMs - result.rival.timeMs) })}
           </span>
         )}
         {result.full && (
-          <span className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-semibold text-gold">
-            ✦ {result.full.best ? (result.full.prev === undefined ? t('%100 koşu: her şey tek seferde!') : t('Yeni %100 rekoru ({d} daha hızlı)', { d: formatTime(result.full.prev - result.timeMs) })) : t('%100 koşu · rekorun {time}', { time: formatTime(result.full.prev ?? result.timeMs) })}
+          <span className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px] text-gold">
+            ✦ {result.full.best ? (result.full.prev === undefined ? t('%100 koşu: her şey aynı koşuda!') : t('Yeni %100 rekoru ({d} daha hızlı)', { d: formatTime(result.full.prev - result.timeMs) })) : t('%100 koşu · rekorun {time}', { time: formatTime(result.full.prev ?? result.timeMs) })}
           </span>
         )}
       </>
@@ -250,7 +252,7 @@ export function LevelComplete({
                 <p className="font-display text-6xl leading-none tabular-nums text-cream [text-shadow:0_3px_0_#0e0d22] max-sm:text-5xl short:!text-[34px]">
                   <CountUp to={result.timeMs} ms={850} delay={250} format={(v) => formatTime(Math.round(v))} />
                 </p>
-                {extras && <div className="flex min-w-0 flex-wrap gap-2 short:hidden">{extras}</div>}
+                {extras && <div className="flex min-w-0 flex-wrap gap-2 max-sm:hidden short:hidden">{extras}</div>}
               </div>
             </div>
             {/* düşüş, hatıra, puan: geniş ekranda sürenin sağında, telefonda altında */}
@@ -283,6 +285,7 @@ export function LevelComplete({
               <Seal medal={medal} bronze={level.medals[2]} />
             </div>
           </div>
+          {extras && <div className="relative mt-2 flex flex-wrap gap-1.5 sm:hidden short:hidden">{extras}</div>}
           <dl className="lc-stats relative mt-2.5 grid sm:hidden short:hidden" style={chain >= 2 ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
             <div>
               <dd className={result.deaths ? 'text-cream' : 'text-teal'}>{result.deaths}</dd>
@@ -315,7 +318,7 @@ export function LevelComplete({
           {tabs.map(([k, label]) => tabBtn(k, label, tab === k))}
         </div>
         {/* yatay telefon: şeritte yer yok, dans eden yolcu sekmelerin altındaki boşlukta kutlar */}
-        <div className="mb-2 hidden items-center gap-3 self-end pl-1 short:col-start-1 short:row-start-2 short:[@media(min-height:390px)]:flex">
+        <div className="mb-2 hidden items-center gap-3 self-end pl-1 short:col-start-1 short:row-start-2 short:[@media(min-height:430px)]:flex">
           <figure className="polaroid relative w-[66px] shrink-0 rotate-[-4deg] !pb-1.5">
             <span className="tape" />
             <HeroMini id={heroId} dancing scarf={scarfFor(scarfIdOf(save, heroId)).id === 'al' ? null : scarfFor(scarfIdOf(save, heroId))} kit={kitOf(save, heroId)} className="aspect-[5/7] w-full" />
@@ -326,9 +329,10 @@ export function LevelComplete({
         {/* ── içerik: geniş ekranda iki eşit sütun (aynı yerde biter), telefonda seçili sekme */}
         <div className="mt-3 min-h-0 flex-1 short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
           <section className={`lc-card overlay-scroll h-full min-h-0 overflow-y-auto ${tab === 'kosu' ? 'flex' : 'hidden'} flex-col wide:flex`} aria-label={t('Bu Koşu')}>
-            {extras && <div className="mb-3 hidden flex-wrap gap-2 short:flex">{extras}</div>}
+            {extras && <div className="mb-2 hidden flex-wrap gap-1.5 short:flex">{extras}</div>}
+            <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
+            <MedalTimeline medals={level.medals} best={result.timeMs} hero={heroId} />
             <RunPoints points={points} found={found} fmt={fmt} />
-            <MedalLine level={level} timeMs={result.timeMs} medal={medal} />
             {save.bosses[level.id] && <p className="mt-2 text-[13px] leading-snug text-muted">{t('Boss yenildi: {boss}.', { boss: lng === 'en' ? BOSSES[level.city].nameEn : BOSSES[level.city].name })}</p>}
             <NotebookStrip level={level} result={result} save={save} pieces={pieces} />
           </section>
@@ -365,7 +369,7 @@ export function LevelComplete({
         {/* ── sabit eylem çubuğu: her boyutta görünür */}
         <div className="z-10 -mx-6 mt-3 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2.5 border-t-2 border-line bg-panel/95 px-6 py-3 [padding-bottom:max(12px,env(safe-area-inset-bottom))] wide:mt-4 short:col-start-1 short:row-start-3 short:mx-0 short:mt-2 short:grid-cols-2 short:gap-2 short:self-end short:border-0 short:bg-transparent short:p-0">
           <button className="pixel-btn primary cta min-w-0 justify-center py-3 text-[17px] max-sm:px-3 max-sm:text-[15px] short:col-span-2 short:py-2 short:text-[15px]" onClick={onNext} autoFocus>
-            <span className="truncate">{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: displayName(ALL_LEVELS[nextIdx]) }) : (endLabel ?? t('▶ Defteri Kapat')))}</span>
+            <span className="truncate">{ic(nextIdx !== null ? t('▶ Sıradaki: {city}', { city: localize(ALL_LEVELS[nextIdx], lng).name }) : (endLabel ?? t('▶ Defteri Kapat')))}</span>
           </button>
           {/* telefonda yalnız simge (ad erişilebilirlik etiketinde) */}
           <button className="pixel-btn justify-center max-sm:px-3.5 short:py-2" onClick={onRetry} aria-label={t('↺ Tekrar')}>
@@ -375,6 +379,7 @@ export function LevelComplete({
             </span>
           </button>
           <button className="pixel-btn justify-center max-sm:px-3 short:py-2" onClick={onMap}>
+            <BtnIcon kind="city" />
             {t('Şehirler')}
           </button>
         </div>
@@ -393,7 +398,7 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
     [t('Temiz Koşu'), points.clean],
   ]
   return (
-    <div>
+    <div className="mt-4 short:mt-3">
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle title={t('Puan')} note={t('Sıralamada “Puan” süzgeci')} tone="var(--color-accent-2)" />
         <span className="shrink-0 font-display text-[17px] tabular-nums text-gold">{fmt(points.total)}</span>
@@ -407,50 +412,6 @@ function RunPoints({ points, found, fmt }: { points: ReturnType<typeof runPoints
         ))}
       </dl>
       {found < 3 && <p className="mt-1.5 text-[13px] short:[@media(max-height:420px)]:hidden leading-snug text-muted">{t('Kalan {n} hatıra {p} puan daha getirir.', { n: 3 - found, p: (3 - found) * POINTS.item })}</p>}
-    </div>
-  )
-}
-
-/** Madalya çizgisi: 0'dan bronzun biraz ötesine; üç madalyanın işareti ve bu koşunun süresi, altında süreler */
-function MedalLine({ level, timeMs, medal }: { level: LevelDef; timeMs: number; medal: Medal | null }) {
-  const t = useT()
-  const lng = useLang()
-  const s = timeMs / 1000
-  const max = Math.max(level.medals[2] * 1.15, s * 1.04)
-  const at = (sec: number) => `${Math.min(100, (sec / max) * 100).toFixed(1)}%`
-  // sıradaki hedef: alınan madalyanın bir üstü
-  const got = ([0, 1, 2] as const).find((k) => s <= level.medals[k]) ?? 3
-  const goal = got === 0 ? null : level.medals[got - 1]
-  return (
-    <div className="mt-5 short:mt-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <SectionTitle title={t('Madalya')} tone="var(--color-gold)" />
-        <span className={`text-[13px] tabular-nums ${medal === 'altin' ? 'font-semibold text-gold' : 'text-muted'}`}>
-          {medal === 'altin' ? t('Altın senin: şimdi sıralamaya oyna.') : goal !== null ? t('Sıradaki madalyaya {s}', { s: formatGap(s - goal, lng) }) : null}
-        </span>
-      </div>
-      <div className="relative mx-2 mt-4 short:mt-3" aria-label={t('Madalya Çizgisi')}>
-        <div className="medal-track relative h-2 rounded-full">
-          {(['altin', 'gumus', 'bronz'] as const).map((k, i) => (
-            <span key={k} className={`medal-tick ${k}`} style={{ left: at(level.medals[i]) }} aria-hidden />
-          ))}
-          <span className="medal-me" style={{ left: at(s) }} aria-hidden />
-        </div>
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-        {(['altin', 'gumus', 'bronz'] as const).map((m, k) => {
-          const ok = timeMs <= level.medals[k] * 1000
-          return (
-            <div key={m} className={`rounded-[3px] border-2 px-1 py-1.5 ${ok ? 'border-gold/70 bg-gold/10' : 'border-line bg-ink/40'}`}>
-              <p className="flex items-center justify-center gap-1.5 font-display text-[16px] leading-none tabular-nums text-cream">
-                <MedalBadge medal={m} />
-                {formatSec(level.medals[k])}
-              </p>
-              <p className={`mt-1 text-[12px] ${ok ? 'text-gold' : 'text-muted'}`}>{ic(ok ? t('✓ Alındı') : t('{s} kaldı', { s: formatGap(Math.ceil((timeMs - level.medals[k] * 1000) / 100) / 10, lng) }))}</p>
-            </div>
-          )
-        })}
-      </div>
     </div>
   )
 }
@@ -563,6 +524,7 @@ function Ranking({
             <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-line px-3 py-2.5">
               <span className="text-[14px] leading-snug text-cream/85">{t('Süren tabloya yazılsın mı?')}</span>
               <button className="pixel-btn px-3 py-1.5 text-[13px]" onClick={onAuth}>
+                <BtnIcon kind="enter" />
                 {t('Giriş Yap ya da Üye Ol')}
               </button>
             </div>

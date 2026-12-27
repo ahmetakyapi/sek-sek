@@ -42,8 +42,8 @@ export const VANE = { push: 480, sail: 64 } as const
 export const TWIN = { rx: 11, ry: 15 } as const
 /** kayan blok (px/sn) ve geri kurma taşının erişimi (karo) */
 const ICE_BLOCK = { speed: 230, reach: 45 } as const
-/** ateşin ömrü ve son uyarı, fenerin yükselişi, tepede bekleyişi, inişi */
-export const FLAME = { time: 7, warn: 2, rise: 46, hold: 2.6, fall: 70, climb: 8 } as const
+/** ateşin ömrü ve son uyarı, yanan fenerin binilsin diye bekleyişi (binen varsa hemen kalkar), yükselişi, tepede bekleyişi, inişi */
+export const FLAME = { time: 7, warn: 2, catch: 0.9, rise: 46, hold: 2.6, fall: 70, climb: 8 } as const
 
 const POTS: Readonly<Record<string, number>> = { ą: 1, ę: 2, į: 4 }
 const WALLS: Readonly<Record<string, number>> = { Ą: 1, Ę: 2, Į: 4, ŏ: 3, ĝ: 6, ů: 5 }
@@ -311,7 +311,20 @@ export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: In
     }
   }
   if (p.ride === RIDE.none || p.ride === RIDE.shot) tryBoard(w, h, p, dt)
-  if (p.ride === RIDE.none) return false
+  if (p.ride === RIDE.none) {
+    // ray ucunu az önce geçen yolcunun geç basışı da raydan zıplayıştır: her kenardaki pay (PHYS.coyote) burada yoktu, iki oyuncu
+    // Oslo'da aynı uçtan düştü. Nöbet taşını çevirmez: raydan bırakış sayılmaz
+    if (p.rideWas === RIDE.rail && p.rideT > 0) {
+      p.rideT = p.grounded || p.wallDir !== 0 || p.dashTime > 0 ? 0 : p.rideT - dt
+      if (p.rideT > 0 && p.buffer > 0) {
+        leave(w, p, 'railOff', RAIL.lock, p.vx, -PHYS.jumpV * RAIL.jump, RAIL.keep)
+        p.rideT = 0
+      }
+    }
+    // yere basan artık raydan gelmiyor (düşüş ipucu buna bakar); kilit sürerken son taşıyan bilinmeli
+    if (p.grounded && p.rideLock <= 0) p.rideWas = RIDE.none
+    return false
+  }
   // toptan uçan, çıktığı topa hemen geri girmesin: son taşıyan top sayılır
   if (p.ride !== RIDE.shot) p.rideWas = p.ride
   const blocked = (x: number, y: number) => w.boxHitsSolid(x, y, p.w, p.h)
@@ -340,6 +353,7 @@ export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: In
     const nx = cx + vx * dt
     if (nx <= r.x || nx >= r.x + r.w) {
       leave(w, p, 'railOff', RAIL.lock, vx, vy, RAIL.keep)
+      p.rideT = w.level.noMercy ? 0 : PHYS.coyote
       return false
     }
     const ny = railY(r, nx) - p.h
@@ -443,6 +457,11 @@ export function twinOf(h: Harika, p: Box): { i: number; x: number; y: number } |
 }
 
 export function stepHarika(w: World, h: Harika, wdt: number) {
+  // arenada horoz yok: yoldan kalan rüzgâr boss uyanınca diner, vuruşu oyuncunun elinden almaz
+  if (h.vane && w.boss && w.boss.state !== 'sleep') {
+    h.vane = 0
+    emit(w, 'vane', w.boss.x + w.boss.w / 2, w.boss.y, 0)
+  }
   for (const b of h.bubbles) {
     if (b.active || w.bodies().some((p) => p.ride === RIDE.bubble && h.bubbles[p.rideI] === b)) continue
     b.timer = Math.max(0, b.timer - wdt)
@@ -521,11 +540,14 @@ export function moveSail(w: World, h: Harika, pl: Platform, dt: number): [number
   pl.vt = Math.max(0, pl.vt! - dt)
   if (pl.vs === 0 || pl.vs === 3) {
     if (w.bodies().some((b) => b.flame > 0 && b.x < pl.x + pl.w + 3 && b.x + b.w > pl.x - 3 && b.y < pl.y + 12 && b.y + b.h > pl.y - 3)) {
-      pl.vs = 1
+      Object.assign(pl, { vs: 1, vt: FLAME.catch })
       emit(w, 'lantern', pl.x + pl.w / 2, pl.y)
     }
   }
   if (pl.vs === 1) {
+    // kenarına değen feneri kaçırmaz: ateş kâğıdı doldurana dek bekler, üstüne basılınca kalkar
+    if (pl.vt > 0 && !w.bodies().some((b) => b.grounded && b.x < pl.x + pl.w && b.x + b.w > pl.x && Math.abs(b.y + b.h - pl.y) < 2)) return [pl.x, pl.y]
+    pl.vt = 0
     const y = Math.max(pl.min, pl.y - FLAME.rise * dt)
     if (y === pl.min) Object.assign(pl, { vs: 2, vt: FLAME.hold })
     return [pl.x, y]

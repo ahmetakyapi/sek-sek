@@ -293,6 +293,8 @@ export interface Boss extends Box {
   idle?: number
   /** oyuncunun `aiFar` ötesinde kesintisiz kaldığı süre (sn) */
   farT?: number
+  /** yeni uyandı: gövdesi bu kadar süre daha yakmaz (`BOSS.wakeSoft`) */
+  soft?: number
   /** dövüşün kaçıncı denemesi (ölünce artar; tohuma karışır: her denemede hamle sırası değişir ama aynı girdi aynı sırayı verir) */
   rot?: number
   /** işaret süresi çarpanı (1-1,18: işaret yalnız uzar, asla kısalmaz) */
@@ -333,14 +335,22 @@ export interface BossHost {
   events: GameEvent[]
   /** oyuncunun bu adımdan önceki ayak hizası: üstten mi geldi */
   prevFeet?: number
+  /** kuralın yer çekimi çarpanı (Ay, Ağır); yoksa 1 */
+  fallK?: number
 }
 
 export const BOSS = {
+  /** basışın tepesini düşüş hızından hesaplayan yer çekimi (`PHYS.gravity` ile aynı; test bekler) */
+  stompG: 980,
   intro: 1.3,
   hurt: 0.9,
   /** toslama yolcudan uzakta biterse: ilk `chargeNear` px bedava, ötesi yorgunluğa en çok `chargeWait` sn ekler */
   chargeNear: 96,
   chargeWait: 1.2,
+  /** öbür hamlelerde: tepki ve son zıplayış için ayrılan süre; yol bununla birlikte pencereye sığmıyorsa pencere uzar (en çok `chargeWait`) */
+  reachPad: 0.6,
+  /** uyanınca gövdenin zararsız kaldığı süre: basıp yanında kalan (ya da son anda yetişen) yolcu çekilebilsin */
+  wakeSoft: 0.5,
   /** yorgunluk süreleri (saniye): oyuncunun yanaşıp basması için pay */
   tired: { charge: 1.8, dive: 1.7, hop: 1.8, burrow: 1.6, throw: 2.0, sweep: 2.0, rain: 2.0, volley: 2.0, shield: 2.6, summon: 2.0, quake: 2.0, teleport: 2.0, lunge: 2.2, pull: 2.2, swipe: 2.0, crush: 2.2, decoy: 3.0, squeeze: 2.2, skip: 2.2, shadow: 3.0, snare: 1.7, rally: 1.9 },
   /**
@@ -402,7 +412,7 @@ export const BOSS = {
    */
   lungeWarn: 1.0,
   lungeLock: 0.35,
-  lungeChain: 0.55,
+  lungeChain: 0.7,
   lungeArc: 26,
   lungeMin: 0.4,
   lungeMax: 0.8,
@@ -1281,7 +1291,13 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
   if (b.state === 'tired' && was === 'attack' && b.move === 'charge') {
     const far = Math.abs(p.x + p.w / 2 - (b.x + b.w / 2)) - BOSS.chargeNear
     b.span = b.timer += Math.min(BOSS.chargeWait, Math.max(0, far / 100))
+  } else if (b.state === 'tired' && was === 'attack') {
+    // atışlardan kaçan yolcu uzağa düşer: koşup yetişemeyeceği pencere uzar (27 Aralık 2026, elle oynanan Guanajuato)
+    const need = Math.abs(p.x + p.w / 2 - (b.x + b.w / 2)) / 100 + BOSS.reachPad
+    b.span = b.timer += Math.min(BOSS.chargeWait, Math.max(0, need - b.timer))
   }
+  if ((was === 'hurt' || was === 'tired') && (b.state === 'warn' || b.state === 'move')) b.soft = BOSS.wakeSoft
+  else if (b.soft) b.soft = Math.max(0, b.soft - dt)
   // yalnız görünüm: yere iniş ve duvara tosma anı (gövde ezilip yaylanır), öfkelenme anı
   const slam = (up && b.y >= b.floor - b.h - 0.01) || (b.move === 'charge' && was === 'attack' && b.state !== 'attack')
   b.landT = slam ? 0 : b.landT === undefined ? undefined : b.landT + dt
@@ -2076,6 +2092,7 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
   const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
+  if (b.soft && (b.state === 'warn' || b.state === 'move')) return null
   if (b.state !== 'tired') {
     // çizimler yuvarlaktır, köşeleri boş: yakan gövde altta geniş, üstte dar (166 boss ölçüldü, 24 Aralık 2026; en kötü boşluk 13'ten 7 px'e)
     const inside = (x: number, y: number, w: number) => p.x + 1 < b.x + x + w && p.x + p.w - 1 > b.x + x && p.y + p.h - 1 > b.y + y
@@ -2085,7 +2102,10 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   // ayaklar tepenin üstündeydi) ya da ayakların gövdenin üst yarısında ve yükselmiyorsan
   const feet = p.y + p.h
   const fromAbove = host.prevFeet !== undefined && host.prevFeet <= b.y + 4 && p.vy > -150
-  const stomp = fromAbove || (p.vy >= -30 && feet - b.y < Math.max(10, b.h * 0.5))
+  // kenardan iniş: düşüş hızı zıplayışın tepesini söyler. Tepesi boss'u aşan yolcu, kutuya yandan girse de üstünden inmiştir
+  // (26 Aralık 2026, elle oynanan Oslo: "Şimdi Bas!" yanarken omzuna inen basış yutuluyordu)
+  const overTop = p.vy > 0 && feet - (p.vy * p.vy) / (2 * BOSS.stompG * (host.fallK ?? 1)) <= b.y
+  const stomp = fromAbove || overTop || (p.vy >= -30 && feet - b.y < Math.max(10, b.h * 0.5))
   if (!stomp && p.dashTime <= 0) return null
   b.hp--
   dropTwins(b, host)

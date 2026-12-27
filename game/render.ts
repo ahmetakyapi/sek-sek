@@ -25,7 +25,7 @@ import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
 import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
-import { BOSSES, bossCues, bossTwins, type Boss } from './boss'
+import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
@@ -38,7 +38,7 @@ import { idlePose, landInto, signatureOf } from './stance'
 import { NO_KIT, type Kit } from './accessories'
 import { TerrainHD, dropTerrainCaches, groundCap, loadSurfaces } from './terrainDraw'
 import { drawPortrait } from './portraitDraw'
-import { Atmosphere, Clouds, paintLayer } from './atmosphere'
+import { Atmosphere, Clouds, journeyLight, paintLayer } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
 import { drawEdgeHints, drawTargetHint, dropHints, edgeHints, targetHint, type EdgeRun } from './edgeHints'
 import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
@@ -48,7 +48,7 @@ import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
 import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
-import { signGate } from './signGate'
+import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages } from './signGate'
 
 interface Particle {
   x: number
@@ -410,6 +410,7 @@ export class Renderer {
     dropSpaCache()
     dropHarikaCache()
     this.skyCache = null
+    this.lit = null
     this.layers = null
     this.layerFor = ''
     this.props = new WeakMap()
@@ -542,6 +543,8 @@ export class Renderer {
 
   setLevel(world: World) {
     this.pressure.reset()
+    this.dlgHeld = null
+    this.dialogUp = false
     this.bossSay = null
     this.bossWoke = -99
     this.bossWas = ''
@@ -617,18 +620,20 @@ export class Renderer {
 
   private art: ReturnType<typeof painting> = null
   private skyCache: { key: string; cv: HTMLCanvasElement } | null = null
+  /** manzaranın yol ışığı vurmuş kopyası (`litSky`) */
+  private lit: { cv: HTMLCanvasElement; from: HTMLCanvasElement | null; step: number } | null = null
 
   /**
    * Arka tampon `bk` katı çözünürlükte tutulur: katmanlar o katta çizilir (`buildLayers(city, k)`), ekrana basarken bulanmaz.
    * Zengin kademede 3 kat (26 Aralık 2026: 2 katta tezgâh ve saksılar keskin zeminin yanında bulanık duruyordu; ekrana artık
-   * yalnız dolu yer basılır, `Coverage`), zayıf kademede 1 kat. Katmanlar en çok 2 katta boyanır (kuruluş süresi). Kademe oyun içinde düşerse tampon da küçülür.
+   * yalnız dolu yer basılır, `Coverage`), Akıcı kademede 2 kat (27 Aralık 2026: 1 katta tezgâh, kemer ve lamba yumuşak çizimin
+   * yanında kare kare duruyordu). Katmanlar en çok 2 katta boyanır (kuruluş süresi); kademe düşünce yeniden kurulmazlar.
    */
   private fitBack() {
-    const bk = this.tier === 2 ? Math.min(3, this.scale) : 1
+    const bk = Math.min(this.tier === 2 ? 3 : 2, this.scale)
     if (bk === this.bk && this.buf.width === this.viewW * bk && this.buf.height === this.viewH * bk) return
     if (bk !== this.bk) {
       this.bk = bk
-      this.layerFor = ''
       this.props = new WeakMap()
     }
     this.buf.width = this.viewW * bk
@@ -641,14 +646,14 @@ export class Renderer {
   /** Katmanlar şehir ve tampon katına göre bir kez kurulur (ekran boyu değişip kat değişirse yeniden). `stepwise`: açılış
    * ısınmasında çağrı başına tek iş (kurmak, sonra katman katman boyamak); bitince true. */
   private ensureLayers(stepwise = false): boolean {
-    const key = `${this.city}:${this.bk}`
+    const k = Math.min(2, this.bk)
+    const key = `${this.city}:${k}`
     if (!this.atmo) return true
     if (this.layerFor !== key) {
       this.layerFor = key
       this.layerJobs = []
       // resimli şehirde katmanların hiçbiri çizilmez: kurulmaz da
       if (this.art?.ready && this.art.name !== 'gok') return true
-      const k = Math.min(2, this.bk)
       const mood = this.atmo.mood
       const layers = buildLayers(this.city, k)
       this.layerJobs = [() => paintLayer(layers.far, mood, 0, 11, k), () => paintLayer(layers.mid, mood, 0.5, 23, k), () => paintLayer(layers.near, mood, 1, 37, k)]
@@ -718,14 +723,14 @@ export class Renderer {
   }
 
   /**
-   * Akıcı ve Otomatik-hafif kademede (tampon dünya çözünürlüğünde, ekrana en yakın komşuyla büyür) resimsiz şehrin gök
+   * Akıcı ve Otomatik-hafif kademede (tampon 2 kat) resimsiz şehrin gök
    * ardı. Katman tampona çizilirse ekrandaki yeri ancak tampon pikseline (ölçek kadar cihaz pikseli) oturabilir: yuvarlayınca
    * kare adım hatası 3-4 px, kesirli yumuşak örnekleyince kenar 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Burada:
    *
    * 1. tampon (gök, huzme) hava perspektifiyle örtülüp ana tuvale yalnız yakın katmanın tam opak tabanına dek basılır,
    * 2. bulut ana tuvalde ekran çözünürlüğünde, kesirli konumda yumuşak; güneş ekran pikseline oturmuş,
-   * 3. uzak, orta, yakın katman ana tuvale ekran pikseline oturmuş (`layerShift` ile aynı yer) ve en yakın komşuyla:
-   *    dünya pikseli ölçek × ölçek blok olarak katı kayar, karışım yok,
+   * 3. uzak, orta, yakın katman ana tuvale ekran pikseline oturmuş (`layerShift` ile aynı yer): yumuşak büyüse de
+   *    örnekleme payı hep aynı kalır, katman katı kayar ve kırpışmaz,
    * 4. tampon temizlenir; süs, ortam, vakit ve gece örtüsü ikinci geçişte saydam tampondan basılır (kaynak-üstü birleşim
    *    birleşmeli olduğundan eski tek geçişle aynı sonuç).
    *
@@ -752,7 +757,7 @@ export class Renderer {
       b.fillRect(0, 0, this.viewW, this.viewH)
     }
     c.setTransform(1, 0, 0, 1, 0, 0)
-    c.imageSmoothingEnabled = false
+    c.imageSmoothingEnabled = true
     const rows = Math.min(this.viewH, Math.ceil((farCut + offY) / sc))
     if (rows > 0) c.drawImage(this.buf, 0, 0, this.buf.width, rows * this.bk, -offX, -offY, this.viewW * sc, rows * sc)
     const sky = s.sky[2]
@@ -773,7 +778,7 @@ export class Renderer {
       if (this.city === 'bayburt') disc(c, sunX + 3, sunY - 2, r - 1, tint(s.sky[0]))
     }
     c.setTransform(1, 0, 0, 1, 0, 0)
-    c.imageSmoothingEnabled = false
+    c.imageSmoothingEnabled = true
     const LW = LAYER_W * sc
     const put = (strip: Strip, f: number, fy: number, dy: number, clip: number) => {
       const y = Math.round(layerY(fy, dy) * sc)
@@ -853,6 +858,33 @@ export class Renderer {
     if (this.terrain && this.world === w) return this.terrain
     this.world = w
     return (this.terrain = new TerrainHD(w, this.city, this.scale, this.hiddenSpikes, this.tier === 2))
+  }
+
+  /**
+   * Yol ışığı (atmosphere.ts `journeyLight`) manzaranın kopyasına boyanır, yolun her 1/48'inde bir kez yenilenir: kare başına tam ekran
+   * karışım sayısı üçte kalır. Basamak renkte bir iki birimdir, görünmez. Hareketi azalt'ta da var, çünkü yolcuyla yürür.
+   */
+  private litSky(backdrop: HTMLCanvasElement, skyTop: string, way: number) {
+    if (!this.atmo) return backdrop
+    const step = Math.round(way * LIGHT_STEPS)
+    const lit = (this.lit ??= { cv: document.createElement('canvas'), from: null, step: -1 })
+    if (lit.from === backdrop && lit.step === step) return lit.cv
+    if (lit.cv.width !== backdrop.width || lit.cv.height !== backdrop.height) Object.assign(lit.cv, { width: backdrop.width, height: backdrop.height })
+    const c = lit.cv.getContext('2d', { alpha: false })
+    if (!c) return backdrop
+    lit.from = backdrop
+    lit.step = step
+    const { op, stops } = journeyLight(this.atmo.mood, skyTop, step / LIGHT_STEPS)
+    const g = c.createLinearGradient(0, 0, 0, lit.cv.height)
+    g.addColorStop(0, stops[0])
+    g.addColorStop(0.62, stops[1])
+    g.addColorStop(1, stops[2])
+    c.globalCompositeOperation = 'copy'
+    c.drawImage(backdrop, 0, 0)
+    c.globalCompositeOperation = op
+    c.fillStyle = g
+    c.fillRect(0, 0, lit.cv.width, lit.cv.height)
+    return lit.cv
   }
 
   private skyCanvas(sky: [string, string, string]) {
@@ -1031,7 +1063,8 @@ export class Renderer {
         // öfke anı: kırmızı kıvılcım, uzun sarsıntı, üstte "Öfkelendi!" (hamleleri arası kısalacak; boss bu sırada zararsız)
         this.shake = Math.max(this.shake, 5)
         this.burst(e.x, e.y + 6, 18, '#ff5a3c', 90, 2)
-        this.pop(e.x, e.y - 22, this.lang === 'en' ? 'It’s furious!' : 'Öfkelendi!', '#ff6a4a', true)
+        // ikinci evre aynı vuruşta başladıysa "Öfke Evresi!" zaten yazdı
+        if (!this.world?.boss?.furious && !this.world?.boss2?.furious) this.pop(e.x, e.y - 22, this.lang === 'en' ? 'It’s furious!' : 'Öfkelendi!', '#ff6a4a', true)
         break
       case 'bossFx': {
         // yeni hamlelerin genel efektleri (bossFx.ts çizer; burada yalnız kıvılcım ve yazı)
@@ -1458,6 +1491,11 @@ export class Renderer {
   }
 
   private pop(x: number, y: number, text: string, color: string, big = false, follow?: Player, life = 0.9) {
+    // aynı anda aynı yerde doğan yazılar üst üste binmez: yenisi öncekinin üstüne dizilir ("Tam isabet!" + "Öfke Evresi!")
+    if (!follow) {
+      const near = this.pops.filter((q) => !q.follow && q.max - q.life < 0.4 && Math.abs(q.x - x) < 40)
+      for (const q of near.sort((m, n) => n.y - m.y)) if (Math.abs(q.y - y) < POP_GAP) y = q.y - POP_GAP
+    }
     this.pops.push({ x, y, text, color, life, max: life, big, follow })
     if (this.pops.length > 6) this.pops.shift()
   }
@@ -1780,6 +1818,15 @@ export class Renderer {
   private dlgLast = 0
   private readSigns = new Set<string>()
   private dlgAt = 0
+  /** ekrandaki söz ve nereye kadar duracağı (`pickDialog`); sonuna dek okunmuş söz yanından ayrılınca hemen kalkar */
+  private dlgHeld: HeldDialog | null = null
+  private heard = new Set<string>()
+  /** kişinin sözünde kalınan sayfa */
+  private talkPage = new Map<string, number>()
+  /** üst sırada ipucu kartı var: konuşma balonu onun altından başlar */
+  topBusy: false | 'short' | 'long' = false
+  /** ekranda konuşma ya da tabela balonu var: ipucu kartı sırasını bekler */
+  dialogUp = false
 
   /** son karenin süresi: kare başına olasılıklar buna göre ölçeklenir */
   private frameDt = 1 / 60
@@ -1903,7 +1950,8 @@ export class Renderer {
       const far = (backdrop.width - this.canvas.width) * trip
       const pan = this.tier === 2 ? far : Math.round(far)
       this.ctx.imageSmoothingEnabled = true
-      this.ctx.drawImage(backdrop, -pan, 0)
+      const way = Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
+      this.ctx.drawImage(this.litSky(backdrop, s.sky[0], w.level.mirror ? 1 - way : way), -pan, 0)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
       if (hdSky) {
@@ -1977,14 +2025,11 @@ export class Renderer {
       // İkinci tur (19 Aralık 2026): katman zemin gibi ekran pikseline oturur (`layerShift`); eskiden tampon pikseline
       // (1/bk dünya pikseli) yuvarlanıyordu, görseli olmayan şehirde Akıcı ve Otomatik-hafif kademede (bk = 1) bu 4-5 cihaz
       // pikseli düzensiz adım demekti. Ekran pikseli tampon ızgarasına düşmüyorsa küçük tamponda yumuşak örneklenir
-      // İnceleme (19 Aralık 2026): Akıcı ve Otomatik-hafif kademede (tier < 2) tampon dünya çözünürlüğünde ve ekrana en yakın
-      // komşuyla büyütülüyor; kesirli konumda yumuşak örneklenen katmanın kenar pikselleri her karede başka karışım alıp
-      // 3-5 cihaz pikselik bloklar hâlinde kırpışıyordu. Tampon pikseline yuvarlamak da 3-4 px adım hatası bırakıyordu.
-      // Paralaks turu (19 Aralık 2026): o kademede katmanlar, bulut ve güneş tampona değil ana tuvale, ekran pikseline
-      // oturarak ve en yakın komşuyla basılır (`drawParallax`): adım hatası ≤ 1 px, örnekleme karışımı yok. Aşağıdaki yol
-      // zengin kademe ve İstanbul için
+      // Paralaks turu (19 Aralık 2026): Akıcı kademede (tier < 2) katmanlar, bulut ve güneş tampona değil ana tuvale, ekran
+      // pikseline oturarak basılır (`drawParallax`): adım hatası ≤ 1 px, örnekleme payı sabit. Aşağıdaki yol zengin kademe
+      // ve İstanbul için
       if (hdSky) this.drawParallax(w, s, hdX, hdY, camRef, drop, offX, offY)
-      const sub = this.tier === 2 && this.bk < this.scale
+      const sub = this.bk < this.scale
       // katman en çok 2 kat boyanır: 3 katlık tampona yumuşak büyür
       b.imageSmoothingEnabled = sub || this.bk > 2
       const sc = this.scale
@@ -2070,7 +2115,7 @@ export class Renderer {
 
     const c = this.ctx
     // arka tampon yumuşak büyütülür: piksel katmanlar boya gibi yumuşar, uzak plan hafifçe odak dışında kalır
-    c.imageSmoothingEnabled = this.tier === 2
+    c.imageSmoothingEnabled = true
     c.imageSmoothingQuality = 'medium'
     back.each((x, y, vw, vh) =>
       c.drawImage(this.buf, x * this.bk, y * this.bk, vw * this.bk, vh * this.bk, x * this.scale - offX, y * this.scale - offY, vw * this.scale, vh * this.scale),
@@ -10736,10 +10781,15 @@ export class Renderer {
     this.bossSay = { text: memo ?? BOSS_LINES[this.bossCity][kind][en ? 1 : 0], at: this.t, hold }
   }
 
+  /** Boss'un adı, sayacı ve sözü için ölçek: dikey telefonda dünya küçülünce yazı 9 px'e iniyor, satırları iç içe geçiyordu */
+  private labelScale() {
+    return Math.max(this.scale, 2.4 * this.dpr)
+  }
+
   /** Konuşma balonu: beyaz kâğıt, mürekkep hat, alt ucunda kuyruk; (x, y) kuyruğun ucu. */
   private bubble(text: string, x: number, y: number, k: number) {
     const c = this.ctx
-    const sc = this.scale
+    const sc = this.labelScale()
     const size = Math.round(sc * 5.2)
     c.font = `700 ${size}px ${this.popFont()}`
     const w = Math.min(this.canvas.width - sc * 4, c.measureText(text).width + sc * 7)
@@ -10864,58 +10914,65 @@ export class Renderer {
     // Kalkan havadayken ne yapılacağı boss'un üstünde yazar (21 Aralık 2026, kullanıcı: "yukarı çıkınca nasıl öleceğini
     // anlamıyorum"): boss plakanın yanında asılıdır; basılınca yere çöker ve "Şimdi Bas!" gelir
     const guard = !waking && !tired && b.shield && b.move === 'shield' && !b.hidden
+    // ayılırken yanında duran yolcu uyarılır; gövde `soft` bitince yakar
+    const rising = !waking && !b.hidden && !b.twinFrom && ((b.state === 'hurt' && b.timer < 0.4) || !!b.soft)
     let up = sc * 6
-    if ((waking || tired || guard) && x >= 0 && x <= this.canvas.width) {
+    if ((waking || tired || guard || rising) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
-      const label = tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
+      // inişin dalgası daha yoldayken "Şimdi Bas!" demek oyuncuyu dalganın üstüne yolluyordu (26 Aralık 2026, elle oynanan Atina)
+      const wave = tired && !b.twinFrom && !!this.world?.projectiles.some((q) => !q.kind && q.g === BOSS.waveG)
+      // havada kalan top da öyle: yazıya güvenip koşan oyuncu gölgesindeki topa değdi (Guanajuato, 27 Aralık 2026)
+      const ball = tired && !wave && !!this.world?.projectiles.some((q) => q.land !== undefined && q.kind !== 'minion' && q.kind !== 'back')
+      const label = rising ? (en ? 'It’s Up, Move!' : 'Uyandı, Çekil!') : ball ? (en ? 'Mind the Ball!' : 'Topa Dikkat!') : wave ? (en ? 'Jump the Wave!' : 'Dalgayı Atla!') : tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
       const badge = waking ? memoBadge(this.bossMemo, en) : null
       const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null
-      const face = portrait ? sc * 14 : 0
-      const font = `700 ${Math.max(10, Math.round(sc * 5.8))}px ${this.popFont()}`
-      const small = `700 ${Math.max(9, Math.round(sc * 4.5))}px ${this.popFont()}`
+      const ls = this.labelScale()
+      const face = portrait ? ls * 14 : 0
+      const font = `700 ${Math.max(10, Math.round(ls * 5.8))}px ${this.popFont()}`
+      const small = `700 ${Math.max(9, Math.round(ls * 4.5))}px ${this.popFont()}`
       c.save()
       c.font = font
-      let textWidth = c.measureText(label).width + (tired ? sc * 14 : 0)
+      let textWidth = c.measureText(label).width + (tired ? ls * 14 : 0)
       if (badge) {
         c.font = small
         textWidth = Math.max(textWidth, c.measureText(badge).width)
       }
-      const width = Math.min(this.canvas.width - 6 * sc, textWidth + 7 * sc + face)
-      const height = (tired ? 13 : portrait || badge ? 16 : 10) * sc
-      const bx = Math.max(sc * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * sc))
+      const width = Math.min(this.canvas.width - 6 * ls, textWidth + 7 * ls + face)
+      const height = (tired ? 13 : portrait || badge ? 16 : 10) * ls
+      const bx = Math.max(ls * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * ls))
       // havadaki kalkanlı boss ekranın tepesine yakınsa yazı ekranın içinde kalır
-      const above = top - sc * 5 - height
+      const above = top - ls * 5 - height
       // uçan boss tepedeyken ad etiketi üstteki "İşareti Gör" kartlarının altında kalmaz: boss'un altına iner
-      const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * sc : 0
-      const low = cards > 0 && above < cards + 14 * sc
-      const by = guard ? Math.max(sc * 2, above) : low ? Math.max(cards, top + (b.h + 14) * sc) : above
+      const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * ls : 0
+      const low = cards > 0 && above < cards + 14 * ls
+      const by = guard ? Math.max(ls * 2, above) : low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
       if (by >= 0) {
-        if (!low) up = height + sc * 6
+        if (!low) up = height + ls * 6
         if (waking) c.globalAlpha = Math.min(1, (3 - age) * 2)
         c.beginPath()
-        c.roundRect(bx, by, width, height, 3 * sc)
+        c.roundRect(bx, by, width, height, 3 * ls)
         c.fillStyle = 'rgba(18,23,40,0.94)'
         c.fill()
-        c.strokeStyle = tired ? '#ffdc84' : guard ? '#7ad8ff' : '#b58856'
-        c.lineWidth = Math.max(1, sc * 0.45)
+        c.strokeStyle = rising ? cbc('#ff7965') : tired ? '#ffdc84' : guard ? '#7ad8ff' : '#b58856'
+        c.lineWidth = Math.max(1, ls * 0.45)
         c.stroke()
         if (portrait) {
           c.save()
           c.beginPath()
-          c.roundRect(bx + sc, by + sc, face, face, sc * 2.4)
+          c.roundRect(bx + ls, by + ls, face, face, ls * 2.4)
           c.clip()
           c.imageSmoothingEnabled = true
-          c.drawImage(portrait, bx + sc, by + sc, face, face)
+          c.drawImage(portrait, bx + ls, by + ls, face, face)
           c.restore()
         }
-        const tx = bx + sc * 3.5 + face
-        const span = width - sc * 7 - face
+        const tx = bx + ls * 3.5 + face
+        const span = width - ls * 7 - face
         c.textAlign = 'left'
         c.textBaseline = 'middle'
         c.font = font
         c.fillStyle = guard ? '#cfefff' : '#ffdc84'
-        c.fillText(label, tx, by + height / 2 - (tired ? 1.5 : badge ? 2.5 : 0) * sc, span - (tired ? 14 * sc : 0))
+        c.fillText(label, tx, by + height / 2 - (tired ? 1.5 : badge ? 2.5 : 0) * ls, span - (tired ? 14 * ls : 0))
         if (badge) {
           c.font = small
           c.fillStyle = '#ffefd9'
@@ -10923,19 +10980,21 @@ export class Renderer {
         }
         if (tired) {
           const k = b.span ? Math.min(1, left / b.span) : 1
-          const bar = by + height - sc * 3.4
+          const bar = by + height - ls * 3.4
           c.fillStyle = '#47536b'
-          c.fillRect(tx, bar, span, 1.65 * sc)
+          c.fillRect(tx, bar, span, 1.65 * ls)
           c.fillStyle = k > 0.25 ? '#ffdc84' : cbc('#ff7965')
-          c.fillRect(tx, bar, span * k, 1.65 * sc)
+          c.fillRect(tx, bar, span * k, 1.65 * ls)
           c.textAlign = 'right'
-          c.fillText((Math.ceil(left * 10) / 10).toFixed(1), tx + span, by + sc * 5, sc * 12)
+          c.fillText((Math.ceil(left * 10) / 10).toFixed(1), tx + span, by + ls * 5, ls * 12)
         }
       }
       c.restore()
     }
     const s = this.bossSay
-    if (main && s && this.t - s.at < s.hold && !b.hidden && b.state !== 'warn' && b.state !== 'attack') {
+    // "Öfke Evresi!" ve "Bir tane daha!" okunurken sözü bekler: üst üste binmesinler (elle oynanan Harbin)
+    const loud = this.pops.some((q) => q.big && !q.follow)
+    if (main && s && !loud && this.t - s.at < s.hold && !b.hidden && b.state !== 'warn' && b.state !== 'attack') {
       const age = this.t - s.at
       const k = Math.min(1, age / 0.12) * Math.min(1, (s.hold - age) / 0.15)
       this.bubble(s.text, x + b.w * sc * 0.25, top - up, k)
@@ -12974,7 +13033,7 @@ export class Renderer {
     const k = this.coach
     const dt = Math.min(0.1, Math.max(0, this.t - this.coachLast))
     this.coachLast = this.t
-    if (!k || w.player.dead || (this.dialog && this.dlgAt !== Infinity)) {
+    if (!k || w.player.dead || this.dialogUp) {
       this.coachIn = 0
       return
     }
@@ -13069,63 +13128,91 @@ export class Renderer {
     c.restore()
   }
 
-  /** Konuşma baloncuğu: kişinin (ya da tabelanın) üstünde, kuyruğu ona dönük; yazı daktilo gibi akar. */
-  private drawDialog(w: World, cx: number, cy: number) {
-    const d = this.dialog
+  /**
+   * Bu karede çizilecek söz: yanında durulanınki; oyuncu ilk dinleyişte yürüyüp giderse sözü okunacak süre daha durur
+   * (26 Aralık 2026: "Peynirci Espen'in sözü yürüyünce yarıda kesiliyor"). Ölünce, boss uyanınca ve ikinci dinleyişte beklemez.
+   */
+  private pickDialog(w: World): HeldDialog | null {
     const since = Math.min(0.1, Math.max(0, this.t - this.dlgLast))
     this.dlgLast = this.t
-    if (!d) {
+    const d = this.dialog
+    const at = !d ? -1 : d.kind === 'npc' ? w.nearNpc : w.nearSign
+    const bs = w.boss?.state
+    const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
+    if (!d) this.dlgWait = 0
+    if (d && at >= 0) {
+      const key = `${d.kind}:${d.text}`
+      if (key !== this.dlgKey) {
+        this.dlgKey = key
+        this.dlgWait = 0
+        this.dlgAt = d.kind === 'npc' ? this.t : Infinity
+      }
+      // tabela hemen açılmaz: koşarak geçene hiç, okunmuşu yalnız yanında bekleyene; boss uyanıkken susar (`signGate.ts`)
+      if (d.kind === 'sign' && (this.dlgAt === Infinity || bossAwake)) {
+        const p = w.player
+        const g = signGate(this.dlgWait, since, { seen: this.readSigns.has(d.text), grounded: p.grounded, vx: p.vx, bossAwake })
+        this.dlgWait = g.wait
+        this.dlgAt = g.open ? this.t : Infinity
+        if (g.open) this.readSigns.add(d.text)
+      }
+      if (this.dlgAt !== Infinity) {
+        let h = this.dlgHeld
+        if (h?.key !== key || h.from !== this.dlgAt) {
+          const pages = d.kind === 'npc' ? talkPages(d.text) : [d.text]
+          const page = Math.min(this.talkPage.get(key) ?? 0, pages.length - 1)
+          this.dlgHeld = h = { key, d: { ...d, text: pages[page] }, at, pages, page, from: this.dlgAt, until: this.heard.has(key) ? 0 : this.dlgAt + readSeconds(pages[page]), left: false }
+        }
+        h.left = false
+        // sayfa okunacak kadar durdu: yanında bekleyene sıradaki açılır, giden dönünce kaldığı yerden dinler
+        if (this.t >= h.from + readSeconds(h.d.text)) {
+          const more = h.page < h.pages.length - 1
+          this.talkPage.set(key, more ? h.page + 1 : 0)
+          if (!more) this.heard.add(key)
+          else if (Math.abs(w.player.vx) < SIGN_GATE.still) this.dlgAt = this.t
+        }
+        return h
+      }
+    } else {
       this.dlgKey = ''
-      this.dlgWait = 0
-      return
     }
+    const h = this.dlgHeld
+    if (h && this.t < h.until && !w.player.dead && !bossAwake) {
+      h.left = true
+      return h
+    }
+    if (h && this.t >= h.until && h.pages.length === 1) this.heard.add(h.key)
+    else if (h && this.t >= h.until && h.until > 0 && h.page < h.pages.length - 1) this.talkPage.set(h.key, h.page + 1)
+    this.dlgHeld = null
+    return null
+  }
+
+  /** Konuşma baloncuğu: kişinin (ya da tabelanın) üstünde, kuyruğu ona dönük; yazı daktilo gibi akar. */
+  private drawDialog(w: World, cx: number, cy: number) {
+    const say = this.pickDialog(w)
+    this.dialogUp = !!say
+    if (!say) return
+    const { d, left } = say
     const sc = this.scale
-    // çapa: konuşan kişinin başı ya da tabelanın tepesi; yanından ayrılınca baloncuk kalkar
+    // çapa: konuşan kişinin başı ya da tabelanın tepesi
     let ax: number
     let ay: number
     let look: Look | null = null
     if (d.kind === 'npc') {
-      const n = w.npcs.find((q) => q.index === w.nearNpc)
+      const n = w.npcs.find((q) => q.index === say.at)
       if (!n) return
-      look = w.level.npcs[w.nearNpc]?.look ?? 'amca'
+      look = w.level.npcs[say.at]?.look ?? 'amca'
       ax = n.x + T / 2
       ay = n.y + T - NPC_SIZE - 3
     } else {
-      const s = w.signs.find((q) => q.index === w.nearSign)
+      const s = w.signs.find((q) => q.index === say.at)
       if (!s) return
       ax = s.x + T / 2
       ay = s.y - 1
-      // tabela hemen açılmaz: koşarak geçene hiç, okunmuşu yalnız yanında bekleyene; boss uyanıkken susar (`signGate.ts`)
-      const key = `sign:${d.text}`
-      if (key !== this.dlgKey) {
-        this.dlgKey = key
-        this.dlgWait = 0
-        this.dlgAt = Infinity
-      }
-      const bs = w.boss?.state
-      const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
-      if (this.dlgAt === Infinity || bossAwake) {
-        const p = w.player
-        const g = signGate(this.dlgWait, since, { seen: this.readSigns.has(d.text), grounded: p.grounded, vx: p.vx, bossAwake })
-        this.dlgWait = g.wait
-        if (!g.open) {
-          this.dlgAt = Infinity
-          return
-        }
-        this.dlgAt = this.t
-        this.readSigns.add(d.text)
-      }
     }
-    // baloncuk karakterin başına da binmesin: ikisinin de üstünde açılır
-    const sign0 = d.kind === 'sign'
+    // baloncuk karakterin başına da binmesin: ikisinin de üstünde açılır (oyuncu gittiyse balon konuşanda kalır)
     const heroTop = w.player.y + w.player.h - HERO_SIZE - 3
-    const lift = Math.max(0, ay - heroTop)
-    ay = Math.min(ay, heroTop)
-    const key = `${d.kind}:${d.text}`
-    if (key !== this.dlgKey && !sign0) {
-      this.dlgKey = key
-      this.dlgAt = this.t
-    }
+    const lift = left ? 0 : Math.max(0, ay - heroTop)
+    ay -= lift
     const c = this.ctx
     const u = Math.max(0.75, this.dpr)
     const W = this.canvas.width
@@ -13160,8 +13247,7 @@ export class Renderer {
       // Uzun boss tabelası tek paragraf hâlinde okunmuyordu (25 Kasım 2026)
       // noktalı virgülle ayrılan adım kendi cümlesi olur: büyük harfle başlar, noktayla biter
       const paras = sign
-        ? d.text
-            .split(/(?<=[.;!?])\s+/)
+        ? splitSentences(d.text)
             .filter(Boolean)
             .map((q) => q.charAt(0).toLocaleUpperCase(loc) + q.slice(1).replace(/;$/, '.'))
         : [d.text]
@@ -13219,12 +13305,16 @@ export class Renderer {
     // karakterin ekrandaki kutusu (baş dahil): baloncuk buna hiçbir durumda binmez
     const pl = w.player
     const hero = { x0: (pl.x - 4 - cx) * sc, x1: (pl.x + pl.w + 4 - cx) * sc, y0: (pl.y + pl.h - HERO_SIZE - 4 - cy) * sc, y1: (pl.y + pl.h - cy) * sc }
-    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: 64 * u, edge: 12 * u, gap: 8 * u }, hero)
-    // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu)
-    const k0 = Math.min(1, (this.t - this.dlgAt) / 0.3)
+    const [bx, by] = placeBubble({ tipX, tipY, bw, bh, tail, W, H: floorY, top: (this.topBusy === 'long' ? 102 : this.topBusy ? 88 : 64) * u, edge: 12 * u, gap: 8 * u }, left ? null : hero)
+    // yumuşak açılış: 0,3 sn'de belirir (eskisi 0,16 sn'de birden çıkıyordu); geride kalan söz de öyle söner
+    const k0 = Math.min(1, (this.t - say.from) / 0.3, left ? (say.until - this.t) / 0.3 : 1)
+    const covers = left && bx < hero.x1 && bx + bw > hero.x0 && by < hero.y1 && by + bh > hero.y0
+    // geride kalan söz yolcunun üstüne bir kez bindiyse ya da tabelası ekrandan çıktıysa kapanır: soluklaşıp yeniden opaklaşınca
+    // zıplanacak yeri örtüyordu (Oslo'yu elle oynayan hakem, altı yerde)
+    if (covers || (left && sign && (tipX < 0 || tipX > W))) say.until = Math.min(say.until, this.t + 0.3)
     const k = k0 * k0 * (3 - 2 * k0)
     // daktilo: saniyede ~130 harf; kutu yazılan satır kadar büyür (genişlik baştan tam: titremez, boş kâğıt kalmaz)
-    const typed = Math.floor((this.t - this.dlgAt) * 130)
+    const typed = left ? total : Math.floor((this.t - say.from) * 130)
     let started = 0
     let startedGaps = 0
     for (let i = 0, at = 0; i < lines.length; i++) {
@@ -13240,7 +13330,7 @@ export class Renderer {
     const top = above ? by + bh - shownH : by
     c.save()
     c.globalAlpha = k
-    c.translate(0, (1 - k) * 6 * u)
+    c.translate(0, (1 - k0) * 6 * u)
     const r = 10 * u
     // yumuşak gölge
     c.fillStyle = 'rgba(10,6,20,0.3)'
@@ -13346,10 +13436,10 @@ export class Renderer {
       }
       y += head
     }
-    let left = typed
+    let rest = typed
     let step = 0
     for (const l of lines) {
-      if (left <= 0) break
+      if (rest <= 0) break
       if (l.gap) y += paraGap
       let x = bx + pad + indent + ox
       if (bullets && l.first) {
@@ -13368,16 +13458,25 @@ export class Renderer {
         c.textAlign = 'left'
       }
       for (const q of l.words) {
-        if (left <= 0) break
-        const part = q.w.slice(0, left)
+        if (rest <= 0) break
+        const part = q.w.slice(0, rest)
         c.font = q.hi ? bold : body
         c.fillStyle = q.hi ? (sign ? '#ffd36a' : '#9a3e22') : sign ? '#fbf3e4' : '#221a28'
         c.fillText(part, x, y)
         this.caretX = x + (part.length === q.w.length ? q.wn : c.measureText(part).width) + 1
         x += q.ww
-        left -= q.w.length + 1
+        rest -= q.w.length + 1
       }
       y += lh
+    }
+    // sözün devamı var: sayfa noktaları (dolu olan bu sayfa)
+    if (say.pages.length > 1) {
+      for (let i = 0; i < say.pages.length; i++) {
+        c.fillStyle = i === say.page ? '#9a3e22' : 'rgba(154,62,34,0.28)'
+        c.beginPath()
+        c.arc(bx + bw - pad - (say.pages.length - 1 - i) * 8 * u, top + pad + 1 * u, 2.4 * u, 0, Math.PI * 2)
+        c.fill()
+      }
     }
     // yazı akarken satır sonunda yanıp sönen imleç (söz bitince kalkar)
     if (typed < total && Math.floor(this.t * 4) % 2 === 0) {
@@ -13465,13 +13564,13 @@ function w0Indoor(w: World) {
 
 export function placeBubble(
   o: { tipX: number; tipY: number; bw: number; bh: number; tail: number; W: number; H: number; top: number; edge: number; gap: number },
-  hero: { x0: number; y0: number; x1: number; y1: number },
+  hero: { x0: number; y0: number; x1: number; y1: number } | null,
 ): [number, number] {
   const clampX = (x: number) => Math.max(o.edge, Math.min(o.W - o.bw - o.edge, x))
   let bx = clampX(o.tipX - o.bw * 0.4)
   let by = Math.max(o.top, o.tipY - o.tail - o.bh)
-  const hits = (x: number, y: number) => x < hero.x1 && x + o.bw > hero.x0 && y < hero.y1 && y + o.bh > hero.y0
-  if (hits(bx, by)) {
+  const hits = (x: number, y: number) => !!hero && x < hero.x1 && x + o.bw > hero.x0 && y < hero.y1 && y + o.bh > hero.y0
+  if (hero && hits(bx, by)) {
     // yanına: sağda yer varsa sağa, yoksa sola; baş hizasında
     const right = o.W - o.edge - (hero.x1 + o.gap)
     bx = right >= o.bw ? hero.x1 + o.gap : clampX(hero.x0 - o.gap - o.bw)
@@ -13551,9 +13650,14 @@ const SWING_TUCK: [[number, number], [number, number]] = [[-18, 76], [-4, 96]]
 /** yatay çarpan: 30 Kasım 2026'da 1,14'ten 1'e (kullanıcı: karakter inceltilsin) */
 const HERO_WIDE = 1
 
+/** yol ışığının basamak sayısı (`litSky`) */
+const LIGHT_STEPS = 48
+
 /** şehir insanları oyuncudan bir tık kısa */
 const NPC_SIZE = 27
 
+/** ekrandaki söz: kimin (`at` kişi ya da tabela sırası), ne zaman açıldı, nereye kadar durur; `left` oyuncu yanından ayrıldı */
+interface HeldDialog { key: string; d: { kind: 'npc' | 'sign'; name?: string; text: string }; at: number; pages: string[]; page: number; from: number; until: number; left: boolean }
 /** konuşma baloncuğunun ölçülmüş düzeni: kelime genişlikleri (`ww` boşluklu, `wn` boşluksuz) bir kez hesaplanır */
 interface DlgLine { words: { w: string; hi: boolean; ww: number; wn: number }[]; first: boolean; gap: boolean; n: number }
 interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; bullets: boolean; indent: number; title: string | undefined; iconW: number; titleW: number; paraGap: number; bw: number; head: number; bh: number; total: number }
@@ -13876,6 +13980,9 @@ const DASH_PIVOT = HERO_SIZE / 2
 /** topun içindeki gövdenin namlu ortasına gelen yeri (ayaktan yukarı, px): baş ağızdan çıkar */
 const LOADED_AT = 6.5
 
+/** aynı anda doğan iki yazının en az dikey aralığı (dünya pikseli; büyük yazı 6 px) */
+const POP_GAP = 9
+
 interface Pop {
   /** dansın adı: yeni dansa geçince eskisi kalkar */
   dance?: boolean
@@ -13989,8 +14096,8 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   londra: 'BERLİN',
   berlin: 'VENEDİK',
   venedik: 'BUDAPEŞTE',
-  budapeste: 'REYKJAVİK',
-  reykjavik: 'EDİNBURGH',
+  budapeste: 'REYKJAVIK',
+  reykjavik: 'EDINBURGH',
   edinburgh: 'KOPENHAG',
   kopenhag: 'DUBROVNİK',
   dubrovnik: 'SEVİLLA',
@@ -14015,17 +14122,17 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   karlovyvary: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
-  havana: 'RİO DE JANEİRO',
-  rio: 'BUENOS AİRES',
+  havana: 'RIO DE JANEIRO',
+  rio: 'BUENOS AIRES',
   buenosaires: 'CUSCO',
-  cusco: 'SAN FRANCİSCO',
+  cusco: 'SAN FRANCISCO',
   sanfrancisco: 'CHICAGO',
   chicago: 'NEW ORLEANS',
   neworleans: 'HONOLULU',
   honolulu: 'QUÉBEC',
   quebec: 'CARTAGENA',
   cartagena: 'VALPARAÍSO',
-  valparaiso: 'MONTEVİDEO',
+  valparaiso: 'MONTEVIDEO',
   montevideo: 'OAXACA',
   oaxaca: 'VANCOUVER',
   vancouver: 'KİTO',
@@ -14038,7 +14145,7 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   losangeles: 'PANAMA',
   panama: 'MONTREAL',
   montreal: 'GUANAJUATO',
-  guanajuato: 'USHUAİA',
+  guanajuato: 'USHUAIA',
   ushuaia: 'SAN JOSÉ',
   sanjose: null,
   tokyo: 'KYOTO',
@@ -14046,7 +14153,7 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   seul: 'PEKİN',
   pekin: 'BANGKOK',
   bangkok: 'SEMERKANT',
-  semerkant: 'JAİPUR',
+  semerkant: 'JAIPUR',
   jaipur: 'HONG KONG',
   hongkong: 'SİNGAPUR',
   singapur: 'KATHMANDU',
@@ -14056,22 +14163,22 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   isfahan: 'DUBAİ',
   dubai: 'ŞANGHAY',
   sanghay: 'VARANASİ',
-  varanasi: 'TAİPEİ',
+  varanasi: 'TAIPEI',
   taipei: 'OSAKA',
   osaka: 'ULAN BATUR',
   ulanbator: 'MANİLA',
-  manila: 'SİEM REAP',
+  manila: 'SIEM REAP',
   siemreap: 'BAKÜ',
   baku: 'ŞİAN',
   sian: 'KANAZAWA',
   kanazawa: 'DUNHUANG',
-  dunhuang: 'CHONGQİNG',
+  dunhuang: 'CHONGQING',
   chongqing: 'YOGYAKARTA',
   yogyakarta: 'TİFLİS',
   tiflis: 'KUALA LUMPUR',
   kualalumpur: 'AGRA',
   agra: 'HARBİN',
-  harbin: 'CHİANG MAİ',
+  harbin: 'CHIANG MAI',
   chiangmai: null,
 }
 

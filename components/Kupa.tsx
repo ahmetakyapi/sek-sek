@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import { SetupHead } from '@/components/Modes'
 import { Overlay, ic } from '@/components/ui'
@@ -257,9 +258,11 @@ export function KupaEnd({ result, record, onRetry, onSetup, onModes }: { result:
             {ic(t('↺ Yeniden Oyna'))}
           </button>
           <button className="pixel-btn justify-center" onClick={onSetup}>
+            <BtnIcon kind="city" />
             {t('Bölgeler')}
           </button>
           <button className="pixel-btn justify-center" onClick={onModes}>
+            <BtnIcon kind="grid" />
             {t('Modlar')}
           </button>
         </div>

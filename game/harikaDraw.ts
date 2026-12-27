@@ -517,7 +517,8 @@ function drawLoaded(c: C, w: World, h: Harika, p: Player, f: Frame, clock: numbe
     for (let d = 28; d < far - 6; d += 11) {
       const x = q.x + dx * d
       const y = q.y + dy * d
-      if (w.isSolid(Math.floor(x / T), Math.floor(y / T))) break
+      // yolcunun kutusuyla bakılır: ortası geçip omzu takılan atışta noktalar taşın ardına uzanıyordu (Valletta, elle oynandı)
+      if (w.boxHitsSolid(x - p.w / 2, y - p.h / 2, p.w, p.h)) break
       last = d
       const r = 1.7 - (0.7 * d) / far + (halo ? 0.8 : 0)
       c.moveTo(x + r, y)

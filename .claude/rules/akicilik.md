@@ -157,6 +157,10 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     karışır (`dropRamp`; daha yavaşı "altta %45" testini düşürüyor). (3) Akıcı ve Otomatik-hafif kademede paralaks eski
     yuvarlamaya döndü (dünya çözünürlüklü tampon en yakın komşuyla büyütüldüğünden kesirli örnekleme blok blok kırpışıyordu);
     ekran pikseline oturtma yalnız zengin kademede. (4) Yeniden boyutlanmada `ftx`, `fty`, `lastTx`, `bossTx` sıfırlanır.
+  - **Akıcı kademe de yumuşak (27 Aralık 2026, kullanıcı: "net gözüksün").** Tampon her kademede en az 2 kattır (`fitBack`: zengin 3, öbürleri 2)
+    ve yumuşak büyür; tezgâh, lamba, kemer ve tekne zayıf cihazda kare kare durmaz. Bedeli kare başına 0,1-0,2 ms (napoli, guanajuato). Kırpışmayı
+    en yakın komşu değil, katmanın tam ekran pikseline oturması önler. Aşağıdaki "en yakın komşu" satırları o günkü durumu anlatır.
+    Başsız tarayıcı hep Akıcı kademeyi görür: görüntü kusuru yazmadan önce `graphics: 'rich'` kaydıyla da bak. Süzülen iri zerreler soluk ve küçüktür.
   - **Değişti (19 Aralık 2026), paralaks turu:** Akıcı ve Otomatik-hafif kademede resimsiz şehirde (31 şehir ve Afyon) uzak, orta,
     yakın katman, bulut ve güneş tampona değil ana tuvale basılır (`render.ts` `drawParallax`): katman ekran pikseline oturur ve
     en yakın komşuyla büyür (dünya pikseli ölçek × ölçek blok olarak katı kayar, örnekleme karışımı ve blok kırpışması yok),

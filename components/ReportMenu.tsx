@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import { localPlayer, sendReport } from '@/lib/cloud'
 import { isBlocked, toggleBlock, useBlocked } from '@/lib/blocked'
@@ -38,6 +39,7 @@ export default function ReportMenu({ kind, target, name, onBlock, className = ''
             {t('⚑ Şikâyet Et')}
           </button>
           <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" aria-pressed={blocked} onClick={block}>
+            <BtnIcon kind="close" />
             {blocked ? t('Engeli Kaldır') : t('Engelle')}
           </button>
         </>
@@ -45,14 +47,17 @@ export default function ReportMenu({ kind, target, name, onBlock, className = ''
         <>
           <span className="text-muted">{t('Neden?')}</span>
           <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" disabled={step === 'busy'} onClick={() => void send('kaba')}>
+            <BtnIcon kind="flag" />
             {kind === 'map' ? t('Kaba Başlık ya da Çizim') : t('Kaba Ad')}
           </button>
           {kind === 'player' && (
             <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" disabled={step === 'busy'} onClick={() => void send('hile')}>
+              <BtnIcon kind="flag" />
               {t('Hile')}
             </button>
           )}
           <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" disabled={step === 'busy'} onClick={() => void send('diger')}>
+            <BtnIcon kind="flag" />
             {t('Başka')}
           </button>
           <button type="button" className="px-1.5 py-1 text-muted hover:text-cream" disabled={step === 'busy'} onClick={() => setStep('idle')}>

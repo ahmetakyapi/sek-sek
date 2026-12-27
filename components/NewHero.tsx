@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useRef } from 'react'
 import HeroMini from '@/components/HeroMini'
 import { ic } from '@/components/ui'
@@ -71,6 +72,7 @@ export default function NewHero({ id, onPick, onClose }: { id: CharacterId; onPi
             {ic(t('▶ {name} ile Yola Çık', { name: c.name }))}
           </button>
           <button ref={later} data-back className="pixel-btn justify-center py-2.5" onClick={onClose}>
+            <BtnIcon kind="close" />
             {t('Sonra')}
           </button>
         </div>

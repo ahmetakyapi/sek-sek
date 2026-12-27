@@ -10,6 +10,7 @@
 import type { BossMove } from './boss'
 import { COACH_IDS } from './coach'
 import type { World } from './sim'
+import { TIP_SHORT } from './tipShort'
 
 export interface Tip {
   id: string
@@ -33,6 +34,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'balloon', chars: 'B', title: 'Balon', text: 'Sepete binince yükselir, inersen yavaşça çöker: tepede atla.', titleEn: 'Balloon', textEn: 'The basket rises while you ride and sinks when you leave: jump off at the top.' },
   { id: 'horon', chars: 'HJ', title: 'Horon Halkası', text: 'Oyuncular hep birlikte zıplar: ellerinin üstüne bin, en tepedeyken sen de zıpla.', titleEn: 'Horon Circle', textEn: 'The dancers all leap together: ride on their hands and jump when they reach the top.' },
   { id: 'crate', chars: 'p', title: 'Sandık', text: 'Üstüne doğru yürü, itilir. Duvarın dibine it, üstüne çık, oradan zıpla. Çukura da düşürebilirsin.', titleEn: 'Crate', textEn: 'Walk into it to push it. Slide it to the wall, climb on top and jump from there. You can drop it into a pit too.' },
+  { id: 'foe', chars: 'e', title: 'Yolda Dolaşan Hayvan', text: 'Yandan değersen canını yakar: üstüne bas ya da dash atarak geç.', titleEn: 'Roaming Animal', textEn: 'Touching it from the side hurts: stomp it or dash through it.' },
   { id: 'spiky', chars: 'x', title: 'Dikenli Düşman', text: 'Üstüne basılmaz, dash de işlemez: yaklaşınca üstünden atla.', titleEn: 'Spiky Enemy', textEn: 'You cannot stomp it or dash through it: jump over it as it comes close.' },
   { id: 'crumble', chars: 'X', title: 'Çatlak Taş', text: 'Üstüne basınca çöker: durmadan geç.', titleEn: 'Cracked Stone', textEn: 'It crumbles under your feet: keep moving.' },
   { id: 'spring', chars: 'S', title: 'Yay', text: 'Üstüne in ve zıplamayı basılı tut: bırakırsan yarım fırlatır.', titleEn: 'Spring', textEn: 'Land on it and hold jump: let go and it only throws you half as high.' },
@@ -40,7 +42,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'dashRing', chars: '*', title: 'Dash Halkası', text: 'Dash at, halkanın içinden geç: hakkın havada yenilenir, bir daha dash at.', titleEn: 'Dash Ring', textEn: 'Dash through the ring: it refills your dash in mid-air, so you can dash again.' },
   { id: 'switch', chars: '_[]', title: 'Plaka', text: 'Plakaya basınca renkli taşlar yer değiştirir: önce hangisinin açık olması gerektiğine bak.', titleEn: 'Plate', textEn: 'Step on the plate and the coloured blocks swap: first check which ones you need open.' },
   { id: 'key', chars: 'KD', title: 'Anahtar ve Kapı', text: 'Kilitli kapı anahtarsız açılmaz: önce anahtarı bul, sonra kapıya dön.', titleEn: 'Key and Door', textEn: 'The locked door needs its key: find the key first, then come back to the door.' },
-  { id: 'swim', chars: 'W', title: 'Derin Su', text: 'Suda zıplama kulaçtır; nefesin bitmeden yüzeye çık, kıyının dibinden sıçrayarak çık.', titleEn: 'Deep Water', textEn: 'In water, jump is a stroke; surface before your breath runs out and leap out next to the shore.' },
+  { id: 'swim', chars: 'W', title: 'Derin Su', text: 'Turkuaz suda yüzülür: zıplama kulaçtır, nefesin bitmeden yüzeye çık. Dişli köpüklü lacivert suya değme.', titleEn: 'Deep Water', textEn: 'You can swim in turquoise water: jump is a stroke, surface before your breath runs out. Never touch dark water with jagged foam.' },
   { id: 'rope', chars: 'L', title: 'Halat', text: 'Havadayken halata değ, tutunursun; yukarı ve aşağıyla tırman, zıplayınca bırak.', titleEn: 'Rope', textEn: 'Touch the rope in the air to grab it; climb with up and down, jump to let go.' },
   { id: 'cable', chars: 'R', title: 'Teleferik', text: 'Halatın altından zıplayıp asıl, sağa sola ilerle; zıplayınca bırakırsın.', titleEn: 'Cable', textEn: 'Jump up under the cable to hang on, move left or right, and jump to let go.' },
   { id: 'rhythm', chars: '{}', title: 'Ritim Taşları', text: 'Taşlar sırayla belirir. Yanıp sönen taş kaybolmak üzere: öbürü belirirken ona zıpla.', titleEn: 'Rhythm Blocks', textEn: 'The blocks take turns. A blinking block is about to vanish: jump to the other as it appears.' },
@@ -88,7 +90,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'tableTennis', chars: 'ŧŦ', title: 'Masa Tenisi', text: 'Altın halkada dur, topun çevresi parlayınca dash ile karşıla. Kaçan top sayını düşürmez.', titleEn: 'Table Tennis', textEn: 'Stand on the gold ring and dash when the ball glows. A missed ball never costs you a point.' },
   { id: 'hopscotch', chars: 'œŒ', title: 'Sek Sek', text: 'Karelere sırayla bas, taşlı kareyi atla. Tek ayakta uzun durma; bozulursa yalnız o tur baştan başlar.', titleEn: 'Hopscotch', textEn: 'Hop the squares in order and skip the one with the stone. Don’t linger on one foot; a slip only restarts that round.' },
   { id: 'rail', chars: 'ž', title: 'Kayak Rayı', text: 'Üstten inince kayarsın: inişte hızlanır, çıkışta yavaşlarsın. Zıpladığın an o hızla uçarsın, bu yüzden nerede bıraktığın önemli.', titleEn: 'Ski Rail', textEn: 'Land on it to slide: faster downhill, slower uphill. Jump and you fly off at that speed, so where you let go matters.' },
-  { id: 'cannon', chars: 'čČ', title: 'Top Namlusu', text: 'İçine gir ve namluyu izle. Noktalı çizgi istediğin yeri gösterince zıpla: top seni dosdoğru oraya atar.', titleEn: 'Cannon', textEn: 'Drop in and watch the barrel. When the dotted line points where you want to go, jump: it fires you straight there.' },
+  { id: 'cannon', chars: 'čČ', title: 'Top Namlusu', text: 'İçine gir ve namluyu izle. Noktalı çizgi istediğin yeri gösterince zıpla: top seni dosdoğru oraya atar. Fitil bitince kendi ateşler.', titleEn: 'Cannon', textEn: 'Drop in and watch the barrel. When the dotted line points where you want to go, jump: it fires you straight there. When the fuse runs out it fires on its own.' },
   { id: 'relativity', chars: 'ī', title: 'İzafiyet Bölgesi', text: 'İki saat sütununun arasında dünya yalnız sen kıpırdayınca akar. Dur, düşün, sonra adımını at.', titleEn: 'Relativity Zone', textEn: 'Between the two clock posts the world only moves while you do. Stop, think, then take your step.' },
   { id: 'bubble', chars: 'ē', title: 'Baloncuk', text: 'İçine girince yavaşça yükselir, sen yön verirsin. Zıplayınca patlar ve seni sıçratır; dikene değerse senin yerine o patlar.', titleEn: 'Bubble', textEn: 'It lifts you slowly while you steer. Jump to pop it and spring up; if it touches a spike, it pops instead of you.' },
   { id: 'paint', chars: 'ąęįųĄĘĮŏĝů', title: 'Boya Kapları', text: 'Değdiğin boya üstüne siner, iki boya karışır. Boyalı taş yalnız kendi rengini geçirir; çeşme boyayı yıkar.', titleEn: 'Paint Pots', textEn: 'Touch a pot to wear its colour; two colours mix. A painted stone lets only its own colour through, and the fountain washes you clean.' },
@@ -102,10 +104,10 @@ export const MECH_TIPS: readonly MechTip[] = [
 /** boss hamlesi kartları: hamle ilk kez başlayınca (işaret anında) çıkar; hepsi kuralın kendisiyle biter */
 export const BOSS_TIPS: Readonly<Record<BossMove, Tip>> = {
   charge: { id: 'boss:charge', title: 'Toslama', text: 'Boss başını eğip üstüne koşar: kenara çekil ya da üstünden atla. Yorulunca üstüne bas!', titleEn: 'Charge', textEn: 'The boss lowers its head and charges: step aside or jump over. Stomp it once it tires!' },
-  dive: { id: 'boss:dive', title: 'Dalış', text: 'Önce gölgesi yere düşer, sonra dalar: gölgeden çekil. Yorulunca üstüne bas!', titleEn: 'Dive', textEn: 'Its shadow lands first, then it dives: leave the shadow. Stomp it once it tires!' },
+  dive: { id: 'boss:dive', title: 'Dalış', text: 'Önce gölgesi yere düşer, sonra dalar: gölgeden çekil, inince çıkan dalgayı atla. Yorulunca üstüne bas!', titleEn: 'Dive', textEn: 'Its shadow lands first, then it dives: leave the shadow and jump the wave as it lands. Stomp it once it tires!' },
   hop: { id: 'boss:hop', title: 'Sıçrayış', text: 'Üst üste sıçrar, inişte yer sarsılır: inişlerinden uzak dur, dalgayı atla.', titleEn: 'Hops', textEn: 'It hops again and again and the ground shakes where it lands: keep clear and jump the wave.' },
   burrow: { id: 'boss:burrow', title: 'Toprağa Dalış', text: 'Yere gömülür, toprağın kabardığı yerden çıkar: kabaran yerden uzak dur.', titleEn: 'Burrow', textEn: 'It sinks into the ground and bursts out where the earth swells: stay away from the swelling.' },
-  throw: { id: 'boss:throw', title: 'Atış', text: 'Kavisli atışlar yerde büyüyen gölgeye düşer: gölgeden çekil.', titleEn: 'Throw', textEn: 'Its arcing shots fall onto the growing shadow on the ground: step off it.' },
+  throw: { id: 'boss:throw', title: 'Atış', text: 'Kavisli atış yerde büyüyen gölgeye düşer: gölgeden çekil. Yerden düz gelen topun üstünden atla.', titleEn: 'Throw', textEn: 'Arcing shots fall onto the growing shadow: step off it. Jump over a ball that comes in low and flat.' },
   sweep: { id: 'boss:sweep', title: 'Yer Dalgası', text: 'Yere vurur, iki yana dalga gider: üstünden atla.', titleEn: 'Ground Wave', textEn: 'It slams the ground and a wave runs out both ways: jump over it.' },
   rain: { id: 'boss:rain', title: 'Yağmur', text: 'Yerde parlayan sütunlara gökten düşer: işaretlerin arasına çekil.', titleEn: 'Rain', textEn: 'Things fall from the sky onto the glowing columns: stand between the marks.' },
   volley: { id: 'boss:volley', title: 'Üçlü Atış', text: 'Üç mermi yerdeki halkalara iner: halkaların arasında dur.', titleEn: 'Volley', textEn: 'Three shots land on the rings on the ground: stand between the rings.' },
@@ -113,8 +115,8 @@ export const BOSS_TIPS: Readonly<Record<BossMove, Tip>> = {
   summon: { id: 'boss:summon', title: 'Yürüyen Yardımcılar', text: 'Yardımcılar uzak uçtan sıra hâlinde yürür: üstlerinden atla. Sıra bitince boss yorulur, üstüne bas!', titleEn: 'Marching Minions', textEn: 'Its minions march across from the far end in a line: jump over them. When the line is gone the boss tires, stomp it!' },
   quake: { id: 'boss:quake', title: 'Çöken Zemin', text: 'Çatlayan zemin parçaları dikenlenir: aradaki boşlukta dur ya da sahanlığa çık.', titleEn: 'Quake', textEn: 'The cracked floor tiles turn to spikes: stand in the gaps or climb the ledge.' },
   teleport: { id: 'boss:teleport', title: 'Işınlanma', text: 'Boss işaretli halkaya çıkar ve iner: halkadan çekil, yana giden dalgayı atla.', titleEn: 'Teleport', textEn: 'The boss reappears on the marked ring and lands: leave the ring, then jump the wave.' },
-  lunge: { id: 'boss:lunge', title: 'Sıçrama Saldırısı', text: 'Çömelir ve yerdeki halkaya sıçrar: halkadan çekil ya da atlayışının altından geç.', titleEn: 'Pounce', textEn: 'It crouches and pounces onto the ring: leave the ring or run under its low arc.' },
-  pull: { id: 'boss:pull', title: 'Çekim', text: 'Boss seni kendine çeker, sonra iki yanını ısırır: ters yöne koş, kırmızı bölgeden çekil ya da üstünden atla.', titleEn: 'Pull', textEn: 'The boss drags you in, then bites both sides: run the other way, leave the red zone or jump over it.' },
+  lunge: { id: 'boss:lunge', title: 'Sıçrama Saldırısı', text: 'Kesik halka seni izler, dolunca kilitlenir ve boss oraya sıçrar: dolduğu an çekil ya da altından geç.', titleEn: 'Pounce', textEn: 'The dashed ring follows you; when it fills it is locked and the boss pounces there. Leave as it fills, or run under.' },
+  pull: { id: 'boss:pull', title: 'Çekim', text: 'Boss seni kendine çeker: ters yöne koş. Çekiş bitince iki yanı kızarır ve ısırır: oradan çekil ya da üstünden atla.', titleEn: 'Pull', textEn: 'The boss drags you in: run the other way. When the pull ends both its sides turn red and it bites: get out or jump over.' },
   swipe: { id: 'boss:swipe', title: 'Savurma', text: 'Yerde kırmızı bölge yanar, sonra savurur; son savuruş iki yana birden: bölgeden çekil ya da üstünden atla.', titleEn: 'Swipe', textEn: 'A red zone lights up, then it swipes; the last swing hits both sides: leave the zone or jump over it.' },
   decoy: { id: 'boss:decoy', title: 'İkizler', text: 'Boss üçe ayrılır. Yalnız gerçeğinin yerde gölgesi vardır: inince gölgelinin üstüne bas; sahteye basarsan dağılır, canın yanmaz.', titleEn: 'Twins', textEn: 'The boss splits in three. Only the real one casts a shadow: once they land, stomp the one with the shadow; a fake just pops, no harm done.' },
   squeeze: { id: 'boss:squeeze', title: 'Kıskaç', text: 'İki uçtan ışık perdesi yürür. Yerdeki kısa perdenin üstünden atla. Havada asılı uzun perde gelirken zıplama, yerde kal: başının üstünden geçer. Yorulunca üstüne bas!', titleEn: 'Pincer', textEn: 'Curtains of light march in from both ends. Jump the low one on the ground. When the tall hanging one comes, do not jump: stay on the ground and it passes over your head. Stomp it once it tires!' },
@@ -173,5 +175,11 @@ export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | 
   return best
 }
 
+/** oyun sırasında gösterilen kart: kısa söz (`tipShort.ts`); uzun anlatım takılana kalır */
+export function briefTip(t: Tip): Tip {
+  const short = TIP_SHORT[t.id]
+  return short ? { ...t, text: short[0], textEn: short[1] } : t
+}
+
 /** kartın ekranda kalma süresi (ms): okunacak kadar, uzun metin daha uzun */
-export const tipMs = (t: Tip, en: boolean) => Math.min(7500, Math.max(4500, 1400 + (en ? t.textEn : t.text).length * 45))
+export const tipMs = (t: Tip, en: boolean) => Math.min(7500, Math.max(2600, 1300 + (en ? t.textEn : t.text).length * 42))

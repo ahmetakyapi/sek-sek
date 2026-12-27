@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { backdropHaze } from '@/game/paintings'
 import { CITY } from '@/game/art'
-import { calmLayer } from '@/game/atmosphere'
+import { calmLayer, journeyLight, moodOf } from '@/game/atmosphere'
 
 const rgb = (h: string): [number, number, number] => {
   const n = parseInt(h.slice(1), 16)
@@ -50,5 +50,20 @@ describe('manzara ile zemin ayrımı', () => {
     expect(petra * 138).toBeGreaterThan(70)
     expect(wave).toBeLessThan(1)
     expect(calmLayer(100, 40, 1)[0]).toBeLessThan(calmLayer(100, 40, 0)[0])
+  })
+})
+
+describe('yol ışığı', () => {
+  const at = (id: 'atina' | 'oslo', t: number) => journeyLight(moodOf(CITY[id]), CITY[id].sky[0], t)
+  it('şehrin başı pusla açılır, sonu akşama iner; ortada resim olduğu gibi kalır', () => {
+    expect(at('atina', 0).op).toBe('source-over')
+    expect(at('atina', 0.25)).toEqual({ op: 'multiply', stops: Array(3).fill('rgba(255,255,255,1.000)') })
+    const end = at('atina', 1).stops[0].match(/\d+/g)!.map(Number)
+    expect(end[2]).toBeGreaterThan(end[0])
+    expect(at('atina', 2)).toEqual(at('atina', 1))
+  })
+  it('gece geçen şehirde sonda hava kararmaz, şafak söker', () => {
+    const night = journeyLight(moodOf(CITY.atina), '#0b1030', 1)
+    expect(night.op).toBe('source-over')
   })
 })

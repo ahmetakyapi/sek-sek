@@ -8,7 +8,7 @@ import type { CityRoad } from './types'
  *     tünelin tavanındaki nişte gizli pul. Basamaklardan inilir.
  *  2. Arashiyama: Rikşacı Rentaro. Bambu yayı önce güvenli çukurun (2 karo derin, dibinden yürünür) üstünde: kendiliğinden
  *     fırlatma karşı kıyıya indirir, yayın tepesinde ikinci yatsuhashi. Sonra dikenli çukurun üstünde ikinci bambu. Sola
- *     eğik bambu (ğ) geri-yukarı birinci kata, oradan sağa bambu ikinci kata atar; Ōkōchi tepesinden basamaklarla inilir.
+ *     eğik bambu (ğ; önündeki alçak taş kurbağayı uzak tutar) geri-yukarı birinci kata, oradan sağa bambu ikinci kata atar; Ōkōchi tepesinden basamaklarla inilir.
  *  3. Kiyomizu-dera: Çömlekçi Isamu. Sannenzaka'nın taş basamakları, Otowa vadisinde kafes kirişler (=) zikzak; ahşap
  *     sahne (butai) üstünde üçüncü yatsuhashi, sahneden ana salonun (Hondō) yüksek zeminine, basamaklarla iniş.
  *  4. Gion: Tsuruko Hanım çay evinin önünde. Çay evlerinin iki kat damı, Shirakawa kanalı derin su: sırayla yanıp sönen
@@ -62,7 +62,7 @@ export const road: CityRoad = {
       '                                                #######       ######################                ',
       '                                                              ######################                ',
       '                                                              ######################                ',
-      '                         F    ı             e                ğ##########################            ',
+      '                         F    ı             e            #   ğ##########################            ',
       '                     ##########        #################################################            ',
       '  ?   n     ı        ##########        #################################################            ',
       '#############        ##########        #############################################################',

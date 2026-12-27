@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import { deleteAccount } from '@/lib/cloud'
 import { useT } from '@/lib/i18n'
@@ -34,9 +35,11 @@ export default function DeleteAccount({ player, onDeleted }: { player: Player; o
       {err && <p className="text-[13px] text-accent-2">{err}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="pixel-btn hit px-3 py-1.5 text-[13px]" disabled={step === 'busy'} onClick={() => (setErr(null), setStep('idle'))}>
+          <BtnIcon kind="close" />
           {t('Vazgeç')}
         </button>
         <button type="button" className="pixel-btn danger confirm hit px-3 py-1.5 text-[13px]" disabled={step === 'busy'} onClick={() => void go()}>
+          <BtnIcon kind="trash" />
           {step === 'busy' ? '…' : t('Kalıcı Olarak Sil')}
         </button>
       </div>

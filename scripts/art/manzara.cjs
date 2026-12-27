@@ -6,7 +6,7 @@
  *   node scripts/art/manzara.cjs <şehir ...> [--cikti=dizin] [--ham] [--parca=1/3]
  *
  * --cikti  deneme dizini (verilmezse public/resimler'e yazar) · --ham  boyamadan önceki birleşimi de yazar
- * Aynı kod hep aynı resmi verir (tohumlu). Şehir başına ~10 sn (tek çekirdek). Sonra: npx tsx scripts/art/postcards.ts (küçük kartlar).
+ * Aynı kod hep aynı resmi verir (tohumlu). Şehir başına ~10 sn (tek çekirdek). Sonra: npx tsx scripts/art/postcards.ts <şehir ...> (küçük kartlar).
  */
 const { chromium } = require('playwright')
 const esbuild = require('esbuild')

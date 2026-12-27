@@ -6,6 +6,7 @@ import type { CityRoad } from './types'
  *  2. St. Elmo: tek top, üç yön. Plaka tepedeki kapağı açar, sağdaki odayı kapatır: hatıra, plaka, çıkış. Ok topun içinden geçer.
  *  3. Strait Street: yankı kapısı ancak ↗ atışla yetişilen yükseklikte; namlu sokağın dibinden izlenir, bekleme orada harcanır.
  *  4. Büyük Liman: luzzu dalgakıranın altından, yolcu topla üstünden geçer. Binmeden önce namlu sayılır (rıhtımdaki yüksek top gösterge).
+ *     Dalgakıranın ardındaki dip bayraktır: elle oynayan oyuncu tek nefeste geçemeyip burada sekiz kez düştü.
  *  5. St. John's: kanat yere basana dek durur, topun içinde de: halka, top, top, havada zıplayış, dash. Çan kulesi bacadır.
  *  6. Su kemeri: top taşın ardına götürür; taş geldiğin yöne devrilir, köprü kulenin altındaki plakaya döndürür, plaka karşıdaki kapıyı açar.
  */
@@ -107,12 +108,12 @@ export const road: CityRoad = {
       '                             ;##                    ',
       '                             ;##                    ',
       '                          č  ;##                    ',
-      '                             ;##                    ',
-      '  F ? n             ##       ;##                    ',
-      '###########XXX---WWWWW~~~~~~~~~~~~~~~~~~~~~~########',
-      '#################WWWWW~~~~~~~~~~~~~~~~~~~~~~########',
-      '######################~~~~~~~~~~~~~~~~~~~~~~########',
-      '######################~~~~~~~~~~~~~~~~~~~~~~########',
+      '                             ;## F                  ',
+      '  F ? n             ##       ;#####                 ',
+      '###########XXX---WWWWW~~~~~~~~~~~~~~~~~~~###XX######',
+      '#################WWWWW~~~~~~~~~~~~~~~~~~~###########',
+      '######################~~~~~~~~~~~~~~~~~~~###########',
+      '######################~~~~~~~~~~~~~~~~~~~###########',
       '####################################################',
     ],
     [

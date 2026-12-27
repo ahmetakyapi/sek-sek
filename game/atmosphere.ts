@@ -78,6 +78,33 @@ export function moodOf(s: CityStyle): Mood {
 }
 
 const TINT_A = 0.02
+
+/** manzaranın yol boyunca değişen ışığı: yolun bu payına dek sabah pusu açılır, sonra akşam (ya da gece şehrinde şafak) iner */
+const NOON = 0.25
+const JOURNEY = { morning: 0.24, dusk: 0.8, dawn: 0.3 } as const
+/** akşamın çarpan renkleri (tepe, ufuk, alt): resmin kontrastı kalır, sütlü bir örtü binmez */
+const DUSK = [[112, 98, 172], [255, 184, 150], [150, 126, 172]] as const
+/** göğün tepesi bundan koyuysa şehir gece geçer: sonu akşam değil şafaktır */
+const NIGHT_LUM = 70
+
+/**
+ * Yol ışığı (27 Aralık 2026): Atina, Kyoto ve Oslo'yu elle oynayan üç oyuncu "arka plan hiç değişmiyor" dedi. Manzara tek resimdir ve
+ * yol boyunca yalnız %9,5 kayar; ilerlemeyi ışık anlatır. Şehrin kendi ışık ve gölge renginden, yalnız manzaranın üstüne (oynanan
+ * katmana değmez). `trip` 0..1 yoldaki yer. Dönen: karışım ile tepe, ufuk ve alt kenar rengi. Saf işlev: `tests/backdrop.test.ts`.
+ */
+export function journeyLight(m: Mood, skyTop: string, trip: number): { op: 'source-over' | 'multiply'; stops: [string, string, string] } {
+  const t = Math.max(0, Math.min(1, trip))
+  const early = 1 - Math.min(1, t / NOON)
+  const k = Math.max(0, (t - NOON) / (1 - NOON))
+  const late = k * k * (3 - 2 * k)
+  const [r, g, b] = hex(skyTop)
+  const night = r * 0.3 + g * 0.59 + b * 0.11 < NIGHT_LUM
+  const wash = (c: [number, number, number], a: number): [string, string, string] => [rgba(c, a * 0.4), rgba(c, a), rgba(c, a * 0.5)]
+  if (night) return { op: 'source-over', stops: wash(m.key, late * JOURNEY.dawn) }
+  if (early > 0) return { op: 'source-over', stops: wash(mix(m.key, [244, 240, 236], 0.7), early * JOURNEY.morning) }
+  const dusk = (i: 0 | 1 | 2) => rgba(mix([255, 255, 255], [...DUSK[i]], late * JOURNEY.dusk), 1)
+  return { op: 'multiply', stops: [dusk(0), dusk(1), dusk(2)] }
+}
 /**
  * Zengin kademenin ılık tonu. Eskiden ana tuvale her karede ayrı bir tam ekran `soft-light` dolguydu: karışım hedefi okur,
  * 2,6 milyon pikselde karenin altıda birini tutuyordu (22 Aralık 2026 ölçümü). Etkisi en çok 7/255 kadar bir eğridir; en küçük
@@ -411,9 +438,10 @@ export class Atmosphere {
     const css = dpr
     // kameradan hızlı kayan şey göz ucunda baş döndürür: en yakın katman bile dünyadan hızlı değil
     const par = [0.2, 0.45, 0.85]
-    const sizes = [3, 5, 11]
-    const blurs = [0, 1, 4]
-    const alphas = [0.55, 0.8, 0.55]
+    // yakın katman küçük ve soluk (27 Aralık 2026, kullanıcı: "göz de yormasın"): iri parlak leke toplanacak bir şey sanılıyordu
+    const sizes = [3, 5, 8]
+    const blurs = [0, 1, 3]
+    const alphas = [0.5, 0.62, 0.3]
     for (const mt of this.mites) {
       if ((mt.kind === 'firefly' && night < 0.3) || (!rich && mt.z !== 1)) continue
       const d = driftAt(mt.kind, t, mt, this.drift)

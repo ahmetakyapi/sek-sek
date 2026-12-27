@@ -11,7 +11,7 @@
  * Exit code: the script's own; 124 when the time limit ended it.
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild' // comes with tsx
@@ -38,7 +38,8 @@ const free = await takeSlot('is', long)
 const dir = fileURLToPath(new URL('../node_modules/.cache/seksek-kos', import.meta.url))
 mkdirSync(dir, { recursive: true })
 const out = join(dir, `${process.pid}.mjs`)
-const path = inline ? join(process.cwd(), 'kos-e.ts') : resolve(entry)
+// the real path: esbuild reports modules that way, and on macOS the temp folder is a symlink
+const path = inline ? join(process.cwd(), 'kos-e.ts') : existsSync(entry) ? realpathSync(entry) : resolve(entry)
 /** in one file `import.meta.url` would be the bundle's: every module keeps its own, so "am I the main script" and file paths still work */
 const ownMeta = {
   name: 'own-meta',

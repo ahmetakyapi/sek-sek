@@ -1134,7 +1134,7 @@ describe('binilen tahta eski katman sırasında, ekran pikseline oturmuş', () =
  * Paralaks turu (19 Aralık 2026): Akıcı ve Otomatik-hafif kademede tampon dünya çözünürlüğünde ve ekrana en yakın komşuyla
  * büyüdüğünden katman tampona çizilince ekrandaki yeri ancak bir ölçek (3-5 cihaz pikseli) adımla değişebiliyordu (adım
  * hatası 3-4 px) ya da kesirli yumuşak örneklenince kenarı blok blok kırpışıyordu. Şimdi `drawParallax` katmanları ana
- * tuvale ekran pikseline oturarak, en yakın komşuyla basar. Ayrıca `pixelSnap` kesri `scale`e yuvarlayınca taşımıyordu:
+ * tuvale ekran pikseline oturarak basar. Ayrıca `pixelSnap` kesri `scale`e yuvarlayınca taşımıyordu:
  * hdX - cx = 1 iken `layerShift` kesri 0 sanıyor, katman o karede bir ölçek geri sıçrıyordu (zengin kademede de;
  * tarayıcıda piksel eşleştirmesiyle ölçüldü: zengin 7 px, Akıcı 3,7 px → ≤ 1 px).
  */
@@ -1201,9 +1201,9 @@ describe('paralaks katmanları ekran pikseliyle kayar (adım hatası ≤ 1 px)',
         for (const [cv, f] of [[far, 0.12], [mid, 0.25], [near, 0.45]] as const) {
           const tiles = log.filter((o) => o.on === 'c' && o.op === 'drawImage' && o.args[0] === cv)
           expect(tiles.length).toBeGreaterThan(0)
-          // en yakın komşu, tam sayı ekran pikseli, dünya pikseli = ölçek × ölçek blok
+          // yumuşak büyür (27 Aralık 2026), ama tam sayı ekran pikselinde ve hep aynı boyda: örnekleme payı sabit, kenar kırpışmaz
           for (const t of tiles) {
-            expect(t.smooth).toBe(false)
+            expect(t.smooth).toBe(true)
             expect(Number.isInteger(t.args[5]) && Number.isInteger(t.args[6])).toBe(true)
             expect(t.args[7]).toBe(640 * SC)
             expect(t.args[8]).toBe(((t.args[4] as number) * SC))
@@ -1420,5 +1420,60 @@ describe('ters yerçekiminde kadraj', () => {
       }
     }
     expect([...seen]).toEqual(['dunhuang', 'kanazawa'])
+  })
+})
+
+/** Elle oynanan Oslo (26 Aralık 2026): rayın ucu basmaya geç kalınca görünüyor, bacanın dibinde kadraj duvarın ardına bakıyordu. */
+describe('yolun gittiği yer kadrajda', () => {
+  const VW = 844 / 2.7
+  const VH = 390 / 2.7
+  const settle = (w: World, secs: number, inp = {}) => {
+    const cam: CamState = { x: w.player.x - VW / 2, y: w.player.y - VH / 2 }
+    for (let i = 0; i < secs * 120; i++) {
+      w.step(STEP, { ...emptyInput(), ...inp })
+      stepCamera(w, cam, STEP, VW, VH)
+    }
+    return cam
+  }
+  const pad = (s: string) => s.padEnd(60)
+  it('kayak rayında uca varmadan ekranın çoğu yolcunun önündedir (uç ve iniş yeri)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'oslo')!)
+    let seen = 0
+    const cam: CamState = { x: 0, y: w.player.y - VH / 2 }
+    for (let i = 0; i < 360 && w.player.ride !== 1; i++) {
+      w.step(STEP, { ...emptyInput(), right: true })
+      stepCamera(w, cam, STEP, VW, VH)
+    }
+    expect(w.player.ride).toBe(1)
+    const r = w.harika!.rails[0]
+    for (let i = 0; i < 600 && w.player.ride === 1; i++) {
+      w.step(STEP, { ...emptyInput(), right: true })
+      stepCamera(w, cam, STEP, VW, VH)
+      if (r.x + r.w - w.player.x > 4 * T) seen = (cam.x + VW - w.player.x) / VW
+    }
+    expect(seen).toBeGreaterThan(0.65)
+  })
+  it('yatay telefonda yüksek ve dar tepside duran, orada zıplayan yolcu üst göstergenin altına girmez (Oslo, Yaşam Çarkı)', () => {
+    const HUD = 44 / 390
+    const map = [...Array.from({ length: 24 }, (_, y) => pad(y === 9 ? '     P' : y > 9 ? '     ##' : '')), '#'.repeat(60), '#'.repeat(60)]
+    const w = new World({ ...LEVELS[0], wind: 0, map })
+    const cam: CamState = { x: w.player.x - VW / 2, y: w.player.y - VH / 2 }
+    let head = 1
+    for (let i = 0; i < 6 * 120; i++) {
+      const jump = i > 4 * 120 && i < 4 * 120 + 40
+      w.step(STEP, { ...emptyInput(), jump, jumpPressed: i === 4 * 120 + 1 })
+      stepCamera(w, cam, STEP, VW, VH)
+      if (i > 3 * 120) head = Math.min(head, (w.player.y - cam.y) / VH)
+    }
+    expect(head).toBeGreaterThan(HUD)
+  })
+  it('yüksek duvarın dibinde duran yolcuya yukarısı açılır', () => {
+    const map = (wall: boolean) => [...Array.from({ length: 24 }, (_, y) => pad((y === 23 ? '    P  ' : '       ') + (wall ? '########' : ''))), '#'.repeat(60), '#'.repeat(60)]
+    const at = (wall: boolean) => {
+      const w = new World({ ...LEVELS[0], wind: 0, map: map(wall) })
+      const cam = settle(w, 3, wall ? { right: true } : {})
+      return w.player.y - cam.y
+    }
+    expect(at(true) - at(false)).toBeGreaterThan(T)
   })
 })

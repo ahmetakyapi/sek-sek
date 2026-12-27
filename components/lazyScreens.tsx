@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useState, type ComponentType } from 'react'
 import { Overlay, ic } from '@/components/ui'
 import { loadEnglish } from '@/lib/english'
@@ -88,6 +89,7 @@ function ScreenWait({ fails, onBack }: { fails: number; onBack?: () => void }) {
         <WaitText failed={fails > 0} />
         {fails > 1 && navigator.onLine && (
           <button className="pixel-btn" onClick={() => location.reload()}>
+            <BtnIcon kind="retry" />
             {t('Sayfayı Yenile')}
           </button>
         )}

@@ -2,7 +2,7 @@ import type { CityRoad } from './types'
 
 /**
  * Oslo ana yolu, altı parça (Çok Zor; önde giden mekanik kayak rayı `ž`: hız inişten gelir, soru hep "nerede, ne zaman, nasıl bırakmalı").
- *  1. Oslo Fiyordu: ray önce karın üstünde (düşülmez), sonra bacadan çıkılan kayadan suyun üstüne; ucunda zıplayan karşı iskeleye varır.
+ *  1. Oslo Fiyordu: ray önce karın üstünde (düşülmez, çıkışında düşman yok, zararsız iki çatlak taş öğretir), sonra bacadan çıkılan kayadan suyun üstüne; ucunda zıplayan karşı iskeleye varır.
  *  2. Akershus: nöbet taşları her zıplayışta değişir ama raydan bırakış sayılmaz. Sayı yalnız rayların arasındaki çatlak taşlarda değişir,
  *     orada da düşünmeye vakit yok: "zıpla, zıplama, zıpla" bayraktayken okunur. İkinci taşın üstündeki hatıra raydan zıplayarak alınır.
  *  3. Opera: sahnede sırayla kapanan iki perde. Ray durmaz; doğru an, binişten önce sayılır.
@@ -26,8 +26,8 @@ export const road: CityRoad = {
       '#################ž            ##   ########                  ##',
       '##################ž                ########                  ##',
       '###################ž               ########                  ##',
-      '####################žžž    e       ########                  ##',
-      '###########################################                  ##',
+      '####################žžž            ########                  ##',
+      '############################XX#############                  ##',
       '###########################################                  ##',
       '###########################################                  ##',
       '###########################################                  ##',
@@ -128,7 +128,7 @@ export const road: CityRoad = {
       '                                              ##   #####',
       '                                              ##   #####',
       '     F ?                                      ##   #####',
-      '    ######žž        çç         n ?            ##   #####',
+      '    ######žž        çç       F n ?            ##   #####',
       '    ######  žžžž             ########žž            #####',
       '##########                       ####  ž           #####',
       '##########                       ####   ž          #####',

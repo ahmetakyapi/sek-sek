@@ -4,6 +4,7 @@ import SiteHeader, { SiteCover } from '@/components/SiteHeader'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { parseShare, shareQuery } from '@/lib/share'
 import { formatTime } from '@/lib/storage'
+import BtnIcon from '@/components/BtnIcon'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -52,7 +53,7 @@ export default async function SkorPage({ searchParams }: Props) {
                 </Link>
               )}
               <Link href="/hakkinda" className="pixel-btn px-6 py-3">
-                Oyunu Tanı
+                <BtnIcon kind="book" />Oyunu Tanı
               </Link>
             </div>
           </>

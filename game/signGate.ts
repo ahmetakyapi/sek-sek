@@ -23,3 +23,29 @@ export function signGate(wait: number, dt: number, s: SignCalm): { wait: number;
   const next = calm ? wait + dt : Math.max(0, wait - dt * 2)
   return { wait: next, open: next >= (s.seen ? SIGN_GATE.again : SIGN_GATE.first) }
 }
+
+/** İlk kez dinlenen söz, oyuncu yürüyüp gitse de açıldığı andan beri bu kadar durur (sn): okunacak kadar, en çok 5 */
+export const readSeconds = (text: string) => Math.min(5, 1 + text.length * 0.045)
+
+/** cümle sonu: "St. Elmo" ve "Mr. Lim" gibi kısaltmanın noktası bölmez (27 Aralık 2026: Valletta tabelası "1 St." diye başlıyordu) */
+export const splitSentences = (text: string) => text.split(/(?<=[.;!?…])(?<!(?<!\p{L})(?:St|Mr|Mrs|Dr|Mt)\.)\s+/u)
+
+/** sayfanın aranan boyu, bölünen cümlenin sınırı ve tek başına sayfa olmayacak kadar kısa söz (harf) */
+const PAGE = { fit: 90, max: 112, stub: 24 }
+
+/**
+ * Şehir insanının sözü sayfa sayfa gelir (26 Aralık 2026: Oslo'da ilk söz 200 harf, 7 satırdı ve yürüyen okuyamıyordu). İlk sayfa yanından
+ * geçene yeter; kalanı yanında bekleyene sırayla açılır, gidip dönen kaldığı yerden dinler (`render.ts` `pickDialog`).
+ */
+export function talkPages(text: string): string[] {
+  const cut = (s: string, at: RegExp) => (s.length > PAGE.max ? s.split(at) : [s])
+  const parts = splitSentences(text).flatMap((s) => cut(s, /(?<=:)\s+/)).flatMap((s) => cut(s, /(?<=,)\s+/))
+  const pages: string[] = []
+  for (const s of parts) {
+    const last = pages.at(-1)
+    const long = last === undefined ? Infinity : last.length + s.length + 1
+    if (long <= PAGE.fit || (long <= PAGE.max && Math.min(last!.length, s.length) < PAGE.stub)) pages[pages.length - 1] = `${last} ${s}`
+    else pages.push(s)
+  }
+  return pages
+}

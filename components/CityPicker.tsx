@@ -98,7 +98,7 @@ export function CityPicker({
     } else if (e.key === 'Home') (e.preventDefault(), enabled[0] && onChange(enabled[0].i))
     else if (e.key === 'End') (e.preventDefault(), enabled.at(-1) && onChange(enabled.at(-1)!.i))
   }
-  const chip = (on: boolean) => `shrink-0 whitespace-nowrap border-2 px-2 py-0.5 text-[12px] font-bold leading-tight ${on ? 'border-gold bg-gold/15 text-cream' : 'border-line bg-ink/40 text-cream/80 hover:border-accent-2'}`
+  const chip = (on: boolean) => `shrink-0 whitespace-nowrap border-2 px-2 py-0.5 text-[12px] font-bold leading-tight max-sm:px-1.5 ${on ? 'border-gold bg-gold/15 text-cream' : 'border-line bg-ink/40 text-cream/80 hover:border-accent-2'}`
   const recents = recent.map((id) => LEVELS.findIndex((l) => l.id === id)).filter((i) => i >= 0 && ok(i)).slice(0, 4)
 
   return (
@@ -122,7 +122,7 @@ export function CityPicker({
           </div>
         )}
       </div>
-      <div className="no-scrollbar flex gap-1 overflow-x-auto short:hidden" role="group" aria-label={t('Zorluk')}>
+      <div className="no-scrollbar flex gap-1 overflow-x-auto max-sm:gap-0.5 short:hidden" role="group" aria-label={t('Zorluk')}>
         {DIFFS.map((d) => (
           <button key={d} aria-pressed={diff === d} className={chip(diff === d)} onClick={() => setDiff(d)}>
             {d === 'hepsi' ? t('Hepsi') : t(d)}

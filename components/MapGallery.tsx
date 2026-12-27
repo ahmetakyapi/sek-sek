@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useInGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
@@ -111,6 +112,7 @@ function Card({ m, onLike, onPlay, onDelete }: { m: CommunityMap; onLike: (m: Co
             onClick={() => (armed ? onDelete(m) : setArmed(true))}
             onBlur={() => setArmed(false)}
           >
+            <BtnIcon kind="trash" />
             {armed ? t('Emin misin? Sil') : t('Sil')}
           </button>
         )}
@@ -265,6 +267,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           <p className="font-display text-2xl text-cream">{t('Haritalar Yüklenemedi')}</p>
           <p className="text-[15px] text-muted">{t('Bağlantını denetle, sonra yeniden dene.')}</p>
           <button type="button" className="pixel-btn primary py-2 text-sm" onClick={() => void load(sort, 0, q)}>
+            <BtnIcon kind="retry" />
             {t('Yeniden Dene')}
           </button>
         </div>
@@ -274,10 +277,12 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           <p className="text-[15px] text-muted">{t('Kendi haritalarını görmek için oyunda hesabınla gir.')}</p>
           {nav ? (
             <button type="button" className="pixel-btn primary py-2 text-sm" onClick={nav.back}>
+              <BtnIcon kind="next" />
               {t('Oyuna Git')}
             </button>
           ) : (
             <Link href="/" className="pixel-btn primary py-2 text-sm">
+              <BtnIcon kind="next" />
               {t('Oyuna Git')}
             </Link>
           )}
@@ -304,6 +309,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       {loading && <p className="text-[14px] text-muted">{t('Yükleniyor…')}</p>}
       {hasMore && !loading && (
         <button type="button" className="pixel-btn justify-self-center" onClick={() => void load(sort, page + 1, q)}>
+          <BtnIcon kind="plus" />
           {t('Daha Fazla')}
         </button>
       )}
@@ -317,10 +323,12 @@ function DrawLink() {
   const nav = useInGameNav()
   return nav ? (
     <button type="button" className="pixel-btn primary py-2 text-sm" onClick={() => nav.edit()}>
+      <BtnIcon kind="pencil" />
       {t('Harita Çiz')}
     </button>
   ) : (
     <Link href="/duzenle" className="pixel-btn primary py-2 text-sm">
+      <BtnIcon kind="pencil" />
       {t('Harita Çiz')}
     </Link>
   )

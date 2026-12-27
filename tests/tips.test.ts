@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS_TIPS, MECH_TIPS, isTipId, nextTip } from '../game/tips'
+import { BOSS_TIPS, MECH_TIPS, briefTip, isTipId, nextTip, tipMs } from '../game/tips'
+import { TIP_FIT, TIP_SHORT } from '../game/tipShort'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { World } from '../game/sim'
 import { cleanIncoming, defaultSave, mergeSaves } from '../lib/storage'
@@ -11,6 +12,18 @@ describe('ilk karşılaşma kartları', () => {
     expect(new Set(all.map((t) => t.id)).size).toBe(all.length)
     const chars = MECH_TIPS.flatMap((t) => [...t.chars])
     expect(new Set(chars).size).toBe(chars.length)
+  })
+
+  it('oyunda gösterilen kart tek bakışta okunur: kısa söz, en çok dört saniye', () => {
+    const all = [...MECH_TIPS, ...Object.values(BOSS_TIPS)]
+    for (const t of all) {
+      const b = briefTip(t)
+      expect(b.text.length, t.id).toBeLessThanOrEqual(TIP_FIT.tr)
+      expect(b.textEn.length, t.id).toBeLessThanOrEqual(TIP_FIT.en)
+      expect(tipMs(b, false), t.id).toBeLessThanOrEqual(4000)
+    }
+    const ids = new Set(all.map((t) => t.id))
+    expect(Object.keys(TIP_SHORT).filter((id) => !ids.has(id))).toEqual([])
   })
 
   it('her mekanik kartı en az bir şehrin haritasında karşılık bulur (ölü kart yok)', () => {

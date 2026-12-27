@@ -54,6 +54,19 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(c.step(w, 0.1, new Set(['do:shaft']))).toBeNull()
   })
 
+  it('bacada dipteyken "üst üste zıpla" der, kuyuya yukarıdan düşerken susar (San José, elle oynandı)', () => {
+    const row = '  ##   ##' + ' '.repeat(40)
+    const w = new World({ ...ALL_LEVELS[0], wind: 0, map: ['  P' + ' '.repeat(46), ...Array.from({ length: 20 }, () => row), '#'.repeat(49), '#'.repeat(49)] })
+    w.started = true
+    const at = (y: number, vy: number, grounded: boolean) => {
+      put(w, 5, y)
+      Object.assign(w.player, { vy, grounded, wallDir: 0 })
+      return new Coach().step(w, 0.1, none)
+    }
+    expect(at(19, 0, true)).toMatchObject({ id: 'chimney', act: 'mash' })
+    expect(at(10, 280, false)).toBeNull()
+  })
+
   it('üstü kapalı perdede tırman demez: kapalıyken bekle, açılınca geç; geçince öğrenilir', () => {
     const g = pairs.find((q) => q.roof)!
     const w = world()
@@ -135,6 +148,14 @@ describe('tuş işareti (game/coach.ts)', () => {
     w.player.hang = 0
     c.step(w, 0.1, none)
     expect(c.learned).toBeNull()
+  })
+
+  it('namludaki yolcuya zıpla denmez: basış topu ateşler', () => {
+    const w = world()
+    Object.assign(w.player, { wing: true, grounded: false })
+    expect(new Coach().step(w, 0.1, none)).toMatchObject({ id: 'wing' })
+    w.player.ride = 2
+    expect(new Coach().step(w, 0.1, none)).toBeNull()
   })
 
   it('öğrenilen işaret kayda girer', () => {

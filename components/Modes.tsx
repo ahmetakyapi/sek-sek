@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import HeroPicker from '@/components/HeroPicker'
@@ -966,6 +967,7 @@ export function ModesHub({
                     <p className="font-display text-xl text-cream">{t('Eşleşen Mod Yok')}</p>
                     <p className="mt-1 text-[14px] text-muted">{t('Başka bir söz dene.')}</p>
                     <button className="pixel-btn mt-3 justify-center px-4" onClick={() => setQuery('')}>
+                      <BtnIcon kind="trash" />
                       {t('Aramayı Temizle')}
                     </button>
                   </div>
@@ -1383,6 +1385,7 @@ export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLab
               <p className="flex items-center text-[13px] leading-snug text-muted">{t('Bugünlük bu kadar. Yarın yeni bir şehir.')}</p>
             )}
             <button className={`pixel-btn justify-center ${onRetry ? '' : 'primary px-10'}`} onClick={onModes} autoFocus={!onRetry}>
+              <BtnIcon kind="grid" />
               {result.event ? t('Etkinlik') : t('Modlar')}
             </button>
           </div>
@@ -1585,6 +1588,7 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
                   className="min-h-[120px] flex-1"
                 />
                 <button type="button" className="pixel-btn mt-2 w-full justify-center py-2 text-[14px]" onClick={() => setPicking(false)}>
+                  <BtnIcon kind="check" />
                   {t('Tamam')}
                 </button>
               </>
@@ -1630,6 +1634,7 @@ export function RuleSetup({ rage, startLevel, startRule, finished, records, onSt
                     </span>
                   </span>
                   <button type="button" className="pixel-btn shrink-0 px-2.5 py-1 text-[13px]" onClick={() => setPicking(true)}>
+                    <BtnIcon kind="city" />
                     {t('Şehir Değiştir')}
                   </button>
                 </div>
@@ -1882,6 +1887,7 @@ export function DuelTurn({ setup, rounds, round, turn, onGo, onQuit }: { setup: 
             {ic(t('▶ Hazırım'))}
           </button>
           <button className="pixel-btn justify-center" onClick={onQuit}>
+            <BtnIcon kind="check" />
             {t('Bitir')}
           </button>
         </div>
@@ -1924,9 +1930,11 @@ export function DuelEnd({ setup, rounds, onRematch, onSetup, onMenu }: { setup: 
               {ic(t('↺ Rövanş'))}
             </button>
             <button className="pixel-btn justify-center" onClick={onSetup}>
+              <BtnIcon kind="gear" />
               {t('Ayarlar')}
             </button>
             <button className="pixel-btn justify-center" onClick={onMenu}>
+              <BtnIcon kind="home" />
               {t('Menü')}
             </button>
           </div>

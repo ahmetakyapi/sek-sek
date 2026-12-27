@@ -93,9 +93,11 @@ Denetimler küçük ve aynı boyda (6 Aralık 2026, kullanıcı: "bazı butonlar
 1280 px ve üstü geniş ekranda üç sütun (1: Ses, Oynanış, Ekran; 2: Kolaylıklar, Dil ve Yardım; 3: tuşlar ve kol); 900-1279 px'te üç sekme (Oyun, Kolaylıklar, Kontroller); dar ekranda alt alta, panel kayar.
 920 px'ten alçak geniş ekranda satır açıklamaları, renk körü önizlemesi ve kol bilgisi, 700 px'ten alçakta tuş notu gizlenir (globals.css `.set-screen`). Yeni ayar eklerken üç boyutta (1280×720, 1512×860, 1024×640) panelin içi de kaymamalı: `ONLY=ayarlar node scripts/audit-menus.cjs` (Kolaylıklar sekmesi `ayarlar-kolay`) + ekran görüntüsü.
 
-**Oyun Hakkında (6 Aralık 2026).** Ana menüde Hakkında çipi `info` simgeli. `components/About.tsx` tek `pixel-panel` iletişim kutusu: kısa kapak (başlık + Geri), beş sekme (Hikâye, Yolcular, Rota, Sözlük, Künye; ok tuşlarıyla gezilir), sekme gövdesi kendi içinde kayar. Hikâye sekmesi iki eşit sütun: solda defter kartı ve "Defterin İçinden" (Yolcular, Rota, Sözlük sekmelerine kısa yollar), sağda hikâye ve dibinde sayılar; 760 px'ten alçakta kapak kısalır. Kartlar `.about-card`, başlıklar `Head` (üst yazı + başlık), sayılar ortak `stats`. Denetim: `ONLY=hakkinda` (sekmeler `hakkinda-yolcular` …).
-
-Değişti (19 Aralık 2026): Yolcular oyunun kendi portresiyle (`Portrait`) görünür: ad, rol, tek cümle (`lib/travellerLines.ts`), kilitliyse nasıl açıldığı; yapay zekâ resmi Hakkında kartlarında kullanılmaz (webp dosyaları duruyor, "Karakter Çizimi" açılınca görünür). Sözlük kategori süzgeçli (Hareket, Bulmaca, Tehlike, Araç, İşaret), terim başına simge ve tek cümle, ayrıntı basınca açılır. Hikâye bölümleri, şehir kartları ve yurt dışı defterleri katlanır; Künye üç satır. Uzun metin sekmeye geri gelmez, katlanan ayrıntıya gider.
+**Oyun Hakkında (6 Aralık 2026; yeni düzen 27 Aralık 2026, kullanıcı: "sağ ve soldaki kartlar eşit hizada bitmiyor", "daha görsel animasyonlu olmalı", "altta açılması, scroll etmeye gerek olması").** Ana menüde Hakkında çipi `info` simgeli. `components/About.tsx` + `About.module.css` tek `pixel-panel`: kısa kapak, beş sekme (ok tuşlarıyla gezilir). Kurallar: panel her sekmede aynı boydadır; yan yana kartlar aynı hizada biter; hiçbir seçim aşağıya kart açmaz, seçilen şey zaten ekranda duran sahnede ve metin alanında değişir; hiçbir sekme 360×640'tan 1440×900'e kadar kaymaz (uzun metin gelince punto değil içerik azalır).
+- Hikâye: defter kartı + üç bölümlü okuyucu. Rota: defter listesi + harita (`TurkeyMap browse`) ya da dünya şehrinin resmi, altında durak şeridi. Künye: üç satır + yedi yolcu.
+- Yolcular: `components/TravellerStage.tsx`; seçilen yolcu memleketinin önünde canlı durur (Selam, Koş, Zıpla, Dans), altta yedi yüz. `/hakkinda` sayfası da aynı bileşeni kullanır (`links`).
+- Sözlük: `lib/glossary.ts` (20 terim) küçük bir harita ve tuş kaydıdır; `components/MechScene.tsx` onu oyunun kendi fiziği ve çizicisiyle oynatır (`tests/glossary.test.ts`: hiçbir sahnede yolcu ölmez). Sahne değişince simgeler `node scripts/art/sozluk.cjs` ile yeniden basılır.
+- Denetim: `ONLY=hakkinda` (sekmeler `hakkinda-yolcular` …).
 
 **Harita renkleri** (24 Aralık 2026): biten durak yeşil (`--tm-done`, listedeki onayla aynı), sıradaki altın, eksiksiz (altın madalya + üç hatıra)
 mürekkep üstünde altın yıldız (`mapView.ts` `STAR`), rota kiremit. Kırmızı durak hata gibi okunuyordu. Defter haritasında yalnız son iki etap çizilir. Dünya
@@ -317,3 +319,7 @@ Menüler sakin, kompakt ve okunaklı olsun: kısa bilgi, yer varken adın **yan�
 **Tanıtım sayfaları bütün defterleri kapsar (13 Aralık 2026).** `/sehir/[id]` `ALL_LEVELS`ten üretilir; yurt dışı şehirde plaka
 `plateOf` (`data-code`/`data-book`: TR yerine EU/AM/AS şeridi), önceki/sonraki aynı defterde kalır. Site haritası da `ALL_LEVELS`
 (`tests/books.test.ts` her şehrin sayfasını bekler). `/hakkinda` Türkiye listesinin ardından şehri olan her defteri kendi bölümünde kartlarla gösterir.
+
+**Düğmeler hep simgeli (27 Aralık 2026, kullanıcı: "butonlarımız hep ikonlu olsun").** Yazılı her `pixel-btn` bir simgeyle başlar: `<BtnIcon kind="…" />` (`components/BtnIcon.tsx`) ya da `ic('▶ …')`;
+`tests/buttonIcons.test.ts` denetler. Sekme, cevap seçeneği ve tuş takımı kapsam dışıdır. Şehir kartının alt çubuğunda "Karakterler" başlığı ve iri yüzler öndedir, Başla doğal boyundadır.
+Madalya hedefleri tek çizgidedir (`MedalTimeline.tsx`): para kendi süresinde, bölge kendi renginde, rekor yolcunun yüzüyle.

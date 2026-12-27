@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BOSS, BOSSES, bossCues, bossPull, bossShadow, bossTwins, bossZone, bounceOrb, popTwin, skipBeats, skipRope, squeezeCurtains, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
-import { LEVELS } from '../game/levels'
-import { World, restore, snapshot, type Projectile } from '../game/sim'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
+import { mirrorLevel } from '../game/mirror'
+import { PHYS, World, restore, snapshot, type Projectile } from '../game/sim'
 import { emptyInput, type CityKey } from '../game/types'
 
 const DT = 1 / 120
@@ -23,6 +24,34 @@ const hostAt = (x: number, y: number, vx = 0): BossHost => ({ player: { x, y, w:
 
 describe('boss kuralları', () => {
   const host = hostAt
+
+  it('meydan bayrağının üstünden uçan da oradan yeniden başlar; geride kalan bayrak uzaktan alınmaz', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'oslo')!)
+    const flag = w.checkpoints[w.checkpoints.length - 1]
+    Object.assign(w.player, { x: flag.x + 24, y: flag.y - 60, vx: 0, vy: 0 })
+    w.step(DT, emptyInput())
+    expect(flag.active).toBe(false)
+    Object.assign(w.player, { x: w.boss!.min, y: w.boss!.floor - w.player.h, vx: 0, vy: 0 })
+    for (let i = 0; i < 4; i++) w.step(DT, emptyInput())
+    expect(w.boss!.state).toBe('intro')
+    expect(flag.active).toBe(true)
+    expect(w.spawn.x).toBeCloseTo(flag.x, -1)
+  })
+
+  it('aynada bayraklar yol sırasıyla alınır ve dövüş meydan bayrağından yeniden başlar', () => {
+    const w = new World(mirrorLevel(ALL_LEVELS.find((l) => l.id === 'oslo')!))
+    const step = (x: number, y: number) => (Object.assign(w.player, { x, y, vx: 0, vy: 0, ride: 0 }), w.step(DT, emptyInput()))
+    const [first, second] = w.checkpoints
+    expect(first.x).toBeGreaterThan(second.x)
+    step(first.x, first.y + 8)
+    expect(second.active).toBe(false)
+    step(second.x, second.y + 8)
+    expect(w.spawn.x).toBeCloseTo(second.x, -1)
+    const flag = w.checkpoints[w.checkpoints.length - 1]
+    for (let i = 0; i < 4; i++) step(w.boss!.max, w.boss!.floor - w.player.h)
+    expect(w.boss!.state).toBe('intro')
+    expect(w.spawn.x).toBeCloseTo(flag.x, -1)
+  })
 
   it('uyur; oyuncu meydana girince uyanır, işaret vermeden saldırmaz', () => {
     const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
@@ -68,6 +97,27 @@ describe('boss kuralları', () => {
     expect(wait(900)).toBeLessThanOrEqual(BOSS.tired.charge + BOSS.chargeWait + 0.01)
   })
 
+  it('atıştan uzağa kaçan yolcuya yorgunluk yetişecek kadar uzar; uyanan boss yanındakini hemen yakmaz', () => {
+    const span = (px: number) => {
+      const c = makeBoss(solo('throw', 2), 400, FLOOR, 100, 420)
+      const h = hostAt(px, FLOOR - 14)
+      for (let i = 0; i < 120 * 14 && c.state !== 'tired'; i++) updateBoss(c, h, 1 / 120)
+      expect(c.state).toBe('tired')
+      return c.span ?? 0
+    }
+    expect(span(110) - span(360)).toBeGreaterThan(0.5)
+    const b = makeBoss(solo('lunge', 2), 300, FLOOR, 100, 420)
+    const h = hostAt(b.x + 6, b.y + b.h - 14)
+    b.state = 'hurt'
+    b.timer = 0
+    updateBoss(b, h, 1 / 120)
+    expect(b.state).toBe('warn')
+    expect(touchBoss(b, h)).toBeNull()
+    for (let i = 0; i < 120 * BOSS.wakeSoft + 1; i++) updateBoss(b, h, 1 / 120)
+    expect(b.state).toBe('warn')
+    expect(touchBoss(b, h)).toBe('kill')
+  })
+
   it('saldırırken dokunmak yakar; yorgunken yandan zararsız, üstüne basış can götürür', () => {
     const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
     b.state = 'attack'
@@ -79,6 +129,22 @@ describe('boss kuralları', () => {
     expect(touchBoss(b, h)).toBe('hit')
     expect(b.hp).toBe(BOSSES.kocaeli.hp - 1)
     expect(b.state).toBe('hurt')
+  })
+
+  it('tepesini aşıp kenarından inen basış da sayılır; yandan zıplayıp tepeye varamayan sayılmaz (Oslo, elle oynandı)', () => {
+    const drop = (feet: number, vy: number) => {
+      const b = makeBoss(BOSSES.oslo, 300, FLOOR, 100, 400)
+      b.state = 'tired'
+      const h = host(b.x - 9, b.y + feet - 14)
+      h.player.vy = vy
+      h.prevFeet = b.y + feet - 2
+      return touchBoss(b, h)
+    }
+    expect(BOSS.stompG).toBe(PHYS.gravity)
+    expect(drop(22, 251)).toBe('hit')
+    expect(drop(25, 249)).toBe('hit')
+    expect(drop(25, 150)).toBeNull()
+    expect(drop(30, 0)).toBeNull()
   })
 
   it('her şehrin boss’u tanımlı: en az 3 can, her can için bir hareket sırası', () => {

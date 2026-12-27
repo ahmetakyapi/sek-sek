@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useState } from 'react'
 import Credits from '@/components/Credits'
 import Portrait from '@/components/Portrait'
@@ -171,9 +172,11 @@ export default function Ending({
                 {ic(t('◐ Ayna Yolu'))}
               </button>
               <button className="pixel-btn" onClick={onCities}>
+                <BtnIcon kind="city" />
                 {t('Şehirler')}
               </button>
               <button className="pixel-btn" onClick={onScores}>
+                <BtnIcon kind="trophy" />
                 {t('Skor Tablosu')}
               </button>
             </div>

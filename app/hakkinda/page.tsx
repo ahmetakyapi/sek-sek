@@ -2,15 +2,14 @@ import { cityImage, cityThumb } from '@/game/paintings'
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 import SiteHeader from '@/components/SiteHeader'
-import Portrait from '@/components/Portrait'
+import TravellerStage from '@/components/TravellerStage'
 import TurkeyMap from '@/components/TurkeyMap'
 import { cityCount, keepsakeCount, gameDescription } from '@/lib/game-description'
-import { CHARACTERS, CHARACTER_IDS, unlockNeed } from '@/game/characters'
 import { FEATURES as FEATURE_TEXT } from '@/game/features'
 import { LEVELS, WORLD_BOOKS, plateOf } from '@/game/levels'
 import type { LevelDef } from '@/game/types'
 import { pageMeta } from '@/lib/pageMeta'
-import { TRAVELLER_LINES } from '@/lib/travellerLines'
+import BtnIcon from '@/components/BtnIcon'
 
 const FEATURES = Object.fromEntries(Object.entries(FEATURE_TEXT).map(([k, v]) => [k, v.tr]))
 
@@ -72,7 +71,7 @@ export default function Hakkinda() {
                 ▶ Hemen Oyna
               </Link>
               <a href="#sehirler" className="pixel-btn px-6 py-3.5 text-lg">
-                Şehirleri Gör
+                <BtnIcon kind="map" />Şehirleri Gör
               </a>
             </div>
           </div>
@@ -83,14 +82,14 @@ export default function Hakkinda() {
 
       {/* ── hikâye */}
       <section id="hikaye" className="scroll-mt-20 border-y-2 border-line bg-panel">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:py-14 md:grid-cols-[1fr_1.2fr] md:items-center">
-          <div className="notebook rotate-[-1.5deg] p-4 sm:p-6">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:py-14 md:grid-cols-[1fr_1.2fr]">
+          <div className="notebook p-3 sm:p-6">
             <p className="flex items-baseline justify-between gap-3 font-display text-2xl">Memleket <span className="text-[12px] font-bold opacity-60">□□□ × {LEVELS.length}</span></p>
             <p className="mt-1 text-[12px] opacity-70">Gezgin’in Yol Defteri</p>
-            {/* defterin sayfaları: dar ekranda üç, ara boyda dört sütun (52 şehir uzun bir şerit olmasın) */}
-            <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-1 text-[12px]">
+            {/* defterin sayfaları: her genişlikte üç sütun, 81 ad 27 sıraya sığar */}
+            <ul className="mt-4 grid grid-cols-3 gap-1 text-[12px] max-sm:text-[11px]">
               {LEVELS.map((l) => (
-                <li key={l.id} className="flex min-w-0 items-center gap-1.5 border border-[#5a3c26]/30 px-1.5 py-0.5" title={l.name}>
+                <li key={l.id} className="flex min-w-0 items-center gap-1.5 border border-[#5a3c26]/30 px-1.5 max-sm:gap-1 max-sm:px-1 py-0.5" title={l.name}>
                   <span className="shrink-0 font-bold">{plate(l.plate)}</span>
                   <span className="leading-tight [overflow-wrap:anywhere]">{l.name}</span>
                 </li>
@@ -98,65 +97,46 @@ export default function Hakkinda() {
             </ul>
             <p className="mt-4 text-[14px] italic">“Yolun sonu, başladığım yer.”</p>
           </div>
-          <div>
-            <p className="text-[14px] font-semibold text-accent-2">Hikâye</p>
-            <h2 className="mt-2 font-display text-4xl text-cream">Sahaftaki Defter</h2>
+          <div className="flex flex-col">
+            <h2 className="font-display text-4xl text-cream">Sahaftaki Defter</h2>
             <p className="mt-4 leading-relaxed text-muted">
               Sahafta bulduğun defterin ilk sayfasında tek kelimelik bir imza var. Gezgin. Her şehre bir sayfa ayırmış, her sayfada üç kutuyu boş bırakmış.
               İlk sayfayı doldurmak için İstanbul’un çatılarına çıkıyorsun. Yolun bir ucu Şırnak’a, öbürü Semerkant’a uzanıyor.
             </p>
             <p className="mt-3 leading-relaxed text-muted">Bulduğun her hatıra o şehirle ilgili bir bilgi kartı açıyor. Divriği’nin taş kapısına biraz daha yakından bakmak için üç kutuyu da doldur.</p>
+            {/* resim kalan boyu doldurur: defterle aynı hizada biter */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cityImage('sivas')} alt="Sivas, Divriği Ulu Camii’nin taş kapısı" loading="lazy" className="mt-6 min-h-52 w-full flex-1 rounded-xl border-2 border-line object-cover md:h-0" />
           </div>
         </div>
       </section>
 
       {/* ── karakterler */}
       <section id="karakterler" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-10 sm:py-16">
-        <p className="text-[14px] font-semibold text-accent-2">Yol Arkadaşın</p>
-        <h2 className="mt-2 font-display text-4xl text-cream">Yedi Yolcu <span className="text-accent-2">Tek Defter</span></h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {CHARACTER_IDS.map((id) => {
-            const c = CHARACTERS[id]
-            const need = unlockNeed(id, undefined, false)
-            return (
-              <article key={id} className="pixel-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
-                <div className="portrait-frame w-[88px] shrink-0 self-start sm:w-[120px]">
-                  <Portrait id={id} live={false} className="w-full" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-accent-2">{c.role}</p>
-                  <h3 className="font-display text-3xl text-cream">{c.name}</h3>
-                  <p className="mt-1 text-[15px] leading-snug text-cream/85">{TRAVELLER_LINES[id]}</p>
-                  {need && <p className="mt-1 text-sm font-semibold text-gold">Açmak için: {need.text}</p>}
-                  {/* tam biyografi katlı: kart kısa kalsın */}
-                  <details className="group mt-2 text-[14px] text-muted">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold text-accent-2 hover:text-cream [&::-webkit-details-marker]:hidden">
-                      <span aria-hidden className="transition-transform group-open:rotate-90">›</span> Hikâyesi
-                    </summary>
-                    <p className="leading-relaxed">{c.bio}</p>
-                  </details>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {!need && <Link href={`/?karakter=${id}`} className="pixel-btn primary min-h-11 px-3 py-2 text-sm">{c.short} ile Oyna</Link>}
-                    <a href={`/portreler/buyuk/${id}.png`} download={`sek-sek-${id}-portre.png`} className="pixel-btn min-h-11 px-3 py-2 text-sm" aria-label={c.name + ' portre çizimini indir'}>Çizimi İndir</a>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+        <h2 className="font-display text-4xl text-cream">Yedi Yolcu <span className="text-accent-2">Tek Defter</span></h2>
+        <div className="mt-8">
+          <TravellerStage links />
         </div>
       </section>
 
       {/* ── şehirler */}
       <section id="sehirler" className="scroll-mt-20 border-y-2 border-line bg-panel">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
-          <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-end md:gap-8">
-            <div>
-              <p className="text-[14px] font-semibold text-accent-2">Rota</p>
-              <h2 className="mt-2 font-display text-4xl text-cream">Türkiye’nin {LEVELS.length} İli</h2>
+          <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:gap-8">
+            <div className="flex flex-col">
+              <h2 className="font-display text-4xl text-cream">Türkiye’nin {LEVELS.length} İli</h2>
               <p className="mt-3 leading-relaxed text-muted">
                 Nevşehir’de bir balonun sepetine bin, Gaziantep’te bakırcıların ritmini dinle, Mardin’de damdan dama atla.
                 Türkiye’nin ardından Avrupa, Amerika ve Asya defterlerinde {cityCount - LEVELS.length} şehir daha keşfedebilirsin.
               </p>
+              <dl className="mt-auto grid grid-cols-4 gap-2 pt-6">
+                {Object.entries(DIFF_COLOR).map(([d, color]) => (
+                  <div key={d} className="flex flex-col-reverse border-t-4 pt-2" style={{ borderColor: color }}>
+                    <dt className="text-[13px] text-muted">{d}</dt>
+                    <dd className="font-display text-3xl leading-none text-cream">{LEVELS.filter((l) => l.difficulty === d).length}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
             <div className="pixel-panel p-3">
               <TurkeyMap unlocked={LEVELS.length - 1} selected={-1} />
@@ -190,8 +170,7 @@ export default function Hakkinda() {
 
       {/* ── nasıl oynanır */}
       <section id="nasil" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-10 sm:py-16">
-        <p className="text-[14px] font-semibold text-accent-2">Kontroller</p>
-        <h2 className="mt-2 font-display text-4xl text-cream">Telefonda da Klavyede de Kolay</h2>
+        <h2 className="font-display text-4xl text-cream">Telefonda da Klavyede de Kolay</h2>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[
             ['Telefon', ['Sol yarıda nereye dokunursan joystick orada çıkar', 'ZIPLA: uzun basarsan daha yükseğe', 'DASH: joystick yönünde hızla fırla', 'Mola menüsünden büyük tuşlar ve tam ekran']],

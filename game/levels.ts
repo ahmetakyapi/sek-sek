@@ -4156,6 +4156,7 @@ for (const l of LEVELS) {
 export const EUROPE: LevelDef[] = [
   {
     id: 'atina',
+    parts: [74, 158, 254, 334],
     city: 'atina',
     book: 'avrupa',
     country: 'Yunanistan',
@@ -4166,7 +4167,7 @@ export const EUROPE: LevelDef[] = [
     difficulty: 'Orta',
     note: 'Defterin ilk yabancı sayfası Anafiotika’nın beyaz badanalı bir evinden başlıyor. Atinalılar zeytin ağacına tanrıçalarının armağanı der: bir tane cebe, biri yola. Tepeye acele etme; Akropolis akşam güneşinde bekler.',
     npcs: [
-      { name: 'Zeytinci Stavros Usta', look: 'eo3gsDm', text: 'Atina’nın zeytini Athena’nın armağanıdır. Üç tanesini yola düşürdüm: biri tezgâhımın damında, biri Agora’nın en yüksek sütununda, biri Akropolis’in kayasında.' },
+      { name: 'Zeytinci Stavros Usta', look: 'eo3gsDm', text: 'Atina’nın zeytini Athena’nın armağanıdır. Üç tanesini yola düşürdüm: biri şuradaki taş setin üstünde, biri Agora’nın en yüksek sütununda, biri Akropolis’in kayasında.' },
       { name: 'Rehber Eleni', look: 'kg3hsK', text: 'Sokrates bu Agora’da soru sorardı. Hephaistos Tapınağı hâlâ bütün; ama yoldaki taşlar çatlak, üstlerinde oyalanma.' },
       { name: 'Heykeltıraş Nikos', look: 'eg3ocN', text: 'Teleferikle tepeye çıkan herkes manzaraya bakar. Ben inişte, kayanın dibindeki karanlık oyuğa bakarım; mermer gibi değerli bir şey saklar orası.' },
       { name: 'Stadyum Bekçisi Yorgos', look: 'ey3bgAm', text: '1896’da ilk modern Olimpiyat’ı bu mermer stadyum açtı. Şimdi yokuştan Akropolis’e çık; Beulé Kapısı meydana açılır.' },
@@ -4192,6 +4193,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'roma',
+    parts: [71, 135, 205, 268],
     city: 'roma',
     book: 'avrupa',
     country: 'İtalya',
@@ -4228,6 +4230,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'paris',
+    parts: [90, 186, 269, 350],
     city: 'paris',
     book: 'avrupa',
     country: 'Fransa',
@@ -4248,9 +4251,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Kruvasan',
     intro: 'Montmartre’ın yokuşunu raylı vagonla çık, Seine’de bateau-mouche’a, yani gezi teknesine atla, Louvre’un kuru havuzunda dash’i öğren, Eyfel’in demir bacalarında duvardan duvara sek. Notre-Dame’ın çatısında kalaslar çan vuruşuyla yer değiştirir.',
     facts: [
-      { title: 'Eyfel Kulesi', text: '1889 Dünya Fuarı için demirden kuruldu; geçici olması düşünülmüştü ama Paris’in simgesi oldu.' },
+      { title: 'Sacré-Cœur', text: 'Montmartre’ın tepesindeki beyaz bazilikanın yapımı 1875’te başladı. Kırk yıl kadar sürdü; araya savaş girince kutsanması 1919’u buldu.' },
       { title: 'Cam Piramit', text: 'Louvre’un avlusundaki cam piramit 1989’da açıldı; müzenin ana girişidir.' },
-      { title: 'Bukinistler', text: 'Seine kıyısında 16. yüzyıldan beri kitap satılır; sahafların yeşil kutuları nehir boyunca kilometrelerce uzanır.' },
+      { title: 'Eyfel Kulesi', text: '1889 Dünya Fuarı için demirden kuruldu; geçici olması düşünülmüştü ama Paris’in simgesi oldu.' },
     ],
     secret: { title: 'Pont Neuf', text: 'Adı “yeni köprü” demektir ama bugün ayakta duran Paris köprülerinin en eskisidir.' },
     hints: [
@@ -4264,6 +4267,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'amsterdam',
+    parts: [73, 147, 219, 289],
     city: 'amsterdam',
     book: 'avrupa',
     country: 'Hollanda',
@@ -4300,6 +4304,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'prag',
+    parts: [73, 132, 161, 231, 300],
     city: 'prag',
     book: 'avrupa',
     country: 'Çekya',
@@ -4337,6 +4342,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'viyana',
+    parts: [57, 126, 189, 260],
     city: 'viyana',
     book: 'avrupa',
     country: 'Avusturya',
@@ -4373,6 +4379,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'barselona',
+    parts: [86, 162, 234, 306],
     city: 'barselona',
     book: 'avrupa',
     country: 'İspanya',
@@ -4409,6 +4416,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'lizbon',
+    parts: [81, 161, 233, 311],
     city: 'lizbon',
     book: 'avrupa',
     country: 'Portekiz',
@@ -4445,6 +4453,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'londra',
+    parts: [65, 191, 283, 349],
     city: 'londra',
     book: 'avrupa',
     country: 'Birleşik Krallık',
@@ -4481,6 +4490,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'berlin',
+    parts: [88, 163, 255, 353],
     city: 'berlin',
     book: 'avrupa',
     country: 'Almanya',
@@ -4517,6 +4527,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'venedik',
+    parts: [87, 169, 249, 339],
     city: 'venedik',
     book: 'avrupa',
     country: 'İtalya',
@@ -4553,6 +4564,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'budapeste',
+    parts: [73, 145, 243, 321],
     city: 'budapeste',
     book: 'avrupa',
     country: 'Macaristan',
@@ -4589,6 +4601,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'reykjavik',
+    parts: [125, 238, 370, 480],
     city: 'reykjavik',
     book: 'avrupa',
     country: 'İzlanda',
@@ -4626,6 +4639,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'edinburgh',
+    parts: [163, 363, 487, 676],
     city: 'edinburgh',
     book: 'avrupa',
     country: 'Birleşik Krallık',
@@ -4662,6 +4676,7 @@ export const EUROPE: LevelDef[] = [
   },
   {
     id: 'kopenhag',
+    parts: [122, 210, 292],
     city: 'kopenhag',
     book: 'avrupa',
     country: 'Danimarka',
@@ -5388,9 +5403,9 @@ export const EUROPE: LevelDef[] = [
     npcs: [
       { name: 'Peynirci Espen', look: 'eo1eaAm', text: 'Hei! Kahverengi peynirim brunost, karamel gibidir; waffle’ın üstüne incecik dilimlenir. Üç kalıp uçtu gitti. Biri rıhtıma varmadan suyun üstünde, biri Akershus’ta çatlayan ikinci adanın havasında, biri de Vigeland’da çarkın tepesinde.' },
       { name: 'Kale Nöbetçisi Synne', look: 'kg1saA', text: 'Akershus yedi yüz yıldır fiyorda bakar, biz de nöbet tutarız. Taş nöbetçiler yerden zıplayınca yer değiştirir; raydan zıplayana aldırmazlar. Çatlak ada düşünmeye vakit vermez: kaç kez zıplayacağını bayrağın yanında say.' },
-      { name: 'Sahne Ustası Aksel', look: 'eg1buP', text: 'Operamızın damı herkese açıktır; ördekler bile yürür. Bu akşam provada iki perde sırayla iner kalkar. Ray seni bekletmez, o yüzden perdeyi yukarıdan izle: ilki kapanır kapanmaz kay.' },
+      { name: 'Sahne Ustası Aksel', look: 'eg1buP', text: 'Operamızın damı herkese açıktır; ördekler bile yürür. Bu akşam provada iki perde sırayla iner kalkar. Ray seni bekletmez, o yüzden perdeyi yukarıdan izle: ilki kalkınca bir nefes say, sonra kay.' },
       { name: 'Değirmenci Randi', look: 'ky1dwH', text: 'Akerselva’nın suyu bir zamanlar değirmenleri de dokuma tezgâhlarını da döndürürdü. Şelalenin altındaki kayada durulur, ama oraya inen hızını suya verir. Ben olsam birinci rayın hızını ikincisine taşırım.' },
-      { name: 'Park Bekçisi Eirik', look: 'eo1suTt', text: 'Buradaki iki yüzden fazla heykelin hepsi Gustav Vigeland’ın elinden çıktı: granit, tunç, demir. Çark dönmeden önce çekiç iki kez vurur. Tepsiye ayak basamazsan üzülme; geri kaymaya çalışan çoğu zaman yine bir tepsi bulur.' },
+      { name: 'Park Bekçisi Eirik', look: 'eo1suTt', text: 'Buradaki iki yüzden fazla heykelin hepsi Gustav Vigeland’ın elinden çıktı: granit, tunç, demir. Monolit’e giden ray seni dar bacanın ağzına taşır. İçeri girince acele etme, duvardan duvara sek.' },
       { name: 'Vatman Halvor', look: 'ey1kgAm', text: 'Bir numaralı hat seni kayaklarınla ormana kadar çıkarır, yukarıda da elmalı kek bekler. Makasa basmadan geçit açılmaz. Acele eden rayın altına hiç bakmaz; oysa direğin üstünde pul gibi bir şey parlıyor.' },
     ],
     medals: [200, 270, 360],
@@ -5407,8 +5422,8 @@ export const EUROPE: LevelDef[] = [
       'Oslo Fiyordu: Raya üstten bin, kendiliğinden kayarsın. Yokuş aşağı hızlanır, ucunda zıplayınca o hızla uçarsın.',
       'Rıhtım: Bu kez altında su var. Rayın en ucunu bekle, tam orada zıpla; erken bırakan suya düşer.',
       'Akershus Kalesi: Yerden her zıplayışın dolu taşı boşaltır, boşu doldurur; raydan zıplamak sayılmaz. Çatlak adalarda zıpla, zıplamadan geç, yine zıpla.',
-      'Opera Binası: Ray durmaz, perde de. Yukarıda bekle, ilk perdenin kapanışını izle: hemen ardından bin, ikisi de sana açılır.',
-      'Akerselva: Şelale zıplayışını ezer. Birinci rayın ucundan son anda zıpla, suyu hızla geç ve yavaşlamadan ikinci raya in.',
+      'Opera Binası: Ray durmaz, perde de. Yukarıda bekle, ilk perde kalkınca bir nefes sayıp bin: ikisi de sana açılır.',
+      'Akerselva: Şelaleyi birinci rayın en ucundan, hızın tepedeyken atla. İkinci rayın ucunda da zıpla, havada dash at.',
       'Vigeland Parkı: Çarkın tepsisi dönmeden önce çekiç iki kez vurur. Rayın ucuna, tepsi oraya gelince var.',
       'Monolit: Bu rayın ucundan karşıya zıpla, sütunla kaya arasındaki dar bacaya gir ve duvardan duvara sekerek çık.',
       'Frognerseteren: Önce zıplamadan kay, aşağı düş ve kapıyı açan makasa bas. Sonra yukarı dön, aynı rayın ucundan zıpla.',
@@ -5451,7 +5466,7 @@ export const EUROPE: LevelDef[] = [
       'Bahçe Asansörü: Dik atış tek başına yetmez. Asansör alçaktayken yukarı uç, üstüne in, gerisini o yapsın.',
       'St. Elmo: Plaka bir kapıyı açar, ötekini kapatır; önce hangisi gerek, düşün ve ok geçince topa gir.',
       'Strait Street: Kapı, plakaya bastıktan biraz sonra açılır ve bastığın süre kadar açık kalır. Namlunun ne yana baktığına aşağıdan bak, sonra çık.',
-      'Büyük Liman: Kayık alçak taşın da dalgakıranın da altından geçer, sen geçemezsin. Önce namluyu say, sonra bin; üstten aşıp aynı kayığa in.',
+      'Büyük Liman: Kayık alçak taşın da dalgakıranın da altından geçer, sen geçemezsin. Önce namluyu say, sonra bin; üstten aşıp dalgakıranın dibine in.',
       'St. John’s: Kanadın yere basana dek seninle: halkadan topa, toptan topa geç, en sonda havada bir kez daha zıplayıp dash at.',
       'Su Kemeri: Plaka kulenin altında, kapı uçurumun karşısında. Dikilitaş dash ile devrilir: hangi yana devrilirse işine yarar?',
     ],
@@ -5545,6 +5560,7 @@ export const EUROPE: LevelDef[] = [
 export const AMERICA: LevelDef[] = [
   {
     id: 'newyork',
+    parts: [95, 193, 293, 381],
     city: 'newyork',
     book: 'amerika',
     country: 'ABD',
@@ -5581,6 +5597,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'meksiko',
+    parts: [95, 195, 285, 385],
     city: 'meksiko',
     book: 'amerika',
     country: 'Meksika',
@@ -5617,6 +5634,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'havana',
+    parts: [89, 185, 281, 371],
     city: 'havana',
     book: 'amerika',
     country: 'Küba',
@@ -5653,6 +5671,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'rio',
+    parts: [102, 203, 303, 403],
     city: 'rio',
     book: 'amerika',
     country: 'Brezilya',
@@ -5689,6 +5708,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'buenosaires',
+    parts: [101, 201, 301],
     city: 'buenosaires',
     book: 'amerika',
     country: 'Arjantin',
@@ -5724,6 +5744,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'cusco',
+    parts: [75, 149, 225, 321],
     city: 'cusco',
     book: 'amerika',
     country: 'Peru',
@@ -5761,6 +5782,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'sanfrancisco',
+    parts: [101, 201, 300],
     city: 'sanfrancisco',
     book: 'amerika',
     country: 'ABD',
@@ -5796,6 +5818,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'chicago',
+    parts: [113, 225, 337],
     city: 'chicago',
     book: 'amerika',
     country: 'ABD',
@@ -5832,6 +5855,7 @@ export const AMERICA: LevelDef[] = [
   {
     // New Orleans: Çok Zor (17 Aralık 2026); her parça tepeye dek kapalı bir duvarla biter, bulmacayla açılır
     id: 'neworleans',
+    parts: [121, 203, 241, 283, 361],
     city: 'neworleans',
     book: 'amerika',
     country: 'ABD',
@@ -5872,6 +5896,7 @@ export const AMERICA: LevelDef[] = [
   {
     // Honolulu: Çok Zor (18 Aralık 2026); her parça tepeye dek kapalı bir engelle biter, bulmacayla açılır
     id: 'honolulu',
+    parts: [179, 343, 515, 705],
     city: 'honolulu',
     book: 'amerika',
     country: 'ABD',
@@ -5910,6 +5935,7 @@ export const AMERICA: LevelDef[] = [
   {
     // Québec: Petit-Champlain, funicular, Frontenac toboggan, ramparts, St. Lawrence and Montmorency (fünikiler Ç İ)
     id: 'quebec',
+    parts: [106, 189, 289, 380],
     city: 'quebec',
     book: 'amerika',
     country: 'Kanada',
@@ -5946,6 +5972,7 @@ export const AMERICA: LevelDef[] = [
   },
   {
     id: 'cartagena',
+    parts: [120, 222, 319, 428],
     city: 'cartagena',
     book: 'amerika',
     country: 'Kolombiya',
@@ -5983,6 +6010,7 @@ export const AMERICA: LevelDef[] = [
   {
     // Valparaíso: ascensor'lar (fünikiler), renkli tepeler ve rıhtım
     id: 'valparaiso',
+    parts: [98, 194, 281, 365],
     city: 'valparaiso',
     book: 'amerika',
     country: 'Şili',
@@ -6618,7 +6646,7 @@ export const AMERICA: LevelDef[] = [
       { name: 'Kanal Rehberi Ailén', look: 'kg4wsK', text: 'Beagle Kanalı’nda buz üstünde durulmaz, sekilir. Yelkenli taşı çağırmak için sandalın ucundaki horoza zıpla; öbür uçta zıplarsan rüzgâr yerinde kalır. Kayadaki fokları uyandırma, akşama kadar anlatırlar.' },
       { name: 'Uçurtmacı Milagros', look: 'kg3bcQ', text: 'Ağaçlarımız hep aynı yana yatar, rüzgâr onları öyle taramış. Uçurtmanın yolunda iki horoz var. Kalktığın rüzgâr indiğin rüzgâr olmaz; önce sona bak, sonra ipe asıl.' },
       { name: 'Müze Bekçisi Mirta', look: 'ky2ygOg', text: 'Burası eskiden cezaevidir, 1947’de kapandı; şimdi kapıları ben açarım, içeride resimler, gemi maketleri var. Koridorun sonunda bir hücrenin ağzı hep karanlık durur. Ben oraya bir lamba koymadım, belki sen bakarsın.' },
-      { name: 'Makinist Tadeo', look: 'eo4kkGm', text: 'Bu trenin sonu dünyanın sonu derler, ben her gün geri dönüyorum. Taşlar trenle aynı hızda gider: yanlarında koşarsan durur gibi olurlar. İleride orman, ormanın ardında meydan kapısı.' },
+      { name: 'Makinist Tadeo', look: 'eo4kkGm', text: 'Bu trenin sonu dünyanın sonu derler, ben her gün geri dönüyorum. Taşlar trenle aynı hızda gider: yanlarında koşarsan durur gibi olurlar. Meydan kapısı iki adım ötede; fener onun ardında.' },
     ],
     medals: [200, 270, 360],
     quips: ['Rüzgâr fikrini değiştirdi.', 'Horoz öttü, sen uçtun.', 'Taş gitti, sen kaldın.', 'Dünyanın sonu burası değil, kalk.'],
@@ -6626,8 +6654,8 @@ export const AMERICA: LevelDef[] = [
     intro: 'Dünyanın en güneydeki şehirlerinden birinde yolu rüzgâr çizer. Limanda bir horoza değmeden karşıya uç, Beagle Kanalı’nda batan buzun üstünde sekerek yelkenli taşı çağır, Martial Buzulu’nda onu senden önce yolla. Bayrak ağaçlarının arasından uçurtmayla geç, eski hapishanenin avlusunda halata asıl, Dünyanın Sonu Treni’yle aynı hızda koş. Fenerde taşı sen durduracaksın.',
     facts: [
       { title: 'Müze Olan Hapishane', text: 'Ushuaia’nın cezaevini mahkûmlar kendi elleriyle kurdu. Cezaevi 1947’de kapatıldı; binası bugün denizcilik ve hapishane müzesidir.' },
-      { title: 'Dünyanın Sonu Treni', text: 'Bir zamanlar mahkûmları ormana odun kesmeye götüren dar hat, 1994’ten beri gezi treni olarak çalışıyor. Yol boyunca o günlerden kalan kesik kütükler görülür.' },
       { title: 'Bayrak Ağaçları', text: 'Tierra del Fuego’da rüzgâr hep aynı yönden sert eser. Lenga kayınları onunla birlikte büyür ve dalları bir bayrak gibi tek yana uzanır.' },
+      { title: 'Dünyanın Sonu Treni', text: 'Bir zamanlar mahkûmları ormana odun kesmeye götüren dar hat, 1994’ten beri gezi treni olarak çalışıyor. Yol boyunca o günlerden kalan kesik kütükler görülür.' },
     ],
     secret: { title: 'Yanlış Fener', text: 'Beagle Kanalı’ndaki Les Éclaireurs feneri çoğu zaman Jules Verne’in “Dünyanın Ucundaki Fener”i sanılır. Romandaki fener ise başka bir adadadır: Isla de los Estados’taki San Juan de Salvamento.' },
     hints: [
@@ -6697,6 +6725,7 @@ export const AMERICA: LevelDef[] = [
 export const ASIA: LevelDef[] = [
   {
     id: 'tokyo',
+    parts: [110, 220, 330, 442],
     city: 'tokyo',
     book: 'asya',
     country: 'Japonya',
@@ -6734,6 +6763,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'kyoto',
+    parts: [109, 209, 313, 417],
     city: 'kyoto',
     book: 'asya',
     country: 'Japonya',
@@ -6771,6 +6801,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'seul',
+    parts: [116, 228, 328, 438],
     city: 'seul',
     book: 'asya',
     country: 'Güney Kore',
@@ -6807,6 +6838,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'pekin',
+    parts: [105, 205, 317, 429],
     city: 'pekin',
     book: 'asya',
     country: 'Çin',
@@ -6845,6 +6877,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'bangkok',
+    parts: [99, 202, 295, 395],
     city: 'bangkok',
     book: 'asya',
     country: 'Tayland',
@@ -6881,6 +6914,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'semerkant',
+    parts: [87, 165, 269, 365],
     city: 'semerkant',
     book: 'asya',
     country: 'Özbekistan',
@@ -6917,6 +6951,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'jaipur',
+    parts: [95, 179, 263, 327],
     city: 'jaipur',
     book: 'asya',
     country: 'Hindistan',
@@ -6953,6 +6988,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'hongkong',
+    parts: [110, 223, 337, 447],
     city: 'hongkong',
     book: 'asya',
     country: 'Çin',
@@ -6989,6 +7025,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'singapur',
+    parts: [130, 266, 416, 594],
     city: 'singapur',
     book: 'asya',
     country: 'Singapur',
@@ -7025,6 +7062,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'kathmandu',
+    parts: [170, 319, 467, 610],
     city: 'kathmandu',
     book: 'asya',
     country: 'Nepal',
@@ -7062,6 +7100,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'petra',
+    parts: [202, 308, 416, 534],
     city: 'petra',
     book: 'asya',
     country: 'Ürdün',

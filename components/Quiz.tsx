@@ -1,4 +1,5 @@
 'use client'
+import BtnIcon from '@/components/BtnIcon'
 import { cityThumb } from '@/game/paintings'
 import { useEffect, useRef, useState } from 'react'
 import { Overlay, ic } from '@/components/ui'
@@ -140,6 +141,7 @@ export function QuizScreen({ mark, pool, onFinish, onBack }: { mark: QuizMark | 
             {ic(t('↻ Yeniden Oyna'))}
           </button>
           <button className="pixel-btn justify-center px-6" onClick={onBack}>
+            <BtnIcon kind="grid" />
             {t('Modlar')}
           </button>
         </div>
@@ -183,6 +185,7 @@ export function QuizScreen({ mark, pool, onFinish, onBack }: { mark: QuizMark | 
               <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-cream/85 short:line-clamp-2">{quizInfo(q, lv, lng)}</p>
             </div>
             <button ref={nextRef} className="pixel-btn primary shrink-0 self-end justify-center px-4" onClick={next}>
+              <BtnIcon kind="check" />
               {i + 1 < quiz.length ? t('Sıradaki ›') : t('Bitir')}
             </button>
           </div>

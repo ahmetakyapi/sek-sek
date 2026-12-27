@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { SetupHead } from '@/components/Modes'
 import { Overlay, ic } from '@/components/ui'
 import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, NIGHTMARE_UNLOCK, courseOpen } from '@/game/challenges'
@@ -143,9 +144,11 @@ export function ChainEnd({ result, record, onRetry, onSetup, onModes }: { result
             {ic(t('↺ Yeniden Oyna'))}
           </button>
           <button className="pixel-btn justify-center" onClick={onSetup}>
+            <BtnIcon kind="grid" />
             {t('Kademeler')}
           </button>
           <button className="pixel-btn justify-center" onClick={onModes}>
+            <BtnIcon kind="grid" />
             {t('Modlar')}
           </button>
         </div>

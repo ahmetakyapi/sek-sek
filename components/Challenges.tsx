@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { CourseScene } from '@/components/MapThumb'
@@ -428,7 +429,7 @@ function ChallengeCard({ c, open, cityDone, best, tone, badge, onStart }: { c: C
  * Madalya çizgisi: soldan sağa süre (0 → bronzun biraz ötesi); altın, gümüş, bronz işaretleri ve oyuncunun rekoru.
  * Sıradaki madalyaya ne kadar kaldığını yazar. Rekor yoksa yalnız hedefler görünür.
  */
-export function MedalTrack({ medals, best }: { medals: [number, number, number]; best?: number }) {
+function MedalTrack({ medals, best }: { medals: [number, number, number]; best?: number }) {
   const t = useT()
   const lng = useLang()
   const goal = best ? nextMedal(medals, best) : null
@@ -452,7 +453,7 @@ export function MedalTrack({ medals, best }: { medals: [number, number, number];
 }
 
 // Fark küçükken 0,0 sn gösterme. Bir saniyenin altında kayıttaki milisaniyeyi koru.
-function gapText(ms: number, lang: string) {
+export function gapText(ms: number, lang: string) {
   if (ms >= 1000) return formatGap(ms / 1000, lang)
   const value = (ms / 1000).toFixed(3)
   return lang === 'en' ? `${value} s` : `${value.replace('.', ',')} sn`
@@ -595,6 +596,7 @@ export function ChallengeEnd({
               <span className="key-cap ml-1" aria-hidden>R</span>
             </button>
             <button className="pixel-btn justify-center" onClick={onList}>
+              <BtnIcon kind="grid" />
               {result.week ? t('Turnuva') : result.daily ? t('Modlar') : t('Mücadeleler')}
             </button>
           </div>

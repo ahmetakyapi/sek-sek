@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { Board } from '@/components/ScoreBoard'
@@ -214,14 +215,17 @@ export function KumEnd({
           </button>
           {!loggedIn && n > 0 && !result.relaxed ? (
             <button className="pixel-btn justify-center" onClick={onLogin}>
+              <BtnIcon kind="enter" />
               {t('Giriş Yap')}
             </button>
           ) : (
             <button className="pixel-btn justify-center" onClick={onSetup}>
+              <BtnIcon kind="trophy" />
               {t('Sıralama')}
             </button>
           )}
           <button className="pixel-btn justify-center" onClick={onModes}>
+            <BtnIcon kind="grid" />
             {t('Modlar')}
           </button>
         </div>

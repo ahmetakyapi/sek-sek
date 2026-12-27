@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useT } from '@/lib/i18n'
 import { useState } from 'react'
 import { cleanName, nameFold, validName } from '@/lib/playerName'
@@ -65,9 +66,10 @@ export default function NameForm({ player, onDone }: { player: Player; onDone: (
           className="min-w-0 flex-1 rounded-xl border border-line bg-ink/60 px-3 py-2.5 font-display text-xl text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/25"
         />
         {state === 'offline' ? (
-          <button type="button" className="pixel-btn shrink-0 justify-center" onClick={retry}>{t('Tekrar Dene')}</button>
+          <button type="button" className="pixel-btn shrink-0 justify-center" onClick={retry}><BtnIcon kind="retry" />{t('Tekrar Dene')}</button>
         ) : (
           <button className="pixel-btn shrink-0 justify-center" disabled={!ready}>
+            <BtnIcon kind="save" />
             {saving ? t('Kaydediliyor…') : t('Adı Kaydet')}
           </button>
         )}

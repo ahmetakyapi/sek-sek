@@ -6,6 +6,7 @@
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
 import { FAST_RUN, NITRO, ONEWAY, PHYS, SHORT_DASH, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { RIDE } from './harika'
 import { T } from './types'
 import { platePoints } from './boss'
 
@@ -659,6 +660,32 @@ function looseWant(w: World, anchor: number, fromGround: boolean | undefined): n
   return back !== null && back <= anchor + T && fromGround !== false && !inChimney(w) ? 1 : 0
 }
 
+/** yolu kesen duvarın dibinde yukarı bakış ister: duvar bu kadar karo yüksekse yol yukarıdadır (alçak basamak zıplanır) */
+const WALL_UP = 5
+
+/** Yüzü yüksek duvara dönük duruyor: yol sağa değil yukarı (Oslo'nun ilk bacasında kadraj duvarın ardını gösteriyordu, tepesini değil) */
+function facesWall(w: World): boolean {
+  const p = w.player
+  if (!p.grounded || p.dead || p.inv) return false
+  const tx = Math.floor((p.x + p.w / 2) / T) + p.facing
+  const ty = Math.floor((p.y + p.h - 1) / T)
+  for (let k = 0; k < WALL_UP; k++) if (!w.isSolid(tx, ty - k)) return false
+  return !w.isSolid(tx - p.facing, ty - 3)
+}
+
+/**
+ * Kayak rayında bakış payı: soru "nerede bırakmalı" olduğundan rayın ucu ve ötesindeki iniş yeri binişten hemen sonra kadraja girer
+ * (26 Aralık 2026, elle oynanan Oslo: ucu görüp basana dek ray bitiyordu). Rayda değilse null.
+ */
+function railLead(w: World, vw: number): number | null {
+  const p = w.player
+  const r = p.ride === RIDE.rail ? w.harika?.rails[p.rideI] : undefined
+  if (!r) return null
+  const dir = p.vx < 0 ? -1 : 1
+  const end = dir > 0 ? r.x + r.w : r.x
+  return dir * Math.max(vw * 0.12, Math.min(vw * 0.32, (end - p.x) * dir + 7 * T))
+}
+
 /**
  * Normal takip: karakter ekranın ortasında, koşu yönünde biraz önde; önünde düşüş varsa biraz aşağıda.
  * Dikeyde kamera her zıplamada sallanmaz: yerde ya da duvarda iken basılan yüksekliğe (feet) bakar, havadayken
@@ -694,7 +721,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // bacanın içinde bakış payı söner (`chimK`, bacanın ortasına yaslanmayla aynı oran): her sekişte yön ve hız ters döner, pay
   // her sekişte öbür yana kayıp kadrajı sağa sola sallıyordu (21 Aralık 2026: sekişler eşitlenince Şırnak bacasında telefonda 70/dk)
   const inShaft = 1 - (cam?.chimK ?? 0)
-  const wantLead = inShaft * Math.max(-vw * 0.25, Math.min(vw * 0.25, (dir * lead + run * CAM.leadVel * (lead / CAM.lead)) * (1 + CAM.hazardLead * hazardAhead(w))))
+  const wantLead = railLead(w, vw) ?? inShaft * Math.max(-vw * 0.25, Math.min(vw * 0.25, (dir * lead + run * CAM.leadVel * (lead / CAM.lead)) * (1 + CAM.hazardLead * hazardAhead(w))))
   if (cam) {
     if (cam.lead === undefined) cam.lead = wantLead
     else {
@@ -719,7 +746,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   const chimney = !p.dead && !p.inv && p.vy < -60 && inChimney(w)
   // a plain jump or dash that stays within ~2.5 tiles of the standing height is not a climb (no upward drift, no bob)
   const risen = cam?.feet === undefined || cam.feet - (p.y + p.h) > 2.5 * T
-  const climbWant = hold || chimney ? 1 : climbing(w) && risen ? 0.3 : 0
+  const climbWant = hold || chimney || ((cam?.peek ?? 0) > 0.85 && facesWall(w)) ? 1 : climbing(w) && risen ? 0.3 : 0
   let climb = climbWant
   if (cam) {
     cam.climb = cam.climb === undefined ? climbWant : approach(cam.climb, climbWant, dt, climbWant > cam.climb ? 0.02 : 0.3)
@@ -762,8 +789,9 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   const top0 = p.inv ? 0.16 : Math.max(0.16, 0.28 - 0.09 * shape.tall + 0.16 * shape.short)
   // kenarda durup aşağı bakarken üst bant da açılır (yolcu göstergenin altında kalır)
   const open = p.grounded && !p.inv ? Math.max(0, Math.min(1, ((cam?.look ?? 0) / vh - 0.2) / 0.1)) : 0
-  const top = top0 + (Math.min(top0, 0.2) - top0) * open
-  const maxTy = pc - vh * (top + (0.1 - top) * loose)
+  // kısa ekranda gösterge üst %11'i kaplar: gevşeyen iki sınır da onun altında kalır (Oslo'nun çark tepesinde yolcu ve hatıra örtülüyordu)
+  const top = top0 + (Math.min(top0, 0.2 + 0.16 * shape.short) - top0) * open
+  const maxTy = pc - vh * (top + (0.1 + 0.1 * shape.short - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))
   // bant dışı mı: yalnız bant sınırına bakılır. İkinci tur: eskiden iniş kuralının çekişi de "dışarıda" sayılıyor, üstüne bir de

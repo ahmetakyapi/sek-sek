@@ -82,6 +82,9 @@
 - Haritada anahtarı atlayıp aşağı inen oyuncu geri çıkabilmeli: Edinburgh'daki kilit yayındaydı, onu yalnız `verify-respawn`in "anahtar yok" durumu yakaladı.
 - Harita düzeltmesi altın süreyi kısaltıyorsa eski `SOLVER_TIME` durur (kazanılmış madalya düşmesin), ölçülen değer satırın yorumuna yazılır.
 - `verify-perf` bu bulut kabında yayındaki sürümde de sınırı aşar (ekran kartı yok): tek başına FAIL kanıt değildir, eski sürümü ayrı worktree'de derleyip yan yana ölç.
+- Elle oynayan taze oyuncu, botların göremediğini bulur: yolu örten kart, geç gelen ipucu, üstünden uçulan bayrak (`scripts/elle.mjs`, kâğıdı `ekran-turu/oyuncu.md`). Üç oyuncu,
+  çözücü ve derleme aynı anda koşunca yük 30'u geçiyor ve adımlar zaman aşımına düşüyor: üç oyuncu varken en çok bir doğrulama. Oyuncular üretim derlemesinde oynar; dev sunucusunda dosya düzenlemek kaydı bozar.
+- Durup nişan alınan yere (bambu yayı, bacanın dibi, ray çıkışı) düşman yürüyemesin: yanına bir taş koymak yeter (Kyoto, Chiang Mai).
 - Dash çıkışında yatık gövde 5-6 karede dikilir; 3 karede sıçrama gibi okunuyor. Kol yüzün önünden geçmez.
 
 ## Birlikte çalışma

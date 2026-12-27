@@ -1,4 +1,6 @@
 'use client'
+import BtnIcon from '@/components/BtnIcon'
+import { capsName } from '@/lib/capsName'
 import { useBackPause } from '@/lib/useBackPause'
 import { ic } from '@/components/ui'
 
@@ -350,7 +352,7 @@ export default function Race({
       ))}
 
       <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ink/85 px-3 py-1 text-[12px] font-bold tracking-[0.14em] text-accent-2 [box-shadow:0_0_0_2px_#37337a] portrait:bottom-auto portrait:top-1/2 portrait:-translate-y-1/2">
-        {level.name.toLocaleUpperCase(lang)} · {roundLabel}
+        {capsName(level.name, lang)} · {roundLabel}
       </p>
 
       {count > 0 && (
@@ -378,6 +380,7 @@ export default function Race({
 
       {(someoneDone || someoneOut) && !paused && !huds.every((h) => h.done !== null || h.out) && (
         <button className="pixel-btn absolute bottom-10 left-1/2 -translate-x-1/2 px-4 py-2 text-[13px]" onClick={finish}>
+          <BtnIcon kind="check" />
           {t('Turu Bitir (Öteki Bitiremedi)')}
         </button>
       )}
@@ -399,6 +402,7 @@ export default function Race({
                 {ic(t('▶ Devam Et'))}
               </button>
               <button className="pixel-btn justify-center" onClick={onQuit}>
+                <BtnIcon kind="exit" />
                 {t('Yarışı Bırak')}
               </button>
             </div>

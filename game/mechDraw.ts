@@ -226,6 +226,27 @@ function paperLantern(g: Ctx, a: boolean, col: string, deep: string) {
   oval(g, 8.1, 8.3, 4.2, 4.2, deep)
 }
 
+/** Oslo's opera stage: velvet folds that run on from tile to tile, so a column reads as one long curtain; gilded braid on both edges */
+function velvet(g: Ctx, a: boolean) {
+  const cloth = a ? '#b5304a' : '#22708a'
+  const dark = mix(cloth, '#1a0f1e', 0.5)
+  g.fillStyle = cloth
+  g.fillRect(0, 0, T, T)
+  for (const [x, w] of [[1.6, 2], [5.4, 2.4], [9.6, 2.2], [13, 1.8]] as const) {
+    g.fillStyle = dark
+    g.fillRect(x, 0, w * 0.55, T)
+    g.fillStyle = mix(cloth, '#ffe2c8', 0.3)
+    g.fillRect(x + w * 0.95, 0, w * 0.4, T)
+  }
+  for (const x of [0, T - 1.1]) {
+    g.fillStyle = '#e8b84a'
+    g.fillRect(x, 0, 1.1, T)
+    g.fillStyle = '#9a6a24'
+    for (const y of [1, 5, 9, 13]) g.fillRect(x, y, 1.1, 1.2)
+  }
+  oval(g, 8.1, 8.3, 4.6, 4.6, dark)
+}
+
 function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number) {
   const a = t === RHYTHM_A
   const col = a ? '#ff9a7a' : '#5ad6c6'
@@ -241,6 +262,7 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
   c.globalAlpha = fade ? (v.still ? 0.62 : 0.5) : 1
   const city = w.level.city
   stamp(c, v, `rb${a}${city}`, x, y, T, T, 1, (g) => {
+    if (city === 'oslo') return velvet(g, a)
     slab(g, col, deep)
     if (city === 'lapaz') return brocade(g, a, col, deep)
     if (city === 'ulanbator') return fireBowl(g, col, deep)

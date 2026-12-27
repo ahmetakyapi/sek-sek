@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import styles from './Editor.module.css'
 import { siteOrigin } from '@/lib/site'
 import { useInGameNav } from '@/components/InGameNav'
@@ -1853,6 +1854,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         {playBtn('py-1.5 text-sm')}
         {pickBtn('py-1.5 text-sm')}
         <button type="button" className="pixel-btn py-1.5 text-sm" onClick={runSolver} disabled={!!problem || solveState.s === 'running'}>
+          <BtnIcon kind="check" />
           {t('Bitirilebilir mi?')}
         </button>
         {playHref && nav && code ? (
@@ -1869,6 +1871,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           </button>
         )}
         <button type="button" className="pixel-btn py-1.5 text-sm" onClick={doShare} disabled={!code}>
+          <BtnIcon kind="share" />
           {t('Paylaş')}
         </button>
       </div>
@@ -1882,6 +1885,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                 : t('Son deneme yarıda kaldı. Yolun ızgarada altın çizgiyle görünüyor.')}
           </p>
           <button type="button" className="pixel-btn shrink-0 px-2 py-0.5 text-[13px]" onClick={() => setTrace(null)}>
+            <BtnIcon kind="trash" />
             {t('İzi Temizle')}
           </button>
         </div>
@@ -1918,6 +1922,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
             </p>
             {stuck && (
               <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" onClick={() => goTo(stuck.x, stuck.y)}>
+                <BtnIcon kind="eye" />
                 {t('Göster')}
               </button>
             )}
@@ -1939,6 +1944,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               <li key={k} className="flex items-start gap-2 border-2 border-line px-2 py-1.5 text-[13px] leading-snug text-cream">
                 <span className="min-w-0 flex-1">{t(n.text, n.vars)}</span>
                 <button type="button" className="pixel-btn shrink-0 px-2 py-0.5 text-[12px]" onClick={() => goTo(n.x)}>
+                  <BtnIcon kind="eye" />
                   {t('Göster')}
                 </button>
               </li>
@@ -2066,6 +2072,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
               )}
               <input value={pubTitle} onChange={(e) => setPubTitle(e.target.value)} maxLength={TITLE_MAX} placeholder={t('Haritanın adı (3–40 karakter)')} className={`min-w-0 ${field}`} aria-label={t('Harita Başlığı')} />
               <button type="submit" className="pixel-btn primary py-1.5 text-sm" disabled={!author || pub.s === 'sending' || !!titleProblem(pubTitle)}>
+                <BtnIcon kind="check" />
                 {pub.s === 'sending' ? (updateId !== null ? t('Güncelleniyor…') : t('Yayınlanıyor…')) : updateId !== null ? t('Yayındakini Güncelle') : t('Topluluğa Yayınla')}
               </button>
               <p className="text-[13px] text-muted">{author ? t('{name} adıyla yayınlanır; herkes galeride görüp oynayabilir.', { name: author.name }) : t('Oturum denetleniyor…')}</p>
@@ -2157,6 +2164,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       </fieldset>
       {(texts.boss || texts.boss2 || texts.bossTier || texts.bossSpeed || texts.bossHp) && (
         <button type="button" className="pixel-btn justify-self-start py-1 text-[13px]" onClick={() => putBoss({ boss: undefined, boss2: undefined, bossTier: undefined, bossSpeed: undefined, bossHp: undefined })}>
+          <BtnIcon kind="retry" />
           {t('Varsayılana Dön')}
         </button>
       )}
@@ -2335,6 +2343,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
           </button>
         ) : (
           <button type="button" className="pixel-btn primary px-3 py-1 text-[13px]" onClick={wizBuild}>
+            <BtnIcon kind="pencil" />
             {t('Haritayı Kur')}
           </button>
         )}
@@ -2390,6 +2399,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         >
           <input value={widthInput} onChange={(e) => setWidthInput(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" placeholder={String(cols)} className={`w-16 ${field} py-1`} aria-label={t('Sütun Sayısı')} />
           <button type="submit" className="pixel-btn px-2.5 py-1 text-[13px]" disabled={!widthInput}>
+            <BtnIcon kind="check" />
             {t('Uygula')}
           </button>
         </form>
@@ -2417,6 +2427,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       >
         <input value={draftName} onChange={(e) => setDraftName(e.target.value)} maxLength={40} placeholder={t('Taslak adı')} className={`min-w-0 flex-1 ${field}`} aria-label={t('Taslak Adı')} />
         <button type="submit" className="pixel-btn py-1.5 text-sm">
+          <BtnIcon kind="save" />
           {t('Taslağı Kaydet')}
         </button>
       </form>
@@ -2431,9 +2442,11 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                 {LEVELS.find((l) => l.city === d.city)?.name} · {date(d.at)}
               </span>
               <button type="button" className="pixel-btn px-2.5 py-1 text-[13px]" onClick={() => openDraft(d)}>
+                <BtnIcon kind="next" />
                 {t('Aç')}
               </button>
               <button type="button" className="pixel-btn danger px-2.5 py-1 text-[13px]" onClick={() => deleteDraft(d.id)} aria-label={t('{name} Taslağını Sil', { name: d.name })}>
+                <BtnIcon kind="trash" />
                 {t('Sil')}
               </button>
             </li>
@@ -2443,6 +2456,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
       <h2 className="font-display text-[18px] text-cream">{t('Kısayollar')}</h2>
       <p className="text-[14px] leading-snug text-muted">{t('Sol tık boyar, sağ tık siler, Alt+tık karoyu seçer. Bütün kısayollar için ? tuşuna bas.')}</p>
       <button type="button" className="pixel-btn justify-self-start py-1 text-[14px]" onClick={() => setShowKeys(true)}>
+        <BtnIcon kind="eye" />
         {t('Kısayolları Göster')}
       </button>
     </>
@@ -2478,8 +2492,8 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         >
           ✦ {t('Sihirbazla Başla')}
         </button>
-        {!hasP && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('P')}>{t('Başlangıç Seç')}</button>}
-        {!hasE && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('E')}>{t('Çıkış Seç')}</button>}
+        {!hasP && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('P')}><BtnIcon kind="flag" />{t('Başlangıç Seç')}</button>}
+        {!hasE && <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => chooseTile('E')}><BtnIcon kind="flag" />{t('Çıkış Seç')}</button>}
         {tab === 'karolar' && hasP && hasE && !tested && playBtn('px-2.5 py-0.5 text-[13px]')}
       </div>
     </aside>
@@ -2497,6 +2511,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
         <header className="flex items-center justify-between gap-2 border-b-2 border-line px-4 py-2.5">
           <h2 className="font-display text-[20px] text-cream">{t('Kısayollar')}</h2>
           <button type="button" className="pixel-btn back-btn px-2.5 py-1 text-[14px]" onClick={() => setShowKeys(false)} data-back autoFocus>
+            <BtnIcon kind="close" />
             {t('Kapat')}
           </button>
         </header>
@@ -2705,6 +2720,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                   <>
                     <span className="px-1 text-teal">{t('Başlayacağın yere dokun: karakter orada doğar.')}</span>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => setPicking(false)} title="Esc">
+                      <BtnIcon kind="close" />
                       {t('Vazgeç')}
                     </button>
                   </>
@@ -2712,9 +2728,11 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                   <>
                     <span className="px-1 text-muted">{t('Seçim {w}×{h}', { w: norm(sel).x1 - norm(sel).x0 + 1, h: norm(sel).y1 - norm(sel).y0 + 1 })}</span>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={copySel} title="Ctrl+C">
+                      <BtnIcon kind="copy" />
                       {t('Kopyala')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => copySel() && clearSel()} title="Ctrl+X">
+                      <BtnIcon kind="cut" />
                       {t('Kes')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={mirror} title="Shift+H">
@@ -2727,6 +2745,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                       ↻ {t('Döndür')}
                     </button>
                     <button type="button" className="pixel-btn danger px-2 py-0.5 text-[13px]" onClick={clearSel} title={t('Sil')}>
+                      <BtnIcon kind="trash" />
                       {t('Boşalt')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => void dupSel()} title="Ctrl+D">
@@ -2739,6 +2758,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                       ▤ {t('Zemini Doldur')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => setSel(null)} title="Esc">
+                      <BtnIcon kind="close" />
                       {t('Seçimi Bırak')}
                     </button>
                   </>
@@ -2755,6 +2775,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                       ↻ {t('Döndür')}
                     </button>
                     <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={() => (setFloat(null), setTool('brush'))} title="Esc">
+                      <BtnIcon kind="close" />
                       {t('Vazgeç')}
                     </button>
                   </>
@@ -2776,6 +2797,7 @@ function Body({ setLang }: { setLang: (l: Lang) => void }) {
                 )}
                 {clip && !float && !picking && (
                   <button type="button" className="pixel-btn px-2 py-0.5 text-[13px]" onClick={paste} title="Ctrl+V">
+                    <BtnIcon kind="copy" />
                     {t('Yapıştır')}
                   </button>
                 )}

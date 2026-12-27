@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { RuleIcon } from '@/components/RuleArt'
@@ -207,7 +208,7 @@ export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, on
   ].slice(0, 3) as [string, string][]
   return (
     <Overlay dim>
-      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-xl flex-col p-5 sm:p-6 short:grid short:max-w-[min(900px,100%)] short:grid-cols-2 short:gap-5 short:py-3 wide:grid wide:max-w-[min(940px,100%)] wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wide:gap-6">
+      <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-xl flex-col p-5 sm:p-6 short:grid short:max-w-[min(900px,100%)] short:grid-cols-2 short:gap-5 short:py-2 wide:grid wide:max-w-[min(940px,100%)] wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wide:gap-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t(PLUS_NAME[mode])}</h2>
@@ -246,7 +247,7 @@ export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, on
               </div>
             ))}
           </div>
-          <p className="mt-3 min-h-[20px] text-[13px] short:mt-1.5">
+          <p className="mt-3 min-h-[20px] text-[13px] max-sm:mt-2 short:mt-1">
             {result.relaxed ? (
               <span className="text-muted">{t('Rahat Mod’da skor sıralamaya yazılmaz.')}</span>
             ) : !player ? (
@@ -265,15 +266,23 @@ export function PlusEnd({ result, player, status, rank, hata, onRetry, onHub, on
             <button className="pixel-btn primary justify-center whitespace-nowrap short:py-2" onClick={onRetry} autoFocus>
               {ic(t('↺ Yeniden Dene'))}
             </button>
-            <button className="pixel-btn justify-center whitespace-nowrap" onClick={onNext ?? onHub}>
-              {onNext && nextName ? `${t('Sıradaki')}: ${nextName} ›` : t('Çeşitler')}
+            <button className="pixel-btn justify-center whitespace-nowrap max-sm:px-2 max-sm:text-[14px]" onClick={onNext ?? onHub}>
+              <BtnIcon kind="grid" />
+              {onNext && nextName ? (
+                <span>
+                  <span className="max-sm:sr-only">{t('Sıradaki')}: </span>
+                  {nextName} ›
+                </span>
+              ) : (
+                t('Çeşitler')
+              )}
             </button>
           </div>
-          <button className="mt-2 w-full text-center text-[13px] text-muted underline underline-offset-4" onClick={onModes}>
+          <button className="mt-2 w-full text-center text-[13px] text-muted underline short:mt-0.5 underline-offset-4" onClick={onModes}>
             {t('Modlar')}
           </button>
         </div>
-        <div className="mt-5 flex min-h-0 flex-1 flex-col short:mt-0 wide:relative wide:mt-0">
+        <div className="mt-5 flex min-h-0 flex-1 max-sm:mt-3 flex-col short:mt-0 wide:relative wide:mt-0">
           <SectionTitle title={t('Bugünün Sıralaması')} note={t(PLUS_NAME[mode])} />
           <div className="overlay-scroll mt-2 min-h-[120px] flex-1 overflow-y-auto pr-1 wide:absolute wide:inset-x-0 wide:bottom-0 wide:top-8 wide:mt-0">
             <Board kind={PLUS_BOARD[mode]} day={day} me={player} refresh={status === 'sent' ? 1 : 0} compact />

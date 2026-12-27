@@ -12,6 +12,13 @@ const world = (line: string, floor = '#'.repeat(60)) => new World({ ...LEVELS[0]
 const put = (w: World, tx: number) => Object.assign(w.player, { x: tx * 16, y: 3 * 16, dead: true })
 
 describe('takılana ipucu', () => {
+  it('hiç şehir bitirmemiş oyuncu ilk ipucunu ikinci düşüşte alır', () => {
+    const w = world('  P    ^^')
+    const one = noteFall(null, w, null, false, true)
+    expect(one.tip).toBeNull()
+    expect(noteFall(one.state, w, null, false, true).tip?.text).toMatch(/basılı tut/)
+    expect(noteFall(one.state, w).tip).toBeNull()
+  })
   it('aynı bayraktan yalnız beşinci ve onuncu düşüşte çıkar', () => {
     const w = world('  P    ^^')
     put(w, 7)
@@ -40,6 +47,14 @@ describe('takılana ipucu', () => {
     }
     expect(tips(true)).toEqual(['stuck:spike', 'stuck:spike', 'stuck:rahat'])
     expect(tips(false)).toHaveLength(2)
+  })
+
+  it('kayak rayından düşene koşmayı değil, rayın ucunda zıplamayı söyler', () => {
+    const w = world('  P  žžžž        ~~')
+    Object.assign(w.player, { x: 13 * 16, y: 3 * 16, dead: true, rideWas: 1 })
+    expect(fallCause(w)).toBe('rail')
+    w.player.rideWas = 0
+    expect(fallCause(w)).not.toBe('rail')
   })
 
   it('yeni bayrak ve yeni koşu sayacı sıfırlar', () => {

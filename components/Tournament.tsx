@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useState } from 'react'
 import { ItemIcon } from '@/components/HudBits'
 import { CourseScene } from '@/components/MapThumb'
@@ -419,6 +420,7 @@ export function TournamentEnd({ result, mark, player, status, rank, hata, weekRa
               {ic(t('↺ Yeniden Dene'))}
             </button>
             <button className="pixel-btn justify-center" onClick={onHub}>
+              <BtnIcon kind="trophy" />
               {t('Turnuva')}
             </button>
           </div>

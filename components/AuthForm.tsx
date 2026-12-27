@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useT } from '@/lib/i18n'
 import { useEffect, useState } from 'react'
 import { cleanName } from '@/lib/playerName'
@@ -103,7 +104,7 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
         )}
       </label>
       {avail === 'offline' && mode === 'signup' && (
-        <button type="button" className="pixel-btn hit justify-center text-sm" onClick={retry}>{t('Tekrar Dene')}</button>
+        <button type="button" className="pixel-btn hit justify-center text-sm" onClick={retry}><BtnIcon kind="retry" />{t('Tekrar Dene')}</button>
       )}
       <label className="grid gap-1">
         <span className="text-[13px] font-semibold text-muted">{t('Şifre')}</span>
@@ -120,6 +121,7 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
             className={`${field} text-base placeholder:text-muted/70`}
           />
           <button type="button" className="pixel-btn shrink-0 px-3 text-[13px]" onClick={() => setShow((v) => !v)} aria-pressed={show}>
+            <BtnIcon kind="eye" />
             {show ? t('Gizle') : t('Göster')}
           </button>
         </span>
@@ -132,6 +134,7 @@ export default function AuthForm({ onDone, initialMode = 'signup', suggestion = 
         </p>
       )}
       <button className="pixel-btn primary justify-center" disabled={!ready || busy}>
+        <BtnIcon kind="enter" />
         {busy ? (mode === 'signup' ? t('Hesap açılıyor…') : t('Giriş yapılıyor…')) : mode === 'signup' ? t('Üye Ol') : t('Giriş Yap')}
       </button>
       {mode === 'signup' && (

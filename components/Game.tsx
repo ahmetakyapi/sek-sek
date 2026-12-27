@@ -1,5 +1,7 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
+import MedalTimeline from '@/components/MedalTimeline'
 import { cityThumb } from '@/game/paintings'
 import { InGameNavContext, type InGameNav } from '@/components/InGameNav'
 import Link from 'next/link'
@@ -7,6 +9,7 @@ import { ProfileLink } from '@/components/ProfileLink'
 import DeleteAccount from '@/components/DeleteAccount'
 import { toggleBlock, useBlocked } from '@/lib/blocked'
 import { IS_APP } from '@/lib/site'
+import { capsName } from '@/lib/capsName'
 import { watchAppHeight } from '@/lib/appHeight'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
@@ -35,7 +38,7 @@ import { gunlukParkur } from '@/game/gunlukParkur'
 import { PLUS_HEAD, PLUS_MODES, PLUS_NAME, dailyGauntlet, harvestScore, isParkur, plusOpen, twistScore, type PlusMode } from '@/lib/dailyPlus'
 import type { DailyResult } from '@/components/Modes'
 import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
-import { ChallengeEnd, ChallengeList, MedalTrack, nextChallenge, type ChallengeResult } from '@/components/Challenges'
+import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
 import BookEnding from '@/components/BookEnding'
 import { BookMapScreen } from '@/components/BookMap'
 import type { TournamentResult } from '@/components/Tournament'
@@ -87,7 +90,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/ustalar'
 import { BOSSES } from '@/game/boss'
 import { Coach, type CoachAct } from '@/game/coach'
-import { nextTip, tipMs, type Tip } from '@/game/tips'
+import { briefTip, nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, type Challenge as MapChallenge } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookById, bookOpen, bookPlace, cityOpenAt, nextInBook, plateOf, rushArena, type RushVariant, FIRST_BOOK } from '@/game/levels'
@@ -325,6 +328,8 @@ export default function Game() {
   const [tipDim, setTipDim] = useState(false)
   const touchOnRef = useRef(false)
   const tipUntilRef = useRef(0)
+  /** açık kart takılana verilen uzun ipucu mu (yeri ve boyu başka) */
+  const tipStuckRef = useRef(false)
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
   const goalRef = useRef<Goal>('square')
   /** karakter seçimi bitince oyuna mı (yeni oyuncu) menüye mi dönülür */
@@ -476,11 +481,11 @@ export default function Game() {
   const t = makeT(lang)
   const level = localize(ALL_LEVELS[levelIdx], lang)
   /** ana menünün götürdüğü şehir: yarım kalan koşu varsa o, yoksa sıradaki */
-  const yolIdx = useMemo(() => {
+  const yarimIdx = useMemo(() => {
     const y = ready && (screen === 'title' || screen === 'story') ? yarimBul(save.player?.id ?? null) : null
-    const i = y ? ALL_LEVELS.findIndex((l) => l.id === y.level) : -1
-    return i < 0 ? resumeIdx : i
-  }, [ready, screen, resumeIdx, save.player?.id])
+    return y ? ALL_LEVELS.findIndex((l) => l.id === y.level) : -1
+  }, [ready, screen, save.player?.id])
+  const yolIdx = yarimIdx < 0 ? resumeIdx : yarimIdx
   // şehir bir yurt dışı defterindeyse defteri ve sırası (Türkiye'de null)
   const levelBook = bookPlace(level.id)
   // kilitli yolcu seçili kalmışsa (ilerleme silindi, bulut) oyuna Uktun girer; seçim kayıtta durur, açılınca geri gelir
@@ -673,6 +678,8 @@ export default function Game() {
     }
     let last = performance.now()
     let acc = 0
+    /** ekrandaki nefes uyarısının anahtarı: yolcu sudan çıkınca söz de kalkar */
+    let breathQuip = 0
     let hudTimer = 0
     let respawned = false
     const pace = new FramePace()
@@ -796,6 +803,11 @@ export default function Game() {
           // yolda geçen süre yalnız oyun akarken birikir (menüde bekleyen dünya sayılmaz)
           statRef.current.playMs += dt * 1000
         }
+        if (breathQuip && !w.player.swim) {
+          const key = breathQuip
+          breathQuip = 0
+          setQuip((q) => (q?.key === key ? null : q))
+        }
         let drowned = false
         let shrieked = false
         let bitten = false
@@ -814,7 +826,10 @@ export default function Game() {
             case 'breath':
               // nefes azalıyor: kısa, kalan saniye azaldıkça sıklaşan titreşim; ilk üç saniyede bir de söz
               haptic(e.left === 1 ? [18, 50, 18, 50, 18] : e.left === 2 ? [18, 60, 18] : [18])
-              if (e.left === 3) setQuip({ text: t('Nefesin azalıyor: yüzeye çık!'), key: Date.now() })
+              if (e.left === 3) {
+                breathQuip = Date.now()
+                setQuip({ text: t('Nefesin azalıyor: yüzeye çık!'), key: breathQuip })
+              }
               break
             case 'shriek':
               shrieked = true
@@ -861,7 +876,7 @@ export default function Game() {
               const lv = localize(w.level, langRef.current)
               // takılana ipucu: aynı bayraktan 5. ve 10. düşüşte nedenine göre kart; yalnız gösterim, skora dokunmaz
               // (Co-op'ta eşin düşüşü sayılmaz)
-              const stuck = w.player.dead ? noteFall(stuckRef.current, w, drowned ? 'drown' : shrieked ? 'shriek' : bitten ? 'bite' : null, plainRef.current && !saveRef.current?.relaxed) : null
+              const stuck = w.player.dead ? noteFall(stuckRef.current, w, drowned ? 'drown' : shrieked ? 'shriek' : bitten ? 'bite' : null, plainRef.current && !saveRef.current?.relaxed, !Object.keys(saveRef.current?.best ?? {}).length) : null
               if (stuck) stuckRef.current = stuck.state
               if (stuck?.tip && saveRef.current?.keyHints !== false) {
                 const st: StuckTip = stuck.tip
@@ -869,6 +884,7 @@ export default function Game() {
                 const at = performance.now()
                 const ms = tipMs(st, langRef.current === 'en') + (sign ? 2000 : 0)
                 tipUntilRef.current = at + ms + 700
+                tipStuckRef.current = true
                 setTip({ at, tip: st, ms, sign })
                 setQuip(null)
                 break
@@ -896,7 +912,8 @@ export default function Game() {
               const md = modeRef.current
               const dr = md?.kind === 'daily' ? DAILY_RULES[md.run.rule] : null
               if (dr?.oneLife || dr?.noFlags) setCpToast({ at: Date.now(), flag: true, text: makeT(langRef.current)(dr.oneLife ? 'Tek Can: bu bayrak seni kurtarmaz, düşersen şehrin başına dönersin.' : 'Bayraksız: bayraklar çalışmıyor, düşersen şehrin başına dönersin.') })
-              else setCpToast({ at: Date.now(), text: m ? m[langRef.current === 'en' ? 1 : 0] : '', delta, flag: true })
+              // dövüş başladıysa sessiz yanar: söz bekçinin adım kartlarının üstüne binmesin
+              else if (!w.boss || w.boss.state === 'sleep') setCpToast({ at: Date.now(), text: m ? m[langRef.current === 'en' ? 1 : 0] : '', delta, flag: true })
               break
             }
             case 'stamp': {
@@ -1113,12 +1130,15 @@ export default function Game() {
           }
           // ilk karşılaşma: mekanik ekrana ilk kez girince ya da boss hamlesi ilk kez başlayınca kısa kart (oyuncu başına bir kez)
           const nowMs = performance.now()
-          if (w.started && !w.complete && nowMs >= tipUntilRef.current) {
-            const nt = nextTip(w, { x: renderer.camX, y: renderer.camY, w: renderer.viewW, h: renderer.viewH }, tipSeenRef.current)
-            if (nt) {
+          // konuşma ya da tabela açıkken kart sırasını bekler: üst üste binmesin, okunmadan süresi dolmasın
+          if (w.started && !w.complete && !renderer.dialogUp && nowMs >= tipUntilRef.current) {
+            const first = nextTip(w, { x: renderer.camX, y: renderer.camY, w: renderer.viewW, h: renderer.viewH }, tipSeenRef.current)
+            if (first) {
+              const nt = briefTip(first)
               const ms = tipMs(nt, langRef.current === 'en')
               tipSeenRef.current.add(nt.id)
               tipUntilRef.current = nowMs + ms + 700
+              tipStuckRef.current = false
               setTip({ at: nowMs, tip: nt, ms })
               setSave((prev) => {
                 const next = { ...prev, tips: [...new Set([...(prev.tips ?? []), nt.id])] }
@@ -1127,9 +1147,10 @@ export default function Game() {
               })
             }
           }
+          renderer.topBusy = nowMs < tipUntilRef.current && !w.player.inv && window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : false
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== w.player.inv) setTipLow((tipLowRef.current = w.player.inv))
-          const dim = nowMs < tipUntilRef.current && !w.player.inv && tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '')
+          const dim = nowMs < tipUntilRef.current && !w.player.inv && tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current)
           if (tipDimRef.current !== dim) setTipDim((tipDimRef.current = dim))
           // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
           const guide = coachRef.current
@@ -2760,6 +2781,7 @@ export default function Game() {
       }}>{ic(t('← Geri'))}</button>
       {!returnRef.current && (
         <button className="pixel-btn text-[14px]" onClick={() => afterName({ skippedName: true })}>
+          <BtnIcon kind="user" />
           {t('Misafir Olarak Devam Et')}
         </button>
       )}
@@ -3326,6 +3348,8 @@ export default function Game() {
       onAll={() => (ui(), setIntroScores(false), setBoardTab('city'), setBoardSub({ sub: '' }), setScreen('scores'))}
     />
   )
+  /** kart yatay ekranda göstergelerin arasındaki boşlukta durur, oyun alanını örtmez (ipucu da: solda yolcuyu ve düşmanı kapatıyordu) */
+  const inRow = !!tip && !tipLow
   /** şehrin madalya süreleri ve (klavyede) tuşlar: geniş ekranda sol sütunun altı, dar ekranda Şehir Hakkında'nın sonu */
   const controls = screen === 'intro' && !showTouch ? keyNames(save.keys, lang) : null
   const introGoals = controls && (
@@ -3345,18 +3369,7 @@ export default function Game() {
   /** madalya hedefleri ve rekorun çizgisi: geniş ekranda skorların altı, daha darda boss'un altı */
   const introMedals = (extra: string) => (
     <div className={`intro-medals ${extra}`}>
-      <div className="grid grid-cols-3 gap-1.5 text-center">
-        {(['altin', 'gumus', 'bronz'] as const).map((m, k) => (
-          <div key={m} className={`intro-medal ${m}`}>
-            <p className="flex items-center justify-center gap-1.5 font-display text-lg leading-none text-cream tabular-nums">
-              <MedalBadge medal={m} />
-              {formatSec(level.medals[k])}
-            </p>
-            <p className="mt-0.5 text-[12px] text-muted">{t(['Altın', 'Gümüş', 'Bronz'][k])}</p>
-          </div>
-        ))}
-      </div>
-      <MedalTrack medals={level.medals} best={introBest?.timeMs} />
+      <MedalTimeline medals={level.medals} best={introBest?.timeMs} hero={hero.id} />
     </div>
   )
   const introFacts = (
@@ -3638,7 +3651,8 @@ export default function Game() {
     if (to === 'shop') shopBackRef.current = 'title'
     // yarım koşu saklandıysa çıkış bir şey kaybettirmez: soru bunu söyler
     setSakli(yarimYaz())
-    return hud.time > 0.05 ? setExitAsk(to) : setScreen(to)
+    if (hud.time > 0.05) return setExitAsk(to)
+    return to === 'map' && levelBook ? openBook(levelBook.book.id) : setScreen(to)
   }
   const toggleGhost = () => {
     const on = !save.ghost
@@ -3768,7 +3782,7 @@ export default function Game() {
               <div className="kilim w-[min(520px,80vw)]" />
               <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
                 {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
-                {challengeRef.current?.daily ? `▲ ${t('Günün Parkurları').toLocaleUpperCase(lang)}` : challengeRef.current ? `▲ ${t('Mücadele')} · ${level.name.toLocaleUpperCase(lang)}` : `${level.book ? (level.country ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
+                {challengeRef.current?.daily ? `▲ ${t('Günün Parkurları').toLocaleUpperCase(lang)}` : challengeRef.current ? `▲ ${t('Mücadele')} · ${capsName(level.name, lang)}` : `${level.book ? (level.country ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
               </p>
               <p className="px-4 text-center font-display text-5xl text-cream [text-shadow:0_4px_0_#0c142b] min-[420px]:text-6xl sm:text-7xl [@media(max-height:500px)]:text-5xl">{challengeRef.current ? t(challengeRef.current.name) : level.name}</p>
               {save.tutorial && plainRun ? (
@@ -3789,17 +3803,18 @@ export default function Game() {
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
           {tip && (
-            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${hint || npc >= 0 ? 'opacity-0' : tipDim ? 'opacity-25' : ''} ${tipLow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
-              <div key={tip.at} className={`tip-card max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'landscape:max-w-[min(480px,46vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'landscape:max-w-[min(420px,42vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
-                <p className="flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px]">
-                  <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
+            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${inRow ? 'tip-row' : ''} ${tipDim ? 'opacity-25' : hint || npc >= 0 ? 'portrait:opacity-0' : ''} ${tipLow || inRow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
+              <div key={tip.at} className={`tip-card ${inRow ? 'text-center' : ''} max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'landscape:max-w-[min(480px,46vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'landscape:max-w-[min(420px,42vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
+                <p className={`flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px] ${inRow ? 'justify-center' : ''}`}>
+                  <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink short:h-4 short:w-4 short:text-[11px]" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
                   <span>
                     {tip.tip.id.startsWith('stuck:') ? '' : `${t(tip.tip.id.startsWith('boss:') ? 'Boss Hamlesi' : 'Yeni Mekanik')} · `}{lang === 'en' ? tip.tip.titleEn : tip.tip.title}
                   </span>
                 </p>
-                <p className="mt-1 text-[14px] font-semibold leading-snug text-cream [text-wrap:pretty] short:mt-0.5">{lang === 'en' ? tip.tip.textEn : tip.tip.text}</p>
+                {/* yatay telefonda yer dar: tabelanın sözü varsa genel anlatım yazılmaz, kart iki satır kısalır */}
+                <p className={`mt-1 text-[14px] font-semibold leading-snug text-cream [text-wrap:pretty] short:mt-0.5 ${tip.sign ? 'short:hidden' : ''}`}>{lang === 'en' ? tip.tip.textEn : tip.tip.text}</p>
                 {tip.sign && (
-                  <p className="mt-1 text-[13px] leading-snug text-cream/80 [text-wrap:pretty] short:mt-0.5 short:text-[12px]">
+                  <p className="mt-1 text-[13px] leading-snug text-cream/80 [text-wrap:pretty] short:mt-0.5 short:text-[14px] short:font-semibold short:text-cream">
                     <b className="text-gold">{t('Tabelada')}:</b> {tip.sign}
                   </p>
                 )}
@@ -3807,7 +3822,7 @@ export default function Game() {
             </div>
           )}
           {coach && !tip && (
-            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+108px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]">
+            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+118px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]">
               <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (
                   <li key={s} className={`flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] ${i === 2 ? 'text-gold' : ''}`}>
@@ -3832,7 +3847,7 @@ export default function Game() {
             const ms = laneMs(kind, kind === 'quip' ? quip!.text : kind === 'reset' ? resetCard!.text : kind === 'note' ? cpToast!.text : '')
             const key = kind === 'reset' ? resetCard!.at : kind === 'item' ? toast!.key : kind === 'quip' ? quip!.key : cpToast!.at
             return (
-              <div className="msg-lane pointer-events-none" data-kind={kind} data-tip={!!tip}>
+              <div className="msg-lane pointer-events-none" data-kind={kind} data-tip={tip ? (tip.tip.id.startsWith('stuck:') ? 'long' : 'short') : undefined}>
                 <div key={`${kind}:${key}`} className="msg-pill" style={{ animationDuration: `${ms}ms` }} role="status" aria-live={kind === 'reset' ? 'assertive' : 'polite'}>
                   {kind === 'reset' && (
                     <>
@@ -3889,7 +3904,7 @@ export default function Game() {
         <div role="alert" className="fixed inset-x-0 top-[calc(var(--safe-top)+6px)] z-[60] flex justify-center px-4">
           <div className="flex max-w-xl items-center gap-3 bg-ink/95 py-2 pl-4 pr-2 text-[14px] leading-snug text-cream [box-shadow:0_0_0_2px_var(--color-coral)]">
             <p>{t(save.player ? 'İlerlemen bu cihaza yazılamıyor. Hesabına eşitlenene dek sayfayı kapatma.' : 'İlerlemen bu cihaza yazılamıyor. Gizli pencereden çık, yer aç ya da üye ol.')}</p>
-            <button className="pixel-btn shrink-0 text-[13px]" onClick={() => setUnsaved('gizli')}>{t('Anladım')}</button>
+            <button className="pixel-btn shrink-0 text-[13px]" onClick={() => setUnsaved('gizli')}><BtnIcon kind="check" />{t('Anladım')}</button>
           </div>
         </div>
       )}
@@ -3930,6 +3945,7 @@ export default function Game() {
             key={save.player?.id ?? 'guest'}
             fresh={isFresh(save)}
             resume={yolIdx}
+            half={yarimIdx >= 0}
             character={save.character ? heroId : null}
             hero={hero}
             scarf={heroScarf}
@@ -4043,8 +4059,13 @@ export default function Game() {
                         {c.name}
                         <span className="rounded-sm bg-accent/15 px-2 py-0.5 font-mono text-[13px] font-semibold text-accent-2">{characterFor(lang, id)?.role ?? c.role}</span>
                       </p>
-                      <p className="mb-2 mt-1 line-clamp-3 text-[13px] leading-snug text-muted max-sm:hidden sm:line-clamp-none short:mb-1 short:line-clamp-3">{characterFor(lang, id)?.bio ?? c.bio}</p>
-                      <p className={`pixel-btn ${on ? 'chosen' : ''} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
+                      <p className="mb-2 mt-1 text-[13px] leading-snug text-muted max-sm:hidden short:mb-1">
+                        {/* yatay telefonda ortadaki cümle atlanır: üç satırda cümle ortasından kesiliyordu */}
+                        {(characterFor(lang, id)?.bio ?? c.bio).split(/(?<=\.) /).map((say, k, all) => (
+                          <span key={say} className={k > 0 && k < all.length - 1 ? 'short:hidden' : undefined}>{say} </span>
+                        ))}
+                      </p>
+                      <p className={`pixel-btn ${on ? 'chosen' : 'primary'} mt-auto w-full justify-center py-1.5 text-center text-[13px] [text-wrap:balance] sm:py-2 sm:text-sm short:py-1.5 short:text-[13px]`}>{on ? t('Seçili') : t('{name} ile Yola Çık', { name: c.name })}</p>
                     </div>
                   </button>
                 )
@@ -4063,7 +4084,8 @@ export default function Game() {
                   ].join(' · ')}
                 </p>
               </div>
-              <button className="pixel-btn primary ml-auto shrink-0 px-4 max-sm:px-2 max-sm:text-[13px] short:py-2" onClick={() => (ui(), (shopBackRef.current = 'character'), setScreen('shop'))}>
+              <button className="pixel-btn ml-auto shrink-0 px-4 max-sm:px-2 max-sm:text-[13px] short:py-2" onClick={() => (ui(), (shopBackRef.current = 'character'), setScreen('shop'))}>
+                <BtnIcon kind="bag" />
                 {t('Mağaza · {n} Parça', { n: wallet })}
               </button>
             </div>
@@ -4134,6 +4156,7 @@ export default function Game() {
                             {ic(t('← Geri'))}
                           </button>
                           <button className="pixel-btn hit px-3 py-1.5 text-[13px]" onClick={() => setLogout('ask')}>
+                            <BtnIcon kind="exit" />
                             {t('Çıkış Yap')}
                           </button>
                         </div>
@@ -4153,14 +4176,17 @@ export default function Game() {
                             logoutRequest.current = null
                             setLogout('idle')
                           }}>
+                            <BtnIcon kind="close" />
                             {t('Vazgeç')}
                           </button>
                           <button className="pixel-btn primary" disabled={loggingOut} onClick={() => void signOut()}>
+                            <BtnIcon kind="exit" />
                             {logout === 'unsynced' || logout === 'offline' ? t('Tekrar Dene') : t('Çıkış Yap')}
                           </button>
                         </div>
                         {logout === 'unsynced' && (
                           <button className="pixel-btn danger justify-center" onClick={() => void signOut(true)}>
+                            <BtnIcon kind="exit" />
                             {t('Eşitlemeden Çık')}
                           </button>
                         )}
@@ -4226,6 +4252,7 @@ export default function Game() {
                   loadLevel(yolIdx)
                 }}
               >
+                <BtnIcon kind="next" />
                 {t("Geç")}
               </button>
             </div>
@@ -4525,25 +4552,29 @@ export default function Game() {
                 <HeroPicker size="sm" row faces best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
               {/* geniş ekranda yolcu seçici çubuğun boş solunu doldurur: yedi yolcu tek sırada, orta sütun boss'a ve canlılara kalır */}
-              <span className="intro-bar-party mr-auto hidden min-w-0 flex-1 min-[1280px]:wide:block">
-                <HeroPicker size="lg" row faces best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
+              <span className="intro-bar-party mr-auto hidden min-w-0 flex-1 items-center gap-4 min-[1280px]:wide:flex">
+                <span className="shrink-0 font-display text-lg leading-tight text-gold">{t('Karakterler')}</span>
+                <HeroPicker size="lg" row faces className="flex-1" label={t('Karakterler')} best={save.best} value={hero.id} onChange={(id) => (ui(), patch({ character: id }))} scarfOf={scarfOfHero} kitOf={(id) => kitOf(save, id)} />
               </span>
               {introYarim ? (
-                <span className="grid grid-cols-[1fr_auto] gap-3 wide:min-w-[360px]">
-                  <button className="pixel-btn primary cta justify-center py-3 text-lg" onClick={() => surYarim(introYarim)} autoFocus>
+                <span className="grid grid-cols-[1fr_auto] gap-3 max-sm:contents">
+                  {/* dikey telefonda asıl düğme kendi satırında: üç düğme yan yana sığmıyor, yazısı kesiliyordu */}
+                  <button className="pixel-btn primary cta justify-center py-3 text-lg max-sm:col-span-2" onClick={() => surYarim(introYarim)} autoFocus>
                     {ic(t('▶ Bayraktan Sür'))}
                     <span className="ml-1 text-[13px] font-semibold tabular-nums opacity-80">{introYarim.flag}/{introYarim.flags} · {formatTime(introYarim.timeMs)}</span>
                   </button>
-                  <button className="pixel-btn" onClick={() => (silAsk === level.id ? (yarimSil(level.id), setSilAsk(null), beginPlay()) : (ui(), setSilAsk(level.id)))}>
+                  <button className="pixel-btn justify-center" onClick={() => (silAsk === level.id ? (yarimSil(level.id), setSilAsk(null), beginPlay()) : (ui(), setSilAsk(level.id)))}>
+                    <BtnIcon kind={silAsk === level.id ? 'trash' : 'retry'} />
                     {silAsk === level.id ? t('Koşu Silinsin') : t('Baştan Başla')}
                   </button>
                 </span>
               ) : (
-                <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[360px]" onClick={beginPlay} autoFocus>
+                <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[210px]" onClick={beginPlay} autoFocus>
                   {ic(t("▶ Başla"))}
                 </button>
               )}
               <button className="pixel-btn" onClick={() => (levelBook ? openBook(levelBook.book.id) : setScreen('map'))}>
+                <BtnIcon kind={levelBook ? 'book' : 'city'} />
                 {levelBook ? t(levelBook.book.name) : t("Şehirler")}
               </button>
             </div>
@@ -4583,7 +4614,7 @@ export default function Game() {
           <div className="text-center">
             <p key={resumeN} className="count-pop font-display text-[min(32vw,200px)] leading-none text-cream [text-shadow:0_6px_0_#0c142b]">{Math.max(resumeN, 1)}</p>
             {showTouch ? (
-              <button className="pixel-btn pointer-events-auto mt-2 text-[14px]" onClick={() => setResumeN(null)}>{t('Molaya Dön')}</button>
+              <button className="pixel-btn pointer-events-auto mt-2 text-[14px]" onClick={() => setResumeN(null)}><BtnIcon kind="next" />{t('Molaya Dön')}</button>
             ) : (
               <p className="mt-2 bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">{t('Hazır Ol · Esc: Molaya Dön')}</p>
             )}
@@ -4639,11 +4670,14 @@ export default function Game() {
                             return restartRef.current()
                           }
                           sendDailyQuit()
-                          setScreen(exitAsk)
+                          // yurt dışı şehrinden "Şehirler" kendi defterini açar (elle oynanan Kyoto'da Türkiye haritası geliyordu)
+                          if (exitAsk === 'map' && levelBook) openBook(levelBook.book.id)
+                          else setScreen(exitAsk)
                         }}>
                           {exitAsk === 'restart' ? t('Evet, Baştan') : exitAsk === 'title' ? t('Evet, Ana Menü') : exitAsk === 'shop' ? t('Evet, Mağaza') : t('Evet, Şehirler')}
                         </button>
                         <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={() => setExitAsk(null)} autoFocus>
+                          <BtnIcon kind="close" />
                           {t('Vazgeç')} <span className="ml-1 text-[12px] font-normal text-muted [@media(pointer:coarse)]:hidden">Esc</span>
                         </button>
                       </div>
@@ -4707,9 +4741,11 @@ export default function Game() {
                                 loadLevel(levelIdx, 'play')
                               }}
                             >
+                              <BtnIcon kind="retry" />
                               {t('Değiştir ve Baştan Başla')}
                             </button>
                             <button className="pixel-btn px-3 py-2 text-[14px]" onClick={() => setPauseHero(null)}>
+                              <BtnIcon kind="close" />
                               {t('Vazgeç')}
                             </button>
                           </div>
@@ -4816,7 +4852,7 @@ export default function Game() {
 
       {screen === 'about' && (
         <Overlay dim>
-          <About heroName={hero.short} best={save.best} onClose={() => setScreen('title')} onPlay={() => (ui(), setScreen('title'))} />
+          <About hero={heroId} heroName={hero.short} best={save.best} onClose={() => setScreen('title')} />
         </Overlay>
       )}
 
@@ -5086,6 +5122,7 @@ export default function Game() {
                 {ic(t('◌ Yarış'))}
               </button>
               <button className="pixel-btn justify-center" onClick={() => (history.replaceState(null, '', location.pathname), setScreen('title'))}>
+                <BtnIcon kind="home" />
                 {t('Ana Menü')}
               </button>
             </div>
@@ -5254,6 +5291,7 @@ export default function Game() {
                 {ic(t("↺ Yeniden Oyna"))}
               </button>
               <button className="pixel-btn justify-center" onClick={() => setScreen('modes')}>
+                <BtnIcon kind="grid" />
                 {t('Modlar')}
               </button>
             </div>
@@ -5333,9 +5371,11 @@ export default function Game() {
                 </button>
               )}
               <a className="pixel-btn justify-center" href={'error' in custom ? '/duzenle' : `/duzenle?kod=${custom.code}`}>
+                <BtnIcon kind="pencil" />
                 {t('Düzenleyicide Aç')}
               </a>
               <button className="pixel-btn col-span-2 justify-center" onClick={() => (history.replaceState(null, '', location.pathname), setCustom(null), setScreen('title'))}>
+                <BtnIcon kind="home" />
                 {t('Ana Menü')}
               </button>
             </div>
@@ -5361,9 +5401,11 @@ export default function Game() {
                 {ic(t('↺ Yeniden Oyna'))}
               </button>
               <button className="pixel-btn justify-center" onClick={() => openEditor(custom.code)}>
+                <BtnIcon kind="pencil" />
                 {t('Düzenleyicide Aç')}
               </button>
               <button className="pixel-btn col-span-2 justify-center" onClick={() => (history.replaceState(null, '', location.pathname), setCustom(null), setScreen('title'))}>
+                <BtnIcon kind="home" />
                 {t('Ana Menü')}
               </button>
             </div>
@@ -5387,6 +5429,7 @@ export default function Game() {
                 {ic(t('↺ Yeniden Oyna'))}
               </button>
               <button className="pixel-btn justify-center" onClick={() => setScreen('mirror')}>
+                <BtnIcon kind="mirror" />
                 {t('Ayna Yolu')}
               </button>
             </div>
@@ -5400,14 +5443,17 @@ export default function Game() {
 
 /* ── Parçalar ───────────────────────────────────────────────── */
 
-/** İlk karşılaşma kartının (yatayda sol üst, dikeyde orta) alanında yolcu var mı: varsa kart soluklaşır, yolcu ve yolu görünür. */
-function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number; viewW: number; viewH: number }, flip: string): boolean {
+/** İlk karşılaşma kartının ve ipucunun (yatayda üst sıra, dikeyde orta) alanında yolcu var mı: varsa kart soluklaşır, yolcu ve yolu görünür. */
+function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number; viewW: number; viewH: number }, flip: string, long: boolean): boolean {
   const { innerWidth: W, innerHeight: H } = window
   // Ayna Ekran ve Baş Aşağı tuvali çevirir (scale(-1, …)), kart yerinde kalır
   const u = (p.x - r.camX) / r.viewW
   const v = (p.y - r.camY) / r.viewH
-  const y = (flip.includes(', -1') ? 1 - v : v) * H - (H <= 500 ? 72 : 108)
-  return (flip.includes('(-1') ? 1 - u : u) * W < (W > H ? Math.min(460, W * 0.46) : W) + 12 && y > -40 && y < 112
+  const x = (flip.includes('(-1') ? 1 - u : u) * W
+  const y = (flip.includes(', -1') ? 1 - v : v) * H
+  // yatayda kart üst sıradadır (`.tip-row`); takılana verilen ipucu bir satır daha uzun
+  if (W > H) return x > W * 0.15 && x < W * 0.7 && y < (long ? 92 : 76)
+  return y > 68 && y < 220
 }
 
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }

@@ -80,6 +80,42 @@ Denetçi puanları (düzeltmeden önce ölçüldü): ses 8 · performans 7,5 · 
 Co-op ve Düello'da tarayıcının geri düğmesi önce Mola'yı açar. Haritalar ve `PHYS` değişmedi.
 Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç Modu.
 
+**Elle oynama, tur 1 (26-27 Aralık 2026, d029c56 üstünde; `scripts/elle.mjs`).** Kareye bakıp tuşa basan taze oyuncular; harita ve kaynak onlara kapalı. Komut en çok 1200 ms sürer, 200 ms'de bir kare alınır, her tuş 200 ms geç işler.
+
+| Şehir | Oyuncu, ekran | Sonuç | Yön · Okunurluk · Çeşit · Söz · İşçilik · Adillik · Anladım · Boss · Yeniden |
+|---|---|---|---|
+| Atina | Yeni, 956x440 | bitti, 3:27, 4 ölüm | 9 · 7 · 7 · 8 · 8 · 7 · 9 · 8 · 8 (ilk açılış 8) |
+| Oslo | Gezgin, 844x390 | bitti, 4:25, 7 ölüm | 8 · 5 · 9 · 6 · 7 · 7 · 9 · 7 · 8 |
+| San José | Usta, 956x440 | bitti, 4:59, 14 ölüm | 8 · 6 · 9 · 8 · 7 · 8 · 9 · 7 · 8 |
+| Kyoto | Dağınık, 390x664 | bitti, 3:24, 4 ölüm | 8 · 6 · 7 · 7 · 6 · 7 · 8 · 8 · 7 |
+| Oslo (düzeltilmiş, taze hakem) | Gezgin, 844x390 | bitti, 5:12, 6 ölüm | 9 · 7 · 8 · 8 · 7 · 7 · 9 · 8 · 8 |
+| Paris | Yeni, 1280x720 klavye | bitti, 3:27, 1 ölüm | 9 · 8 · 8 · 7 · 7 · 9 · 8 · 8 · 8 |
+| Valletta | Dağınık, 390x664 | **bitmedi**: Büyük Liman'da 8 ölüm, boss görülmedi | 7 · 5 · 8 · 7 · 8 · 4 · 9 · - · 5 |
+| Guanajuato | Gezgin, 844x390 | bitti, 6:50, 7 boss ölümü, 1 bayrağa dönüş | 9 · 7 · 9 · 9 · 7 · 7 · 9 · 7 · 8 |
+| Harbin | Usta, 956x440 | bitti, 4:21, 6 ölüm | 8 · 7 · 7 · 8 · 7 · 7 · 9 · 8 · 7 |
+| Valletta (düzeltilmiş, taze) | Dağınık, 390x664 | bitti, 4:12, 4 ölüm | 8 · 6 · 9 · 6 · 7 · 7 · 9 · 8 · 8 |
+| Chiang Mai | Usta, 956x440 | bitti, 5:45, 4 ölüm | 8 · 7 · 7 · 8 · 7 · 9 · 9 · 8 · 8 |
+| Ushuaia | Gezgin, 844x390 | bitti, 7:47, 11 ölüm | 7 · 6 · 9 · 8 · 7 · 6 · 9 · 8 · 7 |
+| Bern | Yeni, 844x390 | **bitmedi**: saat kulesinde 8 ölüm, boss görülmedi | 8 · 5 · 9 · 8 · 8 · 5 · 9 · - · 5 |
+
+İlk dört satır düzeltmeden **önceki** sürümündür. Hakemin bulduğu altı kusur da düzeldi (geri gelen balon, meydan bayrağı, çarktan sonra bayrak, geç kalan çark ipucu, Akerselva'nın son boşluğu, raya uymayan ölüm ipucu); yeniden oynanmadı. En sık kusur okunurluk: kart, ipucu ve balon dört şehirde de yolu örttü.
+Düzelen (ortak kod): kart ve ipucu yatayda üst sırada, kısa söz · kişi sözü yürüyünce kaybolmaz, sayfalanır · boss'un omzuna inen basış sayılır · iniş dalgası sürerken "Dalgayı Atla!" ·
+ray ucunda geç zıplama payı · yüksek ve dar yerde yolcu göstergenin altına girmez · düşman ilk görülünce nasıl geçileceği söylenir · kuyuya düşerken "Tırman" denmez · boss adı ve sözü dikeyde okunur ·
+yurt dışı şehrinden "Şehirler" kendi defterini açar · "Bayraktan Sür" kesilmez, menü yarım koşuyu söyler · karakter ekranında asıl düğme altın.
+Guanajuato'nun boss bulguları ortak kodda düzeldi (bütün defterler): seni izleyen halka kesik çizgili, kilitlenince dolu ve oklu · havada top varken "Şimdi Bas!" yerine "Topa Dikkat!" ·
+atıştan uzağa kaçana yorgunluk yetişecek kadar uzar (en çok 1,2 sn) · boss ayılırken "Uyandı, Çekil!" der ve gövdesi yarım saniye yakmaz · Atış kartı düz gelen topu da söyler. Yeniden oynanmadı.
+Valletta ikinci tur: "St. Elmo" artık bölünmüyor (58 söz) · namluda ve devrilen sütunun yanında yanlış ipucu çıkmıyor · kapan, çekim ve namlu kartları ekranda görülenle aynı şeyi söylüyor. Açık: dikeyde balonlar namluyu örtüyor, St. John's'un ikinci topunun hedefi ekran dışında.
+Harbin: blok bulmacası ile ok bacası arasına bayrak · ikinci sıçramanın işareti 0,7 sn · büyük yazı sürerken boss sözü bekler · nefes uyarısı sudan çıkınca kalkar · "CHIANG MAI" doğru yazılır. Açık: altı parçanın sonu aynı (blok, dash, üç karoluk baca).
+Ushuaia: yoldan kalan rüzgâr boss uyanınca diner · yarı can çatlağının işareti dikenin çıkacağı yerin tamamını boyar (küçük halkayı tehlikenin hepsi sanıp ölmüştü; bütün boss'larda) · sarkaç atlayışına yarım karo pay · Tadeo yolu doğru söyler.
+Açık: ilk uçurumun karşı kıyısı görünmüyor, buzlu suyun öldürdüğü ve horozun üçüncü (durgun) hâli söylenmiyor, beyaz rüzgâr çizgileri yoruyor. Yeniden oynanmadı.
+Bern: saat kulesinin ilk iki taşının altı dikensiz, ipucu dash'i söyler, nazar taşı tavan olmaktan çıktı · tabela okurken vuran okun önüne duvar · Gül Kemeri koridorundan sonra bayrak, sincap koridora giremez.
+Açık: ikinci nefes bacasının sözü oyuncunun geçtiği yolu anlatmıyor, Son Baca'da uygun an seyrek, zaman bölgesinin sınırı belli değil. Yeniden oynanmadı.
+Chiang Mai: kenarına değilen fener 0,9 sn bekler, üstüne basılınca kalkar (dört kez yolcusuz kaçmıştı). Açık: 2, 4 ve 6. parçaların sonu aynı, alevsiz kalana "geri dön" diyen yok, çanın açtığı kapı ekran dışında. Yeniden oynanmadı.
+Paket incelemesi (kodu yazmayan ajan): Bern'in altıncı parçasında bir satır bir karakter kısaydı, gerisi sola kaymıştı; `tests/roadRows.test.ts` artık yakalar · dönen tekne ve tramvaya karşıdan binen durağa döner, durak yanından binen ileri gider · Chicago büyük harfte noktasız.
+**Sıradaki ilk adım:** yayındaki Bern'i taze "Yeni" oyuncuyla baştan boss sonuna oynat (saat kulesi, ikinci nefes bacası, Son Baca); sonra Agra ve Karlovy Vary.
+Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
+Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?
@@ -113,16 +149,16 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 <!-- sehirler:basla -->
 | # | Şehir | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
-| 1 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | verify-all altı adım (25 Aralık 2026) | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
-| 2 | Harbin (Asya, Çok Zor) `harbin` | - | verify-all altı adım (25 Aralık 2026) | - | 361 sütun · bayrak 8 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
+| 1 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak, düşmanlar üç tohumda ayrı koştu) · gözle oynandı | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
+| 2 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 8 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
 | 3 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
-| 4 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
-| 5 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | verify-all altı adım (25 Aralık 2026) | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
-| 6 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
+| 4 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
+| 5 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak) · gözle oynandı | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
+| 6 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
 | 7 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
-| 8 | Bern (Avrupa, Çok Zor) `bern` | - | verify-all altı adım (25 Aralık 2026) | - | 485 sütun · bayrak 13 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
-| 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | verify-all altı adım (25 Aralık 2026) | - | 403 sütun · bayrak 8 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 57/10 tür · çözücü 121.9 sn · boss 21 sn |
-| 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) | - | 451 sütun · bayrak 8 (en uzun ara 73) · düz 16 · düşman 1, ok 3 · zamanlama 104/11 tür · çözücü 86.6 sn · boss 29 sn |
+| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · oynandı ama bitmedi | - | 485 sütun · bayrak 13 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
+| 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 8 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 57/10 tür · çözücü 121.9 sn · boss 21 sn |
+| 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 8 (en uzun ara 73) · düz 16 · düşman 1, ok 3 · zamanlama 104/11 tür · çözücü 86.6 sn · boss 29 sn |
 | 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | - | - | 541 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 3, ok 4 · zamanlama 80/11 tür · çözücü 122.9 sn · boss 18 sn |
 | 12 | Tiflis (Asya, Çok Zor) `tiflis` | - | - | - | 555 sütun · bayrak 16 (en uzun ara 64) · düz 16 · düşman 3, ok 4 · zamanlama 132/14 tür · çözücü 130.5 sn · boss 44 sn |
 | 13 | Yogyakarta (Asya, Çok Zor) `yogyakarta` | - | - | - | 489 sütun · bayrak 14 (en uzun ara 57) · düz 16 · düşman 4, ok 1 · zamanlama 144/13 tür · çözücü 115.7 sn · boss 27 sn |
@@ -168,7 +204,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 53 | Bangkok (Asya, Orta) `bangkok` | - | - | - | 609 sütun · bayrak 12 (en uzun ara 72) · düz 58 · düşman 7, ok 0 · zamanlama 128/8 tür · çözücü 104.5 sn · boss 23 sn · **düz yol** |
 | 54 | Pekin (Asya, Zor) `pekin` | - | - | - | 683 sütun · bayrak 15 (en uzun ara 65) · düz 62 · düşman 6, ok 0 · zamanlama 74/4 tür · çözücü 124.7 sn · boss 33 sn · **düz yol** |
 | 55 | Seul (Asya, Orta) `seul` | - | - | - | 651 sütun · bayrak 12 (en uzun ara 72) · düz 87 · düşman 10, ok 0 · zamanlama 17/3 tür · çözücü 104.3 sn · boss 19 sn · **düz yol** |
-| 56 | Kyoto (Asya, Kolay) `kyoto` | - | - | - | 629 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 109.4 sn · boss 27 sn · **düz yol** |
+| 56 | Kyoto (Asya, Kolay) `kyoto` | - | gözle oynandı (27 Aralık 2026) | - | 629 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 109.4 sn · boss 27 sn · **düz yol** |
 | 57 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 665 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 115.7 sn · boss 25 sn · **düz yol** |
 | 58 | Vancouver (Amerika, Çok Zor) `vancouver` | - | - | - | 759 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 130 sn · boss 22 sn |
 | 59 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | - | - | 713 sütun · bayrak 23 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 127 sn · boss 25 sn |
@@ -205,9 +241,9 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 90 | Viyana (Avrupa, Zor) `viyana` | - | - | - | 439 sütun · bayrak 7 (en uzun ara 68) · düz 38 · düşman 1, ok 0 · zamanlama 99/7 tür · çözücü 79.7 sn · boss 32 sn |
 | 91 | Prag (Avrupa, Zor) `prag` | - | - | - | 483 sütun · bayrak 9 (en uzun ara 72) · düz 68 · düşman 2, ok 0 · zamanlama 28/4 tür · çözücü 90.5 sn · boss 25 sn · **düz yol** |
 | 92 | Amsterdam (Avrupa, Orta) `amsterdam` | - | - | - | 481 sütun · bayrak 9 (en uzun ara 74) · düz 35 · düşman 4, ok 0 · zamanlama 70/2 tür · çözücü 75.6 sn · boss 25 sn |
-| 93 | Paris (Avrupa, Orta) `paris` | - | - | - | 545 sütun · bayrak 10 (en uzun ara 75) · düz 77 · düşman 6, ok 0 · zamanlama 37/4 tür · çözücü 92.3 sn · boss 30 sn · **düz yol** |
+| 93 | Paris (Avrupa, Orta) `paris` | - | gözle oynandı (27 Aralık 2026) | - | 545 sütun · bayrak 10 (en uzun ara 75) · düz 77 · düşman 6, ok 0 · zamanlama 37/4 tür · çözücü 92.3 sn · boss 30 sn · **düz yol** |
 | 94 | Roma (Avrupa, Zor) `roma` | - | - | - | 439 sütun · bayrak 9 (en uzun ara 70) · düz 47 · düşman 1, ok 1 · zamanlama 34/4 tür · çözücü 72.6 sn · boss 28 sn · **düz yol** |
-| 95 | Atina (Avrupa, Orta) `atina` | - | - | - | 525 sütun · bayrak 9 (en uzun ara 72) · düz 46 · düşman 5, ok 0 · zamanlama 111/5 tür · çözücü 85.8 sn · boss 25 sn · **düz yol** |
+| 95 | Atina (Avrupa, Orta) `atina` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 9 (en uzun ara 72) · düz 46 · düşman 5, ok 0 · zamanlama 111/5 tür · çözücü 85.8 sn · boss 25 sn · **düz yol** |
 | 96 | Şırnak (Türkiye, Çok Zor) `sirnak` | - | - | - | 519 sütun · bayrak 12 (en uzun ara 70) · düz 43 · düşman 5, ok 0 · zamanlama 35/4 tür · çözücü 96.1 sn · boss 33 sn · **düz yol** |
 | 97 | Kırıkkale (Türkiye, Orta) `kirikkale` | - | - | - | 507 sütun · bayrak 10 (en uzun ara 70) · düz 74 · düşman 9, ok 0 · zamanlama 37/4 tür · çözücü 86.8 sn · boss 26 sn · **düz yol** |
 | 98 | Bartın (Türkiye, Kolay) `bartin` | - | - | - | 430 sütun · bayrak 7 (en uzun ara 74) · düz 60 · düşman 7, ok 0 · zamanlama 47/4 tür · çözücü 66.1 sn · boss 14 sn · **düz yol** |

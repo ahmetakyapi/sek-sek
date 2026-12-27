@@ -19588,17 +19588,19 @@ function quebecLayers(_s: CityStyle, B: number): LayerPlan {
     mid: layer((c) => {
       const base = B - 68
       const r = rng(9217)
-      // snowy cliff with the Citadelle star wall
+      // snowy cliff with the Citadelle star wall; whole waves per layer, so the cliff meets itself where the layer repeats
+      const W1 = (Math.PI * 2) / LAYER_W
+      const brow = (x: number) => base - 28 - 12 * Math.sin(x * W1 + 0.6) - 4 * Math.sin(x * W1 * 5)
       rect(c, 0, base - 2, LAYER_W, B - base + 2, SNOW_S)
       for (let x = 0; x < LAYER_W; x++) {
-        const y = base - 28 - 12 * Math.sin(x * 0.012 + 0.6) - 4 * Math.sin(x * 0.05)
+        const y = brow(x)
         rect(c, x, y, 1, base - y, '#8a98ac')
         rect(c, x, y, 1, 2, SNOW)
         if (x % 3 === 0) rect(c, x, y + 4, 1, base - y - 6, '#7a889c')
       }
       // Citadelle: angular bastion wall with snow cap
       for (let x = 400; x < 640; x++) {
-        const cliff = base - 28 - 12 * Math.sin(x * 0.012 + 0.6) - 4 * Math.sin(x * 0.05)
+        const cliff = brow(x)
         const bastion = Math.abs(((x - 400) % 60) - 30) < 9 ? 4 : 0
         rect(c, x, cliff - 5 - bastion, 1, 6 + bastion, '#a89c8c')
         rect(c, x, cliff - 5 - bastion, 1, 1.4, SNOW)
@@ -19625,6 +19627,15 @@ function quebecLayers(_s: CityStyle, B: number): LayerPlan {
         rect(c, tx, base - 64, 1.4, 16, '#ddb88a')
         for (let i = 0; i < 12; i++) rect(c, tx - 0.6 + i * 0.3, base - 64 - i, 8 - i * 0.6, 1, i % 3 ? GREEN : GREEN_L)
       }
+      // the bluff climbs in front of the walls: snow banks and pines, so the hotel stands on the rock instead of floating over it
+      for (let x = cx - 74; x < cx + 74; x++) {
+        const out = Math.max(0, Math.abs(x - cx) - 50) / 24
+        const y = (base - 29 - 2 * Math.sin(x * 0.09) - 1.4 * Math.sin(x * 0.23)) * (1 - out) + brow(x) * out
+        rect(c, x, y, 1, base - y, '#8a98ac')
+        rect(c, x, y, 1, 3, SNOW)
+        if (x % 3 === 0) rect(c, x, y + 5, 1, base - y - 7, '#7a889c')
+      }
+      for (const [dx, h] of [[-66, 13], [-57, 9], [-24, 8], [22, 9], [54, 12], [64, 10]] as const) pine(c, cx + dx, base - 27, h, true)
       // Funiculaire: slope rails and two cars
       const fx0 = 270
       const fx1 = 350

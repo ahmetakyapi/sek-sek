@@ -281,6 +281,8 @@ paths:
   Pusun ışığı da taştan uzağa düşen yöne kayar (koyu ya da açık; 24 Aralık 2026, Denizli'de beyaz taş travertene karışıyordu).
   Resimsiz şehirde aynı işi `atmosphere.ts` `softenLayer` yapar: katmanın içindeki pencere ve kapılar yumuşar, dış hat keskin kalır.
   Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
+- **Yol ışığı (27 Aralık 2026).** Resimli manzara yol boyunca ışık değiştirir (`atmosphere.ts` `journeyLight`): başta pus, `NOON`'da resim olduğu gibi,
+  sonda çarpan renkle akşam (tepesi koyu şehirde şafak). Yalnız manzaraya biner, zemine ve yolcuya değmez; akşamı koyultursan yolcunun saçı fona karışır.
   **Çizim katmanlı şehirde de (22 Aralık 2026, kullanıcı: "karakter zeminlerde daha belirgin olmalı, arka plan oynanışın önüne geçmesin ama
   çok da güzel dursun").** `atmosphere.ts` `paintLayer` boyadığı katmanın renk canlılığını ve parlaklık dalgasını ölçer; bütçeyi (`calmLayer`,
   yakın katman en dar) aşan kısmı kısar, sakin katmana dokunmaz (Petra 138'den ~87'ye). Şehre özel ek pus `art.ts` `veil`. Kenar hattı `RIM` 0,62 / 0,44 / 0,42 (ışığın çoğu figürün içinde, aşağıda "Tek hacim").

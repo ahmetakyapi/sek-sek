@@ -38,12 +38,8 @@ async function savePortrait(id: Look) {
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
-/**
- * Yolcu galerisi (19 Aralık 2026'ya dek `TravellerArt`, yapay zekâ resimleri): oyunun kendi vektör portresi, pencereye
- * sığacak boyda ve cihaz çözünürlüğünde canlı çizilir; altta ad ve PNG düğmesi. Pencere ve çerçeve ölçüleri eskisiyle aynı.
- */
-export default function PortraitCard({ id, name }: { id: Look; name: string }) {
-  const t = useT()
+/** Portreyi PNG olarak kaydeder; `PortraitCard` ve yolcu sahnesi (`TravellerStage`) aynı kaydı kullanır. */
+export function usePortraitSave(id: Look) {
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
   const save = async () => {
@@ -58,6 +54,16 @@ export default function PortraitCard({ id, name }: { id: Look; name: string }) {
       setBusy(false)
     }
   }
+  return { save, busy, error }
+}
+
+/**
+ * Yolcu galerisi (19 Aralık 2026'ya dek `TravellerArt`, yapay zekâ resimleri): oyunun kendi vektör portresi, pencereye
+ * sığacak boyda ve cihaz çözünürlüğünde canlı çizilir; altta ad ve PNG düğmesi. Pencere ve çerçeve ölçüleri eskisiyle aynı.
+ */
+export default function PortraitCard({ id, name }: { id: Look; name: string }) {
+  const t = useT()
+  const { save, busy, error } = usePortraitSave(id)
   return (
     <figure className={styles.art}>
       <div className={styles.window}>

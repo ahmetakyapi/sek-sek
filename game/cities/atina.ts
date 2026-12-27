@@ -2,7 +2,7 @@ import type { CityRoad } from './types'
 
 /**
  * Atina ana yolu, beş parça (Orta: bir dash yeter; çatlak taş X, teleferik R, raylı mermer M).
- *  1. Plaka sokakları ve Monastiraki pazarı: Zeytinci Stavros Usta'nın tezgâhı başta. Tezgâh damında ilk zeytin; küçük
+ *  1. Plaka sokakları ve Monastiraki pazarı: Zeytinci Stavros Usta'nın tezgâhı başta. Taş setin üstünde ilk zeytin; küçük
  *     çukur, üç karoluk dikenli çukur, yaban domuzu. Dash önce dibi düz, iki karo derin çukurda öğretilir, sonra dikenlide.
  *  2. Antik Agora ve Hephaistos Tapınağı: yıkık sütun tamburları basamak basamak yükselir, en yüksekte ikinci zeytin.
  *     Çatlak taşlar önce dibi güvenli bir çukurun üstünde, sonra dikenli yarığın üstünde (ortada sağlam tambur); kaidede bayrak.

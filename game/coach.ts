@@ -28,6 +28,8 @@ export interface CoachCue {
   off?: number
 }
 
+/** bacada hiç sekmeden bundan hızlı düşen (px/sn) yukarı çıkmıyor, iniyordur */
+const WELL_FALL = 200
 /** yan yana iki sekmeye (baca) kaç başarılı sekişten sonra öğrenildi denir */
 const HOPS = 4
 /** kıskaç perdesi bu kadar yaklaşınca söz çıkar (px): alçakta tam zıplama anı (erken ve kısa zıplayan üstüne iner), yüksekte erkenden */
@@ -71,7 +73,8 @@ function shaftNear(w: World, cx: number, cy: number): Shaft | null {
 function inChimney(w: World, cx: number, cy: number): boolean {
   const max = CHIMNEY.gap / T
   const side = (ty: number, dir: 1 | -1) => {
-    for (let d = 1; d <= max; d++) if (w.isSolid(cx + dir * d, ty)) return d
+    // devrilen sütun duvar değildir: yanında tırmanma değil dash gerekir (elle oynanan Valletta)
+    for (let d = 1; d <= max; d++) if (w.isSolid(cx + dir * d, ty)) return w.duzenek && w.pillarAt(cx + dir * d, ty) ? 0 : d
     return 0
   }
   for (let k = 1; k <= 4; k++) {
@@ -140,7 +143,8 @@ export class Coach {
     if (this.rise > 0.8) learn('swim')
 
     if (p.hang === 1) return knows('rope') || upJumps ? null : { id: 'rope', act: 'climb', text: 'Basılı Tut, Tırman', textEn: 'Hold to Climb' }
-    if (p.hang === 2) return null
+    // namludayken zıplamak topu ateşler: başka işaret verilmez
+    if (p.hang === 2 || p.ride) return null
     if (p.hang === 3) return knows('kite') ? null : { id: 'kite', act: 'jump', text: 'Varınca Zıpla, Bırak', textEn: 'Jump to Let Go' }
     if (p.hang === 4) return knows('swing') ? null : { id: 'swing', act: 'jump', text: 'Öne Sallanırken Zıpla', textEn: 'Jump on the Forward Swing' }
     if (p.fly > 0) return knows('fly') ? null : { id: 'fly', act: 'hold', text: 'Basılı Tut, Yüksel', textEn: 'Hold to Rise' }
@@ -173,6 +177,8 @@ export class Coach {
       return { id: 'shaft', act: 'go', dir: cx < s.l ? 1 : -1, text: 'İki Duvarın Arasına Gir', textEn: 'Get Between the Walls' }
     }
     this.side = 0
+    // kuyuya yukarıdan düşen yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José)
+    if (chim && !p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0) return null
     if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
     if (p.wing && !p.grounded) return knows('wing') ? null : { id: 'wing', act: 'jump', text: 'Havada Bir Daha Zıpla', textEn: 'Jump Again in the Air' }
 

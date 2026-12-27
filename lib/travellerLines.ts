@@ -2,7 +2,7 @@ import type { CharacterId } from '@/game/characters'
 
 /**
  * Oyun Hakkında'daki yolcu kartının tek cümlesi (19 Aralık 2026, kullanıcı: "sözlük falan çok uzun"). Tam biyografi
- * `CHARACTERS[id].bio` olarak kalır ve kartta açılınca görünür. Türkçe metin anahtardır, İngilizcesi `lib/ui.en.ts`te.
+ * `CHARACTERS[id].bio` olarak kalır ve yanında durur (`components/TravellerStage.tsx`). Türkçe metin anahtardır, İngilizcesi `lib/ui.en.ts`te.
  */
 export const TRAVELLER_LINES: Record<CharacterId, string> = {
   uktun: 'Haritaları ezbere bilir, yolu hep kendisi bulur.',

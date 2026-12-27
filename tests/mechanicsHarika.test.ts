@@ -3,7 +3,7 @@ import { bornAt } from '../scripts/dogus'
 import { solve } from '../scripts/solver'
 import { BUBBLE, CANNON, FLAME, HARIKA_CHARS, RAIL, cannonDir, railY, twinOf } from '../game/harika'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
-import { restore, snapshot, type World } from '../game/sim'
+import { World, restore, snapshot } from '../game/sim'
 import { mk, step } from './yardim/dunya'
 
 const T = 16
@@ -42,6 +42,20 @@ describe('kayak rayı', () => {
     expect(w.player.ride).toBe(1)
     expect(play(w, 0.05, { jump: true }, true)).toEqual(['railOff'])
     expect(w.player.vy).toBeLessThan(-150)
+  })
+  it('ray ucunu geçtikten hemen sonraki basış da raydan zıplayıştır; geç kalan ve Af Yok boşa basar (Oslo, elle oynandı)', () => {
+    const late = (ms: number, noMercy = false) => {
+      const w = new World({ ...LEVELS[0], map, wind: 0, noMercy })
+      for (let i = 0; i < 600 && w.player.ride !== 1; i++) step(w, 1 / 120, { right: true })
+      for (let i = 0; i < 600 && w.player.ride === 1; i++) step(w, 1 / 120, { right: true })
+      expect(w.player.grounded).toBe(false)
+      play(w, ms / 1000, { right: true })
+      play(w, 1 / 120, { right: true, jump: true }, true)
+      return w.player.vy
+    }
+    expect(late(70)).toBeLessThan(-150)
+    expect(late(170)).toBeGreaterThan(0)
+    expect(late(70, true)).toBeGreaterThan(0)
   })
   it('eğri karo üstlerinden geçer', () => {
     const r = mk(map).harika!.rails[0]

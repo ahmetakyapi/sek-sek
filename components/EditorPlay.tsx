@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import styles from './Editor.module.css'
 import { useEffect, useRef, useState } from 'react'
 import TouchControls from '@/components/TouchControls'
@@ -162,6 +163,7 @@ export default function EditorPlay({ level, graphics, onExit }: { level: LevelDe
                 ↻ {t('Yeniden Dene')}
               </button>
               <button type="button" className="pixel-btn primary px-3 py-1.5 text-[14px]" onClick={() => exitRef.current(trace.current)} autoFocus>
+                <BtnIcon kind="pencil" />
                 {t('Düzenlemeye Dön')}
               </button>
             </div>

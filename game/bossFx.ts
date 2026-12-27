@@ -228,9 +228,26 @@ function trail(c: Ctx, x: number, y: number, vx: number, vy: number, g: number, 
 
 /**
  * Yerde hedef halkası: nabızlı elips, dıştan içe daralan ikinci halka (buraya düşecek), ortada nokta, üstünde aşağı bakan ok
- * (renk körü için şekil de söyler).
+ * (renk körü için şekil de söyler). Henüz oyuncuyu izleyen halka (`chasing`) boş, kesik çizgili ve oksuzdur: dolunca kilitlenmiştir, kaçma anı odur
+ * (27 Aralık 2026, elle oynanan Guanajuato: kilitlendi sanıp kaçtığı yöne halka da kaydı).
  */
-function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number) {
+function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number, chasing = false) {
+  if (chasing) {
+    c.save()
+    c.setLineDash([3 * sc, 2.4 * sc])
+    c.lineDashOffset = -t * 12 * sc
+    c.lineWidth = Math.max(1, sc * 0.9)
+    c.strokeStyle = 'rgba(58,26,32,0.5)'
+    c.beginPath()
+    c.ellipse(x, y + 0.6 * sc, 10 * sc, 3.2 * sc, 0, 0, Math.PI * 2)
+    c.stroke()
+    c.strokeStyle = rgba('#fff4dc', 0.9)
+    c.beginPath()
+    c.ellipse(x, y, 10 * sc, 3.2 * sc, 0, 0, Math.PI * 2)
+    c.stroke()
+    c.restore()
+    return
+  }
   const pulse = 0.5 + 0.5 * Math.sin(t * 14)
   const red = cbc('#e5484d')
   const r = (8 + 2 * pulse) * sc
@@ -752,6 +769,33 @@ function orbAt(c: Ctx, x: number, y: number, fy: number, sc: number, t: number, 
 }
 
 /**
+ * Çatlayacak yer (`quake`, `crush`): dikenin çıkacağı kutu bire bir çizilir, iki ucunda sınır çizgisi ve yerde çatlaklar. Ortasına halka
+ * konmaz (27 Aralık 2026, elle oynanan Ushuaia: oyuncu küçük halkayı tehlikenin tamamı sandı, dışında durup öldü).
+ */
+function crackZone(c: Ctx, x: number, fy: number, half: number, sc: number, t: number, k: number) {
+  const hw = half * sc
+  const h = 7 * sc
+  const red = cbc('#e5484d')
+  c.fillStyle = rgba(red, 0.34 + 0.28 * k)
+  c.fillRect(x - hw, fy - h, hw * 2, h + 1.6 * sc)
+  c.strokeStyle = rgba(red, 0.8 + 0.2 * k)
+  c.lineWidth = Math.max(2, sc * 1.3)
+  c.beginPath()
+  for (const e of [x - hw, x + hw]) {
+    c.moveTo(e, fy - h - 1.5 * sc)
+    c.lineTo(e, fy + 1.6 * sc)
+  }
+  const n = Math.round(half / 5)
+  for (let i = 0; i < n; i++) {
+    const bx = x - hw + ((i + 0.5) / n) * hw * 2
+    c.moveTo(bx, fy - 1.2 * sc)
+    c.lineTo(bx + 1.8 * sc + Math.sin(t * 30 + i * 2.1) * k * sc, fy)
+    c.lineTo(bx - 1.2 * sc, fy + 1.4 * sc)
+  }
+  c.stroke()
+}
+
+/**
  * İşaretin okunur hedefleri (`bossCues`): atışta düşeceği yer (oyuncuyla kayar), yağmurda sütun (yukarıdan inen soluk ışık
  * şeridi + yerde halka), üçlü atışta üç halka. Yer dalgasında boss'un iki yanında yere yayılan, dışa bakan oklar.
  * `cues` dünya pikseli x; (cx, cy) kamera, `sc` ölçek.
@@ -807,7 +851,7 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
         trapAt(c, sx, fy, sc, t, 0, 0.25 + 0.4 * k)
       }
     }
-    if (b.n > 0) for (const x of cues) target(c, (x - cx) * sc, fy, sc, t, b.state === 'warn' && b.timer > BOSS.snareLock ? 0.4 : 1)
+    if (b.n > 0) for (const x of cues) target(c, (x - cx) * sc, fy, sc, t, 1, b.state === 'warn' && b.timer > BOSS.snareLock)
     c.restore()
     return
   }
@@ -865,43 +909,10 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.fill()
     c.stroke()
   }
-  if (b.move === 'quake') {
-    // çatlayacak zemin parçası: yerde çatlak çizgileri ve toz; parça genişliği tehlikenin genişliğidir
-    for (const x of cues) {
-      const hw = (BOSS.quakeW / 2) * sc
-      c.fillStyle = rgba('#3a1a20', 0.16 + 0.22 * k)
-      c.fillRect(X(x) - hw, fy - 1.4 * sc, hw * 2, 2.6 * sc)
-      c.strokeStyle = rgba(cbc('#e5484d'), 0.5 + 0.4 * k)
-      c.lineWidth = Math.max(1, sc * 0.8)
-      c.beginPath()
-      for (let i = 0; i < 5; i++) {
-        const bx = X(x) - hw + ((i + 0.5) / 5) * hw * 2
-        const w = Math.sin(t * 30 + i * 2.1) * k * sc
-        c.moveTo(bx, fy - 1.2 * sc)
-        c.lineTo(bx + 1.8 * sc + w, fy)
-        c.lineTo(bx - 1.2 * sc, fy + 1.4 * sc)
-      }
-      c.stroke()
-    }
-  }
-  if (b.move === 'lunge') for (const x of cues) target(c, X(x), fy, sc, t, k)
-  if (b.move === 'crush') {
-    // çatlayacak şeritler: `quake` ile aynı dil (çatlak çizgisi + kırmızı hat), genişlik tehlikenin genişliği
-    for (const x of cues) {
-      const hw = (BOSS.crushW / 2) * sc
-      c.fillStyle = rgba('#3a1a20', 0.16 + 0.22 * k)
-      c.fillRect(X(x) - hw, fy - 1.4 * sc, hw * 2, 2.6 * sc)
-      c.strokeStyle = rgba(cbc('#e5484d'), 0.5 + 0.4 * k)
-      c.lineWidth = Math.max(1, sc * 0.8)
-      c.beginPath()
-      for (let i = 0; i < 4; i++) {
-        const bx = X(x) - hw + ((i + 0.5) / 4) * hw * 2
-        c.moveTo(bx, fy - 1.2 * sc)
-        c.lineTo(bx + 1.8 * sc + Math.sin(t * 30 + i * 2.1) * k * sc, fy)
-        c.lineTo(bx - 1.2 * sc, fy + 1.4 * sc)
-      }
-      c.stroke()
-    }
+  if (b.move === 'quake' || b.move === 'crush') {
+    for (const x of cues) crackZone(c, X(x), fy, (b.move === 'quake' ? BOSS.quakeW : BOSS.crushW) / 2, sc, t, k)
+    c.restore()
+    return
   }
   if (b.move === 'swipe' || b.move === 'pull') {
     // savurma ve ısırık bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kolun/çenenin geçeceği yer; çift savuruşta iki yan)
@@ -951,7 +962,9 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       c.globalAlpha = 1
     }
   }
-  for (const x of cues) target(c, X(x), fy, sc, t, k)
+  const chasing = b.move === 'lunge' && b.def.tier > 1 && b.timer > BOSS.lungeLock
+  // savurma ve ısırıkta bölgenin kendisi çizili: ortasına halka konmaz
+  if (b.move !== 'swipe' && b.move !== 'pull') for (const x of cues) target(c, X(x), fy, sc, t, k, chasing)
   if (b.move === 'sweep') {
     // yer dalgası gelecek: boss'un iki yanında yere yayılan üç ok, dışa doğru kayar
     const red = cbc('#e5484d')

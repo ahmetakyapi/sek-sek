@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { cityThumb } from '@/game/paintings'
 import { BookTerrain } from './AtlasArt'
 import { useEffect, useId, useState } from 'react'
@@ -275,12 +276,15 @@ export default function BookEnding({
           ) : (
             <div className="flex flex-wrap justify-end gap-2">
               <button className="pixel-btn primary" onClick={onBook} autoFocus>
+                <BtnIcon kind="book" />
                 {t('Deftere Dön')}
               </button>
               <button className="pixel-btn" onClick={onCities}>
+                <BtnIcon kind="city" />
                 {t('Şehirler')}
               </button>
               <button className="pixel-btn" onClick={onTitle}>
+                <BtnIcon kind="home" />
                 {t('Ana Menü')}
               </button>
             </div>

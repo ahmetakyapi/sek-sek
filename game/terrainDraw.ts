@@ -648,6 +648,316 @@ const EAVES = {
 } as const
 type Eave = keyof typeof EAVES
 const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
+  // Athens: Monastiraki's pale marble -> the Agora's toppled ochre blocks in dry grass -> Lycabettus' grey limestone under scrub -> the Panathenaic
+  // stadium's white marble -> the rose-gold rock of the Acropolis
+  atina: [
+    null,
+    { mat: 'quadratum', cap: 'dry', pal: { tile: '#c49a68', tileLight: '#f0cc94', tileDark: '#54382a', tileTop: '#c8b064' }, bw: 1.2, chip: 1.5, dress: 1.2 },
+    { mat: 'rock', cap: 'dry', pal: { tile: '#8e8a86', tileLight: '#ccc6ba', tileDark: '#34323c', tileTop: '#9a9a58' }, chip: 1.2, dress: 1.2 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#dcdcd8', tileLight: '#ffffff', tileDark: '#5c6070', tileTop: '#ffffff' }, bw: 1.5, bh: 1.1, chip: 0.2, dress: 0.1 },
+    { mat: 'cyclop', cap: 'stone', pal: { tile: '#cc9a80', tileLight: '#fccfae', tileDark: '#5a3634', tileTop: '#fbe6c8' }, chip: 1.4, dress: 0.8 },
+  ],
+  // Paris: Montmartre's cream ashlar -> the Seine's damp grey quays -> the Louvre's leaning panes -> the Eiffel Tower's brown girders -> the mossy
+  // old piers of the Île de la Cité
+  paris: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#8c98a0', tileLight: '#ccd6d8', tileDark: '#303a48', tileTop: '#e0e4dc' }, bw: 1.3, chip: 0.8, dress: 1.4 },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#7fb0c8', tileLight: '#e6f8fc', tileDark: '#2c4a64', tileTop: '#f4f8f4' }, chip: 0, dress: 0, sheet: 'glass' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#8a6248', tileLight: '#cc9c74', tileDark: '#33221e', tileTop: '#d8b088' }, chip: 0, dress: 0.1, sheet: 'truss' },
+    { mat: 'cyclop', cap: 'stone', pal: { tile: '#a89a80', tileLight: '#dccfae', tileDark: '#3e3a34', tileTop: '#e8dcc0' }, chip: 1.2, dress: 1.8 },
+  ],
+  // Kyoto: Fushimi's stone under the red rail -> Arashiyama's mossy grove floor -> Kiyomizu's stage timbers -> Gion's dark machiya lattice -> the
+  // Kamo's river granite under grass
+  kyoto: [
+    null,
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#6c7a5c', tileLight: '#a8b884', tileDark: '#26342c', tileTop: '#7cac58' }, chip: 1, dress: 1.8 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#8c5c40', tileLight: '#cc9468', tileDark: '#34201c', tileTop: '#e0bc90' }, chip: 0.2, dress: 0.2, sheet: 'pier' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#5c4440', tileLight: '#a07c64', tileDark: '#221a20', tileTop: '#c8bcae' }, chip: 0.2, dress: 0.2, sheet: 'lattice' },
+    { mat: 'granite', cap: 'grass', pal: { tile: '#8c9498', tileLight: '#ccd4d0', tileDark: '#303a44', tileTop: '#8cb068' }, chip: 0.8, dress: 1.2 },
+  ],
+  // Rome: the Tiber's brick banks -> Trevi's white travertine -> the Forum's broken grey tuff in dry grass -> the Palatine's lozenge brickwork ->
+  // the Colosseum's honey blocks
+  roma: [
+    null,
+    { mat: 'marble', cap: 'stone', pal: { tile: '#d8ccb8', tileLight: '#fff6e2', tileDark: '#54505a', tileTop: '#fffaec' }, bw: 1.3, chip: 0.3, dress: 0.4 },
+    { mat: 'quadratum', cap: 'dry', pal: { tile: '#908c80', tileLight: '#ccc6b0', tileDark: '#34343a', tileTop: '#c4b468' }, chip: 1.8, dress: 1.4 },
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#a8583e', tileLight: '#e09a70', tileDark: '#42221e', tileTop: '#86a450' }, dress: 0.6, sheet: 'net' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#c8a068', tileLight: '#f8d8a0', tileDark: '#54382a', tileTop: '#ffeec8' }, bw: 1.35, bh: 1.25, chip: 1.4, dress: 0.8 },
+  ],
+  // Amsterdam: Singel's brick -> the canal belt's wet blue quay stone -> Vondelpark's peat under lawn -> the Rijksmuseum's red brick and tile band ->
+  // the Magere Brug's white painted timber
+  amsterdam: [
+    null,
+    { mat: 'granite', cap: 'pflaster', pal: { tile: '#64747e', tileLight: '#a8bac0', tileDark: '#24303c', tileTop: '#c8d0cc' }, bw: 1.2, dress: 1.5 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#64483a', tileLight: '#9c7858', tileDark: '#281c1c', tileTop: '#74a850' }, capK: 1.3, dress: 1.4 },
+    { mat: 'brick', cap: 'cini', pal: { tile: '#b8583c', tileLight: '#ec9468', tileDark: '#48201e', tileTop: '#f4dcac' }, bw: 1.1, bh: 1.15, chip: 0.3, dress: 0.4 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#b4bcbc', tileLight: '#f4f8f0', tileDark: '#3c4c58', tileTop: '#ffffff' }, chip: 0.1, dress: 0.2, sheet: 'pier' },
+  ],
+  // Prague: the Old Town's dark granite -> the Orloj's clockwork -> Most Legií's pale bridge granite and rail -> Újezd's dug-up street -> the castle
+  // stairs' ochre rampart -> Hradčany's rose plaster
+  prag: [
+    null,
+    { mat: 'ashlar', cap: 'brass', pal: { tile: '#44587c', tileLight: '#8ca8c4', tileDark: '#1a2238', tileTop: '#f0c868' }, chip: 0.2, dress: 0.2, sheet: 'gears' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#a4a4a8', tileLight: '#e2e4e2', tileDark: '#383c4a', tileTop: '#eceee8' }, bw: 1.35, chip: 0.4, dress: 0.8 },
+    { mat: 'earth', cap: 'pflaster', pal: { tile: '#7c5440', tileLight: '#b88860', tileDark: '#2e1e1e', tileTop: '#c4b8a8' }, dress: 1.2 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#a08c5c', tileLight: '#dcc88c', tileDark: '#3c3428', tileTop: '#f0e0b0' }, bw: 1.1, chip: 1.3, dress: 1.4 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#cc8c84', tileLight: '#fcd0c0', tileDark: '#50303e', tileTop: '#fff0e0' }, bw: 1.5, bh: 1.3, chip: 0.2, dress: 0.3 },
+  ],
+  // Vienna: the Naschmarkt's pale stone -> the Hofburg ballroom's red marble and brass -> the Riesenrad's steel -> Schönbrunn's hedges -> the Ring's
+  // grey paving
+  viyana: [
+    null,
+    { mat: 'marble', cap: 'brass', pal: { tile: '#9c4048', tileLight: '#e08c80', tileDark: '#381824', tileTop: '#f4d080' }, bw: 1.3, chip: 0, dress: 0.1 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#5c7080', tileLight: '#a4b8c0', tileDark: '#202a38', tileTop: '#d8dcd4' }, chip: 0, dress: 0.2, sheet: 'truss' },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#587448', tileLight: '#98b468', tileDark: '#1e3026', tileTop: '#70a848' }, capK: 1.4, dress: 1.8 },
+    { mat: 'ashlar', cap: 'pflaster', pal: { tile: '#8c8c94', tileLight: '#ccccca', tileDark: '#32323e', tileTop: '#d8d4c8' }, bw: 1.2, dress: 0.6 },
+  ],
+  // Barcelona: La Rambla's golden ashlar -> Barceloneta's salt-bleached piers -> the Sagrada Família's grey-brown carved stone -> Park Güell's
+  // broken-tile mosaic -> Montjuïc's red cliff under dry grass
+  barselona: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#88847c', tileLight: '#c8c4b4', tileDark: '#34343c', tileTop: '#ece4cc' }, chip: 0.2, dress: 0.6, sheet: 'pier' },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#a88468', tileLight: '#e4c4a0', tileDark: '#402e2c', tileTop: '#f8e4c4' }, bw: 1.1, bh: 1.3, chip: 0.6, dress: 0.6 },
+    { mat: 'marble', cap: 'cini', pal: { tile: '#d8d0bc', tileLight: '#fffaea', tileDark: '#4c5868', tileTop: '#fff4dc' }, chip: 0, dress: 0.1, sheet: 'shards' },
+    { mat: 'rock', cap: 'dry', pal: { tile: '#9c5c48', tileLight: '#d89470', tileDark: '#3c2224', tileTop: '#ccb860' }, chip: 1.2, dress: 1.3 },
+  ],
+  // Lisbon: Alfama's pale limestone -> tram 28's tiled house fronts -> Santa Justa's iron lattice -> the yellow Praça do Comércio at the river ->
+  // Belém's battlemented white stone
+  lizbon: [
+    null,
+    { mat: 'quadratum', cap: 'cini', pal: { tile: '#5880b0', tileLight: '#c8e0f0', tileDark: '#20345c', tileTop: '#f0f4ec' }, chip: 0.2, dress: 0.2, sheet: 'peranakan' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#6c7468', tileLight: '#b4bca4', tileDark: '#262c2c', tileTop: '#e0dcc0' }, chip: 0, dress: 0.2, sheet: 'truss' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#cc9438', tileLight: '#fcd078', tileDark: '#50341c', tileTop: '#fff0cc' }, bw: 1.15, chip: 0.6, dress: 1 },
+    { mat: 'karst', cap: 'merlon', pal: { tile: '#b8b0a4', tileLight: '#f4ecda', tileDark: '#444250', tileTop: '#fffaec' }, bw: 1.15, chip: 0.5, dress: 0.6 },
+  ],
+  // London: Covent Garden's stock brick -> Westminster Bridge's green iron -> the Embankment's wet granite -> Tower Bridge's blue steel -> the
+  // Tower's ragstone battlements
+  londra: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#48745c', tileLight: '#90b894', tileDark: '#182c28', tileTop: '#dce4c8' }, chip: 0, dress: 0.2, sheet: 'truss' },
+    { mat: 'granite', cap: 'stone', pal: { tile: '#747c84', tileLight: '#b8c0c0', tileDark: '#282e3a', tileTop: '#dcdcd0' }, bw: 1.3, dress: 1.8 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#5c94bc', tileLight: '#b8dcec', tileDark: '#1e3854', tileTop: '#f4f4ec' }, chip: 0, dress: 0.1, sheet: 'panel' },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#a49878', tileLight: '#e0d4ac', tileDark: '#3c3632', tileTop: '#f0e8cc' }, chip: 1.2, dress: 1.2 },
+  ],
+  // Berlin: Kreuzberg's grey slabs -> the Oberbaum's red brick battlements -> the East Side Gallery's painted concrete -> the TV tower's steel ->
+  // the Brandenburg Gate's warm sandstone
+  berlin: [
+    null,
+    { mat: 'brick', cap: 'merlon', pal: { tile: '#983c34', tileLight: '#d07860', tileDark: '#38181e', tileTop: '#e8c0a0' }, chip: 0.8, dress: 0.8 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#a8a8a4', tileLight: '#e8e4d8', tileDark: '#383844', tileTop: '#f0ece0' }, chip: 0.3, dress: 0.3, sheet: 'mural' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#7c90a4', tileLight: '#d0e0e8', tileDark: '#26324a', tileTop: '#ecf0ec' }, chip: 0, dress: 0.1, sheet: 'panel' },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#c09c68', tileLight: '#f4d8a0', tileDark: '#48362c', tileTop: '#fff0cc' }, bw: 1.3, chip: 0.5, dress: 0.6 },
+  ],
+  // Venice: the Rialto's grey Istrian stone -> the Grand Canal's mooring timbers -> the calli's flaking red plaster -> San Marco's white marble ->
+  // the Riva's weedy quay
+  venedik: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#74503c', tileLight: '#b08460', tileDark: '#2a1c20', tileTop: '#e8cca0' }, chip: 0.2, dress: 0.8, sheet: 'pier' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c06040', tileLight: '#f0a078', tileDark: '#48242a', tileTop: '#f8e4c8' }, bw: 1.4, bh: 1.15, chip: 1.6, dress: 1.2 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#ccd0c8', tileLight: '#ffffff', tileDark: '#4c5868', tileTop: '#ffffff' }, bw: 1.2, chip: 0.2, dress: 0.4 },
+    { mat: 'granite', cap: 'stone', pal: { tile: '#58747a', tileLight: '#98b8b4', tileDark: '#1c303a', tileTop: '#dce8dc' }, bw: 1.2, dress: 2 },
+  ],
+  // Budapest: the Market Hall's cream ashlar -> the Pest embankment's grey setts -> Széchenyi's turquoise pool tiles -> the Chain Bridge's dark
+  // iron -> Castle Hill's brown rampart under grass
+  budapeste: [
+    null,
+    { mat: 'granite', cap: 'pflaster', pal: { tile: '#747a84', tileLight: '#b4bcc0', tileDark: '#2a2e3a', tileTop: '#d0d0c8' }, bw: 1.2, dress: 1.2 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#54a0a4', tileLight: '#b4e4dc', tileDark: '#1c444e', tileTop: '#ffe8a4' }, chip: 0, dress: 0.2, sheet: 'tile' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#50605c', tileLight: '#98a89c', tileDark: '#1c2628', tileTop: '#dcdcc4' }, chip: 0, dress: 0.2, sheet: 'truss' },
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#a07850', tileLight: '#dcb484', tileDark: '#3c2a24', tileTop: '#80a450' }, chip: 1.2, dress: 1.2 },
+  ],
+  // Reykjavik: Hallgrímskirkja's basalt under snow -> Geysir's rust and silica beds -> Tjörnin's lake ice -> Harpa's glass -> black lava under moss
+  reykjavik: [
+    null,
+    { mat: 'strata', cap: 'stone', pal: { tile: '#a8643c', tileLight: '#e8a870', tileDark: '#402420', tileTop: '#f8ecd0' }, dress: 1.2 },
+    { mat: 'marble', cap: 'snow', pal: { tile: '#7cacc8', tileLight: '#d8f0f8', tileDark: '#284c68', tileTop: '#f8fcfc' }, chip: 0, dress: 0.2, sheet: 'sawn' },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#4c8c90', tileLight: '#bcecd8', tileDark: '#183440', tileTop: '#ecf4e4' }, chip: 0, dress: 0, sheet: 'glass' },
+    { mat: 'rock', cap: 'grass', pal: { tile: '#48444c', tileLight: '#84808a', tileDark: '#18161e', tileTop: '#88a84c' }, capK: 1.5, chip: 1.4, dress: 2 },
+  ],
+  // Edinburgh: Princes Street's grey ashlar -> the Royal Mile's brown closes -> the Camera Obscura's dark cabinet with brass -> Arthur's Seat's
+  // red volcanic rock under straw -> the Castle's cold battlements
+  edinburgh: [
+    null,
+    { mat: 'cyclop', cap: 'pflaster', pal: { tile: '#8c6848', tileLight: '#c8a07c', tileDark: '#32241f', tileTop: '#d8ccb4' }, chip: 1.2, dress: 1.2 },
+    { mat: 'quadratum', cap: 'brass', pal: { tile: '#50466c', tileLight: '#9488b0', tileDark: '#1c182e', tileTop: '#f0cc74' }, bw: 1.3, bh: 1.2, chip: 0, dress: 0.1 },
+    { mat: 'rock', cap: 'dry', pal: { tile: '#845440', tileLight: '#c08c68', tileDark: '#2c1e22', tileTop: '#c4b850' }, chip: 1.4, dress: 1.5 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#6c7080', tileLight: '#b0b4bc', tileDark: '#242636', tileTop: '#d8d8d4' }, bw: 1.2, chip: 1.2, dress: 1.2 },
+  ],
+  // New York: the Lower East Side's brownstone -> the subway's white tiles -> Central Park's schist -> Hell's Kitchen's red brick and iron -> the
+  // Brooklyn Bridge's granite towers
+  newyork: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#b8bcb0', tileLight: '#f8f8ec', tileDark: '#34444c', tileTop: '#ecd890' }, chip: 0, dress: 0.4, sheet: 'tile' },
+    { mat: 'schist', cap: 'grass', pal: { tile: '#686c74', tileLight: '#a8acb0', tileDark: '#26282e', tileTop: '#74a850' }, capK: 1.2, dress: 1.4 },
+    { mat: 'brick', cap: 'rivet', pal: { tile: '#a43c30', tileLight: '#e07c5c', tileDark: '#3c181e', tileTop: '#d8c8b0' }, chip: 1.2, dress: 0.8 },
+    { mat: 'granite', cap: 'stone', pal: { tile: '#a0947c', tileLight: '#dcd0b0', tileDark: '#38343a', tileTop: '#f4ead0' }, bw: 1.4, bh: 1.2, chip: 0.6, dress: 0.6 },
+  ],
+  // Mexico City: the Templo Mayor's red tezontle -> Xochimilco's dark island soil -> the Blue House's cobalt wall -> the Pyramid of the Sun's tan
+  // rubble -> the Avenue of the Dead's painted stucco with a pale rim
+  meksiko: [
+    null,
+    { mat: 'earth', cap: 'grass', pal: { tile: '#5c4434', tileLight: '#94704c', tileDark: '#241a1a', tileTop: '#68b050' }, capK: 1.5, dress: 1.5 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#345cac', tileLight: '#78a4e4', tileDark: '#182450', tileTop: '#f4d8a8' }, bw: 1.5, bh: 1.3, chip: 0.3, dress: 0.3 },
+    { mat: 'cyclop', cap: 'dry', pal: { tile: '#a48c64', tileLight: '#dcc894', tileDark: '#40342c', tileTop: '#d4c070' }, bw: 0.9, chip: 1.4, dress: 1.2 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#b84c3c', tileLight: '#f09470', tileDark: '#481c22', tileTop: '#ffe8c4' }, bw: 1.3, chip: 1.2, dress: 0.8 },
+  ],
+  // Havana: Habana Vieja's coral stone -> the Prado's rose terrazzo -> the Malecón's wet sea wall -> Callejón de Hamel's painted walls -> El
+  // Morro's brown battlements
+  havana: [
+    null,
+    { mat: 'marble', cap: 'calcada', pal: { tile: '#c48084', tileLight: '#fcc4b8', tileDark: '#4c2c3a', tileTop: '#fff0dc' }, bw: 1.2, chip: 0.4, dress: 0.4 },
+    { mat: 'granite', cap: 'stone', pal: { tile: '#708488', tileLight: '#b0c8c4', tileDark: '#243640', tileTop: '#e0ead8' }, bw: 1.4, dress: 2 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#c4a878', tileLight: '#fce4b4', tileDark: '#443040', tileTop: '#fff0c8' }, chip: 0.3, dress: 0.3, sheet: 'mural' },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#94704c', tileLight: '#d0a878', tileDark: '#362620', tileTop: '#f0d8a8' }, chip: 1.3, dress: 1.2 },
+  ],
+  // Rio: Lapa under the Selarón steps' painted risers -> the Arcos' whitewash -> Sugarloaf's bare granite -> Copacabana's sand and wave paving ->
+  // Arpoador's sea-worn rose rock
+  rio: [
+    { mat: 'quadratum', cap: 'calcada', pal: { tile: '#b83c34', tileLight: '#f0a05c', tileDark: '#441a22', tileTop: '#f4e4c0' }, chip: 0.2, dress: 0.2, sheet: 'steps' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#dcd4c4', tileLight: '#fffcf0', tileDark: '#545460', tileTop: '#fffcf0' }, bw: 1.2, chip: 0.6, dress: 0.8 },
+    { mat: 'granite', cap: 'grass', pal: { tile: '#746a70', tileLight: '#b0a4a0', tileDark: '#28242e', tileTop: '#58a850' }, bw: 1.5, bh: 1.3, dress: 1.6 },
+    { mat: 'sand', cap: 'calcada', pal: { tile: '#dcb47c', tileLight: '#fff0c0', tileDark: '#644630', tileTop: '#fffae8' }, dress: 0.5 },
+    { mat: 'rock', cap: 'stone', pal: { tile: '#9c6c60', tileLight: '#d8a490', tileDark: '#38242c', tileTop: '#f0d8bc' }, chip: 1.2, dress: 1.6 },
+  ],
+  // Buenos Aires: La Boca's red brick -> the Subte's green glazed tiles -> the Obelisk's white stone -> Puerto Madero's blue dock plates
+  buenosaires: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#649c84', tileLight: '#c4e8c8', tileDark: '#1c3c38', tileTop: '#f0e4b8' }, chip: 0, dress: 0.4, sheet: 'tile' },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#d4d0c4', tileLight: '#fffef4', tileDark: '#4c4e5c', tileTop: '#fffef4' }, bw: 1.4, bh: 1.15, chip: 0.2, dress: 0.2 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#4c6c90', tileLight: '#94b8d0', tileDark: '#1a2a44', tileTop: '#e8e0c4' }, chip: 0, dress: 0.6, sheet: 'panel' },
+  ],
+  // Cusco: San Pedro's grey fieldstone -> Hatunrumiyoc's great fitted green-brown stones -> the Plaza's rose andesite -> Sacsayhuamán's pale
+  // giants -> the Qhapaq Ñan's mountain soil under ichu grass
+  cusco: [
+    null,
+    { mat: 'cyclop', cap: 'stone', pal: { tile: '#746850', tileLight: '#b0a47c', tileDark: '#2a2622', tileTop: '#e0d8b4' }, bw: 1.5, bh: 1.35, chip: 0.2, dress: 0.6 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#b8705c', tileLight: '#f0ac8c', tileDark: '#462828', tileTop: '#fce0c0' }, bw: 1.1, chip: 0.6, dress: 0.6 },
+    { mat: 'karst', cap: 'grass', pal: { tile: '#aca894', tileLight: '#ece6cc', tileDark: '#3c3e44', tileTop: '#94b058' }, bw: 1.5, bh: 1.35, dress: 1.2 },
+    { mat: 'earth', cap: 'dry', pal: { tile: '#845438', tileLight: '#c08858', tileDark: '#30201e', tileTop: '#d8bc60' }, capK: 1.5, dress: 1.4 },
+  ],
+  // San Francisco: the wharf canneries' brick -> the Powell-Hyde line's slate street and rail -> Lombard's cream terraces and flower beds ->
+  // Chinatown's lacquer red under painted green beams
+  sanfrancisco: [
+    null,
+    { mat: 'granite', cap: 'rivet', pal: { tile: '#5c6c7c', tileLight: '#a0b4bc', tileDark: '#20283a', tileTop: '#e4dcc4' }, bw: 1.3, chip: 0.6, dress: 0.8 },
+    { mat: 'ashlar', cap: 'grass', pal: { tile: '#ccac84', tileLight: '#fce4b8', tileDark: '#4c3a34', tileTop: '#6cac54' }, capK: 1.4, dress: 1.4 },
+    { mat: 'brick', cap: 'dancheong', pal: { tile: '#b0342c', tileLight: '#ec7c58', tileDark: '#40141e', tileTop: '#5ca888' }, bw: 1.1, chip: 0.4, dress: 0.4 },
+  ],
+  // Chicago: the Riverwalk's brick -> the Loop's green steel frames -> Marina City's round concrete -> Navy Pier's boards
+  chicago: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#4c6860', tileLight: '#94b0a0', tileDark: '#1a2a2c', tileTop: '#e4d8b4' }, chip: 0, dress: 0.4, sheet: 'truss' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#b0a898', tileLight: '#ece4d0', tileDark: '#3c3a42', tileTop: '#fff8e4' }, bw: 1.4, chip: 0.2, dress: 0.4, sheet: 'cast' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#88603c', tileLight: '#c89c68', tileDark: '#32221e', tileTop: '#f4d8a4' }, chip: 0.2, dress: 0.4, sheet: 'pier' },
+  ],
+  // New Orleans: Bourbon Street's old plaster -> St. Charles' oak ground -> the river bridge's steel -> the parade floats' purple and gold -> the
+  // warehouse brick -> St. Louis Cemetery's plain whitewashed tomb stone
+  neworleans: [
+    null,
+    { mat: 'earth', cap: 'grass', pal: { tile: '#64483c', tileLight: '#9c785c', tileDark: '#261c1e', tileTop: '#70a44c' }, capK: 1.4, dress: 1.6 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#64788c', tileLight: '#acc0cc', tileDark: '#202c3e', tileTop: '#e4e4d8' }, chip: 0, dress: 0.3, sheet: 'truss' },
+    { mat: 'quadratum', cap: 'brass', pal: { tile: '#6c408c', tileLight: '#b488cc', tileDark: '#28163a', tileTop: '#f8cc58' }, chip: 0, dress: 0.1, sheet: 'court' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#9c4834', tileLight: '#d88860', tileDark: '#3a1e1e', tileTop: '#ecd4b0' }, chip: 1.6, dress: 1.4 },
+    { mat: 'marble', cap: 'stone', pal: { tile: '#c4c0b4', tileLight: '#f8f4e4', tileDark: '#444650', tileTop: '#fcf8e8' }, chip: 1, dress: 1 },
+  ],
+  // Honolulu: Waikiki's basalt -> Diamond Head's tan tuff beds -> the Pali's mossy cliff -> Hanauma's coral rock -> the Aloha Tower's cream stone
+  honolulu: [
+    null,
+    { mat: 'strata', cap: 'dry', pal: { tile: '#ac7c4c', tileLight: '#e8bc80', tileDark: '#402a24', tileTop: '#d8c064' }, dress: 1 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#4c6850', tileLight: '#88ac74', tileDark: '#182a26', tileTop: '#54b44c' }, capK: 1.5, dress: 2 },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#c87c68', tileLight: '#fcbca0', tileDark: '#4c2a34', tileTop: '#ffecd0' }, chip: 1.2, dress: 0.8 },
+    { mat: 'quadratum', cap: 'cini', pal: { tile: '#d0bc8c', tileLight: '#fff0c4', tileDark: '#48403c', tileTop: '#fff8dc' }, bw: 1.2, chip: 0.2, dress: 0.3 },
+  ],
+  // Tokyo: Asakusa's temple stone -> Meiji's dark forest soil -> Shibuya's slate concrete under the striped crossing -> Tokyo Station's red brick ->
+  // the Skytree's pale steel lattice
+  tokyo: [
+    null,
+    { mat: 'earth', cap: 'grass', pal: { tile: '#544436', tileLight: '#88705c', tileDark: '#1e1a1c', tileTop: '#6ca050' }, capK: 1.4, dress: 1.6 },
+    { mat: 'quadratum', cap: 'calcada', pal: { tile: '#5c6480', tileLight: '#a4acc8', tileDark: '#202438', tileTop: '#f4f4f0' }, bw: 1.4, chip: 0, dress: 0.2, sheet: 'cast' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#b04c38', tileLight: '#e88c68', tileDark: '#401e20', tileTop: '#fff0dc' }, chip: 0.2, dress: 0.2 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#84a0b8', tileLight: '#d8ecf4', tileDark: '#283c54', tileTop: '#f8fcf8' }, chip: 0, dress: 0.1, sheet: 'truss' },
+  ],
+  // Seoul: Gyeongbokgung's granite -> Bukchon's brown brick walls under slate -> Myeongdong's violet night concrete -> Namsan's pine rock -> the Han
+  // bridges' blue plates
+  seul: [
+    null,
+    { mat: 'brick', cap: 'stone', pal: { tile: '#98684c', tileLight: '#d4a480', tileDark: '#36241f', tileTop: '#b8bcc4' }, bw: 1.15, bh: 1.15, chip: 0.5, dress: 0.8 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#6c5488', tileLight: '#b498c8', tileDark: '#261c38', tileTop: '#f4d8b0' }, bw: 1.4, chip: 0, dress: 0.2, sheet: 'cast' },
+    { mat: 'granite', cap: 'grass', pal: { tile: '#888078', tileLight: '#c4bca8', tileDark: '#302e34', tileTop: '#6c9c54' }, bw: 1.2, dress: 1.5 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#50809c', tileLight: '#a4ccd8', tileDark: '#1c3248', tileTop: '#ecf0e4' }, chip: 0, dress: 0.3, sheet: 'panel' },
+  ],
+  // Beijing: the hutong's grey brick -> the Forbidden City's red wall under a yellow rim -> Tiananmen's plain pale paving -> the Temple of Heaven's
+  // white marble and blue band -> Mutianyu's green-brown battlements
+  pekin: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#a83428', tileLight: '#e47850', tileDark: '#3e161c', tileTop: '#f4c858' }, bw: 1.6, bh: 1.4, chip: 0.2, dress: 0.2 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#b0a48c', tileLight: '#e8dcc0', tileDark: '#403a38', tileTop: '#f8f0d8' }, bw: 1.35, chip: 0.2, dress: 0.2 },
+    { mat: 'marble', cap: 'cini', pal: { tile: '#d0d8dc', tileLight: '#ffffff', tileDark: '#34507c', tileTop: '#f8fcff' }, bw: 1.2, chip: 0.1, dress: 0.2 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#80785c', tileLight: '#bcb48c', tileDark: '#2c2c28', tileTop: '#e4dcb4' }, chip: 1.2, dress: 1.6 },
+  ],
+  // Bangkok: the floating market's brick -> the Chao Phraya's rotting pier -> Wat Arun's white porcelain-edged plaster -> Yaowarat's red and gold ->
+  // Sukhumvit's Skytrain concrete
+  bangkok: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#6c5444', tileLight: '#a88868', tileDark: '#281e20', tileTop: '#dcc498' }, chip: 0.4, dress: 1, sheet: 'pier' },
+    { mat: 'marble', cap: 'zsolnay', pal: { tile: '#d8d0c0', tileLight: '#fffaf0', tileDark: '#4c5060', tileTop: '#fff8e8' }, chip: 0.2, dress: 0.3 },
+    { mat: 'brick', cap: 'brass', pal: { tile: '#a42c2c', tileLight: '#e87454', tileDark: '#3a1220', tileTop: '#f8c850' }, bw: 1.2, chip: 0.4, dress: 0.4 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#8c98a4', tileLight: '#d4dce0', tileDark: '#2c3444', tileTop: '#f0f0e8' }, bw: 1.4, chip: 0, dress: 0.4, sheet: 'cast' },
+  ],
+  // Samarkand: the bazaar's ochre brick -> Shah-i-Zinda's turquoise tilework -> the Silk Road's dunes -> Ulugh Beg's cool observatory marble with a
+  // brass arc -> Bibi-Khanym's red-brown brick
+  semerkant: [
+    null,
+    { mat: 'marble', cap: 'cini', pal: { tile: '#38849c', tileLight: '#90d8d8', tileDark: '#143048', tileTop: '#f0ecd0' }, chip: 0.2, dress: 0.2 },
+    { mat: 'canyon', cap: 'dune', pal: { tile: '#cc9058', tileLight: '#fcd098', tileDark: '#5c3828', tileTop: '#f8d8a0' }, dress: 0.8 },
+    { mat: 'ashlar', cap: 'brass', pal: { tile: '#848e98', tileLight: '#ccd4d4', tileDark: '#2c323e', tileTop: '#f0cc78' }, bw: 1.2, chip: 0.4, dress: 0.4 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#a05c40', tileLight: '#dc9870', tileDark: '#3c2422', tileTop: '#b4e0d4' }, bw: 1.1, chip: 1.4, dress: 1 },
+  ],
+  // Jaipur: Johari's pink sandstone -> Hawa Mahal's red latticed bays -> Jantar Mantar's smooth yellow stone -> the stepwell's damp grey-green steps ->
+  // Amber's honey battlements
+  jaipur: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#b84c3c', tileLight: '#f09874', tileDark: '#481c24', tileTop: '#ffe8d0' }, chip: 0.1, dress: 0.1, sheet: 'lace' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d0a44c', tileLight: '#ffe08c', tileDark: '#54381e', tileTop: '#fff4d0' }, bw: 1.6, bh: 1.3, chip: 0.1, dress: 0.1 },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#78805c', tileLight: '#b8bc8c', tileDark: '#262e2a', tileTop: '#e4e4bc' }, dress: 1.8 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#c08840', tileLight: '#f8c878', tileDark: '#4c2e20', tileTop: '#ffe8b4' }, chip: 1, dress: 1 },
+  ],
+  // Hong Kong: Mong Kok's grey blocks -> the Mid-Levels' mossy retaining walls -> Wan Chai's Blue House -> the Star Ferry's green hull plates -> the
+  // Peak's brown hill rock
+  hongkong: [
+    null,
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#6c7464', tileLight: '#a8b094', tileDark: '#242c2a', tileTop: '#68a458' }, dress: 1.8 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#346ca8', tileLight: '#7cb4e0', tileDark: '#162848', tileTop: '#fce4a0' }, bw: 1.6, bh: 1.4, chip: 0.5, dress: 0.5 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#3c7058', tileLight: '#88b898', tileDark: '#142c28', tileTop: '#f8f4e0' }, chip: 0, dress: 0.4, sheet: 'panel' },
+    { mat: 'rock', cap: 'grass', pal: { tile: '#805c48', tileLight: '#bc9070', tileDark: '#2c2022', tileTop: '#60a44c' }, capK: 1.3, dress: 1.5 },
+  ],
+  // Singapore: Pagoda Street's grey-green stone -> Lau Pa Sat's amber food-hall tiles under an iron rail -> Clarke Quay's flowered shophouse tiles ->
+  // the Gardens' planted walls -> Marina Bay's smooth pale concrete
+  singapur: [
+    null,
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#c88c40', tileLight: '#fcd48c', tileDark: '#4c3024', tileTop: '#fcf8e4' }, chip: 0, dress: 0.3, sheet: 'tile' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d47868', tileLight: '#ffc8ac', tileDark: '#4c2434', tileTop: '#fff0d8' }, chip: 0.1, dress: 0.1, sheet: 'peranakan' },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#546c58', tileLight: '#90b080', tileDark: '#1a2c2a', tileTop: '#58b454' }, capK: 1.5, dress: 2 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#a4b0c0', tileLight: '#ecf4f8', tileDark: '#303c54', tileTop: '#fcfcf8' }, bw: 1.5, chip: 0, dress: 0.1, sheet: 'cast' },
+  ],
+  // Kathmandu: Thamel's orange brick -> Boudhanath's plain whitewash and saffron rim -> Swayambhunath's wooded hill -> Durbar Square's dark carved
+  // lattice -> Pashupatinath's quiet river stone
+  kathmandu: [
+    null,
+    { mat: 'marble', cap: 'stone', pal: { tile: '#dcd4c4', tileLight: '#fffcf0', tileDark: '#54505a', tileTop: '#fcd070' }, bw: 1.3, chip: 0.2, dress: 0.2 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#6c705c', tileLight: '#a8ac84', tileDark: '#242a26', tileTop: '#6ca44c' }, dress: 1.8 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#6c3c2c', tileLight: '#b0744c', tileDark: '#26161a', tileTop: '#ecc498' }, chip: 0.2, dress: 0.2, sheet: 'lattice' },
+    { mat: 'granite', cap: 'stone', pal: { tile: '#848890', tileLight: '#c4c8c4', tileDark: '#2c303a', tileTop: '#e4e4d8' }, chip: 0.5, dress: 0.8 },
+  ],
+  // Petra: the Siq's rose canyon -> the Treasury's smooth cut rose blocks -> the Royal Tombs' violet beds -> the Nabataean channels' blown sand ->
+  // the Monastery's brown mountain rock
+  petra: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d88060', tileLight: '#ffc49c', tileDark: '#582c2c', tileTop: '#ffe4c0' }, bw: 1.4, bh: 1.2, chip: 0.3, dress: 0.4 },
+    { mat: 'strata', cap: 'stone', pal: { tile: '#8c5c74', tileLight: '#d49cac', tileDark: '#301e30', tileTop: '#f0ccc0' }, dress: 0.8 },
+    { mat: 'sand', cap: 'dune', pal: { tile: '#d0a464', tileLight: '#ffe0a0', tileDark: '#5c3c28', tileTop: '#fce4ac' }, dress: 0.6 },
+    { mat: 'rock', cap: 'dry', pal: { tile: '#80604c', tileLight: '#bc9878', tileDark: '#2c2224', tileTop: '#c8b464' }, chip: 1.3, dress: 1.3 },
+  ],
   // Naples: the harbour's lava blocks with the majolica edge -> the Spanish Quarters' peeling coral plaster over brick -> Spaccanapoli's yellow tuff
   // palaces -> the green, damp tuff of the buried cisterns -> Pompeii's lozenge masonry in red -> Vesuvius: rust-black cinder under grey ash
   napoli: [
@@ -1060,37 +1370,39 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'strata', cap: 'dry', tint: ['#c8a45a', 0.22], capK: 1.3 },
     { mat: 'quadratum', cap: 'stone', tint: ['#9ab0c0', 0.32], bw: 1.25, dress: 0.5 },
   ],
-  // Kopenhag: Strøget parkesi -> Nyhavn rıhtımının nemli, iri taşı -> Rundetårn'ın kızıl tuğlası -> Tivoli bahçesinin yosunlu çimi -> Küçük Deniz Kızı kıyısının kayası
+  // Copenhagen: Nyhavn's blue-grey quay -> the Rundetårn's yellow brick -> Tivoli's garden soil -> the harbour's tarred piers
   kopenhag: [
     null,
-    { mat: 'cyclop', cap: 'pflaster', tint: ['#3a86b0', 0.18], bw: 1.15, dress: 1.6 },
-    { mat: 'brick', cap: 'stone', tint: ['#b8503e', 0.3], bw: 0.95 },
-    { mat: 'mossy', cap: 'grass', tint: ['#6a8a5a', 0.22], dress: 1.5, capK: 1.25 },
-    { mat: 'rock', cap: 'stone', tint: ['#5c7ea0', 0.3], dress: 1.9, chip: 1.4 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c08844', tileLight: '#f4c47c', tileDark: '#4a2e22', tileTop: '#fff0cc' }, chip: 0.6, dress: 0.5 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#6c4c3c', tileLight: '#a87c5c', tileDark: '#2a1c1e', tileTop: '#78ac54' }, capK: 1.3, dress: 1.4 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#5c5450', tileLight: '#a0907c', tileDark: '#221e24', tileTop: '#dcd0b4' }, chip: 0.2, dress: 0.6, sheet: 'pier' },
   ],
-  // Québec: alt şehrin karlı kesme taşı -> Frontenac'ın sıcak kumtaşı -> sur ve Citadelle'in kaba kalkeri -> donmuş nehrin buzlu tabakaları -> Montmorency'nin buz kayası
+  // Quebec: Petit-Champlain's blue ashlar under snow -> the funicular and terrace's planks -> the Frontenac's red brick -> the ramparts' tan
+  // fieldstone -> Montmorency's dark wet slate
   quebec: [
     null,
-    { mat: 'schist', cap: 'snow', tint: ['#a85a46', 0.22], dress: 1.3 },
-    { mat: 'cyclop', cap: 'snow', tint: ['#9a9486', 0.3], bw: 1.15, chip: 1.6, capK: 1.2 },
-    { mat: 'strata', cap: 'snow', tint: ['#7aa8c8', 0.4], capK: 1.4, dress: 0.6 },
-    { mat: 'karst', cap: 'snow', tint: ['#9ccbe4', 0.3], dress: 1.4, chip: 1.3 },
+    { mat: 'quadratum', cap: 'snow', pal: { tile: '#88643c', tileLight: '#c49c68', tileDark: '#32221e', tileTop: '#f4fafe' }, chip: 0.2, dress: 0.4, sheet: 'pier' },
+    { mat: 'brick', cap: 'snow', pal: { tile: '#ac5440', tileLight: '#e49470', tileDark: '#402022', tileTop: '#f4fafe' }, chip: 0.5, dress: 0.5 },
+    { mat: 'cyclop', cap: 'snow', pal: { tile: '#988c74', tileLight: '#d4c8a4', tileDark: '#383432', tileTop: '#f4fafe' }, bw: 1.15, chip: 1.4, capK: 1.2 },
+    { mat: 'schist', cap: 'snow', pal: { tile: '#48606c', tileLight: '#8cacb4', tileDark: '#182630', tileTop: '#f4fafe' }, capK: 1.4, dress: 1.2 },
   ],
-  // Cartagena: Getsemaní'nin mercan taşı -> sur ve garitaların bal kireçtaşı -> Torre del Reloj'un sarı kesme taşı -> San Felipe yamacının kuru otlu kayası -> körfez kıyısının tuzlu kumtaşı
+  // Cartagena: Getsemaní's pink coral stone -> the walls' pale battlements -> San Felipe's tunnel brick -> the port's stacked boxes -> the Clock
+  // Tower's yellow blocks
   cartagena: [
     null,
-    { mat: 'ashlar', cap: 'merlon', tint: ['#d4a45a', 0.2], bw: 1.15, dress: 0.8 },
-    { mat: 'quadratum', cap: 'calcada', tint: ['#f2c640', 0.24], bw: 1.05 },
-    { mat: 'karst', cap: 'dry', tint: ['#8a9a5a', 0.22], capK: 1.3, dress: 1.5 },
-    { mat: 'sand', cap: 'stone', tint: ['#2fb0b8', 0.16], dress: 1.7, chip: 1.4 },
+    { mat: 'karst', cap: 'merlon', pal: { tile: '#c0ac84', tileLight: '#f8e8bc', tileDark: '#483c34', tileTop: '#fff4d4' }, chip: 1.1, dress: 1 },
+    { mat: 'brick', cap: 'dry', pal: { tile: '#844c38', tileLight: '#c4845c', tileDark: '#301c1e', tileTop: '#ccb45c' }, chip: 1.4, dress: 1.4 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#3c7484', tileLight: '#8cc0c4', tileDark: '#162c38', tileTop: '#f0e4c4' }, chip: 0, dress: 0.3, sheet: 'box' },
+    { mat: 'quadratum', cap: 'calcada', pal: { tile: '#d89c30', tileLight: '#ffd878', tileDark: '#54341c', tileTop: '#fff0c4' }, bw: 1.2, chip: 0.4, dress: 0.5 },
   ],
-  // Valparaíso: kızıl toprak merdiven -> ascensörün kırmızı tuğla istasyonu -> duvar resimli sıvalı bloklar -> cerro'nun kuru otlu kalkeri -> limanın mavi çelik plakaları
+  // Valparaíso: Sotomayor's teal ground -> Cerro Alegre's yellow painted walls (plain: the houses behind carry the colours) -> Cerro Concepción's
+  // coral house fronts -> the port's stacked boxes -> Playa Ancha's sandy cliff under dry grass
   valparaiso: [
     null,
-    { mat: 'brick', cap: 'rivet', tint: ['#d8483e', 0.22], bw: 1.1 },
-    { mat: 'quadratum', cap: 'stone', tint: ['#f0b830', 0.22], bw: 1.2, dress: 0.6 },
-    { mat: 'karst', cap: 'dry', tint: ['#c8a45a', 0.2], capK: 1.3, dress: 1.5 },
-    { mat: 'cyclop', cap: 'rivet', tint: ['#3e68b8', 0.3], chip: 1.3 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#cc9030', tileLight: '#fcd070', tileDark: '#4c3020', tileTop: '#fff0c8' }, bw: 1.5, bh: 1.3, chip: 0.4, dress: 0.4 },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#c05844', tileLight: '#f4a07c', tileDark: '#482024', tileTop: '#fce8c8' }, bw: 1.6, bh: 1.4, chip: 0.5, dress: 0.5 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#406890', tileLight: '#90b8d0', tileDark: '#182a44', tileTop: '#f0dca0' }, chip: 0, dress: 0.4, sheet: 'box' },
+    { mat: 'karst', cap: 'dry', pal: { tile: '#a48858', tileLight: '#e0c48c', tileDark: '#3c3028', tileTop: '#d8c468' }, capK: 1.3, dress: 1.4 },
   ],
   // Brüksel: Grand-Place's bluestone setts -> Saint-Hubert's pale pink pilaster marble -> Mont des Arts' clipped hedge over garden stone ->
   // the comic wall's cream paper in navy ink frames -> Marolles' worn wine-red shop brick -> Atomium's brushed steel plates and rivets

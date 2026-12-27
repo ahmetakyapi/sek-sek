@@ -4,12 +4,15 @@
  * DOM'suz: Game.tsx her düşüşte `noteFall` çağırır, testler doğrudan çalıştırır.
  */
 import { BOSS_TIPS, MECH_TIPS, type Tip } from '@/game/tips'
+import { RIDE } from '@/game/harika'
 import type { World } from '@/game/sim'
 
 /** ipucunun çıktığı düşüş sayıları (aynı bayraktan) */
 const STUCK_AT: readonly number[] = [5, 10, 16]
+/** henüz hiç şehir bitirmemiş oyuncuya daha erken: ilk düşüşlerde "tuşu basılı tut" bilinmiyor (26 Aralık 2026, elle oynanan ilk açılış) */
+const NEW_AT: readonly number[] = [2, 5, 16]
 
-type OwnCause = 'spike' | 'water' | 'pit' | 'arrow' | 'hammer' | 'enemy' | 'breath' | 'towel' | 'chase'
+type OwnCause = 'spike' | 'water' | 'pit' | 'arrow' | 'hammer' | 'enemy' | 'breath' | 'towel' | 'chase' | 'rail'
 /** düşüş anındaki olay: dünyanın durumundan okunamayan nedenler */
 export type FallEvent = 'drown' | 'shriek' | 'bite' | null
 /** `mech:<kart>`: hemen yakındaki mekanik · `boss:<hamle>`: dövüşte */
@@ -39,7 +42,7 @@ const LINES: Record<OwnCause, readonly [Line, Line]> = {
     ['İki tokmağın arasında durulur: hepsini tek koşuda geçmen gerekmez.', 'You can stand between two hammers: no need to clear them all in one run.'],
   ],
   enemy: [
-    ['Düşmana yandan değme: üstüne bas ya da dash atarak geç. Dikenliyse üstünden atla.', 'Do not touch enemies from the side: stomp them or dash through. Jump over the spiky ones.'],
+    ['Yandan değme: üstüne bas ya da dash at. Yalnız sırtı dikenli olana basılmaz, üstünden atla.', 'Not from the side: stomp it or dash through. Only the ones with a spiked back must be jumped over.'],
     ['Acele etme, sana gelmesini bekle. Yaklaşınca zıpla ve tepesine in.', 'No rush, let it come to you. Jump as it gets close and land on its head.'],
   ],
   breath: [
@@ -49,6 +52,10 @@ const LINES: Record<OwnCause, readonly [Line, Line]> = {
   towel: [
     ['Teyze “Hı?” derse sana dönmek üzere. Sırtı dönükken geç.', 'When the auntie says “Huh?” she is about to turn. Pass while her back is turned.'],
     ['Suyun altındayken havlu sana değmez: bakarken dal, dönünce ilerle.', 'Towels cannot reach you under water: dive while she looks, move on when she turns away.'],
+  ],
+  rail: [
+    ['Rayda koşulmaz, ray taşır: ucuna gelmeden az önce zıpla.', 'You do not run on a rail, it carries you: jump just before it ends.'],
+    ['Yokuş aşağı hız kazan, raydan zıpla ve havada dash at.', 'Gain speed downhill, jump off the rail and dash in the air.'],
   ],
   chase: [
     ['Kangal ancak durunca ya da geri dönünce yetişir: hep ileri koş.', 'The Kangal only catches you if you stop or turn back: keep running forward.'],
@@ -65,6 +72,8 @@ const MECH_AT = new Map<string, string>()
 for (const m of MECH_TIPS) if (FALL_MECHS.has(m.id)) for (const c of m.chars) MECH_AT.set(c, m.id)
 
 const T = 16
+/** raydan uçanın düşebileceği uzaklık (px) */
+const RAIL_REACH = 12 * T
 const NEAR = { x: 6, up: 10, down: 2 }
 
 /** düştüğü yere en yakın mekanik (yatay uzaklık önce) */
@@ -94,6 +103,8 @@ export function fallCause(w: World, event: FallEvent = null): FallCause {
   if (w.enemies.some((e) => e.alive && near(e, 2))) return 'enemy'
   const cx = Math.floor((p.x + p.w / 2) / T)
   const cy = Math.floor((p.y + p.h / 2) / T)
+  // raydan düşene "kenara kadar koş" denmez (Oslo, elle oynandı)
+  if (p.rideWas === RIDE.rail && w.harika?.rails.some((r) => p.x > r.x && p.x < r.x + r.w + RAIL_REACH)) return 'rail'
   if (w.hammers.some((h) => Math.abs(h.x + T / 2 - (p.x + p.w / 2)) < T && p.y > h.top && p.y < h.bottom + T)) return 'hammer'
   const mech = mechNear(w, cx, cy)
   if (mech) return `mech:${mech}`
@@ -165,11 +176,11 @@ export interface StuckTip extends Tip {
 
 const CALM_MODE: StuckTip = { id: 'stuck:rahat', title: 'Bir İpucu', titleEn: 'A Tip', sign: -1, cause: 'pit', text: 'Mola’da Ayarlar’dan Rahat Mod’u açarsan oyun yavaşlar. İlerlemen sayılır, rekor yazılmaz.', textEn: 'Turn on Relaxed Mode in Settings on the pause screen to slow the game down. Your progress counts, records do not.' }
 
-/** Bir düşüşü sayar; sırası geldiyse ipucunu da verir (`calm`: bu koşuda Rahat Mod önerilebilir). Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
-export function noteFall(prev: StuckState | null, w: World, event: FallEvent = null, calm = false): { state: StuckState; tip: StuckTip | null } {
+/** Bir düşüşü sayar; sırası geldiyse ipucunu da verir (`calm`: bu koşuda Rahat Mod önerilebilir; `rookie`: hiç şehir bitirmemiş). Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
+export function noteFall(prev: StuckState | null, w: World, event: FallEvent = null, calm = false, rookie = false): { state: StuckState; tip: StuckTip | null } {
   const same = prev && prev.world === w && prev.flag === w.checkpointIndex
   const state = { world: w, flag: w.checkpointIndex, falls: same ? prev.falls + 1 : 1 }
-  const step = STUCK_AT.indexOf(state.falls)
+  const step = (rookie ? NEW_AT : STUCK_AT).indexOf(state.falls)
   return { state, tip: step < 0 || (step === 2 && !calm) ? null : step === 2 ? { ...CALM_MODE } : stuckTip(fallCause(w, event), step, signBefore(w)) }
 }
 

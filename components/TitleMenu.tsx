@@ -52,6 +52,8 @@ export interface TitleDaily {
 export default function TitleMenu(props: {
   fresh: boolean
   resume: number
+  /** götürdüğü şehirde bayrakta bekleyen yarım koşu var */
+  half: boolean
   character: CharacterId | null
   hero: { id: CharacterId; name: string }
   scarf: { color: string; shade: string } | null
@@ -153,7 +155,7 @@ export default function TitleMenu(props: {
           <div className="journal">
           <button className="ticket" onClick={() => (dare ? props.onScreen('modes') : pick !== null ? props.onCity(pick) : props.onStart())} autoFocus data-primary>
             <span className="ticket-main">
-              <span className="ticket-kicker">{dare ? t('Bugünün Meydan Okuması') : everything && pick === null ? t('Serbest Gezi') : pick !== null ? t('Seçtiğin Durak') : t('Sıradaki Durak')}</span>
+              <span className="ticket-kicker">{dare ? t('Bugünün Meydan Okuması') : everything && pick === null ? t('Serbest Gezi') : pick !== null ? t('Seçtiğin Durak') : props.half ? t('Yarım Kalan Koşu') : t('Sıradaki Durak')}</span>
               <span className="ticket-city">{dare ? dare.level.name : level.name}</span>
               <span className="ticket-foot">
               <span className="ticket-sub">{dare ? dare.rule : stopText}</span>

@@ -37,6 +37,13 @@ PORT=3100 AUDIT_LANG=en SIZE=dikey node scripts/audit-menus.cjs --goster "$tur/i
 kutuyu ve kendisi taşan kabı da yakalar; yine de `--goster` görsellerini föy yapıp gözle bak. Yük altında "adım tamamlanamadı" diyen ekranı
 `ONLY='=ad'` ile yeniden koş, geçerse yük yüzündendir.
 
+## Elle oyna (26 Aralık 2026; "oynandı" demenin tek yolu)
+
+`node scripts/elle.mjs` tarayıcıyı açık, saati durmuş tutar: kareye bak, tuşa bas, öl, yeniden dene. Düşman, ok, diken ve boss açıktır; her şey günlüğe yazılır.
+Taze bir ajana [oyuncu kâğıdını](oyuncu.md) ver (kaynak ve harita ona kapalı), yanına yalnız oyuncu tipi (Yeni, Gezgin, Usta, Dağınık), ekran, şehir ve kapı yaz.
+Oynayan üretim derlemesinde oynasın: deponun canlı sunucusu düzenleme sırasında sayfayı yeniler ve koşuyu bozar. Rapordaki her bulguyu kareden doğrula,
+sonra kök nedeni ölç. `oynat` aynı tuşları yeniden basar: harita ve fizik aynıysa düzeltme öncesi ile sonrasını yan yana verir. Oynayanın bilmediği şeyi (ne değişti) ona söyleme.
+
 ## Oyna ve puanla (23 Aralık 2026, kullanıcı: "ekranda test et, puanla, tekrar oyna, kusursuz olana kadar")
 
 `npx tsx scripts/oyna.ts <şehir> <çıktı dizini>` çözücünün yolunu gerçek oyun döngüsünde, telefon boyunda baştan sona oynar ve 3 saniyede

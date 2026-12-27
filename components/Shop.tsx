@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Portrait, { PortraitHead } from '@/components/Portrait'
 import FigureThumb from '@/components/FigureThumb'
@@ -458,6 +459,7 @@ export default function Shop({
   const lockedLook = lookItem && focus.k === 'look' && !lookMine(focus.axis, lookItem) ? lookItem : undefined
   const buyBtn = (price: number, onClick: () => void) => (
     <button className="pixel-btn primary w-full justify-center" disabled={wallet < price} onClick={onClick}>
+      <BtnIcon kind="bag" />
       {wallet < price ? t('{n} Parça Daha Bul', { n: price - wallet }) : t('Al ve Giy · {n} Parça', { n: price })}
     </button>
   )
@@ -470,9 +472,11 @@ export default function Shop({
       <p className="text-center text-[13px] leading-snug text-cream">{t('{n} öğe alınacak, cüzdandan {p} Parça düşer.', { n, p: price })}</p>
       <div className="flex gap-1.5">
         <button className="pixel-btn primary flex-1 justify-center py-1.5 text-[13px]" onClick={() => (setConfirm(null), go())}>
+          <BtnIcon kind="check" />
           {t('Onayla')}
         </button>
         <button className="pixel-btn flex-1 justify-center py-1.5 text-[13px]" onClick={() => setConfirm(null)}>
+          <BtnIcon kind="close" />
           {t('Vazgeç')}
         </button>
       </div>
@@ -487,6 +491,7 @@ export default function Shop({
         aria-expanded={confirm === key}
         onClick={() => setConfirm(key)}
       >
+        <BtnIcon kind="bag" />
         {wallet < st.price ? t('{n} Parça Daha Bul · {k} Eksik', { n: st.price - wallet, k: st.missing.length }) : label}
       </button>
       {confirm === key && confirmBox(st.missing.length, st.price, go)}
@@ -505,6 +510,7 @@ export default function Shop({
           disabled={wallet < singlePrice}
           onClick={() => (deal ? onBuyDeal(hero, dealAt) : lockedFocus ? onBuy(hero, lockedFocus.id) : focus.k === 'look' && onBuyLook(hero, focus.axis, lockedLook!.id))}
         >
+          <BtnIcon kind="bag" />
           {t('Yalnız {name} · {n} Parça', { name: nameOf(lockedFocus ?? lockedLook!), n: singlePrice })}
         </button>
       )}
@@ -521,6 +527,7 @@ export default function Shop({
     buyBtn(lockedLook.price, () => onBuyLook(hero, focus.axis, lockedLook.id))
   ) : changed ? (
     <button className={`pixel-btn ${styles.wear} w-full justify-center`} disabled={!!missingName} onClick={() => onWear(hero, draft)}>
+      <BtnIcon kind="shirt" />
       {missingName ? t('Önce {name} Al', { name: missingName }) : t('Kombini Giy')}
     </button>
   ) : (
@@ -622,6 +629,7 @@ export default function Shop({
               <p className="flex min-h-[36px] items-center justify-center border-2 border-teal/40 bg-teal/10 text-[13px] font-semibold text-teal">✓ {t('Üstünde')}</p>
             ) : (
               <button className={`pixel-btn ${styles.wear} w-full justify-center py-1.5 text-[13px]`} onClick={() => (onWear(hero, wearSet(hero, set, kit)), trySet(set), setNote(t('{name} giyildi.', { name: nameOf(set) })))}>
+                <BtnIcon kind="shirt" />
                 {t('Seti Giy')}
               </button>
             )
@@ -1080,7 +1088,7 @@ export default function Shop({
       })}
     </div>
   )
-  const actionNode = changed && compare ? <button className="pixel-btn w-full justify-center" onClick={() => setCompare(false)}>{t('Denemeye Dön')}</button> : action
+  const actionNode = changed && compare ? <button className="pixel-btn w-full justify-center" onClick={() => setCompare(false)}><BtnIcon kind="shirt" />{t('Denemeye Dön')}</button> : action
   const nextMode = () => setMode((m) => MODES[(MODES.indexOf(m) + 1) % MODES.length])
 
   return (
@@ -1360,8 +1368,8 @@ export default function Shop({
                 <p className={styles.guideStep}>{t('İpucu {a}/{b}', { a: guide, b: 3 })}</p>
                 <p>{[t('Üstteki kategorilerden ve alttaki sekmelerden gez; arama kutusu adı ya da rengi bulur.'), t('Bir öğeye dokun: solda hemen üstünde görürsün. Denemek parasızdır.'), t('Beğendin mi Al ve Giy; Karşılaştır önce ve sonrayı yan yana gösterir.')][guide - 1]}</p>
                 <div>
-                  <button className="pixel-btn" onClick={endGuide}>{t('Atla')}</button>
-                  <button className="pixel-btn primary" onClick={() => (guide < 3 ? setGuide(guide + 1) : endGuide())} autoFocus>{guide < 3 ? t('Sonraki') : t('Tamam')}</button>
+                  <button className="pixel-btn" onClick={endGuide}><BtnIcon kind="next" />{t('Atla')}</button>
+                  <button className="pixel-btn primary" onClick={() => (guide < 3 ? setGuide(guide + 1) : endGuide())} autoFocus><BtnIcon kind="check" />{guide < 3 ? t('Sonraki') : t('Tamam')}</button>
                 </div>
               </aside>
             )}

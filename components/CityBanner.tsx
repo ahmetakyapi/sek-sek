@@ -1,3 +1,4 @@
+import { capsName } from '@/lib/capsName'
 import { cityImage } from '@/game/paintings'
 import { createContext, useContext } from 'react'
 import { useT } from '@/lib/i18n'
@@ -23,7 +24,7 @@ export default function CityBanner({ level, index, total, eyebrow, height = 120,
       <div className="stamp absolute right-4 top-5 origin-top-right rotate-[5deg] text-center text-[#0c142b] shadow-lg short:top-3 short:scale-[0.7]">
         <div className="border-2 border-dashed border-[#0c142b]/40 px-2.5 py-1">
           <p className="font-display text-3xl leading-none">{plate}</p>
-          <p className="text-[12px] font-bold tracking-[0.1em] max-sm:hidden">{level.name.toLocaleUpperCase('tr')}</p>
+          <p className="text-[12px] font-bold tracking-[0.1em] max-sm:hidden">{capsName(level.name)}</p>
         </div>
       </div>
       <div className="absolute bottom-2 left-6 right-28">

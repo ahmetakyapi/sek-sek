@@ -573,17 +573,16 @@ export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
     { props: ['lantern', 'planter', 'pot'], wall: ['bracket', 'plaque'], hue: '#2fa0a8' },
     { props: ['bale', 'sack', 'cairn'], wall: ['stain'], accent: 'dust', hue: '#c8a45a' },
   ],
-  // Quebec: the lower town's lamps in the snow -> Frontenac's benches -> the citadel's cairns -> the frozen river's mounds -> the waterfall's crates
+  // Quebec: the lower town's lamps in the snow -> the funicular terrace's benches -> Frontenac's planters -> the walls' cairns -> Montmorency's wet mounds
   quebec: [
     { props: ['lantern', 'barrel', 'bollard'], wall: ['bracket', 'plaque'], hue: '#a85a46' },
-    { props: ['bench', 'lantern', 'planter'], wall: ['banner', 'poster'], accent: 'wet', hue: '#c8a45a' },
+    { props: ['bench', 'lantern', 'railing'], wall: ['banner', 'poster'], hue: '#c8a45a' },
+    { props: ['bench', 'lantern', 'planter'], wall: ['banner', 'plaque'], hue: '#a85a46' },
     { props: ['cairn', 'crate', 'sack'], wall: ['stain', 'plaque'], hue: '#9a9486' },
     { props: ['mound', 'cairn', 'barrel'], wall: ['stain'], accent: 'wet', hue: '#7aa8c8', density: 0.2 },
-    { props: ['mound', 'crate', 'bollard'], wall: ['stain'], hue: '#9ccbe4' },
   ],
-  // Kopenhag: Stroget's bikes' bollards -> Nyhavn's wet barrels and railings -> Rundetaarn's brick planters -> Tivoli's moss and benches -> the Little Mermaid's rocks
+  // Kopenhag: Nyhavn's wet barrels and railings -> Rundetaarn's brick planters -> Tivoli's moss and benches -> the Little Mermaid's rocks
   kopenhag: [
-    { props: ['bollard', 'bench', 'planter'], wall: ['poster', 'plaque'], hue: '#d8483e' },
     { props: ['railing', 'barrel', 'bollard', 'crate'], wall: ['bracket', 'banner'], accent: 'wet', hue: '#3a86b0', density: 0.2 },
     { props: ['planter', 'pot', 'lantern'], wall: ['plaque', 'poster'], hue: '#b8503e' },
     { props: ['bench', 'planter', 'reeds'], wall: ['vine', 'banner'], accent: 'moss', hue: '#e0a030' },

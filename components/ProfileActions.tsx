@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
@@ -60,10 +61,12 @@ export default function ProfileActions({ name, raceCity, cardQuery }: { name: st
       )}
       {cardQuery && (
         <Link href={`/skor?${cardQuery}`} className="pixel-btn inline-flex items-center px-3 text-[14px]">
+          <BtnIcon kind="save" />
           {t('Skor Kartı')}
         </Link>
       )}
       <button className="pixel-btn px-3 text-[14px]" onClick={share}>
+        <BtnIcon kind="share" />
         {t('Paylaş')}
       </button>
       <span className="w-full text-[13px] text-muted empty:hidden" role="status" aria-live="polite">

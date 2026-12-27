@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useState } from 'react'
 import NewsStage from '@/components/NewsStage'
 import { fitName, ic } from '@/components/ui'
@@ -95,6 +96,7 @@ export default function NewsSheet({ news, save, hero, onClose, onPlay, onBook, o
         </div>
         <footer className={styles.foot}>
           <button className="pixel-btn primary justify-center text-base" autoFocus onClick={onClose}>
+            <BtnIcon kind="home" />
             {t('Tamam, Menüye Dön')}
           </button>
         </footer>

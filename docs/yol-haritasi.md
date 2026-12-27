@@ -14,11 +14,20 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 
 ## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
+**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 11'i oynandı, sırada Bern'in yeniden oynanışı, Agra ve Karlovy Vary. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+
 Malzeme: [devir klasörü](devir/README.md) (tasarımlar, alan raporları, yamalar, görev kâğıtları) ve [ilerleme dosyası](ilerleme.md) (puanlar, iPhone listesi).
 
 **Kullanıcı kararları (geçerli):** 166 şehrin toplu bölüm testi koşulmaz (`fizik-esit`, `test:degisen -- --hepsi` dahil), yalnız haritası değişen şehir
 doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan, iş akışı (Workflow) yok. Önce en son eklenen şehirler, 81 il en sonda.
 İlk sürüm ücretsiz ve reklamsız, bölge kilidi v1.1'in işi. Her iş doğrulanınca sormadan canlıya çıkar.
+
+### Görsel tur (27 Aralık 2026, kullanıcı: "net gözüksün, göze hitap etsin, göz yormasın")
+
+- **DÜZELT, bitti:** Akıcı kademede kare kare duran süsler (tampon 2 kat, yumuşak büyür) · iri parlak zerreler küçüldü ve soluklaştı · Québec manzarasında
+  şatonun altı ve kırık falez.
+- **BIRAK:** katman uçlarını bütün manzaralarda kendiliğinden buluşturmak. 25 şehirde denendi; Vancouver ve Dubai'de olmayan bir basamak çıkardı.
+- **BIRAK:** yolcu çizimini hızlandırmak. Karenin üçte ikisi orada ama kare zengin kademede 5-7 ms, 16 ms bütçenin çok altında.
 
 ### Tur 2'den kalanlar (26 Aralık 2026)
 
@@ -31,6 +40,21 @@ konuşmada ve oyun göstergesinde · günlük kartında zorluk · yeni oyuncuya 
 - **His ve ekran:** dokunmatik çemberin açıları eşit değil; döndürünce Mola açılmıyor.
 - **Performans:** Defter, Modlar ve Skorlar arkada saniyede 15 kez dünyayı çiziyor; uzun oturumda küçük bellek artışı şüphesi.
 - **Doğuş güvenliği:** üç nokta (Valparaíso, Bakü, Bern).
+
+### Elle oynama turu: kararlar (27 Aralık 2026)
+
+- **EKLE, yapıldı:** Oslo'da ritim taşları kadife sahne perdesi. Neden: metin "perde" diyordu, ekranda her şehirdeki taş vardı; oyuncu yanlış anda binip öldü. Elenen: yalnız metin düzeltmek (perde yine görünmez), ayrı zil sesi (sessiz oynayan duymaz).
+- **BIRAK:** "Checkpoint" sözü (dört oyuncu da yadırgadı, ama kalıcı metin kuralı; değişirse kullanıcı karar verir) · ip atlama hamlesinin hızı (1,1 sn, sınırın içinde).
+- **EKLE, yapıldı (Atina, Paris, Kyoto ve 36 eski dünya şehri daha):** her parçanın kendi zemini. Neden: eski 38 dünya şehrinde `parts` yoktu, cam piramit de Eyfel'in ayağı da aynı taştı. Haritaya dokunmaz, yalnız görünüştür.
+- **DÜZELT, sırada:** birebir aynı baca 12 sütunluk pencerede altı şehirde (Cenevre 30, Valensiya 59, Cusco 100, Kito 66, Los Angeles 519, Manila 31), bir başkası beş şehirde (Kopenhag 62, Krakov 343, Quebec 292, Katmandu 20, Dubai 18). Her biri şehre özgü fikirle ayrılır; şehir oynanırken yapılır.
+- **DÜZELT, yapıldı (ortak boss kodu):** halka kilidi, "Topa Dikkat!", uzak yorgunluk payı, uyanma uyarısı. Neden: Guanajuato'da yedi boss ölümünün beşi okunmayan işaretten geldi. Elenen: yorulunca topları silmek (yazıyı beklemeden koşanı ödüllendirir, atışın yarısını yok eder).
+- **DÜZELT, yapıldı:** dönerken binilen tekne ve tramvay yolcusunu geri değil ileri götürür (ortak kod, 62 şehir). Valletta'da düzgün inen yolcuyu suya atıyordu.
+- **DENE → KALDI:** yol ışığı (`atmosphere.ts` `journeyLight`). Atina, Kyoto ve Oslo'da üç oyuncu "arka plan hiç değişmiyor" dedi. Üç fikir: ışık yolculuğu, bölüm bölüm başka kadraj (800 piksellik resim bulanıklaşıyor), şehir başına ikinci resim (176 yeni resim). Işık seçildi: manzara sabah pusuyla açılır, sonda akşama iner; oynanan katmana değmez. Kör karşılaştırmada üç şehirde de yeni hâl seçildi (Oslo'da fark zayıf); pus ve akşam hakemin sözüyle hafifletildi.
+- **DÜZELT, yapıldı:** arenada rüzgâr diner. Neden: horoz yalnız yolda var, arenada oyuncu rüzgârı değiştiremiyor. Elenen: arenaya horoz koymak (boss'la birlikte iki iş).
+- **DÜZELT, yapıldı:** yanan fener binilsin diye kısa süre bekler. Elenen: feneri yalnız üstüne basınca yakmak (alevi yandan veren bulmacalar bozulur).
+- **DÜZELT, yapıldı (kullanıcı):** "Oyun Hakkında" tek ekranda, canlı yolcu sahnesi ve eşit hizalı kartlar; madalyalar zaman çizgisinde, şehir sonunda da aynı çizgi.
+- **Açık:** San José boss'unda ağaç rafı bütün hamlelerden korunuyor, kahve yamacında platform turu 7,6 sn · Kyoto'da ritim taşları ve nehir yüzerek atlanıyor · Chiang Mai'de düşman bambu yayına varabiliyor (266,7) ·
+  tabela, izlenecek şeyi örtüyor (Oslo perdesi, San José rafı) · dokunmatik düğmeler öndeki tehlikeyi örtüyor.
 
 ### 1. On yeni şehir: bitti (25 Aralık 2026)
 

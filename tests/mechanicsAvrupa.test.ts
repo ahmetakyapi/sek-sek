@@ -106,6 +106,28 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
     step(v, VEHICLE.lonely + 3)
     expect(c2.x).toBe(c2.home)
   })
+  it('dönerken binilen araç yolcusunu geri değil ileri götürür', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    board(w)
+    step(w, VEHICLE.board + 1)
+    Object.assign(car, { vs: 4 })
+    const x = car.x
+    step(w, VEHICLE.board + 0.5)
+    expect(car.vs).toBe(2)
+    expect(car.x).toBeGreaterThan(x)
+    expect(w.player.onPlatform).toBe(car)
+  })
+  it('karşıdan dönen araca binen yolcu durağa götürülür (geride hatıra kalmış olabilir)', () => {
+    const w = mk(canal('W'))
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    board(w)
+    for (let i = 0; i < 120 * 6 && car.vs !== 3; i++) w.step(1 / 120, emptyInput())
+    Object.assign(car, { vs: 4 })
+    for (let i = 0; i < 120 * 5 && car.x !== car.home; i++) w.step(1 / 120, emptyInput())
+    expect(car.x).toBe(car.home)
+    expect(w.player.onPlatform).toBe(car)
+  })
   it('ölünce araç durağına döner; anlık görüntüyle geri yüklenir', () => {
     const w = mk(canal('W'))
     const car = w.platforms.find((q) => q.axis === 'v')!

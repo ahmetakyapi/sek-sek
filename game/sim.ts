@@ -312,8 +312,8 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  * tahtadır (yandan itmez, ezmez). Hattı aracın satırında iki yana `|` işaretine ya da katı bir karoya dek uzanır; araç hattın
  * bir ucunda durur ve öbür ucuna (uzun yana; eşitse sağa, aynalı haritada sola) gider. Biniş: üstüne inen oyuncuyla `board`
  * saniye sonra `speed` px/sn ile yola çıkar, hattın sonunda durur ve en az `rest` saniye bekler. Üstünde kimse kalmayınca
- * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca binen durakta yeniden
- * kalkar. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
+ * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca durak
+ * yanından binen ileri, karşı yandan binen durağa gider. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
  * Ölçü: hat en çok `maxRun` karo (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca en az 2 karo boşluk.
  * Biniş kolaylığı (17 Aralık 2026, kullanıcı: "araca atlama deneyimi daha iyi olsun"): düşen oyuncu güvertenin kenarını `assist` px
  * ıskalasa da güverteye alınır (gidilen yöne bakmadan aracın ortasına doğru); araçtan zıplayan aracın hızının `carry` katını yanına alır
@@ -1279,6 +1279,10 @@ export class World {
   started = false
   /** oyuncunun bu adımdan önceki ayak hizası (basma kuralı) */
   prevFeet = 0
+  /** boss basışı düşüş yüksekliğini bu yer çekimiyle hesaplar (Ay ve Ağır kuralları) */
+  get fallK() {
+    return this.level.lowGravity ? MOON.gravity : this.level.heavy ? HEAVY.gravity : 1
+  }
   private prevDown = false
   /**
    * Co-op: ikinci oyuncu (eş). Aynı dünyayı paylaşır (toplananlar, düğmeler, bayraklar, boss ortak); düşen eş
@@ -1779,7 +1783,10 @@ export class World {
       arr.forEach((a, i) => (a.index = i))
     }
     byX(this.pickups)
+    // bayrağın sırası yolun sırasıdır: aynada yol sağdan sola gider. Soldan sıralanınca ilk bayrak hepsini alınmış sayıyor,
+    // Ayna Yolu'nda ölen hep yolun başına dönüyordu (inceleme, 27 Aralık 2026)
     byX(this.checkpoints)
+    if (level.mirror) this.checkpoints.reverse().forEach((c, i) => (c.index = i))
     byX(this.signs)
     byX(this.npcs)
     this.duzenek = buildDuzenek(map, this.cols)
@@ -2750,6 +2757,21 @@ export class World {
         if (pl.vt <= 0 && pl.vl >= VEHICLE.lonely) pl.vs = 4
         break
       case 4:
+        // dönerken binilen araç durur ve yolcusunu ileri götürür: Valletta'da kayığa düzgün inen yolcuyu geri, dalgakıranın altına
+        // sürüp suya atıyordu (elle oynandı, 27 Aralık 2026)
+        // Karşıdan geri binen (geride hatıra bırakmış) yolcu ise durağa döner: yönü binerken gittiği yan söyler, düz inişte aracın yeri.
+        // `vt` 1: bu biniş dönüş yolculuğudur
+        if (!ridden) pl.vt = 0
+        else if (pl.vt === 0) {
+          const b = p.onPlatform === pl ? p : this.partner!
+          const ahead = Math.sign(end - pl.home!)
+          if (Math.abs(b.vx) > VEHICLE.back / 4 ? b.vx * ahead > 0 : Math.abs(pl.x - pl.home!) < Math.abs(end - pl.x)) {
+            pl.vs = 1
+            pl.vt = VEHICLE.board
+            break
+          }
+          pl.vt = 1
+        }
         nx = toward(pl.home!, VEHICLE.back)
         if (nx === pl.home) pl.vs = 0
         break
@@ -3149,7 +3171,7 @@ export class World {
   }
 
   /** ayakta ya da yatık bir sütunun (duzenek.ts) şu an katı karosu mu */
-  private pillarAt(tx: number, ty: number) {
+  pillarAt(tx: number, ty: number) {
     const d = this.duzenek!
     const k = ty * this.cols + tx
     return d.solid.size > 0 && tx >= 0 && tx < this.cols && ty >= 0 && d.solid.has(k) && !d.hold.has(k)
@@ -5536,8 +5558,14 @@ export class World {
       }
     }
 
+    // meydan bayrağının üstünden uçan da onu almış sayılır: bekçi uyandıysa dövüş oradan yeniden başlar (Oslo'nun kulesinden
+    // koşarak inen bayrağa değmiyor, dövüşte düşünce bütün kuleyi yineliyordu; elle oynandı, 27 Aralık 2026)
+    const b = this.boss
+    let arena = -1
+    // boss'un ötesine konmuş bayrak (özel harita) sayılmaz: yalnız meydana girmeden geçilen son bayrak
+    if (b && !p.dead && b.state !== 'sleep' && b.state !== 'down') for (const cp of this.checkpoints) if (this.level.mirror ? cp.x > b.max : cp.x < b.min) arena = Math.max(arena, cp.index)
     for (const cp of this.checkpoints) {
-      if (!cp.active && cp.x < bx + bw && cp.x + cp.w > bx && cp.y < by + bh && cp.y + cp.h > by) {
+      if (!cp.active && (cp.index === arena || (cp.x < bx + bw && cp.x + cp.w > bx && cp.y < by + bh && cp.y + cp.h > by))) {
         cp.active = true
         for (const o of this.checkpoints) if (o.index < cp.index) o.active = true
         this.checkpointIndex = cp.index

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import SiteHeader, { SiteCover } from '@/components/SiteHeader'
+import BtnIcon from '@/components/BtnIcon'
 
 export default function NotFound() {
   return (
@@ -18,7 +19,7 @@ export default function NotFound() {
             ▶ Oyuna Dön
           </Link>
           <Link href="/siralama" className="pixel-btn px-6">
-            Sıralama
+            <BtnIcon kind="trophy" />Sıralama
           </Link>
         </div>
       </main>

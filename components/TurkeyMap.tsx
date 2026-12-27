@@ -237,7 +237,7 @@ const NARROW = makeGeo(1.16, 25.3, 32.2)
  * `detail` verilirse şehrin üstüne gelince (ya da klavyeyle odaklanınca) haritanın üstünde süzülen kart açılır: kartın
  * içini çağıran doldurur (rekor, madalya, sıra). Üstüne gelinen şehrin geliş ve gidiş yolu da seçili şehirdeki gibi öne çıkar.
  */
-export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, peek = null, match }: { unlocked: number; selected: number; best?: Save['best']; onSelect?: (i: number) => void; detail?: (i: number) => React.ReactNode; /** dışarıdan öne çıkarılan şehir (listede üstüne gelinen): yolları ve düğümü vurgulanır, kart açılmaz */ peek?: number | null; /** liste süzgeci: uymayan durak solar */ match?: (i: number) => boolean }) {
+export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, peek = null, match, browse = false }: { unlocked: number; selected: number; best?: Save['best']; onSelect?: (i: number) => void; detail?: (i: number) => React.ReactNode; /** dışarıdan öne çıkarılan şehir (listede üstüne gelinen): yolları ve düğümü vurgulanır, kart açılmaz */ peek?: number | null; /** liste süzgeci: uymayan durak solar */ match?: (i: number) => boolean; /** yalnız gezilir (Oyun Hakkında): dokunuş şehri hemen seçer, alttaki Oyna şeridi yoktur */ browse?: boolean }) {
   const lang = useLang()
   const t = useT()
   const words = SEAS[lang]
@@ -281,7 +281,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
   const r = compact ? Math.min(9, 6 * u) : 10 * u
   const hit = 18 * u
   const ink = Math.min(1.9, 1.15 * u)
-  const legend = !!onSelect && !compact
+  const legend = !!onSelect && !browse && !compact
   const complete = doneAt(last)
 
   const { seas, rose, labels } = useMemo(() => {
@@ -325,7 +325,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
   }
   const pick = (i: number) => {
     // Telefonda önce şehrin adı ve resmi gelir. Sık noktalarda yanlış koşuya girilmez.
-    if (window.matchMedia('(max-width: 899px) and (min-height: 501px)').matches) setPreview(i)
+    if (!browse && window.matchMedia('(max-width: 899px) and (min-height: 501px)').matches) setPreview(i)
     else if (i <= unlocked) onSelect?.(i)
   }
 
@@ -583,7 +583,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
         )
       })()}
     </div>
-    {onSelect && (
+    {onSelect && !browse && (
       <div className={styles.preview} role="group" aria-label={t('Şehir Seç')}>
         <button type="button" aria-label={t('Önceki Şehir')} disabled={active === 0} onClick={() => setPreview(active - 1)}>‹</button>
         <button type="button" disabled={active > last} data-replay={doneAt(active) || undefined} onClick={() => onSelect(active)} aria-live="polite">

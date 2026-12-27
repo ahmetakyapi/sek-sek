@@ -1,0 +1,105 @@
+/* Yolcu sahnesi: solda canlı sahne, sağda anlatı, altta yedi yüz; hepsi aynı kutuda, seçim hiçbir şeyi aşağı itmez */
+.wrap {
+  display: grid;
+  grid-template: "stage info" minmax(300px, 1fr) "picker picker" auto / minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  min-width: 0;
+}
+.wrap > :global(.about-card) { border-radius: 12px; }
+.stage {
+  grid-area: stage;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-ink) 50% 45% / cover;
+}
+.stage > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+/* resim yolcunun arkasında kalır: alt yarı sahneye doğru koyulaşır */
+.stage::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(14 18 42 / .12), rgb(14 18 42 / .3) 55%, rgb(14 18 42 / .82)); }
+.turn { position: absolute; inset: 0 0 52px; }
+.moves { position: absolute; inset: auto 8px 8px; display: flex; justify-content: center; gap: 6px; }
+.moves button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding-inline: 12px;
+  border-radius: 12px; background: rgb(18 26 54 / .78); color: var(--color-cream);
+  font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1px rgb(255 236 200 / .24);
+}
+.moves button[aria-pressed='true'] { background: var(--color-gold); color: var(--color-ink); }
+.info { grid-area: info; display: flex; flex-direction: column; min-width: 0; padding: 20px; }
+.info h3 { font-family: var(--font-display); font-size: 34px; line-height: 1.1; color: var(--color-cream); }
+.role { font-size: 14px; font-weight: 700; color: var(--color-accent); }
+.line { margin-top: 12px; font-size: 19px; line-height: 1.4; color: var(--color-cream); }
+.bio { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--color-muted); }
+.need { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--color-gold); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+.picker { grid-area: picker; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.picker button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 4px;
+  border-radius: 10px; border: 2px solid var(--color-line); background: rgb(12 20 43 / .5); color: var(--color-muted);
+  font-family: var(--font-display); font-size: 16px;
+}
+.picker button[aria-checked='true'] { border-color: var(--color-gold); background: rgb(248 195 107 / .14); color: var(--color-cream); }
+.face { display: block; flex: none; width: 60px; height: 60px; }
+.name { overflow: hidden; text-overflow: ellipsis; }
+.moves button:focus-visible, .picker button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+@media (max-height: 800px) {
+  .info { padding: 14px 18px; }
+  .line { margin-top: 8px; font-size: 17px; }
+  .bio { margin-top: 8px; font-size: 15px; line-height: 1.5; }
+}
+@media (max-width: 899px) and (min-height: 501px) {
+  .wrap { grid-template: "stage" minmax(150px, 1fr) "picker" auto "info" auto / minmax(0, 1fr); gap: 8px; }
+  .picker { gap: 4px; }
+  .face { width: 40px; height: 40px; }
+  .name, .line { display: none; }
+  .info { position: relative; padding: 10px 12px; min-height: 174px; }
+  .info h3 { font-size: 24px; }
+  .role { font-size: 13px; }
+  .bio { margin-top: 4px; font-size: 13px; line-height: 1.45; }
+  .need { margin-top: 6px; font-size: 13px; }
+  /* sahnede yalnız simge: dört hareket sağ kenarda dikey durur, yolcuyu örtmez */
+  .turn { inset: 0; }
+  .moves { inset: 6px 6px auto auto; display: grid; grid-template-columns: 44px 44px; gap: 4px; }
+  .moves button { padding: 0; }
+  .moves span { display: none; }
+  .actions { position: absolute; top: 8px; right: 8px; margin: 0; padding: 0; }
+}
+@media (max-height: 500px) {
+  .wrap { grid-template: "stage info" minmax(0, 1fr) "stage picker" auto / minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px 12px; }
+  .face { width: 36px; height: 36px; }
+  .name { display: none; }
+  .line { margin-top: 8px; font-size: 15px; }
+  .picker { gap: 4px; }
+  .info { position: relative; padding: 8px 12px; }
+  .info h3 { font-size: 22px; }
+  .role { font-size: 12px; }
+  .bio { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+  .need { margin-top: 4px; font-size: 13px; }
+  .actions { position: absolute; top: 6px; right: 6px; margin: 0; padding: 0; }
+  .turn { inset: 0; }
+  .moves { inset: 6px 6px auto auto; display: grid; gap: 4px; }
+  .moves button { padding: 0; }
+  .moves span { display: none; }
+}
+@media (max-height: 420px) {
+  .line { display: none; }
+  .info { padding-block: 4px; }
+}
+/* tanıtım sayfası kayar: sahne telefonda da boylu, düğmeler adın üstüne binmez, metnin altında durur */
+@media (max-width: 899px) {
+  .page { grid-template: "stage" 300px "picker" auto "info" auto / minmax(0, 1fr); }
+  .page .actions { position: static; padding-top: 14px; }
+  .page .bio { font-size: 15px; line-height: 1.6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage > img { animation: in .45s ease-out both; }
+  .info > * { animation: rise .32s cubic-bezier(.2, .8, .3, 1) both; }
+  .face { transition: transform .22s cubic-bezier(.3, 1.5, .5, 1); }
+  .picker button:is(:hover, :focus-visible) .face { transform: translateY(-3px) scale(1.06); }
+  .picker button:active, .moves button:active { transform: translateY(1px); }
+  @keyframes in { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+}

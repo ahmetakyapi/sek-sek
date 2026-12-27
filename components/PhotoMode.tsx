@@ -1,4 +1,5 @@
 'use client'
+import BtnIcon from '@/components/BtnIcon'
 import { ic } from '@/components/ui'
 
 import { useEffect, useRef, useState } from 'react'
@@ -77,6 +78,7 @@ export default function PhotoMode({ touch, canvas, renderer, level, onClose }: {
             {ic(t('← Mola'))}
           </button>
           <button className="pixel-btn px-3 py-2 text-[13px]" aria-pressed={frame} onClick={() => setFrame((f) => !f)}>
+            <BtnIcon kind="frame" />
             {t('Kartpostal Çerçevesi')}: {frame ? t('Açık') : t('Kapalı')}
           </button>
           <button className="pixel-btn primary px-4 py-2 text-[13px]" onClick={save} disabled={busy} autoFocus>

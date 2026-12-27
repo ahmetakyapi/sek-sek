@@ -18,9 +18,13 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
 - **Yorgunluk bitince gövde hemen yakar (24 Aralık 2026, ölçüldü).** Hamle başına 0,25 sn zararsız gövde denendi ve kaldırıldı: geç basan oyuncu
   sekmeyip boss'un içinde kalıyor, Amasya'da 40 dövüşte düşüş 11'den 25'e çıkıyordu (geç basışı sektirince de 23). Yanaşma payı `BOSS.tired` süresinden verilir.
+- **Kenardan basış sayılır (26 Aralık 2026, elle oynanan Oslo).** Yorgun boss'un tepesini aşıp omzuna inen yolcu kutuya yandan giriyor, basış yutuluyordu (taranan inişlerin
+  %3-6'sı). Düşüş hızı zıplayışın tepesini söyler (`BOSS.stompG`): tepe boss'u aşmışsa isabettir. İnişin dalgası yoldayken etiket "Dalgayı Atla!", havada top varken "Topa Dikkat!" der, sonra "Şimdi Bas!".
 - **Co-op'ta iki hedef.** `BossHost.partner` eştir: 1. oyuncu düşmüşken (kurtarma balonu) boss ayaktaki eşi hedefleyip hamlesini sürdürür, kalkanın plakasına
   ikisinden biri basar. Boss koduna oyuncuya bağlı yeni kural yazarken eşi de say (`tests/ikiGovde.test.ts`).
 
+- **Kilit görünür, uyanma haber verir (27 Aralık 2026, elle oynanan Guanajuato).** Oyuncuyu izleyen iniş halkası kesik çizgili ve boştur; kilitlenince dolar ve oku çıkar (`target` `chasing`: `lunge`, `snare`).
+  Atıştan uzağa kaçana yorgunluk yetişecek kadar uzar (`reachPad`, en çok `chargeWait`). Ayılırken "Uyandı, Çekil!" yazar, gövde `wakeSoft` sn yakmaz; hamlenin kendisi yakar.
 - Orta kademede `throw` son `BOSS.aimLock` süresinde hedefi kilitler. Zor kademede son ana kadar izler.
   `planColumns` yağmur ve üçlü atışta o salvanın gerçek uyarı süresini kullanır. Üçüncü kademe yalnız son kaçışın yönünü
   hesaba katar. Kayma bir sütun aralığının en çok onda biridir. İşaretlenen sütunlar sonradan oynamaz.
@@ -144,7 +148,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
     | Hamle | İşaret | Saldırı | Güvenli cevap (`taunt`te söyle) | Hangi gövdeye |
     |---|---|---|---|---|
-    | `lunge` | 1,0 sn çömelir; iniş halkası yerde, son 0,35 sn kilitli (kademe 3 iki kez, 0,55 sn işaret) | alçak (26 px) yayla halkaya atılır, gövdesi yakar | halkadan çekil; yay altından geçilir (gövde tabanı yerden 26 px yukarıda) | av hayvanı, kuş, yengeç, kedi |
+    | `lunge` | 1,0 sn çömelir; iniş halkası yerde, son 0,35 sn kilitli (kademe 3 iki kez, 0,7 sn işaret) | alçak (26 px) yayla halkaya atılır, gövdesi yakar | halkadan çekil; yay altından geçilir (gövde tabanı yerden 26 px yukarıda) | av hayvanı, kuş, yengeç, kedi |
     | `pull` | 0,9 sn nefes çeker, rüzgâr çizgileri boss'a akar, menzil kenarı yerde | 2,4 sn: boss merkezine 130 px içindeki oyuncu boss'a sürüklenir (34/42/50 px/sn; `pullRamp` 0,4 sn'de dolar, dibinde ×1,35'e dek güçlenir, hep koşudan yavaş; havada ×0,6; dash bağışık), boss'a değmek yakar; **sonra ısırık** (21 Aralık 2026, kullanıcı: "kendine çekme işi iyileşsin"): çekiş durur, 0,45 sn gövdenin iki yanında 26 px'lik kırmızı bölge, 0,25 sn yakar | koşarak uzaklaş (koşu 100 px/sn) ya da menzil dışına / sahanlığa çık; ısırığa kalan bölgeden çekilir ya da üstünden atlar | girdap, ağız, vantilatör, balina, hayalet, körük |
     | `swipe` | 0,8 sn kol/kuyruk geriye gerilir, bölge yerde kırmızı | 12 px boy, 42/46/52 px'lik (kademe) yer bölgesi 0,3 sn yakar, sırayla iki yana 2/2/4 kez (aralarında 0,5 sn işaret); **kademe 3'ün son savuruşu iki yana birden** (21 Aralık 2026, kullanıcı: "sağına soluna vurmalar daha iyi ve zorlu"): 0,8 sn tam işaret, iki yan 42 px, gövdeyle birlikte yakar | bölgeden çekil ya da üstünden atla (çift savuruşta atlamak en kısa yol) | uzun kuyruk, kol, ejderha, ıstakoz, akrep, kürek |
     | `crush` | 0,95 sn yükselip yaslanır, dört çatlak şeridi yerde | boss kendi yerine çöker, iki yanına şeritler (32 px) 0,5 sn arayla açılır (2/2/3 şerit, 0,8 sn dikenli, `quake` dikeni) | boss kenarı ile ilk şerit arası (34 px) ve şeritler arası (48 px) boşlukta dur ya da atla | golem, heykel, dev, ayı, boğa, fil |

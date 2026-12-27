@@ -1,5 +1,6 @@
 'use client'
 
+import BtnIcon from '@/components/BtnIcon'
 import { useBackPause } from '@/lib/useBackPause'
 import { useEffect, useRef, useState } from 'react'
 import { ItemIcon, Key } from '@/components/HudBits'
@@ -877,6 +878,7 @@ export default function Coop({ plan, graphics, looks, sound, keys, onKeys, onDon
                 {ic(t('▶ Devam Et'))}
               </button>
               <button className="pixel-btn justify-center" onClick={onQuit}>
+                <BtnIcon kind="exit" />
                 {t('Yolculuğu Bırak')}
               </button>
             </div>
@@ -951,9 +953,11 @@ export function CoopEnd({ plan, result, best, newBest, onAgain, onSetup, onMenu 
               {ic(t('↺ Tekrar'))}
             </button>
             <button className="pixel-btn justify-center" onClick={onSetup}>
+              <BtnIcon kind="city" />
               {plan.mode === 'boss' ? t('Başka Arena') : plan.mode === 'parkur' ? t('Başka Parkur') : t('Başka Şehir')}
             </button>
             <button className="pixel-btn justify-center" onClick={onMenu}>
+              <BtnIcon kind="grid" />
               {t('Modlar')}
             </button>
           </div>

@@ -5,7 +5,7 @@ import type { CityRoad } from './types'
  *  1. Tha Phae: alttaki hendek alevi söndürür; birinci fenerle saçaktan git, aynı alevle ikinciyi yak.
  *  2. Gece Pazarı: alev bitmesin diye tepsiyi ateşin İÇİNDE bekle.
  *  3. Ping: ip köprü bastığın uçtan sökülür; geri dönmek için önce karşıya geç.
- *  4. Bo Sang: ateş havada asılı; bambu yayının hangi atışı ateşten geçer?
+ *  4. Bo Sang: ateş havada asılı; bambu yayının hangi atışı ateşten geçer? Yayın yanındaki taş düşmanı oraya sokmaz (nişan alırken haksız ölüm).
  *  5. Mae Sa: fener senden yüksek; önce yak, sonra yukarı dash (alevin işi bitti). Pul giriş saçağının altında.
  *  6. Doi Suthep: çan sırası 3-1-2; ateşi alan 2'yi çalar, bu yüzden aynı alevle iki fener yakılır.
  */
@@ -97,7 +97,7 @@ export const road: CityRoad = {
       '                                          #                                           ',
       '                                          #                                           ',
       '                                          #                                           ',
-      '                                 f        #                            ğ        e     ',
+      '                                 f        #                            ğ   #    e     ',
       '                      #############       #                  C      ###############   ',
       '                  :           #####       #             ####### :            ######   ',
       '            ŋ                 #####       #              vvvvv               ######   ',

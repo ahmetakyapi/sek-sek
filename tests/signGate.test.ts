@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SIGN_GATE, signGate } from '../game/signGate'
+import { ALL_LEVELS } from '../game/levels'
+import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages } from '../game/signGate'
 
 /** Tabela balonu gecikmeli açılır: koşarak geçene açılmaz, okunmuş tabela yalnız bekleyene, boss uyanıkken hiç (9 Aralık 2026). */
 const run = (secs: number, s: Parameters<typeof signGate>[2], wait = 0) => {
@@ -44,4 +45,26 @@ describe('tabela kapısı', () => {
     }
     expect(open).toBe(false)
   })
+})
+
+/** Şehir insanının sözü sayfa sayfa gelir (26 Aralık 2026: yedi satırlık söz yürüyen oyuncuya yarıda kesiliyordu). */
+describe('konuşma sayfaları', () => {
+  it('her şehirde sayfa kısa, söz eksiksiz ve sırasında', () => {
+    for (const l of ALL_LEVELS)
+      for (const n of l.npcs) {
+        const pages = talkPages(n.text)
+        expect(pages.join(' '), `${l.id} ${n.name}`).toBe(n.text.replace(/\s+/g, ' ').trim())
+        expect(Math.max(...pages.map((p) => p.length)), `${l.id} ${n.name}`).toBeLessThanOrEqual(130)
+      }
+  })
+  it('ayrılanın ardından söz okunacak kadar durur, beş saniyeyi aşmaz', () => {
+    expect(readSeconds('Hei!')).toBeLessThan(1.5)
+    expect(readSeconds('x'.repeat(90))).toBeGreaterThan(4)
+    expect(readSeconds('x'.repeat(400))).toBe(5)
+  })
+})
+
+it('kısaltmanın noktası cümle bitirmez', () => {
+  expect(splitSentences('St. Elmo: Plaka bir kapıyı açar. Önce hangisi?')).toEqual(['St. Elmo: Plaka bir kapıyı açar.', 'Önce hangisi?'])
+  expect(splitSentences('Dost. Sonra Mr. Lim gelir!')).toEqual(['Dost.', 'Sonra Mr. Lim gelir!'])
 })
