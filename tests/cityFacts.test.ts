@@ -14,7 +14,7 @@ describe('şehir bilgi satırı', () => {
   it('satırdaki her yıl ve ölçü şehrin bilgi kartında da geçer', () => {
     const digits = (s: string): string[] => s.replace(/(\d)\.(\d{3})/g, '$1$2').match(/\d+(,\d+)?/g) ?? []
     const wrong = ALL_LEVELS.flatMap((l) => {
-      const card = digits(l.facts.map((f) => `${f.title} ${f.text}`).join(' '))
+      const card = digits([...l.facts, l.secret].map((f) => `${f.title} ${f.text}`).join(' '))
       return digits(CITY_FACTS[l.id][0]).filter((n) => !card.includes(n)).map((n) => `${l.id}: ${n}`)
     })
     expect(wrong).toEqual([])

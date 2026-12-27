@@ -77,6 +77,8 @@ paths:
   `prop()`un dışında bırak (fener ışığı, dost hayvan). Küçük resim ve düzenleyici (`MapThumb`, `editorScene`) 1 katta kurar.
   `paintLayer` içinde piksel dizini `k` adlı değişkendir: ölçek parametresine `k` deme (gölgelenir, bütün gövde kenar ışığı
   rengine boyanır; bu turda oldu).
+- **Sokak sahnesi boşlukta durmaz:** `render.ts` `sceneShift` tabanı zeminden taşan ya da duvara giren resmi içeri kaydırır, hiç sığmayanı çizmez. Oyunda gerçeği olan bir şey (pota, halka, düğme)
+  gerçeğinin yanında dekor olarak çizilmez, hedef sanılır (Los Angeles, elle oynandı).
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
 - **Boss hacmi ortak fırçadan gelir (5 Aralık 2026, görsel revizyon).** `bossDraw.ts` içindeki yerel `blob` gölgeyi iki

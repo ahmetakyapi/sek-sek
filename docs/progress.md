@@ -157,16 +157,24 @@ Bütün şehirler: dik telefonda ipucu kartı açıkken yeni konuşma balonu bek
 Yogyakarta: küreden sonraki gün taşı dört karo oldu (alçak zıplayış 5-10 piksel kısa kalıyordu, 2 ölüm) · Borobudur'un üç turluk sek sekinden sonra bayrak geldi.
 Bütün şehirler: boss girişindeki üç kural 9 saniye sonra kalkar (havadaki boss'u örtüyordu) · %100 koşuda sonuç ekranının ödül çipleri tek satırda kalır, puan kutuları kesilmez (`bolum-sonu-tam` denetimi eski sürümde 16 piksel taşma buldu). Dokunmatikte yol üstünde ritim, hafıza, sek sek, evren ya da çatlak taş varsa kadraj biraz kalkar, taşlar DASH ve ZIPLA'nın üstünde kalır (`padTiles`, camera.ts; genel yürüyüş çizgisi değişmedi). Açık: sek sekte 3'ten 4'e dash gerektiği yazmıyor · Batik'te üçüncü sütun tabeladan görünmüyor · zıplayınca kayığın kaydığı yazmıyor.
 Panama ikinci oyun: iki parçanın birleştiği yerde hayvan komşu parçanın bayrağına ve kişisine yürüyordu (1 haksız ölüm), ikisi kalktı · baraj kapakları tabeladaki gibi ters yönde çalışır (ölçüldü, ikisi birlikte inip çıkıyordu) · nazar penceresi dışarı açılmaz, son çan atlanmıyor (çözücü de atlıyormuş: meydan yolu 22 → 37 sn, altın sınırı aynı) · gemi kasaları soğuk renkte, kırmızı ok kaybolmuyor.
-Açık (Panama): Miraflores alt havuzunda şelale kıyıya çıkarken üç kez geri attı · gizli puldan sonra sağ kıyıya çıkış belirsiz · dik ekranda sarkaç halat geç görünüyor · uzaklaşınca kapanmayan balon oku ve çanı örtüyor.
+Açık (Panama): gizli puldan sonra sağ kıyıya çıkış belirsiz · dik ekranda sarkaç halat geç görünüyor · uzaklaşınca kapanmayan balon oku ve çanı örtüyor.
 Buenos Aires (Dağınık, 844x390): 3:43,7, 8 düşüş. Yön 9 · Okunurluk 7 · Çeşit 8 · Söz 8 · İşçilik 7 · Adillik 8 · Anladım 8 · Boss 8 · İstek 8. Düzelen (bütün şehirler): boss ipucu kartı alçak yatay ekranda dövüşün altına iner · dash sırasında halat ve çubuk tutulmadığını ipucu söyler.
-Açık (Buenos Aires): halatlardan önce 9 saniyelik tekrar (4. parçaya bayrak) · ilk tramvay güvenli çukurun üstünden koşmaktan yavaş · hatıra ile bilgi sırası uyuşmuyor · "Vals Pisti" tango şehrinde · halatlar boşlukta başlıyor. İstek: dans eden çift, La Boca evleri.
+Açık (Buenos Aires): ilk tramvay güvenli çukurun üstünden koşmaktan yavaş · halatlar boşlukta başlıyor. İstek: dans eden çift, La Boca evleri.
 Chongqing (Usta, 1280x720): 5:04,8, 11 düşüş. Yön 8 · Okunurluk 6 · Çeşit 9 · Söz 8 · İşçilik 7 · Adillik 6 · Anladım 9 · Boss 8 · İstek 8.
 Açık (Chongqing): nehir teleferiğinin tutma halkası yanlış yeri gösteriyor ve "dash at" sözü yanıltıyor (5 ölüm) · Büyük Kazan tabelası çubuğu örtüyor, ipucu buhardan söz ediyor (3 ölüm) · Kıskaç'ın sıra noktaları küçük ve soluk · mutfak bandı tepede dash ile atlanıyor · sisli köprüde söylenen iki taştan biri görünüyor.
 Sadeleşme (kullanıcı, 27 Aralık 2026): Ayna Yolu, Ayna Tam Tur, Günün Aynası, Parkur Zinciri ve Gezgin Turu kaldırıldı, kayıtları oyuncu kaydından silinir (`dropRetired`); Mücadeleler dört başlık · kullanılmayan kod, betik ve taslaklar silindi · dosya, klasör ve sayfa adları İngilizce, eski adresler yönlendirilir (`next.config.ts` `OLD_PATHS`) · oyun içinde yolcunun adı.
 **`1cd8042` üstüne:** çubuğun kesikli halkası gövdenin kenarına göre çizilir ve dash sürerken sönükleşir (halkaya değen tutunduğunu sanıyordu) · Kıskaç'ın iki perdesi 1 ve 2 rozetiyle sıralanır, ikincisi işarette soluktur.
 Los Angeles (Usta, 1280x720): 5:40,0, 7 düşüş. Yön 8 · Okunurluk 7 · Çeşit 9 · Söz 8 · İşçilik 8 · Adillik 7 · Anladım 9 · Boss 8 · İstek 8. Düzelen: tutunma çubuğu, sudaki duba, sarsıntıda dar cep, suda yüzen taşın altındaki boşluk.
 Aynı pakette (27 Aralık 2026): tam çözünürlük (M4'te 1512×860, kare 1,8 ms, kaçan kare yok), danslar ve disko ışığı, şehir bilgileri, karşılama penceresi, şehir şeridi, kabartmalı görseller. Los Angeles, Valensiya ve Chongqing altı adım ✓; sarsıntılı 13 boss OK. Düzeltilen LA ve Chongqing taze oyuncuyla yeniden oynanmadı.
-**Sıradaki ilk adım:** Los Angeles ve Chongqing'i taze oyuncuyla yeniden oyna; sonra Buenos Aires'in 4. parça bayrağı ve Panama'nın Miraflores havuzu; ardından Havana, Meksiko, Cusco.
+
+Chongqing yeniden (Dağınık, 1280x720): 4:36,5, 13 düşüş (6'sı Büyük Kazan). Yön 7 · Okunurluk 6 · Çeşit 9 · Söz 9 · İşçilik 7 · Adillik 6 · Anladım 8 · Boss 8 · İstek 8. Düzelen: ilk çubuk bir karo yaklaştı, buhar sütunu üç karo, tabela kutusu yolcunun arkasına açılır (bütün şehirler), skor "3/3", köprünün asılı kalan direği, üç tabela sözü, çukura sarkan masa, Avrupa saatine benzeyen çark Dazu taşı oldu.
+Los Angeles yeniden (Gezgin, 1280x720): 7:43, 2 düşüş, bütün toplananlar. Yön 8 · Okunurluk 7 · Çeşit 9 · Söz 8 · İşçilik 8 · Adillik 8 · Anladım 9 · Boss 9 · İstek 8. Düzelen: ilk çubuğun kalkış yeri (tutan kalkış payı bir karodan bir buçuk karoya, kısa basış da tutar), hafıza çukurunda bölme (düşen hiç taşa basmadan geçemez), gerçek sanılan dekor potası, yere uymayan iki bilgi kartı, yarısı boşlukta duran gözlemevi (kök neden ortak: `render.ts` `sceneShift`).
+BIRAK (Los Angeles): tavan potası (motorda ölçüldü, koltuktan atış payı 175-300 ms; kaçıran, aracın 200 ms gecikmesi) · mamutun platform altında yorulması (kapanın yerini oyuncu seçer) · konuşurken süreyi durdurmak (rekorları ve madalyaları değiştirir) · "Checkpoint" sözü (kalıcı metin kuralı).
+Araç: menüde yolcunun arkasındaki siyah dikdörtgen oyunun değil `hand-play.mjs`'in kusuruydu (saydam tuval jpeg'e çevriliyordu), düzeldi.
+Oynanmış şehirlerin kalanları: Buenos Aires'in halatlarından önce bayrak, Panama'da dolu havuzun kıyısında geri bastırmayan su, "Vals Pisti" adı "Dans Pisti". Ortak: hatıra kartları 52 şehirde bulunduğu yeri anlatacak sıraya girdi.
+Havana (Yeni, 1280x720): 3:06,6, 5 düşüş, bütün toplananlar. Yön 9 · Okunurluk 7 · Çeşit 7 · Söz 7 · İşçilik 6 · Adillik 9 · Anladım 8 · Boss 8 · İstek 7.
+Açık (Havana): El Morro surunda ve son iki bayrak arasında yapacak iş yok · "arabaların tavanı kayar" denen bantlar arabaya benzemiyor, yönleri okunmuyor · aynı pembe araba her parçada · meydan yolu 14 saniye · boss sözündeki dalga görünmüyor, "kara yengeci" renk sanılıyor · bantla boss arasında üç ölüm aynı düşmandan. İstek: farklı renkte arabaların tavanında kaymak, fenerde bir iş, gerçekten gelen dalga.
+**Sıradaki ilk adım:** Havana'nın açık bulguları (önce El Morro ve arabalar); ardından Meksiko, Cusco, Tiflis ve Yogyakarta'nın yeniden oynanması.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
@@ -216,7 +224,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 17 (en uzun ara 66) · düz 16 · düşman 3, ok 3 · zamanlama 79/11 tür · çözücü 124.6 sn · boss 18 sn |
 | 12 | Tiflis (Asya, Çok Zor) `tiflis` | - | gözle oynandı (27 Aralık 2026) | - | 555 sütun · bayrak 16 (en uzun ara 64) · düz 16 · düşman 3, ok 4 · zamanlama 132/14 tür · çözücü 130.5 sn · boss 44 sn |
 | 13 | Yogyakarta (Asya, Çok Zor) `yogyakarta` | - | gözle oynandı (27 Aralık 2026) | - | 489 sütun · bayrak 14 (en uzun ara 57) · düz 16 · düşman 4, ok 1 · zamanlama 144/13 tür · çözücü 115.7 sn · boss 27 sn |
-| 14 | Chongqing (Asya, Çok Zor) `chongqing` | - | gözle oynandı (27 Aralık 2026) | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 78/11 tür · çözücü 115.8 sn · boss 30 sn |
+| 14 | Chongqing (Asya, Çok Zor) `chongqing` | - | gözle oynandı (27 Aralık 2026) | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 78/11 tür · çözücü 121.5 sn · boss 30 sn |
 | 15 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
 | 16 | Panama (Amerika, Çok Zor) `panama` | - | gözle oynandı (27 Aralık 2026) | - | 566 sütun · bayrak 15 (en uzun ara 53) · düz 16 · düşman 7, ok 4 · zamanlama 66/12 tür · çözücü 119 sn · boss 26 sn |
 | 17 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | gözle oynandı (27 Aralık 2026) | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 94/11 tür · çözücü 136.8 sn · boss 25 sn |
@@ -421,7 +429,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 33 | Binilen Araç `vehicle` | - | - | - | karo - / · 61 şehirde |
 | 34 | Açılır Köprü `drawbridge` | - | - | - | karo , · 17 şehirde |
 | 35 | Saat Dişlisi `gear` | - | - | - | karo ç · 16 şehirde |
-| 36 | Vals Pisti `waltz` | - | - | - | karo ş · 4 şehirde |
+| 36 | Dans Pisti `waltz` | - | - | - | karo ş · 4 şehirde |
 | 37 | Yangın Merdiveni `ladder` | - | - | - | karo ` · 7 şehirde |
 | 38 | Esnek Dal `bamboo` | - | - | - | karo ı ğ · 14 şehirde |
 | 39 | Uçurtma İpi `kite` | - | - | - | karo ü · 14 şehirde |

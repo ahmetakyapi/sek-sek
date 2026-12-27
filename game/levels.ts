@@ -4177,9 +4177,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Zeytin',
     intro: 'Zeytin ağaçlarının ve beyaz mermerin şehri. Plaka’nın sokaklarından Antik Agora’nın yıkık sütunlarına, teleferikle Likavitos Tepesi’ne, mermer Panathinaiko Stadı’ndan Akropolis yokuşuna uzanan Avrupa’daki ilk yolculuk.',
     facts: [
-      { title: 'Parthenon', text: 'Parthenon, MÖ 5. yüzyılda Akropolis’in üstüne tanrıça Athena için yapıldı. Sütunları uzaktan düz görünsün diye hafifçe şişkin ve içe eğik yontulmuştur.' },
-      { title: 'Panathinaiko Stadı', text: 'Bütünüyle mermerden yapılmış Panathinaiko Stadı, 1896’da ilk modern Olimpiyat Oyunları’na ev sahipliği yaptı.' },
       { title: 'Zeytin', text: 'Efsaneye göre Athena şehre bir zeytin ağacı armağan etti ve şehir adını ondan aldı. Zeytin, binlerce yıldır Atina’nın sofrasında ve sembollerinde yer alır.' },
+      { title: 'Panathinaiko Stadı', text: 'Bütünüyle mermerden yapılmış Panathinaiko Stadı, 1896’da ilk modern Olimpiyat Oyunları’na ev sahipliği yaptı.' },
+      { title: 'Parthenon', text: 'Parthenon, MÖ 5. yüzyılda Akropolis’in üstüne tanrıça Athena için yapıldı. Sütunları uzaktan düz görünsün diye hafifçe şişkin ve içe eğik yontulmuştur.' },
     ],
     secret: { title: 'Likavitos Tepesi', text: 'Likavitos, Atina’nın merkezindeki en yüksek tepedir; zirvesinde küçük beyaz bir şapel vardır. Oraya yürüyerek ya da tepenin içinden geçen raylı teleferikle çıkılır.' },
     hints: [
@@ -4214,9 +4214,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Gelato',
     intro: 'Kubbelerin, çeşmelerin ve yedi tepenin şehri. Tiber’in kıyısından Trevi Çeşmesi’ne, Forum Romanum’un yıkıntılarından Palatino Tepesi’ne, oradan Kolezyum’un kemerlerine uzanan zorlu bir yolculuk.',
     facts: [
-      { title: 'Kolezyum', text: 'Kolezyum MS 80 yılında açıldı ve on binlerce seyirci alıyordu. Arenanın altındaki yer altı dehlizlerinde asansörler ve kapaklar vardı.' },
-      { title: 'Trevi Çeşmesi', text: 'Trevi Çeşmesi 1762’de tamamlandı. Geleneğe göre çeşmeye sırtını dönüp bozuk para atan Roma’ya yeniden gelir.' },
       { title: 'Gelato', text: 'İtalyan dondurması gelato, çoğu dondurmadan daha az hava ve daha az yağla, daha yavaş çırpılarak yapılır; bu yüzden yoğun ve ipeksidir.' },
+      { title: 'Trevi Çeşmesi', text: 'Trevi Çeşmesi 1762’de tamamlandı. Geleneğe göre çeşmeye sırtını dönüp bozuk para atan Roma’ya yeniden gelir.' },
+      { title: 'Kolezyum', text: 'Kolezyum MS 80 yılında açıldı ve on binlerce seyirci alıyordu. Arenanın altındaki yer altı dehlizlerinde asansörler ve kapaklar vardı.' },
     ],
     secret: { title: 'Pantheon’un Kubbesi', text: 'Pantheon’un kubbesi yaklaşık iki bin yıldır ayaktadır ve hâlâ dünyanın en büyük donatısız beton kubbesidir. Tepesindeki yuvarlak açıklıktan içeri güneş ve yağmur girer.' },
     hints: [
@@ -4288,8 +4288,8 @@ export const EUROPE: LevelDef[] = [
     item: 'Stroopwafel',
     intro: 'Singel’de kanal teknesine bin, Bloemenmarkt’ın çiçek mavnalarının üstünden geç, kanal kuşağında açılır köprülerin zilini dinle. Vondelpark’ın göletini dash’le aş, Rijksmuseum’un altındaki bisiklet geçidinden geç, Magere Brug’dan meydana var.',
     facts: [
-      { title: 'Kanal Kuşağı', text: 'Şehrin yarım halka kanalları 17. yüzyılda kazıldı; kanal kuşağı UNESCO Dünya Mirası listesindedir.' },
       { title: 'Bisiklet Şehri', text: 'Amsterdam’da bisiklet en yaygın ulaşım aracıdır; şehirde insan sayısına yakın bisiklet olduğu söylenir.' },
+      { title: 'Kanal Kuşağı', text: 'Şehrin yarım halka kanalları 17. yüzyılda kazıldı; kanal kuşağı UNESCO Dünya Mirası listesindedir.' },
       { title: 'Stroopwafel', text: 'İki ince gofretin arasına karamel şurubu sürülür; Hollanda’nın Gouda kentinden yayıldı.' },
     ],
     secret: { title: 'Magere Brug', text: 'Adı “cılız köprü” demektir; Amstel’in üstündeki bu açılır köprü geceleri yüzlerce lambayla yanar.' },
@@ -4363,11 +4363,11 @@ export const EUROPE: LevelDef[] = [
     item: 'Sachertorte',
     intro: 'Naschmarkt’ta dash’i öğren, Hofburg’un balo salonunda üç vuruşta yön değiştiren vals pistinde dans et, müzisyen balkonuna duvardan duvara sekerek çık. Prater’in dönme dolap kabinlerine bin, Schönbrunn labirentinin içinden geç, Ring’de hepsini bir arada dene. Meydan yolunda Opera’nın perdeleri düğmeyle kalkar, sahne taşları valsle yer değiştirir.',
     facts: [
-      { title: 'Riesenrad', text: 'Prater’deki dev dönme dolap 1897’den beri döner; şehrin en tanınmış simgelerindendir.' },
-      { title: 'Viyana Baloları', text: 'Her kış Viyana’da yüzlerce balo düzenlenir; birçoğu Hofburg gibi saraylarda yapılır ve açılış valsiyle başlar.' },
       { title: 'Sachertorte', text: 'Kayısı reçelli, bitter çikolata kaplı bu pasta 19. yüzyılda Viyana’da doğdu; krem şantiyle yenir.' },
+      { title: 'Viyana Baloları', text: 'Her kış Viyana’da yüzlerce balo düzenlenir; birçoğu Hofburg gibi saraylarda yapılır ve açılış valsiyle başlar.' },
+      { title: 'Schönbrunn Hayvanat Bahçesi', text: 'Sarayın bahçesindeki hayvanat bahçesi 18. yüzyılda kuruldu; bugün hâlâ açık olan en eski hayvanat bahçesi sayılır.' },
     ],
-    secret: { title: 'Schönbrunn Hayvanat Bahçesi', text: 'Sarayın bahçesindeki hayvanat bahçesi 18. yüzyılda kuruldu; bugün hâlâ açık olan en eski hayvanat bahçesi sayılır.' },
+    secret: { title: 'Riesenrad', text: 'Prater’deki dev dönme dolap 1897’den beri döner; şehrin en tanınmış simgelerindendir.' },
     hints: [
       'Naschmarkt: koşup zıpla, havadayken dash at. Bu oluğa düşersen yürüyüp çıkarsın; ilerideki oluğun dibi dikenli.',
       'Hofburg balo salonu: pist seni üç vuruş sağa, üç vuruş sola taşır, lambalar yanıp sönünce yön döner. Pist aralığa doğru iterken atla.',
@@ -4400,9 +4400,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Churros',
     intro: 'La Rambla’nın kulübelerinden Boqueria’nın damına zıpla, Barceloneta’da golondrina teknesine bin. Sagrada Família’nın iskelesinde yük asansörleriyle ve duvar sekmesiyle tırman, Park Güell’de yayla terasa fırla, Montjuïc’te teleferikle vadiyi geç. Meydan yolunda Casa Batlló’nun renkli camları plakayla yer değiştirir.',
     facts: [
+      { title: 'Churros', text: 'Yıldız ağızlı bir huniden sıkılıp kızgın yağda kızartılan hamur tatlısıdır; İspanya’da çoğu zaman koyu sıcak çikolataya batırılarak yenir.' },
       { title: 'Sagrada Família', text: 'Yapımı 1882’de başladı; Gaudí 1926’daki ölümüne dek kırk yılı aşkın süre bu kilise üzerinde çalıştı. Bugün de yapımı sürüyor.' },
       { title: 'Trencadís', text: 'Park Güell’in dalgalı bankı kırık çini ve cam parçalarıyla kaplıdır. Bu mozaiğe Katalanca trencadís denir.' },
-      { title: 'Churros', text: 'Yıldız ağızlı bir huniden sıkılıp kızgın yağda kızartılan hamur tatlısıdır; İspanya’da çoğu zaman koyu sıcak çikolataya batırılarak yenir.' },
     ],
     secret: { title: 'La Boqueria', text: 'La Boqueria, Orta Çağ’da şehir surlarının kapısı önünde kurulan açık pazardan doğdu. Bugünkü binasının yapımı 19. yüzyılda başladı.' },
     hints: [
@@ -4474,9 +4474,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Scone',
     intro: 'Covent Garden’da dash’i öğren, Big Ben’e duvardan duvara sekerek tırman. Westminster Köprüsü’nde kırmızı iki katlı otobüse bin, nehir otobüsüyle Thames’i geçip South Bank’a var. Tower Bridge’in kalkan kanatlarını bekle, asansörle yüksek geçide çık, Londra Kulesi’nde hepsini bir arada dene. Meydan yolunda metronun doğru hattını bul.',
     facts: [
+      { title: 'Scone', text: 'Kaymak (clotted cream) ve çilek reçeliyle yenen yuvarlak, kabarık bir çörek; İngiliz ikindi çayının vazgeçilmezi.' },
       { title: 'Big Ben', text: 'Big Ben aslında saat kulesinin büyük çanının adıdır; çan 1859’dan beri çalar. Kule 2012’den beri Elizabeth Kulesi diye anılır.' },
       { title: 'Tower Bridge', text: '1894’te açılan köprünün iki kanadı gemiler geçsin diye bugün de kalkar; iki kulesini yukarıda iki yüksek geçit bağlar.' },
-      { title: 'Scone', text: 'Kaymak (clotted cream) ve çilek reçeliyle yenen yuvarlak, kabarık bir çörek; İngiliz ikindi çayının vazgeçilmezi.' },
     ],
     secret: { title: 'Kulenin Kuzgunları', text: 'Efsaneye göre kuzgunlar Londra Kulesi’ni terk ederse kule ve krallık yıkılır; bu yüzden kulede hep en az altı kuzgun bakılır.' },
     hints: [
@@ -4512,8 +4512,8 @@ export const EUROPE: LevelDef[] = [
     intro: 'Kreuzberg’de Markthalle Neun’un damından in, dash’i öğren; Oberbaum Köprüsü’nün üst katında sarı U-Bahn trenine bin. East Side Gallery’de boyalı Duvar’ın parçaları arasında sek, Fernsehturm’un asansörüyle küreye çık, Spree teknesiyle Müzeler Adası’na geç. Brandenburg Kapısı’nı aşıp Tiergarten’den Reichstag’a var. Meydan yolunda kubbenin gündüzü ile gecesi yer değiştirir.',
     facts: [
       { title: 'Oberbaum Köprüsü', text: '1896’da açılan çift katlı köprü, Kreuzberg ile Friedrichshain’ı Spree’nin üstünden bağlar; alt katından arabalar, üst katından U1 hattının sarı trenleri geçer.' },
-      { title: 'Fernsehturm', text: '1969’da açılan 368 metrelik televizyon kulesi Almanya’nın en yüksek yapısıdır; asansörü 200 metreyi aşkın seyir katına yaklaşık 40 saniyede çıkar.' },
       { title: 'Currywurst', text: 'Domates ve köri soslu, dilimlenmiş sosis. 1949’da Herta Heuwer’in Berlin’deki büfesinde doğduğu kabul edilir.' },
+      { title: 'Fernsehturm', text: '1969’da açılan 368 metrelik televizyon kulesi Almanya’nın en yüksek yapısıdır; asansörü 200 metreyi aşkın seyir katına yaklaşık 40 saniyede çıkar.' },
     ],
     secret: { title: 'East Side Gallery', text: 'Berlin Duvarı’nın ayakta kalan en uzun parçasıdır, yaklaşık 1,3 km. 1990’da yüzden fazla sanatçı boyadı; en ünlü resmi Dmitri Vrubel’in Brejnev ile Honecker’i öpüşürken gösteren “Kardeş Öpücüğü”dür.' },
     hints: [
@@ -4771,8 +4771,8 @@ export const EUROPE: LevelDef[] = [
     item: 'Sevilla Portakalı',
     intro: 'Triana’nın çini kaldırımlarında sek, nehirde tekneyi bekle. Giralda’nın rampalarını zikzak çık, oklara dikkat et, anahtarı al. Alcázar’ın havuzlarında çeşme taşlarının ritmine uy, iki plakayla perdeleri aç. Plaza de España’da köprüler inince geç, çini kemerden çık. Las Setas’ta bambu yaylarıyla boşlukları aş. Meydan yolunda flamenko tablaosu: sevillanas sahnesinin üç vuruşunu yakala.',
     facts: [
-      { title: 'Giralda', text: 'Giralda, 12. yüzyılın sonunda bir caminin minaresi olarak yapıldı; sonra Sevilla Katedrali’nin çan kulesi oldu. İçinde merdiven yerine rampalar vardır; yokuşlar öyle yumuşaktır ki müezzinin atla çıktığı anlatılır. Katedral, Real Alcázar ve Hint Adaları Arşivi birlikte UNESCO Dünya Mirası listesindedir.' },
       { title: 'Plaza de España', text: 'Plaza de España, 1929 İber-Amerikan Fuarı için mimar Aníbal González’in tasarımıyla yapıldı. Yarım daire biçimli binayı çevreleyen kanalın üstünde dört çini köprü vardır. Duvar boyunca İspanya’nın her ilini anlatan çini panolar sıralanır.' },
+      { title: 'Giralda', text: 'Giralda, 12. yüzyılın sonunda bir caminin minaresi olarak yapıldı; sonra Sevilla Katedrali’nin çan kulesi oldu. İçinde merdiven yerine rampalar vardır; yokuşlar öyle yumuşaktır ki müezzinin atla çıktığı anlatılır. Katedral, Real Alcázar ve Hint Adaları Arşivi birlikte UNESCO Dünya Mirası listesindedir.' },
       { title: 'Metropol Parasol', text: 'Las Setas diye bilinen Metropol Parasol, Jürgen Mayer’in tasarımıyla 2011’de açıldı; dünyanın en büyük ahşap yapılarından biri sayılır. Altında Roma dönemi kalıntıları sergilenir; çatısında bir yürüyüş yolu dolanır.' },
     ],
     secret: { title: 'Sevilla Portakalı', text: 'Sevilla’nın sokaklarında binlerce acı portakal ağacı vardır; meyveleri çiğ yenmeyecek kadar ekşidir ama reçel olur. Flamenko ise 2010’da UNESCO Somut Olmayan Kültürel Miras listesine girdi; Triana mahallesi flamenkonun beşiklerinden biri sayılır.' },
@@ -4808,8 +4808,8 @@ export const EUROPE: LevelDef[] = [
     item: 'Krakov Simidi',
     intro: 'Rynek’te Sukiennice’nin yanındaki bacalara tırman, çatlak tezgâhlardan geç, bacanın tepesindeki plakayla perdeyi aç. Mariacki’nin kulesinde saat çarkına bin, hejnał’ın dört notasını ritimle geç. Wawel Tepesi’nde ejderin ininde pulu bul, hendeğin köprüsünü bekle. Wieliczka’da vagonla çukuru aş, anahtarla kapıyı aç; Kazimierz’de Vistül’ü tekneyle geç. Meydan yolunda tuz madeninin lambalı galerisi: plakaya basınca taşların hâli döner.',
     facts: [
-      { title: 'Hejnał Mariacki', text: 'Mariacki Kilisesi’nin yüksek kulesinden her saat başı bir trompet ezgisi, hejnał, dört yöne birer kez çalınır. Ezgi, Orta Çağ’daki bir nöbetçi trompetçinin sesini temsil eder ve bir notada ansızın kesilir; yarıda kesilmesi bir efsaneye dayanır.' },
       { title: 'Rynek Główny', text: 'Rynek Główny, Avrupa’nın en büyük Orta Çağ meydanlarından biridir. Ortasındaki Sukiennice, yani Kumaş Çarşısı, yüzyıllardır tezgâhların dizildiği uzun, kemerli bir çarşıdır.' },
+      { title: 'Hejnał Mariacki', text: 'Mariacki Kilisesi’nin yüksek kulesinden her saat başı bir trompet ezgisi, hejnał, dört yöne birer kez çalınır. Ezgi, Orta Çağ’daki bir nöbetçi trompetçinin sesini temsil eder ve bir notada ansızın kesilir; yarıda kesilmesi bir efsaneye dayanır.' },
       { title: 'Wieliczka Tuz Madeni', text: 'Wieliczka Tuz Madeni yüzyıllar boyunca çalışmış, 1978’de UNESCO Dünya Mirası listesine girmiş bir madendir. Galerileri, tuzdan oyulmuş heykeller ve Azize Kinga Şapeli ile ünlüdür; ziyaret rotası yer altında yüz metreyi aşan derinliğe iner.' },
     ],
     secret: { title: 'Smok Wawelski', text: 'Krakov efsanesinde Wawel’in dibindeki mağarada yaşayan ejder, kükürtle doldurulmuş bir koyunu yedikten sonra Vistül’den o kadar su içmiş ki patlamış. Bugün ini Smocza Jama olarak gezilir ve kıyıdaki ejder heykeli ara sıra ağzından ateş püskürtür.' },
@@ -4845,9 +4845,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Pietra Dura Kutusu',
     intro: 'Signoria’nın mermer atölyesinde lambanın ışınını aynayla alıcıya çevir, kapıyı aç; kulenin bacasında sekip tepedeki aynaya in. Ponte Vecchio’da Arno’nun üstünde ritim taşlarından geç, dükkân bacasında sek, çatı çıtalarında durma ve plakaya bas. Uffizi’de iki aynayı doğru sırayla çevir. Boboli’de raylı arabayla anahtarı al. Duomo kubbesinin iki kabuğu arasında bacalara ve halatlara zıpla, Vasari Koridoru’nda son iki aynayı çevirip pencereden in.',
     facts: [
-      { title: 'Duomo Kubbesi', text: 'Santa Maria del Fiore’nin kubbesi 1436’da tamamlandı. Brunelleschi onu iç içe iki kabuk ve balıksırtı tuğla düzeniyle, ahşap kalıp kurmadan ördü; bugün de dünyanın en büyük tuğla kubbelerinden biridir.' },
       { title: 'Ponte Vecchio', text: 'Ponte Vecchio, Arno’nun üstündeki en eski taş köprülerden biridir; 1345’te yeniden yapıldı. Üstündeki dükkânlar 16. yüzyılın sonundan beri kuyumcularındır. Köprü, İkinci Dünya Savaşı’nı yıkılmadan atlattı.' },
       { title: 'Vasari Koridoru', text: 'Vasari Koridoru, 1565’te Cosimo I için birkaç ayda yapılan, Palazzo Vecchio’yu Uffizi ve Ponte Vecchio üzerinden Pitti Sarayı’na bağlayan yaklaşık bir kilometrelik kapalı geçittir.' },
+      { title: 'Duomo Kubbesi', text: 'Santa Maria del Fiore’nin kubbesi 1436’da tamamlandı. Brunelleschi onu iç içe iki kabuk ve balıksırtı tuğla düzeniyle, ahşap kalıp kurmadan ördü; bugün de dünyanın en büyük tuğla kubbelerinden biridir.' },
     ],
     secret: { title: 'Fiorino', text: 'Floransa’nın altın parası fiorino 1252’de basılmaya başladı; bir yüzünde şehrin zambağı vardı. Yüzyıllarca Avrupa ticaretinin ölçüsü oldu, “florin” adı birçok dile geçti.' },
     hints: [
@@ -4971,10 +4971,10 @@ export const EUROPE: LevelDef[] = [
     intro: 'Ribeira’da evlerin dar sokağında duvardan duvara sek, rıhtımda aynanın üstüne inip ışıkla kapıyı aç. Clérigos Kulesi’nde bacadan çık, çan vuruşu gibi yanan taşlardan ve iki ritim kapısından geç. São Bento’da plakaya bas, aynaları çevirip ışığı alıcıya ver. Dom Luís I Köprüsü’nde rabelo teknesiyle karşıya geç, tramvaya binip kulenin tepesinden anahtarı al. Gaia mahzeninde fıçı kapaklarından çık, çürük kalasların üstünden geç, iki aynayla ışığı tavana ulaştır. Foz Feneri’nde halata asıl, bacadan galeriye çık ve ışığı denize gönder.',
     facts: [
       { title: 'Ribeira', text: 'Porto’nun Ribeira semti, Douro Nehri kıyısında dar ve renkli evlerle dolu eski rıhtımdır. Şehrin tarihî merkezi 1996’da UNESCO Dünya Mirası Listesi’ne alındı.' },
-      { title: 'São Bento İstasyonu', text: 'São Bento İstasyonu’nun giriş salonu yaklaşık yirmi bin mavi-beyaz azulejo çinisiyle kaplıdır. Jorge Colaço’nun panoları Portekiz tarihinden sahneleri anlatır.' },
       { title: 'Dom Luís I Köprüsü', text: 'Dom Luís I Köprüsü 1886’da açılan, çift katlı demir kemerli bir köprüdür. Üst katından metro ve yayalar, alt katından otobüs, taksi ve yayalar geçer.' },
+      { title: 'Porto Şarabı', text: 'Porto şarabının üzümü Douro Vadisi’nde yetişir; şarabın yıllandığı fıçılar ise nehrin karşı yakasında, Vila Nova de Gaia’nın mahzenlerindedir. Fıçıları eskiden rabelo denen tekneler nehirden indirirdi.' },
     ],
-    secret: { title: 'Porto Şarabı', text: 'Porto şarabının üzümü Douro Vadisi’nde yetişir; şarabın yıllandığı fıçılar ise nehrin karşı yakasında, Vila Nova de Gaia’nın mahzenlerindedir. Fıçıları eskiden rabelo denen tekneler nehirden indirirdi.' },
+    secret: { title: 'São Bento İstasyonu', text: 'São Bento İstasyonu’nun giriş salonu yaklaşık yirmi bin mavi-beyaz azulejo çinisiyle kaplıdır. Jorge Colaço’nun panoları Portekiz tarihinden sahneleri anlatır.' },
     hints: [
       'Ribeira Rıhtımı: dar sokakta duvardan duvara sek. Çukurun ötesindeki aynanın üstüne in: ışık yukarıdaki alıcıya çıkar, kapı açılır.',
       'Clérigos Kulesi: taşlar sırayla yanar, yanmakta olana değil yanacak olana zıpla. Son kapıların ilkinden gir, ikincisi açılınca çık.',
@@ -5011,10 +5011,10 @@ export const EUROPE: LevelDef[] = [
     intro: 'Gamla Stan’da duvarları nefes alan sokağa tırman, Slussen’de tekneyle karşıya geçip Katarina Köprüsü’nün ucundaki plakayı bul. Metronun mavi mağarasında nefes alan perdeyi kolla, trenden körüklü taşlara geç. Vasa kalyonunun ambarından anahtarı çıkar, Skansen’de donan göletin üstünde kulenin bacasını yakala. Takımadada buzun altından dal, vapurla son bacaya var; Stadshuset’in orgu seni bekliyor.',
     facts: [
       { title: 'Mårten Trotzigs Gränd', text: 'Gamla Stan’ın en dar sokağı Mårten Trotzigs Gränd, en dar yerinde yaklaşık 90 santimetredir. Basamaklı bu geçit adını 16. yüzyılda buraya yerleşen bir tüccardan alır.' },
-      { title: 'Vasa Kalyonu', text: 'Savaş gemisi Vasa 1628’de ilk seferinde, limandan çıkmadan battı. 1961’de deniz dibinden çıkarıldı; bugün kendi müzesinde, büyük bölümü özgün parçalarıyla duruyor.' },
       { title: 'Dünyanın En Uzun Sergisi', text: 'Stokholm metrosunun yüz istasyonundan doksandan fazlası sanat eserleriyle süslüdür. T-Centralen’in kayaya boyanmış mavi sarmaşıkları 1975’ten beri yolcuları karşılar.' },
+      { title: 'Mavi Olmayan Mavi Salon', text: 'Belediye binası Stadshuset’in Mavi Salonu mavi değildir. Mimar Ragnar Östberg kırmızı tuğlayı o kadar beğenmiş ki maviye boyatmaktan vazgeçmiş, ad ise kalmış. Nobel yemeği her aralık ayında burada verilir; salonun orgunda on binden fazla boru vardır.' },
     ],
-    secret: { title: 'Mavi Olmayan Mavi Salon', text: 'Belediye binası Stadshuset’in Mavi Salonu mavi değildir. Mimar Ragnar Östberg kırmızı tuğlayı o kadar beğenmiş ki maviye boyatmaktan vazgeçmiş, ad ise kalmış. Nobel yemeği her aralık ayında burada verilir; salonun orgunda on binden fazla boru vardır.' },
+    secret: { title: 'Vasa Kalyonu', text: 'Savaş gemisi Vasa 1628’de ilk seferinde, limandan çıkmadan battı. 1961’de deniz dibinden çıkarıldı; bugün kendi müzesinde, büyük bölümü özgün parçalarıyla duruyor.' },
     hints: [
       'Gamla Stan: Duvarlar titreyip yaklaşınca aralarına gir, zıplama tuşuna üst üste bas. Çatıların arasındaki taşlar da aynı nefesle gelir gider.',
       'Mårten Trotzigs Gränd: Bu bacanın arkasında duvar yok, yalnız daraldığında tırmanılır. Ortadaki güvenli taşta bekle ve titremeyi izle.',
@@ -5140,9 +5140,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Cecina',
     intro: 'Arno kıyısındaki revakta tavana düş, Santa Maria della Spina’nın dikenleri arasında doğru kapıyı seç. Borgo Stretto’nun kemerlerinden baş aşağı tırman, Şövalyeler Meydanı’nda nöbet taşlarını say, botanik bahçesinde bambuyla havadaki kapıya uç. Vaftizhane’de yankını bırakıp kapıya koş, Eğik Kule’den atla. Mucizeler Meydanı’nda ikisi bir arada seni bekliyor.',
     facts: [
-      { title: 'Eğri Başlayan Kule', text: 'Kulenin yapımı 1173’te başladı; yumuşak zemin yüzünden daha üçüncü katta eğildi. Üst katlar eğimi dengelemek için hafifçe kıvrık örüldü. 1990 ile 2001 arasındaki çalışmalar eğimi yaklaşık yarım derece azalttı.' },
       { title: 'Taşınan Kilise', text: 'Santa Maria della Spina adını, İsa’nın dikenli tacından olduğuna inanılan bir dikenden alır. Küçük Gotik kilise 1871’de taş taş sökülüp Arno’nun taşkınlarından korunsun diye biraz daha yükseğe yeniden kuruldu.' },
       { title: 'Üniversitenin Bahçesi', text: 'Pisa Botanik Bahçesi 1540’larda hekim ve bitkibilimci Luca Ghini tarafından kuruldu. Dünyanın en eski üniversite bahçelerinden biridir.' },
+      { title: 'Eğri Başlayan Kule', text: 'Kulenin yapımı 1173’te başladı; yumuşak zemin yüzünden daha üçüncü katta eğildi. Üst katlar eğimi dengelemek için hafifçe kıvrık örüldü. 1990 ile 2001 arasındaki çalışmalar eğimi yaklaşık yarım derece azalttı.' },
     ],
     secret: { title: 'Avizenin Öyküsü', text: 'Genç Galileo’nun katedralde sallanan bir avizeyi nabzıyla ölçtüğü anlatılır: salınım küçülse de süresi hep aynı kalır. Bugün orada asılı duran avize ise öyküdeki tarihten birkaç yıl sonra takılmıştır.' },
     hints: [
@@ -5185,9 +5185,9 @@ export const EUROPE: LevelDef[] = [
     item: 'Lebkuchen',
     intro: 'Noel’e birkaç gün var, karlı bir akşam. Güzel Çeşme’nin yanındaki kapıda küçül, Oyuncak Müzesi’nde kurmalı trene bin, saatçi atölyesinde çekiçleri ve zembereği durdur. Handwerkerhof’ta cam çatıdan avluya in, yapraktan çık, Dürer Evi’nde katları say, Kaiserburg’un kulesinden hendeği süzülerek geç, Derin Kuyu’nun dibine in, sekerek geri çık. Noel pazarı Christkindlesmarkt’ta tren, plaka ve sen aynı üç saniyeye sığacaksınız.',
     facts: [
-      { title: 'Yedi Elektör ve İmparator', text: 'Hauptmarkt’taki Frauenkirche’nin saatinde her gün öğlen yedi elektör, yani imparatoru seçen yedi prens, IV. Karl’ın çevresinde döner. 16. yüzyılın başından kalan bu oyunun adı Männleinlaufen’dir ve 1356 tarihli Altın Bulla’yı anar.' },
-      { title: 'Cepte Taşınan Saat', text: 'Nürnbergli çilingir Peter Henlein 16. yüzyılın başında üstte taşınabilen küçük, kurmalı saatler yaptı. Kentin yumurta biçimli saatleri sonradan “Nürnberg yumurtası” diye ün saldı.' },
       { title: 'Oyuncakların Başkenti', text: 'Nürnberg yüzyıllardır oyuncak ustalarının şehridir. Oyuncak Müzesi 1971’de açıldı; şehirde her kış dünyanın en büyük oyuncak fuarlarından biri kurulur.' },
+      { title: 'Cepte Taşınan Saat', text: 'Nürnbergli çilingir Peter Henlein 16. yüzyılın başında üstte taşınabilen küçük, kurmalı saatler yaptı. Kentin yumurta biçimli saatleri sonradan “Nürnberg yumurtası” diye ün saldı.' },
+      { title: 'Yedi Elektör ve İmparator', text: 'Hauptmarkt’taki Frauenkirche’nin saatinde her gün öğlen yedi elektör, yani imparatoru seçen yedi prens, IV. Karl’ın çevresinde döner. 16. yüzyılın başından kalan bu oyunun adı Männleinlaufen’dir ve 1356 tarihli Altın Bulla’yı anar.' },
     ],
     secret: { title: 'Kayanın İçindeki Kiler', text: 'Eski Şehir’in altında, kum taşına oyulmuş kat kat mahzenler uzanır. Orta Çağ’dan beri bira burada serin tutuldu; İkinci Dünya Savaşı’nda şehrin sanat eserlerinin bir bölümü de kale tepesinin altındaki bir mahzende korundu.' },
     hints: [
@@ -5319,10 +5319,10 @@ export const EUROPE: LevelDef[] = [
     intro: 'Ha’penny Köprüsü’nün altında Liffey’nin gelgitini kolla, Temple Bar’ın renkli kapılarında doğru plakayı bul. Long Room’da boş rafları ezberleyip yankınla yarış, Büyük Kanal’da iki vanayla mavnaları sıraya koy. Phoenix Park’ta uçurtmayla geyiklerin nöbet taşlarına uç, Howth’ta fenerin ışığını aynalarla kapıya taşı. Kalenin altındaki Kara Gölet’te su seni yukarı taşır; yeter ki doğru yerde dur.',
     facts: [
       { title: 'Yarım Penilik Köprü', text: 'Liffey’nin üstündeki dökme demir yaya köprüsü 1816’da açıldı. Yaklaşık yüz yıl boyunca geçenden para alındı; ilk ücret yarım peniydi, adı buradan kaldı.' },
-      { title: 'Uzun Oda', text: 'Trinity College’ın Eski Kütüphanesi’ndeki Long Room yaklaşık 65 metre uzunluğundadır. On sekizinci yüzyılda yapıldı ve kütüphanenin en eski kitaplarından yaklaşık 200 bini burada saklandı.' },
+      { title: 'İki Adlı Şehir', text: 'Dublin adı, Poddle Çayı’nın Liffey’ye kavuştuğu yerdeki “kara gölet”ten, Dubh Linn’den gelir. Şehrin İrlandaca adı ise bambaşkadır: Baile Átha Cliath, yani dallarla örülmüş geçidin kasabası.' },
       { title: 'Şehrin İçindeki Geyikler', text: 'Phoenix Park 1660’larda kraliyet geyik parkı olarak kuruldu. 700 hektarı aşan parkta alageyikler hâlâ serbestçe dolaşır; Wellington Dikilitaşı yaklaşık 62 metre yüksektir.' },
     ],
-    secret: { title: 'İki Adlı Şehir', text: 'Dublin adı, Poddle Çayı’nın Liffey’ye kavuştuğu yerdeki “kara gölet”ten, Dubh Linn’den gelir. Şehrin İrlandaca adı ise bambaşkadır: Baile Átha Cliath, yani dallarla örülmüş geçidin kasabası.' },
+    secret: { title: 'Uzun Oda', text: 'Trinity College’ın Eski Kütüphanesi’ndeki Long Room yaklaşık 65 metre uzunluğundadır. On sekizinci yüzyılda yapıldı ve kütüphanenin en eski kitaplarından yaklaşık 200 bini burada saklandı.' },
     hints: [
       'Liffey Rıhtımı: Nehirde gelgit var. Su çekilince köprü ayağının altından yürü, sonra suyun yükselmesini bekle; karşı rıhtıma ancak yüksek suda çıkılır.',
       'Ha’penny Köprüsü: Bacadan yukarı sek. Köprünün çatlak döşemesinde durma, kuleden gelen okun üstünden atla.',
@@ -5362,11 +5362,11 @@ export const EUROPE: LevelDef[] = [
     item: 'Paella',
     intro: 'Merkez Pazarı’nın demir kubbesinde çubuğa tutun, savrulurken bırak. İpek Borsası’nda kefeyi indirip burgulu sütunlara tırman, Turia’nın kuru yatağında çubuktan çubuğa uç. Fallas atölyesinde fişek gibi fırla, beyaz kaburgaların altında taşların nöbetini say, Albufera’da kayıkla gün batımına çık. Miguelete’nin çanları seni bekliyor.',
     facts: [
+      { title: 'Su Mahkemesi', text: 'Su Mahkemesi, sulama kanallarını paylaşan çiftçilerin davalarına yüzyıllardır bakar. Her perşembe öğlen katedralin Havariler Kapısı’nda toplanır; davalar sözlü görülür, karar hemen verilir.' },
       { title: 'Bir Gecelik Sanat', text: 'Fallas şenliğinde mahalleler dev kuklalar kurar ve 19 Mart gecesi onları yakar. Halk oyuyla seçilen iki figür, biri büyük biri küçük, ateşten kurtulup müzeye girer. Şenlik 2016’da UNESCO’nun somut olmayan kültürel miras listesine alındı.' },
-      { title: 'İpeğin Salonu', text: 'İpek Borsası’nın, asıl adıyla Lonja de la Seda’nın yapımına 1482’de başlandı. Sözleşme salonunun burgulu sütunları tavanda palmiye dalı gibi açılır. Yapı 1996’dan beri UNESCO Dünya Mirası’dır.' },
       { title: 'Bahçe Olan Nehir', text: '1957’deki büyük taşkının ardından Turia’nın yatağı şehrin güneyine alındı. Boşalan eski yatak, bugün köprülerin altından kilometrelerce uzanan bir bahçedir.' },
     ],
-    secret: { title: 'Su Mahkemesi', text: 'Su Mahkemesi, sulama kanallarını paylaşan çiftçilerin davalarına yüzyıllardır bakar. Her perşembe öğlen katedralin Havariler Kapısı’nda toplanır; davalar sözlü görülür, karar hemen verilir.' },
+    secret: { title: 'İpeğin Salonu', text: 'İpek Borsası’nın, asıl adıyla Lonja de la Seda’nın yapımına 1482’de başlandı. Sözleşme salonunun burgulu sütunları tavanda palmiye dalı gibi açılır. Yapı 1996’dan beri UNESCO Dünya Mirası’dır.' },
     hints: [
       'Merkez Pazarı: Havadayken demir çubuğa değersen tutunur, çevresinde dönersin. Zıpladığın anda hangi yöne savruluyorsan o yöne fırlarsın.',
       'Demir Kubbe: Sütunların arasında sekerek kubbeye çık. Çubukta istediğin kadar dönebilirsin; ışıklı ritim perdesi sönünce bırak.',
@@ -5414,10 +5414,10 @@ export const EUROPE: LevelDef[] = [
     intro: 'Oslo fiyordunun kıyısında ilk rayına bin, Akershus’un taş nöbetçileri arasında zıplayışını say. Operanın mermer damından perdelerin arasına kay, Akerselva’da hızını şelalenin üstünden taşı, Vigeland Parkı’nda Yaşam Çarkı’na yetiş. Metronun son durağı Frognerseteren’den sonra Holmenkollen’in kulesi görünür; tepenin ardında ise yosunlu bir şey uyuyor.',
     facts: [
       { title: 'Yürünen Dam', text: 'Oslo Opera Binası 2008’de açıldı. Mermer damı suyun kıyısından yukarı uzanır; isteyen herkes üstüne çıkıp fiyordu seyredebilir.' },
+      { title: 'Üç Yüz Yıllık Başka Ad', text: 'Büyük 1624 yangınından sonra Kral IV. Christian şehri kalenin yanına yeniden kurdurdu ve ona Christiania adını verdi. Şehir eski adı Oslo’ya ancak 1925’te kavuştu.' },
       { title: 'Tek Taştan Kule', text: 'Vigeland Parkı’ndaki Monolit tek bir granit bloktan oyuldu. Yaklaşık 14 metre yüksekliğindeki sütunda birbirine sarılmış 121 insan figürü vardır.' },
-      { title: 'Şehrin Üstünde Atlayış', text: 'Holmenkollen’de 1892’den beri kayakla atlama yarışları yapılır. Tepedeki Kayak Müzesi 1923’te açıldı ve dünyadaki türünün en eskilerinden biridir.' },
     ],
-    secret: { title: 'Üç Yüz Yıllık Başka Ad', text: 'Büyük 1624 yangınından sonra Kral IV. Christian şehri kalenin yanına yeniden kurdurdu ve ona Christiania adını verdi. Şehir eski adı Oslo’ya ancak 1925’te kavuştu.' },
+    secret: { title: 'Şehrin Üstünde Atlayış', text: 'Holmenkollen’de 1892’den beri kayakla atlama yarışları yapılır. Tepedeki Kayak Müzesi 1923’te açıldı ve dünyadaki türünün en eskilerinden biridir.' },
     hints: [
       'Oslo Fiyordu: Raya üstten bin, kendiliğinden kayarsın. Yokuş aşağı hızlanır, ucunda zıplayınca o hızla uçarsın.',
       'Rıhtım: Bu kez altında su var. Rayın en ucunu bekle, tam orada zıpla; erken bırakan suya düşer.',
@@ -5497,8 +5497,8 @@ export const EUROPE: LevelDef[] = [
     intro: 'Einstein’ın evinin önünden, Kramgasse’nin saatlerinden başla. Revakların altından geç, Münster’e tırman, Mattelift’le Aare’ye in; Ayı Parkı’nı aşıp Gül Bahçesi’ne çık. İki saat sütununun arasında yalnız sen kıpırdayınca zaman akar.',
     facts: [
       { title: 'Kramgasse 49', text: 'Albert Einstein 1903’ten 1905’e dek bu evin ikinci katında oturdu ve patent dairesinde çalıştı. Özel görelilik kuramını 1905’te, Bern’deyken yayımladı.' },
-      { title: 'Lauben', text: 'Bern’in taş revakları yaklaşık altı kilometre uzar; yağmurda bile ıslanmadan gezilir. Eski şehir 1983’ten beri UNESCO Dünya Mirası.' },
       { title: 'Münster ve Mattelift', text: 'Bern Münster’inin kulesi yaklaşık 100 metredir ve İsviçre’nin en yüksek kilise kulesidir. Yanındaki küçük asansör 1897’den beri terastan Matte mahallesine iner.' },
+      { title: 'Lauben', text: 'Bern’in taş revakları yaklaşık altı kilometre uzar; yağmurda bile ıslanmadan gezilir. Eski şehir 1983’ten beri UNESCO Dünya Mirası.' },
     ],
     secret: { title: 'Erkenci Soytarı', text: 'Zytglogge’nin astronomik saati 1530 dolaylarından kalmadır. Üstündeki küçük soytarı çanlarını saat başından önce sallar; Bern’de zamanın ilk şakası odur.' },
     hints: [
@@ -5538,8 +5538,8 @@ export const EUROPE: LevelDef[] = [
     item: 'Emzikli Kupa',
     intro: 'Karlovy Vary, sıcak pınarların vadisi! Mlýnská Kolonáda’nın çatısına, Vřídlo’nun buharına, Diana’nın ormanına ve Grandhotel Pupp’un balo salonuna baloncukla yüksel. İçindeyken dünya sana dokunamaz; ne zaman çıkacağını sen seç.',
     facts: [
-      { title: 'Vřídlo', text: 'Karlovy Vary’nin en sıcak pınarı Vřídlo’nun suyu 70 derecenin üstündedir ve yaklaşık 12 metreye kadar fışkırır.' },
       { title: 'Mlýnská Kolonáda', text: 'Değirmen Sütunları’nı mimar Josef Zítek tasarladı. 124 sütunun altında beş pınar akar ve yapı 1881’de tamamlandı.' },
+      { title: 'Vřídlo', text: 'Karlovy Vary’nin en sıcak pınarı Vřídlo’nun suyu 70 derecenin üstündedir ve yaklaşık 12 metreye kadar fışkırır.' },
       { title: 'Emzikli Kupa', text: 'Kaplıca suyu burada kulpu ince bir boru olan porselen kupadan içilir: sıcak su kulpun ucundan yudum yudum gelir.' },
     ],
     secret: { title: 'Taş Gül', text: 'Vřídlo’nun suyundaki mineraller içine bırakılan her şeyi yavaşça taşla kaplar. Şehrin hediyelik gülleri kâğıttandır; suda bekleyince taş güle dönüşürler.' },
@@ -5618,9 +5618,9 @@ export const AMERICA: LevelDef[] = [
     item: 'Alebrije',
     intro: 'Zócalo’dan Templo Mayor’un basamaklarına çık, Xochimilco’nun kanallarında rengârenk trajineralara bin, Coyoacán’da Mavi Ev’in avlusunda duvardan duvara sek. Teotihuacan’da Güneş Piramidi’ne tırman, Ölüler Caddesi’nden Ay Piramidi’ne var. Meydan yolunda Ölüler Günü’nün kapıları iki evreni değiştirir.',
     facts: [
+      { title: 'Ölüler Günü', text: 'Her yıl 1 ve 2 Kasım’da kutlanır; evlerde ve mezarlıklarda turuncu cempasúchil çiçekleriyle süslü sunaklar kurulur. UNESCO’nun Somut Olmayan Kültürel Miras listesindedir.' },
       { title: 'Xochimilco', text: 'Xochimilco’nun kanalları, gölün sığ dibine çamur ve bitki yığılarak yapılan ada tarlaların, chinampaların arasında kalan sulardır; Meksiko’nun tarihî merkeziyle birlikte UNESCO Dünya Mirası listesindedir.' },
       { title: 'Teotihuacan', text: 'Meksiko’nun kuzeydoğusundaki bu eski şehrin Güneş Piramidi, kıtanın en büyük piramitlerinden biridir; şehir Azteklerden yüzyıllar önce kurulmuş, Aztekler onu terk edilmiş bulmuştu.' },
-      { title: 'Ölüler Günü', text: 'Her yıl 1 ve 2 Kasım’da kutlanır; evlerde ve mezarlıklarda turuncu cempasúchil çiçekleriyle süslü sunaklar kurulur. UNESCO’nun Somut Olmayan Kültürel Miras listesindedir.' },
     ],
     secret: { title: 'Templo Mayor', text: 'Azteklerin büyük tapınağının kalıntıları 1978’de elektrik işçilerinin bulduğu dev bir taş diskle ortaya çıktı; disk ay tanrıçası Coyolxauhqui’yi gösterir.' },
     hints: [
@@ -5655,8 +5655,8 @@ export const AMERICA: LevelDef[] = [
     item: 'Marakas',
     intro: 'Habana Vieja’nın balkonlarına zıpla, Paseo del Prado’da rengârenk eski arabaların tavanlarında kay. Malecón’da dalgalar gelip çekilir; Callejón de Hamel’de duvar resimleri rumba ritmiyle yanıp söner. El Morro’nun surlarından geçip limanın ağzına var. Meydan yolunda eski evlerin panjurları bir zil plakasıyla açılıp kapanır.',
     facts: [
-      { title: 'Malecón', text: 'Havana’nın yaklaşık sekiz kilometrelik kıyı yolu ve onu denizden koruyan duvardır; fırtınalı günlerde dalgalar duvarı aşıp yola vurur.' },
       { title: 'Eski Arabalar', text: 'Havana sokaklarında 1950’lerden kalma Amerikan otomobilleri hâlâ dolaşır; çoğu yıllardır yerel ustaların elinde onarılarak yaşatılır.' },
+      { title: 'Malecón', text: 'Havana’nın yaklaşık sekiz kilometrelik kıyı yolu ve onu denizden koruyan duvardır; fırtınalı günlerde dalgalar duvarı aşıp yola vurur.' },
       { title: 'Callejón de Hamel', text: 'Duvarları rengârenk resimlerle, heykellerle süslü dar bir sokaktır; 1990’da bir sanatçının duvar resimleriyle başladı. Pazar günleri burada rumba çalınır.' },
     ],
     secret: { title: 'Habana Vieja', text: 'Eski Havana ve onu koruyan kaleler 1982’de UNESCO Dünya Mirası listesine alındı.' },
@@ -5730,10 +5730,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'La Boca’da Caminito’nun renkli teneke evleri arasında duvardan duvara sekerek damlara çık. Subte’nin eski ahşap vagonlarıyla tünelin çukurlarını geç, Obelisco’nun içindeki dar merdiven boşluğundan tepesine tırman. Puerto Madero’da eski vinçlerin halatlarına asıl, Puente de la Mujer açılıp kapanırken karşıya geç. Meydan yolunda San Telmo’nun Plaza Dorrego’sunda milonga pisti vals ritmiyle bir sağa bir sola kayar.',
     facts: [
       { title: 'Caminito', text: 'La Boca’da renkli teneke evleriyle ünlü kısa bir sokaktır; liman işçileri evlerini tersanelerden artan boyalarla boyardı. 1950’lerde ressam Benito Quinquela Martín’in öncülüğüyle açık hava müzesine dönüştü.' },
-      { title: 'Subte', text: 'Buenos Aires metrosunun ilk hattı Línea A 1913’te açıldı; Latin Amerika’nın ilk metrosudur. İlk ahşap vagonları yaklaşık yüz yıl, 2013’e dek yolcu taşıdı.' },
       { title: 'Obelisco', text: '1936’da şehrin ilk kuruluşunun 400. yılı için 9 de Julio Caddesi’ne dikildi; yaklaşık 67 metre yüksekliğindedir. Eskiden tepedeki dört küçük pencereye dar bir iç merdivenle çıkılırdı; 2025’ten beri içinde asansör var.' },
+      { title: 'Tango', text: 'Tango 19. yüzyılın sonunda Río de la Plata kıyısında doğdu; 2009’da Arjantin ile Uruguay’ın ortak mirası olarak UNESCO listesine alındı.' },
     ],
-    secret: { title: 'Tango', text: 'Tango 19. yüzyılın sonunda Río de la Plata kıyısında doğdu; 2009’da Arjantin ile Uruguay’ın ortak mirası olarak UNESCO listesine alındı.' },
+    secret: { title: 'Subte', text: 'Buenos Aires metrosunun ilk hattı Línea A 1913’te açıldı; Latin Amerika’nın ilk metrosudur. İlk ahşap vagonları yaklaşık yüz yıl, 2013’e dek yolcu taşıdı.' },
     hints: [
       'La Boca: kuru çukuru da dikenliyi de zıpla ve dash ile geç. Arada, dar boşlukta duvardan duvara sekerek dama çık.',
       'Subte: ahşap vagona zıplayarak bin; ikincisi dikenli hendekten geçer, durana dek inme. Tünelin sonunda duvardan duvara sekerek sokağa çık.',
@@ -5765,11 +5765,11 @@ export const AMERICA: LevelDef[] = [
     item: 'Chullo',
     intro: 'San Pedro Pazarı’nın tentelerinden çatıya çık, Hatunrumiyoc’un harçsız İnka duvarlarında duvardan duvara sek. Plaza de Armas’ta gidip gelen tahtalarla fıskiyeyi ve hendeği aş, katedralin çan kulesine tırman. Sacsayhuamán’ın zikzak surlarını basamak basamak çık, İnka yolunda kondor tüyüyle uçurumu geç. And rüzgârı hep arkandan eser. Meydan yolunda Qorikancha’nın plakaları gündüzü geceye çevirir.',
     facts: [
-      { title: 'Hatunrumiyoc', text: 'Bu dar sokaktaki İnka duvarında on iki köşeli ünlü bir taş vardır. Taşlar harç kullanılmadan öyle sıkı oturtulmuştur ki aralarına bıçak ucu girmez; duvar İnka Roca’nın sarayına aitti.' },
-      { title: 'Sacsayhuamán', text: 'Şehrin tepesindeki kalenin zikzak çizen üç kat suru dev taşlardan örülmüştür; bazı taşların yüz tonu aştığı hesaplanır. Her yıl 24 Haziran’da burada Güneş Bayramı Inti Raymi kutlanır.' },
       { title: 'Chullo', text: 'And Dağları’nın kulaklı örgü başlığıdır, alpaka ya da lama yününden örülür. Titicaca Gölü’ndeki Taquile Adası’nda chulloyu erkekler örer; adanın dokuma sanatı UNESCO’nun Somut Olmayan Kültürel Miras listesindedir.' },
+      { title: 'Puma Biçimli Şehir', text: 'Söylenene göre İnka hükümdarı Pachacuti Cusco’yu bir puma biçiminde yeniden kurdurdu: Sacsayhuamán pumanın başı, iki derenin buluştuğu yer kuyruğu sayılırdı.' },
+      { title: 'Sacsayhuamán', text: 'Şehrin tepesindeki kalenin zikzak çizen üç kat suru dev taşlardan örülmüştür; bazı taşların yüz tonu aştığı hesaplanır. Her yıl 24 Haziran’da burada Güneş Bayramı Inti Raymi kutlanır.' },
     ],
-    secret: { title: 'Puma Biçimli Şehir', text: 'Söylenene göre İnka hükümdarı Pachacuti Cusco’yu bir puma biçiminde yeniden kurdurdu: Sacsayhuamán pumanın başı, iki derenin buluştuğu yer kuyruğu sayılırdı.' },
+    secret: { title: 'Hatunrumiyoc', text: 'Bu dar sokaktaki İnka duvarında on iki köşeli ünlü bir taş vardır. Taşlar harç kullanılmadan öyle sıkı oturtulmuştur ki aralarına bıçak ucu girmez; duvar İnka Roca’nın sarayına aitti.' },
     hints: [
       'San Pedro Pazarı: kuru çukurda zıpla, havadayken dash’e bas; düşersen yürüyüp çık. Öbür yandaki dikenli çukuru da zıpla + dash ile aş.',
       'Hatunrumiyoc: alçak duvara zıpla, değince bir daha zıpla: sekersin. İki duvar arasında böyle tepeye çık; dikenli hendeği zıpla + dash ile aş.',
@@ -5803,11 +5803,11 @@ export const AMERICA: LevelDef[] = [
     item: 'Ekşi Mayalı Ekmek',
     intro: 'Fisherman’s Wharf’ta deniz aslanlarının iskelesinden geç, Ghirardelli’nin kemeriyle eski çikolata fabrikası arasında duvardan duvara sekerek dama çık. Powell–Hyde hattında kablolu tramvaya bin, dikenli hendeğin üstünden geç. Lombard Sokağı’nın çiçekli dönemeçlerini zikzak tırman. Chinatown’da Ejderha Kapısı’nın altından geç, pagodalı binanın içinden tepesine çık, Grant Avenue’nun fenerlerinde zıpla. Meydan yolunda Golden Gate sisin içindedir: sis düdüğü öttükçe köprünün kalasları belirir, kaybolur.',
     facts: [
-      { title: 'Kablolu Tramvay', text: 'San Francisco’nun kablolu tramvayı 1873’te Clay Sokağı’nda açıldı. Araçlar sokağın altında durmadan dönen çelik bir kabloyu kıskaçla tutarak ilerler; bugün dünyada elle işletilen son kablolu tramvay sistemidir.' },
+      { title: 'Ekşi Maya', text: 'San Francisco’nun ekşi mayalı ekmeği Altına Hücum yıllarından beri pişirilir. Ona ekşi tadını veren bakterilerden biri adını şehirden alır: Fructilactobacillus sanfranciscensis.' },
       { title: 'Lombard Sokağı', text: 'Russian Hill’deki bir blokluk yokuş arabalar için fazla dik olduğundan 1922’de sekiz keskin dönemeçle yeniden yapıldı. Dönemeçlerin arasını çiçek tarhları doldurur.' },
       { title: 'Golden Gate Köprüsü', text: '1937’de açıldı; ana açıklığı yaklaşık 1.280 metredir ve açıldığında dünyanın en uzun asma köprüsüydü. Rengine “uluslararası turuncu” denir; sisin içinde de görünsün diye seçildi.' },
     ],
-    secret: { title: 'Ekşi Maya', text: 'San Francisco’nun ekşi mayalı ekmeği Altına Hücum yıllarından beri pişirilir. Ona ekşi tadını veren bakterilerden biri adını şehirden alır: Fructilactobacillus sanfranciscensis.' },
+    secret: { title: 'Kablolu Tramvay', text: 'San Francisco’nun kablolu tramvayı 1873’te Clay Sokağı’nda açıldı. Araçlar sokağın altında durmadan dönen çelik bir kabloyu kıskaçla tutarak ilerler; bugün dünyada elle işletilen son kablolu tramvay sistemidir.' },
     hints: [
       'Fisherman’s Wharf: çukurları zıpla + dash ile aş. Kemerin altından geç, duvardan duvara sekerek dama çık.',
       'Powell–Hyde hattı: kablolu tramvaya zıplayarak bin, seni kanalın karşısına taşır. İkinci tramvay dikenli hendekten geçer: durana dek inme.',
@@ -5840,10 +5840,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Riverwalk’ta açılır köprülerin inmesini bekle, okun üstünden zıpla, Wrigley ile Tribune arasındaki dar bacada duvardan duvara sekerek dama çık, çatlak çörtenlerden in. Loop’ta yükseltilmiş L trenine bin, Rookery’nin bacasında okların arasından tırman. Marina City’nin koçanından çık, çatlak gökköprüden Willis Kulesi’ne koş, cam silicinin sepetiyle in. Navy Pier’de dönme dolabın kabinlerinden kuleye, çatlak dalgakırandan deniz fenerine geç. Meydan yolunda Buckingham Çeşmesi’nin su sütunları seni kademeden kademeye taşır.',
     facts: [
       { title: 'Chicago Nehri', text: '1900’de açılan bir kanalla Chicago Nehri’nin akışı tersine çevrildi; nehir artık Michigan Gölü’ne değil, gölden uzağa akar. Şehirde onlarca açılır köprü vardır; her yıl Aziz Patrick geçidinin sabahı nehir yeşile boyanır.' },
-      { title: 'L Treni', text: 'Chicago’nun ilk yükseltilmiş tren hattı 1892’de açıldı. Şehir merkezini halka gibi saran raylar mahalleye adını verdi: Loop. Trenler bugün de sokakların üstünden, binaların arasından geçer.' },
       { title: 'Willis Kulesi', text: '1973’te Sears Kulesi adıyla açıldı; 442 metreyle yirmi yılı aşkın süre dünyanın en yüksek binasıydı. 103. kattaki Skydeck’te cepheden dışarı taşan cam balkonlar vardır.' },
+      { title: 'Ferris’in Çarkı', text: 'İlk dev dönme dolabı mühendis George Ferris 1893 Chicago Dünya Fuarı için yaptı; Paris’in Eyfel Kulesi’ne bir cevap olarak düşünülmüştü. Dönme dolaplara İngilizcede bugün de onun adıyla “Ferris wheel” denir.' },
     ],
-    secret: { title: 'Ferris’in Çarkı', text: 'İlk dev dönme dolabı mühendis George Ferris 1893 Chicago Dünya Fuarı için yaptı; Paris’in Eyfel Kulesi’ne bir cevap olarak düşünülmüştü. Dönme dolaplara İngilizcede bugün de onun adıyla “Ferris wheel” denir.' },
+    secret: { title: 'L Treni', text: 'Chicago’nun ilk yükseltilmiş tren hattı 1892’de açıldı. Şehir merkezini halka gibi saran raylar mahalleye adını verdi: Loop. Trenler bugün de sokakların üstünden, binaların arasından geçer.' },
     hints: [
       'Riverwalk: kuru çukurda zıpla, havadayken dash at. Köprüler inince koş, ikincide okun üstünden zıpla; bacada zıplamaya üst üste bas.',
       'Loop: L trenine zıplayarak bin, dikenli kirişlerin altında zıplama. Rookery’nin bacasında ok geçince sek; çatlak kalaslarda durma, çukurları koşarak atla.',
@@ -5994,10 +5994,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Getsemaní’nin renkli balkonlarında bacaya sek, çatlak taştan koş, ilk halatla uçurumu geç; ikinci bacadaki plaka perdeyi açar. Las Murallas’ta ters sallanan iki halat seni anahtarlı adaya taşır, kapı anahtarsız açılmaz. San Felipe tünellerinde ritim taşları ve dört ritim duvarı var. Limanda gemi halatıyla güverteye çık, ikincisiyle rıhtıma geç; Saat Kulesi’nde elektrikli fayton, ok geçidi ve son halat seni bekliyor.',
     facts: [
       { title: 'Surlarla Çevrili Kent', text: 'Cartagena’nın surlu eski kenti ve çevresindeki kaleler 1984’te UNESCO Dünya Mirası listesine alındı. Kent 1533’te İspanyollarca kuruldu; Karayipler’in en önemli limanlarından biri olduğu için korsan saldırılarına karşı kilometrelerce sur ve kalelerle çevrildi.' },
-      { title: 'San Felipe de Barajas', text: 'San Felipe de Barajas Kalesi bir tepeye kurulmuş, İspanyol sömürge döneminin Amerika’daki en büyük kalelerinden biri sayılır. Yer altı galerilerinin sesi taşıdığı, yaklaşan düşmanın bu sayede duyulduğu anlatılır.' },
+      { title: 'García Márquez', text: 'Nobel ödüllü yazar Gabriel García Márquez gençliğinde Cartagena’da gazetecilik yaptı ve kenti sonradan çok sevdi; Karayip kıyısının nemli havası, balkonlu sokakları ve surları kitaplarında sık sık yankılanır. Cocada ise Hindistan cevizi ve şekerle yapılan, kentin tezgâhlarında satılan tatlıdır.' },
       { title: 'Palenqueralar', text: 'Meyve tasını başında taşıyan renkli giysili palenqueralar, Cartagena yakınlarındaki San Basilio de Palenque köyünden gelir. Bu köyün kültürü UNESCO’nun somut olmayan kültürel miras listesindedir.' },
     ],
-    secret: { title: 'García Márquez', text: 'Nobel ödüllü yazar Gabriel García Márquez gençliğinde Cartagena’da gazetecilik yaptı ve kenti sonradan çok sevdi; Karayip kıyısının nemli havası, balkonlu sokakları ve surları kitaplarında sık sık yankılanır. Cocada ise Hindistan cevizi ve şekerle yapılan, kentin tezgâhlarında satılan tatlıdır.' },
+    secret: { title: 'San Felipe de Barajas', text: 'San Felipe de Barajas Kalesi bir tepeye kurulmuş, İspanyol sömürge döneminin Amerika’daki en büyük kalelerinden biri sayılır. Yer altı galerilerinin sesi taşıdığı, yaklaşan düşmanın bu sayede duyulduğu anlatılır.' },
     hints: [
       'Getsemaní: halat yaklaşırken zıplayıp tutun, en uçta bırak. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
       'Las Murallas: ilk halattan adaya in, kapının anahtarı orada. İkinci halat gelince asıl, karşıya in; kule bacasında ok geçince sek.',
@@ -6069,8 +6069,8 @@ export const AMERICA: LevelDef[] = [
     intro: 'Rambla’da deniz setindeki tahterevalliyi atlama taşı gibi kullan, sonra çukura yüksekten inip karşıya fırla; bacada sekip plakaya bas. Barrio Sur’da davul ritmiyle yanan taşlardan çatıya geç ve anahtarı al. Mercado del Puerto’da sundurmaların çatlak taşlarından geç, tahterevalliyle yük arabasına fırla ve iki ritim perdesinden süzül. Palacio Salvo’da asansöre bin, kuleye tırman, kapıdan Gölge Evreni’ne geç. Ciudad Vieja’da sahne arkasındaki tokmakların arasından geç, tramvaya bin. Cerro’da kabinle yamaca çık, halatı tut ve son tahterevalliyle fenere fırla.',
     facts: [
       { title: 'Rambla', text: 'Montevideo’nun kıyısı boyunca uzanan Rambla yaklaşık 22 kilometre uzunluğunda bir kıyı yoludur. Akşamüstü insanlar koltuğunun altında termos, elinde mateyle deniz kıyısına oturur.' },
-      { title: 'Candombe', text: 'Candombe, Afrika kökenli Uruguaylıların davul geleneğidir. Chico, repique ve piano adlı üç davulla çalınır; 2009’da UNESCO’nun Somut Olmayan Kültürel Miras listesine girdi.' },
       { title: 'Palacio Salvo', text: 'Palacio Salvo 1928’de tamamlandığında Güney Amerika’nın en yüksek binasıydı. Plaza Independencia’nın kenarında yaklaşık yüz metre yükselir.' },
+      { title: 'Candombe', text: 'Candombe, Afrika kökenli Uruguaylıların davul geleneğidir. Chico, repique ve piano adlı üç davulla çalınır; 2009’da UNESCO’nun Somut Olmayan Kültürel Miras listesine girdi.' },
     ],
     secret: { title: 'Mate Kabağı', text: 'Uruguaylılar matesini her yere taşır: bir elde kabak, koltuğun altında sıcak su termosu. Mercado del Puerto ise 1868’de açılan, demir iskeletli bir pazar; ızgara dumanıyla ünlüdür.' },
     hints: [
@@ -6146,10 +6146,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Gastown’da buhar saatinin ritmini tut ve tuğla bacadan çatıya çık; Coal Harbour’da tekneyle kıyıya geç ve tahterevalliyle uçurumun üstünden fırla; Capilano’da halatla boşluğu aş, anahtarı kap; Fraser’ın kütüklerinde iki tahterevalliyi art arda kullan; Grouse Dağı’nın buzunda ve teleferik halatında ilerle; Stanley Park’ta bacadan çıkıp köprüden gölün açılır köprüsüne var.',
     facts: [
       { title: 'Gastown Buhar Saati', text: 'Gastown’daki buhar saati 1977’de kuruldu; düdükleri her çeyrek saatte bir buharla öter. Buharı şehrin ısıtma şebekesinden gelir.' },
-      { title: 'Capilano Asma Köprüsü', text: 'Capilano Nehri’nin üstündeki asma köprü yaklaşık 140 metre uzunluğunda ve nehirden yaklaşık 70 metre yüksektedir. İlk köprü 1889’da halat ve sedir tahtayla kuruldu.' },
+      { title: 'Vancouver’ın Adı', text: 'Şehir, 1792’de bu kıyıları haritalayan kaptan George Vancouver’ın adını taşır. Şehre bu ad 1886’da verildi; Musqueam, Squamish ve Tsleil-Waututh halkları ise binlerce yıldır burada yaşar.' },
       { title: 'Stanley Park', text: 'Stanley Park, 1888’de açılan ve 400 hektarı aşan bir kent ormanıdır. Çevresinde yaklaşık 9 kilometrelik deniz kıyısı yürüyüş yolu dolanır; Lions Gate Köprüsü 1938’de açıldı.' },
     ],
-    secret: { title: 'Vancouver’ın Adı', text: 'Şehir, 1792’de bu kıyıları haritalayan kaptan George Vancouver’ın adını taşır. Şehre bu ad 1886’da verildi; Musqueam, Squamish ve Tsleil-Waututh halkları ise binlerce yıldır burada yaşar.' },
+    secret: { title: 'Capilano Asma Köprüsü', text: 'Capilano Nehri’nin üstündeki asma köprü yaklaşık 140 metre uzunluğunda ve nehirden yaklaşık 70 metre yüksektedir. İlk köprü 1889’da halat ve sedir tahtayla kuruldu.' },
     hints: [
       'Gastown: ritim taşlarında sönecek olana değil, yanacak olana zıpla. Sondaki üç ritim sütununda biri sönünce geç, ötekini dikenden uzakta bekle.',
       'Coal Harbour: tekne yanaşınca bin, karşı kıyıda in. Tahterevallinin yüksek ucuna en az üç karo yüksekten düş: seni karşıya fırlatır.',
@@ -6425,10 +6425,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Mirador’dan çöl çizgisine bak, hangi taşın gerçek olduğunu aklında tut. Uçurtmayla sinek kuşunun üstünden geç, maymunun kuyruğunda parlamayan kapıyı bul, Cantalloc’un sarmal kuyularında suyla yüksel. Cahuachi’de zıplayışını say, örümceğin doğru bacağını seç, Cerro Blanco’da yükselen havadan kumulu ezberle. Uçak pistinde ışığı durdur; Plaza de Armas’ta iki katlı çizim seni bekliyor.',
     facts: [
       { title: 'Taşı Kaldır, Çizgi Kalsın', text: 'Nazca çizgileri kazılmadı, açıldı: koyu renkli yüzey taşları kaldırılınca alttaki açık renk toprak göründü. Yağmurun çok az düştüğü çölde yaklaşık iki bin yıldır duruyorlar.' },
+      { title: 'Dokuz Parmaklı Maymun', text: 'Nazca’nın sarmal kuyruklu maymununun ellerinde toplam dokuz parmak vardır: birinde beş, ötekinde dört. Nedenini kimse kesin olarak bilmiyor.' },
       { title: 'Çizgilerin Süpürgesi', text: 'Alman matematikçi Maria Reiche ömrünün onlarca yılını çizgileri ölçmeye, süpürmeye ve korumaya verdi. Panamericana’nın kenarındaki gözlem kulesini de o yaptırdı.' },
-      { title: 'Hâlâ Akan Kuyular', text: 'Nazca çevresinde onlarca eski yer altı su yolu bilinir ve bir bölümü bugün de tarlaları sular. Sarmal ağızları, insanların suya kadar inip kanalı temizlemesini sağlar.' },
     ],
-    secret: { title: 'Dokuz Parmaklı Maymun', text: 'Nazca’nın sarmal kuyruklu maymununun ellerinde toplam dokuz parmak vardır: birinde beş, ötekinde dört. Nedenini kimse kesin olarak bilmiyor.' },
+    secret: { title: 'Hâlâ Akan Kuyular', text: 'Nazca çevresinde onlarca eski yer altı su yolu bilinir ve bir bölümü bugün de tarlaları sular. Sarmal ağızları, insanların suya kadar inip kanalı temizlemesini sağlar.' },
     hints: [
       'Çöl Çizgileri: Taşların hepsi aynı görünür ama bazıları yalnızca çizgidir. Birkaç saniyede bir gerçek taşlar parlar: bekle, bak, aklında tut, sonra yürü.',
       'Mirador: Yukarıdan bütün çizgi görünür. Işık sönmeden boşlukları say; düşersen basamaklar seni geri çıkarır.',
@@ -6471,10 +6471,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Sahildeki çubuklarda savrul, sonra topu al: bu şehirde kapıyı sayı açar. Film platosunun sahte sokağından geç, projektörü kapıya çevir, mor-altın salonda büyük maçı kazan. Kaynayan katranın üstünden koş, gözlemevinin sarkacına asıl ve gecenin yıldızlarına bas. Mozaik kuleler seni bekliyor.',
     facts: [
       { title: 'Kanallı Mahalle', text: 'Sahildeki bu mahallenin adı İtalya’daki Venedik’ten gelir: 1905’te girişimci Abbot Kinney’nin hayaliyle kanallı bir kasaba olarak açıldı. Kanalların çoğu sonradan yol oldu, birkaçında bugün hâlâ kayık yüzer.' },
-      { title: 'Şehrin Ortasındaki Katran', text: 'La Brea’da yer altından sızan doğal asfalt, on binlerce yıl boyunca hayvanları içine hapsetti. Buradan mamut, kılıç dişli kedi ve binlerce ulu kurt kalıntısı çıktı; kazı bugün de sürüyor.' },
+      { title: 'Tepedeki Beyaz Harfler', text: 'Tepedeki dev beyaz harfler 1923’te bir arsa reklamı olarak dikildi. O zaman sözcük dört harf daha uzundu; bir buçuk yıl dursun diye yapılmıştı, şehrin simgesi oldu.' },
       { title: 'Herkesin Gökyüzü', text: 'Griffith Gözlemevi 1935’te açıldı. Girişteki Foucault sarkacı Dünya’nın döndüğünü gösterir; binaya giriş açıldığı günden beri ücretsizdir.' },
     ],
-    secret: { title: 'Tepedeki Beyaz Harfler', text: 'Tepedeki dev beyaz harfler 1923’te bir arsa reklamı olarak dikildi. O zaman sözcük dört harf daha uzundu; bir buçuk yıl dursun diye yapılmıştı, şehrin simgesi oldu.' },
+    secret: { title: 'Şehrin Ortasındaki Katran', text: 'La Brea’da yer altından sızan doğal asfalt, on binlerce yıl boyunca hayvanları içine hapsetti. Buradan mamut, kılıç dişli kedi ve binlerce ulu kurt kalıntısı çıktı; kazı bugün de sürüyor.' },
     hints: [
       'Sahil Çubukları: Havadayken çubuğa değersen tutunup dönersin. Zıpladığında savrulduğun yöne fırlarsın; havuz güvenli, burada dene.',
       'Okyanusun Üstü: Çubuktan dubaya in ama durma, duba çöker. Oradan ikinci çubuğa uzan.',
@@ -6482,7 +6482,7 @@ export const AMERICA: LevelDef[] = [
       'Sahil Sahası: Topa değip eline al, potaya dön ve dash tuşuna bas. Sayı olunca kapı açılır.',
       'Çatı Sahası: Yakındaki potaya yerden, yüksektekine zıplayıp en tepedeyken at. Kapı iki sayı olmadan açılmaz.',
       'Film Platosu: Işık yanınca yalnız sağlam karolar parlar; yerlerini aklında tut. Düşersen altı güvenli.',
-      'Projektör: Aynanın üstüne her inişin onu çevirir; ışık göze varınca kapı açılır. Önce yerdeki aynayı, sonra yukarıdakini çevir.',
+      'Projektör: Aynanın üstüne her çıkışın onu çevirir; ışık göze varınca kapı açılır. Önce yerdeki aynayı, sonra yukarıdakini çevir.',
       'Son Sahne: Aynı dekor, bu kez altı dikenli. Sağlam karoları ezberle; ortadaki ışıklı taş yalnız ritimle belirir, yandığı an üstünden geç.',
       'Isınma Turu: Büyük salonda pota yerinde durmaz. Topu al, gidip gelişini izle ve pota sana yaklaşırken at.',
       'Büyük Maç: Alttaki potaya savunmacı boşluk bırakınca at. Tavandaki için topla çatlak koltuğa çık, çökmeden zıpla ve en tepede at.',
@@ -6569,9 +6569,9 @@ export const AMERICA: LevelDef[] = [
     facts: [
       { title: 'Salona Giren Hokey', text: 'Kayıtlara geçen ilk düzenli kapalı salon hokey maçı 3 Mart 1875’te Montreal’de, Victoria Buz Pisti’nde oynandı. Seyirciye çarpmasın diye topun yerine yassı bir tahta disk kullanıldı.' },
       { title: 'Üst Üste Evler', text: 'Habitat 67, 1967 Dünya Fuarı için mimar Moshe Safdie’nin tasarımıyla yapıldı. Hemen yanındaki fabrikada hazırlanan 354 beton kutu vinçle üst üste kondu; birinin çatısı ötekinin bahçesi oldu.' },
-      { title: 'Yerin Altındaki Kış Yolu', text: 'Montreal’in merkezindeki yer altı ağı otuz kilometreyi aşar. Metro istasyonlarını, dükkânları, okulları ve konser salonlarını birbirine bağlar; karlı günde şehir merkezi bir uçtan ötekine paltosuz geçilir.' },
+      { title: 'Dağdan Yüksek Bina Yok', text: 'Montreal’de yeni binalar Mont-Royal’in tepesini aşamaz. Şehir, adını aldığı dağ her yerden görünsün diye yüksekliği sınırlar; gökdelenler bile dağın önünde boyunu bilir.' },
     ],
-    secret: { title: 'Dağdan Yüksek Bina Yok', text: 'Montreal’de yeni binalar Mont-Royal’in tepesini aşamaz. Şehir, adını aldığı dağ her yerden görünsün diye yüksekliği sınırlar; gökdelenler bile dağın önünde boyunu bilir.' },
+    secret: { title: 'Yerin Altındaki Kış Yolu', text: 'Montreal’in merkezindeki yer altı ağı otuz kilometreyi aşar. Metro istasyonlarını, dükkânları, okulları ve konser salonlarını birbirine bağlar; karlı günde şehir merkezi bir uçtan ötekine paltosuz geçilir.' },
     hints: [
       'Eski Liman: Su birkaç saniyede bir donar, donmuşken üstünde koş ve zıpla. Buz çatırdayınca çözülmek üzeredir.',
       'Siloların Arası: İki duvarın arasında sekerek yukarı çık. Üstteki ok tuzağını say, sonra geç.',
@@ -6614,10 +6614,10 @@ export const AMERICA: LevelDef[] = [
     intro: 'Diego Rivera’nın doğduğu sokakta ilk boyana değ: rengini tutan taş artık senin için yok. Öpücük Sokağı’nda kâğıt süslerin üstünden geç, eski nehrin yatağındaki yeraltı sokağında odanı renginle seç, La Valenciana’nın kuyusunu kimsenin sevmediği renkle aş. Üniversitenin basamaklarından tırman, El Pípila fünikuleriyle in. Teatro Juárez’in sahnesine iki kez çıkacaksın.',
     facts: [
       { title: 'Kurbağaların Yeri', text: 'Şehrin adı Purépecha dilinden gelir ve “kurbağaların yeri” diye çevrilir. Bugün de meydanlarda taş kurbağalara, dükkânlarda çini kurbağalara rastlanır.' },
+      { title: 'Eksik Kız Kardeş', text: '1903’te açılan Teatro Juárez’in çatısında ilham perileri durur. Mitolojide dokuz kardeştirler, çatıda ise sekiz tanedir. Dokuzuncunun nerede olduğunu şehirde herkes başka türlü anlatır.' },
       { title: 'Nehirden Sokağa', text: 'Şehrin altından eskiden nehir geçerdi ve sık sık taşardı. Su başka yola alınınca kuru yatak 1960’larda sokağa çevrildi: bugün arabalar eski kemerlerin altından gider.' },
-      { title: 'Gümüşün Kurduğu Şehir', text: 'La Valenciana, 18. yüzyılda dünyanın en zengin gümüş madenlerindendi. Eski şehir ve madenleri 1988’de UNESCO Dünya Mirası Listesi’ne girdi.' },
     ],
-    secret: { title: 'Eksik Kız Kardeş', text: '1903’te açılan Teatro Juárez’in çatısında ilham perileri durur. Mitolojide dokuz kardeştirler, çatıda ise sekiz tanedir. Dokuzuncunun nerede olduğunu şehirde herkes başka türlü anlatır.' },
+    secret: { title: 'Gümüşün Kurduğu Şehir', text: 'La Valenciana, 18. yüzyılda dünyanın en zengin gümüş madenlerindendi. Eski şehir ve madenleri 1988’de UNESCO Dünya Mirası Listesi’ne girdi.' },
     hints: [
       'Positos Sokağı: Rengi tutan taş senin için yoktur: kapıysa geçersin, yerse düşersin. İki boya birleşince yeni renk olur, çeşme hepsini yıkar.',
       'Öpücük Sokağı: Kâğıt süs yalnız küçüğü taşır. Nerede büyürsen altındaki dama düşersin; damı ve rengini önce seç.',
@@ -6653,11 +6653,11 @@ export const AMERICA: LevelDef[] = [
     item: 'Kunduz Oyması',
     intro: 'Dünyanın en güneydeki şehirlerinden birinde yolu rüzgâr çizer. Limanda bir horoza değmeden karşıya uç, Beagle Kanalı’nda batan buzun üstünde sekerek yelkenli taşı çağır, Martial Buzulu’nda onu senden önce yolla. Bayrak ağaçlarının arasından uçurtmayla geç, eski hapishanenin avlusunda halata asıl, Dünyanın Sonu Treni’yle aynı hızda koş. Fenerde taşı sen durduracaksın.',
     facts: [
-      { title: 'Müze Olan Hapishane', text: 'Ushuaia’nın cezaevini mahkûmlar kendi elleriyle kurdu. Cezaevi 1947’de kapatıldı; binası bugün denizcilik ve hapishane müzesidir.' },
+      { title: 'Yanlış Fener', text: 'Beagle Kanalı’ndaki Les Éclaireurs feneri çoğu zaman Jules Verne’in “Dünyanın Ucundaki Fener”i sanılır. Romandaki fener ise başka bir adadadır: Isla de los Estados’taki San Juan de Salvamento.' },
       { title: 'Bayrak Ağaçları', text: 'Tierra del Fuego’da rüzgâr hep aynı yönden sert eser. Lenga kayınları onunla birlikte büyür ve dalları bir bayrak gibi tek yana uzanır.' },
       { title: 'Dünyanın Sonu Treni', text: 'Bir zamanlar mahkûmları ormana odun kesmeye götüren dar hat, 1994’ten beri gezi treni olarak çalışıyor. Yol boyunca o günlerden kalan kesik kütükler görülür.' },
     ],
-    secret: { title: 'Yanlış Fener', text: 'Beagle Kanalı’ndaki Les Éclaireurs feneri çoğu zaman Jules Verne’in “Dünyanın Ucundaki Fener”i sanılır. Romandaki fener ise başka bir adadadır: Isla de los Estados’taki San Juan de Salvamento.' },
+    secret: { title: 'Müze Olan Hapishane', text: 'Ushuaia’nın cezaevini mahkûmlar kendi elleriyle kurdu. Cezaevi 1947’de kapatıldı; binası bugün denizcilik ve hapishane müzesidir.' },
     hints: [
       'Muelle Turístico: Horoza değen rüzgârı çevirir. Rüzgâr arkandaysa horozun üstünden atla, sonra uzun zıpla.',
       'Beagle Kanalı: Buz seni uzun taşımaz, zıplamayı bırakma. Horoz sandalın sol ucunda; rüzgâr sola dönerse taş sana gelir.',
@@ -6748,8 +6748,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Asakusa’da Kaminarimon’un dev fenerinin altından geç, Nakamise’nin dükkân damlarından Sensō-ji’nin beş katlı pagodasına saçaktan saçağa tırman. Meiji’nin ormanında bambu yayına çık ve bekle: eğilen bambu seni çukurların öbür yanına fırlatır. Shibuya Kavşağı’nda kalabalığın akıntısına uy, iki bina arasında duvardan duvara sekerek çatıya çık. Tokyo İstasyonu’nda Shinkansen’e bin, Akihabara’nın yanıp sönen neonlarından geç. Skytree’nin halatına tutun, Sumida’yı su otobüsüyle aş. Meydan yolunda Shinjuku’nun kapıları gündüzü geceye çevirir.',
     facts: [
       { title: 'Sensō-ji', text: 'Tokyo’nun en eski tapınağıdır; geleneğe göre 7. yüzyılda kuruldu. Dış kapısı Kaminarimon’da yaklaşık dört metre boyunda, 700 kiloya yakın kırmızı bir kâğıt fener asılıdır; kapıdan ana salona Nakamise-dōri’nin dükkânları uzanır.' },
-      { title: 'Tokyo Skytree', text: '2012’de açılan kule 634 metre boyuyla dünyanın en yüksek kulesidir. Seyir terasları 350 ve 450 metrededir. Shinkansen ise 1964’te Tokyo ile Osaka arasında açıldı; dünyanın ilk hızlı treniydi.' },
       { title: 'Taiyaki', text: 'Balık biçimli demir kalıplarda pişirilen, içi tatlı kırmızı fasulye ezmesiyle (anko) dolu bir kektir. 20. yüzyılın başında Tokyo’da doğduğu anlatılır; adını Japonya’da uğurlu sayılan kırmızı mercan balığından (tai) alır.' },
+      { title: 'Tokyo Skytree', text: '2012’de açılan kule 634 metre boyuyla dünyanın en yüksek kulesidir. Seyir terasları 350 ve 450 metrededir. Shinkansen ise 1964’te Tokyo ile Osaka arasında açıldı; dünyanın ilk hızlı treniydi.' },
     ],
     secret: { title: 'Edo', text: 'Tokyo’nun adı 1868’e dek Edo’ydu; o yıl şehre ‘doğu başkenti’ anlamına gelen Tokyo adı verildi, ertesi yıl imparator Kyoto’dan buraya taşındı. Bugün çevresiyle birlikte dünyanın en kalabalık kent bölgelerinden biridir.' },
     hints: [
@@ -6786,8 +6786,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Fushimi Inari’de kızıl torii tünelinden geç, dağın içindeki karanlık yoldan çık. Arashiyama’nın bambu ormanında bambunun salına çık: eğilir, iyice gerilince seni fırlatır; sağa eğik olan ileri, sola eğik olan geri ve yukarı atar. Kiyomizu-dera’da yokuşu tırman, kirişten kirişe zıplayarak ahşap sahneye çık. Gion’da çay evlerinin damlarından geç, Shirakawa kanalının fenerleri sırayla yanıp söner. Kamo Nehri’ni taşlara basarak geç. Meydan yolunda Nijō Kalesi’nin bülbül döşemeleri sürgülü kapıları açıp kapar.',
     facts: [
       { title: 'Fushimi Inari', text: 'Pirinç ve bereket tanrısı Inari’ye adanmış bu tapınağın 8. yüzyılın başında kurulduğu söylenir. Dağa tırmanan yolun üstüne binlerce kızıl torii dizilir; her biri bir kişinin ya da şirketin bağışıdır ve adı arkasına yazılır. Tanrının habercisi sayılan taş tilkiler ağızlarında çoğunlukla bir anahtar ya da mücevher tutar.' },
-      { title: 'Kiyomizu-dera', text: '778’de kurulan tapınağın bugünkü ana salonu 1633’te yeniden yapıldı. Önündeki ahşap sahne yaklaşık 13 metre yüksektedir ve tek çivi kullanılmadan, birbirine geçen zelkova direklerinin üstüne oturtulmuştur. Japoncada büyük bir karar vermeye “Kiyomizu’nun sahnesinden atlamak” denir.' },
       { title: 'Yatsuhashi', text: 'Kyoto’nun en bilinen hediyelik tatlısıdır: pirinç unu, şeker ve tarçınla yoğrulur. Fırınlanan türü kavisli, çıtır bir bisküvidir ve biçimi koto denen telli çalgıya benzetilir. Pişirilmeyen yumuşak türü üçgen biçiminde katlanıp içine tatlı kırmızı fasulye ezmesi konur.' },
+      { title: 'Kiyomizu-dera', text: '778’de kurulan tapınağın bugünkü ana salonu 1633’te yeniden yapıldı. Önündeki ahşap sahne yaklaşık 13 metre yüksektedir ve tek çivi kullanılmadan, birbirine geçen zelkova direklerinin üstüne oturtulmuştur. Japoncada büyük bir karar vermeye “Kiyomizu’nun sahnesinden atlamak” denir.' },
     ],
     secret: { title: 'Heian-kyō', text: 'Kyoto 794’te Heian-kyō, yani “barış ve huzur başkenti” adıyla kuruldu. Sokakları Çin’in Tang başkenti Chang’an örnek alınarak satranç tahtası gibi çizildi. İmparatorluk sarayı 1869’da Tokyo’ya taşınana kadar şehir bin yılı aşkın başkent kaldı.' },
     hints: [
@@ -6823,8 +6823,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Gwanghwamun’un taş kaidesinden Gyeongbokgung Sarayı’na gir: saray arkını zıpla ve dash ile aş, Gyeonghoeru gölünde taş ayaktan taş ayağa sek. Bukchon’un hanok sokaklarında dar ara sokakta duvardan duvara sekerek damlara çık. Myeongdong’un ışıklı tabelaları ritimle yanıp söner. Namsan’a teleferikle çık, N Seul Kulesi’nin halatına tutunup seyir terasına tırman. Han Nehri’ni su taksisiyle geç, Jamsu Köprüsü’nde suyun çekilmesini bekle. Meydan yolunda Namdaemun Pazarı’nın sandıklarını it.',
     facts: [
       { title: 'Gyeongbokgung', text: '1395’te Joseon hanedanının ana sarayı olarak kuruldu. 1592’deki savaşta yandı, 1860’larda yeniden yapıldı. Gölün ortasındaki Gyeonghoeru köşkü 48 taş sütunun üstünde durur; krallar yabancı elçileri burada ağırlardı.' },
-      { title: 'Namsan', text: 'Şehrin ortasındaki bu dağın tepesine 1962’den beri teleferikle çıkılır. Tepedeki N Seul Kulesi’nin yapımına 1969’da başlandı, kule 1980’de halka açıldı; terasın parmaklıklarına çiftler kilit asar.' },
       { title: 'Hotteok', text: 'İçi esmer şeker, tarçın ve kırık fıstıkla doldurulup tavada bastırılarak kızartılan yassı, tatlı bir çörektir. 19. yüzyılın sonunda Çinli tüccarlarla Kore’ye geldiği söylenir; kışın sokak tezgâhlarından eksik olmaz.' },
+      { title: 'Namsan', text: 'Şehrin ortasındaki bu dağın tepesine 1962’den beri teleferikle çıkılır. Tepedeki N Seul Kulesi’nin yapımına 1969’da başlandı, kule 1980’de halka açıldı; terasın parmaklıklarına çiftler kilit asar.' },
     ],
     secret: { title: 'Hangeul', text: 'Kore alfabesi Hangeul’ü 1443’te Kral Sejong yarattı; birçok harfin biçimi sesi çıkaran ağzın ve dilin duruşundan alınmıştır. Güney Kore’de 9 Ekim Hangeul Günü olarak kutlanır.' },
     hints: [
@@ -6861,9 +6861,9 @@ export const ASIA: LevelDef[] = [
     item: 'Tanghulu',
     intro: 'Nanluoguxiang’ın hutonglarında saçaklardan gri kiremitli damlara çık, Davul Kulesi’ne tırman. Yasak Şehir’de Altın Su Nehri’nin köprü ayaklarından sek, kızıl duvarla büyük salonun arasında duvardan duvara sekerek dama çık. Tiananmen’de uçurtmanın tutamağına asıl: bahar rüzgârı seni hendeklerin ve kapının üstünden taşır. Cennet Tapınağı’nda iki uçurtma arasında zıpla, kanat halkasıyla salonun tepesine çık. Çin Seddi’ne teleferikle çık, burçtan burca uçurtmayla geç. Meydan yolunda Ditan’ın Bahar Bayramı fenerleri kırmızıdan altına döner.',
     facts: [
+      { title: 'Tanghulu', text: 'Pekin’in kış sokak tatlısıdır: alıç meyveleri bambu şişlere dizilip kaynar şeker şurubuna batırılır, şeker soğuyunca cam gibi sertleşir. Satıcılar şişleri saman demetine saplayıp omuzlarında taşır.' },
       { title: 'Yasak Şehir', text: '1420’de tamamlanan saray kenti beş yüz yıl boyunca Ming ve Qing imparatorlarının evi oldu; içinde yaklaşık 980 yapı vardır. Halk arasında 9.999 buçuk odası olduğu anlatılır. 1925’ten beri müzedir.' },
       { title: 'Çin Seddi', text: 'Sur tek bir duvar değil, yüzyıllar boyunca örülmüş kesimlerden oluşur; bütün kolları yirmi bin kilometreyi aşar. Pekin’in kuzeyindeki Mutianyu kesimi Ming döneminde granitten yeniden örüldü, dağın sırtında yirmiden fazla burcu vardır.' },
-      { title: 'Tanghulu', text: 'Pekin’in kış sokak tatlısıdır: alıç meyveleri bambu şişlere dizilip kaynar şeker şurubuna batırılır, şeker soğuyunca cam gibi sertleşir. Satıcılar şişleri saman demetine saplayıp omuzlarında taşır.' },
     ],
     secret: { title: 'Kırlangıç Uçurtma', text: 'Uçurtma Çin’de iki bin yılı aşkın süre önce icat edildi. Pekin’in geleneksel sha yan uçurtması kanatlarını açmış bir kırlangıca benzer; bambu çubuk ve kâğıttan yapılır. Baharda rüzgâr çıkınca Pekin göğü uçurtmayla dolar.' },
     hints: [
@@ -6898,9 +6898,9 @@ export const ASIA: LevelDef[] = [
     item: 'Mangolu Pirinç',
     intro: 'Damnoen Saduak’ın yüzen pazarında sampana bin, batan salların üstünden geç. Chao Phraya’da çürük iskele tahtalarından ekspres tekneye atla, karşı yakaya akıntının üstünden zıpla. Wat Arun’un dik basamaklarından prangın tepesine çık, Yaowarat’ta kazılmış yolu tuk-tukla aş ve neon tabelaların ritmini yakala. Sukhumvit’te BTS havarayıyla kara kanalın üstünden süzül. Meydan yolunda Büyük Saray’ın gongları altın ve kırmızı kapıların yerini değiştirir.',
     facts: [
-      { title: 'Krung Thep', text: 'Tayca konuşanlar şehre Bangkok değil Krung Thep, yani Meleklerin Şehri der. Tam törensel adı Guinness Rekorlar Kitabı’na dünyanın en uzun yer adı olarak girmiştir.' },
-      { title: 'Wat Arun', text: 'Chao Phraya’nın batı kıyısındaki Şafak Tapınağı’nın ana kulesi, yani prangı, bugünkü boyuna 19. yüzyılın ortasında ulaştı; yüzeyi gemilerin ağırlık olsun diye taşıdığı renkli Çin porseleni kırıklarıyla kaplıdır.' },
       { title: 'Damnoen Saduak', text: 'Bangkok’un yaklaşık 100 kilometre güneybatısındaki yüzen pazar, 19. yüzyılın ortasında kazılan bir kanalın üstündedir; satıcılar meyveyi, sebzeyi ve sıcak yemeği sampan denen küçük kayıklardan satar.' },
+      { title: 'Wat Arun', text: 'Chao Phraya’nın batı kıyısındaki Şafak Tapınağı’nın ana kulesi, yani prangı, bugünkü boyuna 19. yüzyılın ortasında ulaştı; yüzeyi gemilerin ağırlık olsun diye taşıdığı renkli Çin porseleni kırıklarıyla kaplıdır.' },
+      { title: 'Krung Thep', text: 'Tayca konuşanlar şehre Bangkok değil Krung Thep, yani Meleklerin Şehri der. Tam törensel adı Guinness Rekorlar Kitabı’na dünyanın en uzun yer adı olarak girmiştir.' },
     ],
     secret: { title: 'Mae Nam', text: 'Tayca nehre mae nam denir; kelime kelime ‘suların anası’ demektir. Chao Phraya’nın tam adı Mae Nam Chao Phraya’dır.' },
     hints: [
@@ -6935,9 +6935,9 @@ export const ASIA: LevelDef[] = [
     item: 'Semerkant Nanı',
     intro: 'Siyob Pazarı’nın tentelerinden çarşının kubbesine çık, Şah-ı Zinde’nin mavi kubbeli sokağında duvardan duvara sek. İpek Yolu’nda deve arabasıyla deve dikenli vadiyi geç, kervansarayın balkonlarından çatıya tırman. Uluğ Bey Rasathanesi’nin dönen dişlileriyle kuleye çık, Bibi Hanım’ın çatlak tuğlalarında durmadan koş. Meydan yolunda Registan’ın plakaları tuğla ile firuze çiniyi yer değiştirir.',
     facts: [
+      { title: 'Semerkant Nanı', text: 'Tandırın iç duvarına yapıştırılarak pişirilir; ortasına çekiç denen damgayla desen basılır. Uzun süre bayatlamamasıyla ünlüdür; eskiden yola çıkan kervancılara azık diye verilirdi.' },
       { title: 'Registan', text: 'Şehrin ana meydanında üç medrese karşı karşıya durur: Uluğ Bey Medresesi 15. yüzyılda, Şirdar ile Tilla Kari 17. yüzyılda yapıldı. Şirdar’ın taç kapısında sırtında güneş taşıyan iki kaplan beyaz ceylanları kovalar.' },
       { title: 'Uluğ Bey Rasathanesi', text: '15. yüzyılda kurulan rasathanenin dev sekstantının yer altındaki yayı bugün de görülebilir. Burada hazırlanan yıldız kataloğunda yaklaşık bin yıldızın yeri ölçüldü.' },
-      { title: 'Semerkant Nanı', text: 'Tandırın iç duvarına yapıştırılarak pişirilir; ortasına çekiç denen damgayla desen basılır. Uzun süre bayatlamamasıyla ünlüdür; eskiden yola çıkan kervancılara azık diye verilirdi.' },
     ],
     secret: { title: 'Yaşayan Şah', text: 'Şah-ı Zinde “yaşayan şah” demektir. Söylenceye göre burada yatan kişi ölmedi, yer altındaki bir kuyuya indi ve orada hâlâ yaşıyor; türbeler yüzyıllar boyunca onun mezarının çevresine dizildi.' },
     hints: [
@@ -6973,8 +6973,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Johari Pazarı’nın pembe kemerlerinden çarşının damına çık, Hawa Mahal’in kafes pencereli cephesinde duvardan duvara sek. Jantar Mantar’ın dev güneş saatinin basamaklarını tırman, Panna Meena Kund’un çapraz basamaklarıyla kuyunun dibine in. Amber Kalesi’nin surlarını geç; meydan yolunda Makar Sankranti şenliğinde uçurtmalara tutunup damdan dama geç.',
     facts: [
       { title: 'Pembe Şehir', text: 'Jaipur 1727’de Mihrace II. Sawai Jai Singh tarafından kuruldu; modern Hindistan’ın ilk planlı şehirlerindendir, sokakları ızgara gibidir. 1876’da Galler Prensi’nin ziyareti için eski şehir pembeye boyandı; cepheler bugün de bu renkte tutulur.' },
-      { title: 'Jantar Mantar', text: 'II. Jai Singh’in 1730’larda bitirdiği gözlemevinde taştan yirmi kadar ölçü aleti var. Yaklaşık 27 metre yüksekliğindeki Samrat Yantra dünyanın en büyük taş güneş saatidir; gölgesi yerel saati iki saniye kadar şaşmadan gösterir. 2010’dan beri UNESCO Dünya Mirası.' },
       { title: 'Mavi Çömlek', text: 'Jaipur’un mavi çömleği çoğu çömlek gibi kilden yoğrulmaz: hamurunun çoğu kuvars tozu ve camdır. Kobalt mavisi desenleri Pers ve Türk çinilerinden gelir; düşük ısıda piştiği için ince ve kırılgandır.' },
+      { title: 'Jantar Mantar', text: 'II. Jai Singh’in 1730’larda bitirdiği gözlemevinde taştan yirmi kadar ölçü aleti var. Yaklaşık 27 metre yüksekliğindeki Samrat Yantra dünyanın en büyük taş güneş saatidir; gölgesi yerel saati iki saniye kadar şaşmadan gösterir. 2010’dan beri UNESCO Dünya Mirası.' },
     ],
     secret: { title: 'Kuyunun Merdivenleri', text: 'Panna Meena Kund’un çapraz basamakları öyle dizilmiş ki söylenceye göre bir kez inen aynı merdivenden geri çıkamaz. 16. yüzyıldan kaldığı söylenen kuyu yağmur suyunu toplar; yaz sıcağında köylüler basamaklarına oturup serinlerdi.' },
     hints: [
@@ -7047,10 +7047,10 @@ export const ASIA: LevelDef[] = [
     intro: 'Chinatown’un dar bacalarında okların arasından sekip plakaya bas, Lau Pa Sat’ın neon perdelerinde ışığın ritmini bekle, Clarke Quay’de köprünün inmesini, nehir taksisini ve MRT metrosunu doğru anda yakala. Gardens by the Bay’de Supertree’lerin bambusuyla gökte uç, Bulut Ormanı’nın yükselen havasına tutun. Marina Bay Sands’in bacasından çık, sonsuzluk havuzunu yüzerek geç, Sentosa teleferiğiyle limanı aş; Merlion’un kapısı gündüz ve gece duvarlarının ardında. Meydan yolunda ışık gösterisinin düğmeleri.',
     facts: [
       { title: 'Aslan Şehri', text: 'Singapur adı Sanskritçe “Singapura”dan, yani “aslan şehri”nden gelir. Körfezin kıyısındaki aslan başlı, balık gövdeli Merlion heykeli 1972’de açıldı; ağzından körfeze su fışkırtır.' },
+      { title: 'Yavru Merlion', text: 'Merlion Park’ta büyük Merlion’un yanında iki metre yüksekliğinde küçük bir yavru Merlion de durur. Kaya tost ise kahvaltının simgesidir: Hindistan cevizi reçelli tost, az haşlanmış yumurta ve kopiyle yenir.' },
       { title: 'Supertree’ler', text: 'Gardens by the Bay 2012’de açıldı. Bahçelerde 25 ile 50 metre arası yükseklikte on sekiz yapay ağaç var, on ikisi Supertree korusunda; gövdelerine binlerce bitki sarılı, geceleri ışık gösterisi yapıyor. Bulut Ormanı’nın içindeki dağ ise 35 metre yüksekliğinde bir şelale barındırır.' },
-      { title: 'Hawker Pazarları', text: 'Singapur’un hawker merkezleri, yani açık hava yemek pazarları, 2020’de UNESCO’nun somut olmayan kültürel miras listesine girdi. Lau Pa Sat’ın 1894’te yapılan sekizgen demir pazarı bunların en eskilerindendir.' },
     ],
-    secret: { title: 'Yavru Merlion', text: 'Merlion Park’ta büyük Merlion’un yanında iki metre yüksekliğinde küçük bir yavru Merlion de durur. Kaya tost ise kahvaltının simgesidir: Hindistan cevizi reçelli tost, az haşlanmış yumurta ve kopiyle yenir.' },
+    secret: { title: 'Hawker Pazarları', text: 'Singapur’un hawker merkezleri, yani açık hava yemek pazarları, 2020’de UNESCO’nun somut olmayan kültürel miras listesine girdi. Lau Pa Sat’ın 1894’te yapılan sekizgen demir pazarı bunların en eskilerindendir.' },
     hints: [
       'Pagoda Sokağı: çatlak kaldırımda durmadan koş. İkinci bacada ok geçince sek, sol tepedeki plaka perdeyi açar.',
       'Lau Pa Sat: bant iter, çukurdan önce hızını ayarla; neon titreyince öbürüne zıpla. Sondaki iki perde sırayla söner, arada bekle.',
@@ -7083,8 +7083,8 @@ export const ASIA: LevelDef[] = [
     item: 'Buharlı Momo',
     intro: 'Thamel’in dar bacalarında ok geçince sekip plakaya bas, fener taşlarının sırayla yanışını bekle. Boudhanath’ta dua çarkının tepsisine zıpla, dört duvarın sırayla açılışını yakala. Swayambhunath’ın basamaklarında maymunları aş, merdiven inince tırman, iki plakadan yalnız birine bas. Durbar Meydanı’nın çatılarında aracı bekle, anahtarı al; Pashupatinath’ta köprü ve uçurtmayla Bagmati’yi geç. Meydan yolunda dua bayrağının üç kapısı var: renkler gökten toprağa iner, sonuncunun kapısını seç.',
     facts: [
-      { title: 'Boudhanath Stupası', text: 'Boudhanath Stupası dünyanın en büyük küre biçimli stupalarından biridir; tepesinde dört yöne bakan göz çiftleri vardır. Çevresinde yürüyenler dua çarklarını saat yönünde çevirir; çarklardaki “Om mani padme hum” duası altı hecedir.' },
       { title: 'Dua Bayrakları', text: 'Tibet geleneğindeki dua bayrakları beş renklidir ve sırayla mavi, beyaz, kırmızı, yeşil, sarıdır: gök, hava, ateş, su ve toprak. Üstlerinde rüzgâr atı (lungta) denen bir at resmi bulunur; rüzgârın duaları yaydığına inanılır.' },
+      { title: 'Boudhanath Stupası', text: 'Boudhanath Stupası dünyanın en büyük küre biçimli stupalarından biridir; tepesinde dört yöne bakan göz çiftleri vardır. Çevresinde yürüyenler dua çarklarını saat yönünde çevirir; çarklardaki “Om mani padme hum” duası altı hecedir.' },
       { title: 'Maymun Tapınağı', text: 'Swayambhunath, tepesinde yaşayan ve kutsal sayılan maymunlar yüzünden Maymun Tapınağı diye de anılır; kente bakan tepeye yaklaşık 365 basamakla çıkılır. Katmandu Vadisi’ndeki yedi anıt grubu UNESCO Dünya Mirası listesindedir.' },
     ],
     secret: { title: 'Kasthamandap', text: 'Katmandu adı, Durbar Meydanı yakınındaki ahşap köşk Kasthamandap’tan gelir: “kastha” ahşap, “mandap” köşk demektir; rivayete göre tek bir ağacın odunuyla yapılmıştır. 2015 depreminde yıkıldı, yeniden yapılıp 2022’de açıldı. Momo ise Nepal sokaklarının buharda pişen mantısıdır.' },
@@ -7122,11 +7122,11 @@ export const ASIA: LevelDef[] = [
     item: 'Bedevi Çaydanlığı',
     intro: 'Siq Geçidi’nin kızıl duvarları arasında on iki bacayı sekerek çık, çıkıştaki yankı perdelerinin sırasını bekle. Hazine’de gündüz ve gece dünyası arasında gidip gel: karanlık odanın anahtarıyla sandığı aç, gizli köprü belirsin. Kraliyet Mezarları’nda okun altında, çatlak taşların üstünde koş, Tiyatro’nun basamaklarında sandığı it, plakaya bas. Nabati su kanallarında kum akıntısına karşı yürü, sarnıcın suyu dolunca yüz. Manastır’a rüzgâra karşı çık: yükselen havaya, kanat halkalarına ve uçuş tüyüne güven. Meydan yolunda kanyonun yankısı iki plakayla perdeleri sırayla açar.',
     facts: [
-      { title: 'Gül Kenti', text: 'Petra iki bin yılı aşkın süre önce Nabatilerin başkentiydi; yapıları kızıl ve pembe kum taşına oyuldu, bu yüzden “Gül Kenti” denir. 1985’te UNESCO Dünya Mirası’na girdi, 2007’de Dünyanın Yeni Yedi Harikası’ndan biri seçildi.' },
       { title: 'Siq ve Hazine', text: 'Petra’ya Siq denen, yaklaşık 1,2 kilometrelik dar bir kanyonla girilir; kayalar yer yer 80 metreye yükselir. Kanyonun sonunda El Hazne, yani Hazine, 40 metreye yakın oyma cephesiyle belirir.' },
-      { title: 'Nabati Suyu', text: 'Nabatiler çölde yaşadı: yağmuru kanallar, bentler ve sarnıçlarla toplayıp kenti susuz bırakmadılar. Kanyonun duvarında hâlâ eski su kanalının izleri görülür.' },
+      { title: 'Gül Kenti', text: 'Petra iki bin yılı aşkın süre önce Nabatilerin başkentiydi; yapıları kızıl ve pembe kum taşına oyuldu, bu yüzden “Gül Kenti” denir. 1985’te UNESCO Dünya Mirası’na girdi, 2007’de Dünyanın Yeni Yedi Harikası’ndan biri seçildi.' },
+      { title: 'Manastır ve Burckhardt', text: 'Petra’nın Manastırı (Ad Deir) yaklaşık 800 basamakla çıkılan bir tepededir ve cephesi Hazine’den büyüktür. Batı dünyasına Petra’yı 1812’de İsviçreli kâşif Johann Ludwig Burckhardt yeniden tanıttı.' },
     ],
-    secret: { title: 'Manastır ve Burckhardt', text: 'Petra’nın Manastırı (Ad Deir) yaklaşık 800 basamakla çıkılan bir tepededir ve cephesi Hazine’den büyüktür. Batı dünyasına Petra’yı 1812’de İsviçreli kâşif Johann Ludwig Burckhardt yeniden tanıttı.' },
+    secret: { title: 'Nabati Suyu', text: 'Nabatiler çölde yaşadı: yağmuru kanallar, bentler ve sarnıçlarla toplayıp kenti susuz bırakmadılar. Kanyonun duvarında hâlâ eski su kanalının izleri görülür.' },
     hints: [
       'Siq Geçidi: on iki bacayı sekerek çık; ok geçsin, çatlak taşa değer değmez zıpla. Sondaki üç perdenin arasında sıranı bekle.',
       'Hazine: kapı ışığı çevirir; gölge taşı karanlıkta, güneş taşı gündüz katıdır. Karanlık odadan anahtarı al, gündüze dönüp sandığı aç: köprü belirir.',
@@ -7158,9 +7158,9 @@ export const ASIA: LevelDef[] = [
     item: 'Yumurtalı Kahve',
     intro: 'Eski Mahalle’de motosiklet akışı gibi dönen yürüyen bantları kullan, tüp evlerin bacalarında ok geçince sekip plakaya bas. Tren Sokağı’nda trenle dikenli çukuru geç, sonra ritimle yanan taşlardan ve üç duvardan geç. Hoàn Kiếm Gölü’nde köprü inince geç, adanın bacasında pulu al, tekneyle karşıya geçip kaplumbağa kulesinden kılıcı al ve kapıyı aç. Long Biên Köprüsü’nün demir bacasında ok geçince sek, uçurtmayla dikenli boşluğu aş, gün ve gece kapılarının sırasını bul. Văn Miếu’da bambuyla çukuru aş, son plakaya bas.',
     facts: [
-      { title: 'Hoàn Kiếm Gölü', text: 'Hoàn Kiếm “iade edilen kılıç” demektir. Efsaneye göre Lê Lợi, işgalcileri yendiği sihirli kılıcı gölün altın kaplumbağasına geri verdi. Gölün ortasındaki küçük adada Kaplumbağa Kulesi (Tháp Rùa) durur.' },
       { title: 'Eski Mahalle', text: 'Hanoi’nin Eski Mahallesi “36 Sokak” diye anılır, bugün sokak sayısı daha da fazladır. Çoğu sokak hâlâ eskiden orada satılan malın adını taşır: ipek, bakır, kâğıt, hasır… Tüp ev denen dar ve uzun evler burada yan yana dizilir.' },
       { title: 'Long Biên Köprüsü', text: 'Long Biên, Kızıl Nehir üzerinde 20. yüzyılın başında açılan, yaklaşık iki kilometre uzunluğunda çelik kafesli bir köprüdür. Yüzyılı aşkın süredir tren taşır; bugün yanından bisiklet ve motosikletler de geçer.' },
+      { title: 'Hoàn Kiếm Gölü', text: 'Hoàn Kiếm “iade edilen kılıç” demektir. Efsaneye göre Lê Lợi, işgalcileri yendiği sihirli kılıcı gölün altın kaplumbağasına geri verdi. Gölün ortasındaki küçük adada Kaplumbağa Kulesi (Tháp Rùa) durur.' },
     ],
     secret: { title: 'Yumurtalı Kahve', text: 'Yumurtalı kahve (cà phê trứng), süt bulunmayınca yumurta sarısının şekerle çırpılıp kahvenin üstüne konmasıyla doğdu. Văn Miếu ise 1070’te kurulan Edebiyat Tapınağı: sınavı kazananların adları yazılı 82 taş levha, taş kaplumbağaların sırtında durur.' },
     hints: [
@@ -7196,11 +7196,11 @@ export const ASIA: LevelDef[] = [
     item: 'Fıstıklı Gaz Şekeri',
     intro: 'Büyük Çarşı’nın tuğla bacalarında duvardan duvara sek, Nakş-ı Cihan’da ritim taşlarına zıpla, Si-o-se-pol’de tekneye bin, Çehel Sütun’un havuzunda gün ve gölge evrenini çevir, Menar Jonban’da birlikte sallanan platformları yakala.',
     facts: [
-      { title: 'Nakş-ı Cihan Meydanı', text: 'İsfahan’ın kalbindeki Nakş-ı Cihan Meydanı, 17. yüzyılın başında Şah Abbas döneminde düzenlendi; çevresinde Şeyh Lütfullah Camii, Ali Kapu Sarayı ve Büyük Çarşı’nın kapısı sıralanır. UNESCO Dünya Mirası Listesi’nde yer alır.' },
-      { title: 'Si-o-se-pol', text: 'Si-o-se-pol adı “otuz üç kemerli köprü” anlamına gelir. Zayende Nehri üzerinde yaklaşık 300 metre uzunluğunda, iki katlı bir köprüdür; 17. yüzyılın başında yapıldı. Alt katta insanlar kemerlerin altından yürür.' },
       { title: 'Çehel Sütun', text: 'Çehel Sütun “kırk sütun” demektir. Köşkün ahşap sütunları yirmi tanedir; önündeki uzun havuzda yansıyınca kırk görünür. Köşk 17. yüzyılda Safevi sarayının bahçesinde yapıldı.' },
+      { title: 'Nakş-ı Cihan Meydanı', text: 'İsfahan’ın kalbindeki Nakş-ı Cihan Meydanı, 17. yüzyılın başında Şah Abbas döneminde düzenlendi; çevresinde Şeyh Lütfullah Camii, Ali Kapu Sarayı ve Büyük Çarşı’nın kapısı sıralanır. UNESCO Dünya Mirası Listesi’nde yer alır.' },
+      { title: 'Menar Jonban', text: 'Menar Jonban, “sallanan minareler” demektir: bir türbenin iki minaresinden birini sallayınca öbürü de titrer. Türbe 14. yüzyıldan kalmadır; minareler sonradan eklendi.' },
     ],
-    secret: { title: 'Menar Jonban', text: 'Menar Jonban, “sallanan minareler” demektir: bir türbenin iki minaresinden birini sallayınca öbürü de titrer. Türbe 14. yüzyıldan kalmadır; minareler sonradan eklendi.' },
+    secret: { title: 'Si-o-se-pol', text: 'Si-o-se-pol adı “otuz üç kemerli köprü” anlamına gelir. Zayende Nehri üzerinde yaklaşık 300 metre uzunluğunda, iki katlı bir köprüdür; 17. yüzyılın başında yapıldı. Alt katta insanlar kemerlerin altından yürür.' },
     hints: [
       'Büyük Çarşı: ilk bacada duvardan duvara sek, çatlak taşlarda durma. İkinci bacada ok geçince sek, tepedeki plaka perdeyi açar.',
       'Nakş-ı Cihan: ritim taşlarında yeni beliren taşa zıpla. Köprüden inince ilk ritim duvarı açıktır, ikincisi için arada bekle.',
@@ -7312,9 +7312,9 @@ export const ASIA: LevelDef[] = [
     facts: [
       { title: 'Gatlar', text: 'Varanasi, Ganj kıyısında Assi’den Rajghat’a uzanan seksenin üzerinde gat (taş basamaklı kıyı) ile ünlüdür. Sabahları basamaklarda yıkananlar, akşamları kandil ışığı görülür; şehri tanımanın en güzel yolu ona nehirden, bir kayıktan bakmaktır.' },
       { title: 'Akşam Ganga Aarti', text: 'Her akşam Dashashwamedh Ghat’ta Ganga Aarti töreni yapılır: rahipler yağ kandillerini nehre doğru ritimle sallar, çanlar ve ilahiler eşlik eder. Binlerce insan basamaklardan ya da kayıklardan izler.' },
-      { title: 'Banaras İpeği', text: 'Banaras (Banarasi) ipek brokarı, altın ve gümüş iplikli zari işlemesiyle yüzyıllardır tanınır. Varanasi’nin dokumacı mahallelerinde dar sokaklar el tezgâhlarının sesiyle dolar.' },
+      { title: 'Sarnath', text: 'Varanasi’nin yaklaşık 10 kilometre kuzeydoğusundaki Sarnath, Buda’nın ilk vaazını verdiği yer olarak bilinir. Ocak ortasındaki Makar Sankranti’de ise şehrin çatıları uçurtmalarla dolar.' },
     ],
-    secret: { title: 'Sarnath', text: 'Varanasi’nin yaklaşık 10 kilometre kuzeydoğusundaki Sarnath, Buda’nın ilk vaazını verdiği yer olarak bilinir. Ocak ortasındaki Makar Sankranti’de ise şehrin çatıları uçurtmalarla dolar.' },
+    secret: { title: 'Banaras İpeği', text: 'Banaras (Banarasi) ipek brokarı, altın ve gümüş iplikli zari işlemesiyle yüzyıllardır tanınır. Varanasi’nin dokumacı mahallelerinde dar sokaklar el tezgâhlarının sesiyle dolar.' },
     hints: [
       'Assi Ghat: aynanın üstüne in, ışını çevir; tepedeki alıcıya varınca kapı açılır. Eski basamaklar dağılır: durma.',
       'Irmakta tekne: kıyıya yakınken bin, adadaki aynaya in. Işın alıcıya çıkar, ikinci tekneye giden kapı açılır.',
@@ -7352,8 +7352,8 @@ export const ASIA: LevelDef[] = [
     item: 'Çay Kâsesi',
     intro: 'Shilin Gece Pazarı’nın çatısında tahterevalliyi öğren, Maokong’a teleferikle çık, Jiufen’in fener merdivenlerinden in, 101’in asansörleriyle sönümleyici salonuna ulaş, Tamsui rıhtımında tayfuna karşı meydan kapısına yürü.',
     facts: [
-      { title: 'Taipei 101', text: 'Taipei 101, 508 metre yüksekliğiyle 2004’te açıldığında dünyanın en yüksek binasıydı. Tayfun ve depremlere karşı tepesine yaklaşık 660 tonluk altın renkli bir sönümleyici küre asılıdır.' },
       { title: 'Gece Pazarları', text: 'Taipei’nin gece pazarları şehrin gündelik hayatıdır. Shilin, yüz yılı aşkın geçmişiyle bilinen büyük pazarlardan biridir; kokulu tofu ve istiridye omleti en bilinen tatlarındandır.' },
+      { title: 'Taipei 101', text: 'Taipei 101, 508 metre yüksekliğiyle 2004’te açıldığında dünyanın en yüksek binasıydı. Tayfun ve depremlere karşı tepesine yaklaşık 660 tonluk altın renkli bir sönümleyici küre asılıdır.' },
       { title: 'Maokong Teleferiği', text: 'Maokong Teleferiği 2007’de açıldı ve şehirden çay tepelerine çıkar. Maokong çay yetiştirmesi ve çay evleriyle bilinir.' },
     ],
     secret: { title: 'Beitou', text: 'Beitou, Taipei’nin kuzeyinde sıcak su kaynaklarıyla ünlü bir semttir; kaynaklar Tatun Dağları’nın volkanik kütlesinden beslenir.' },
@@ -7398,8 +7398,8 @@ export const ASIA: LevelDef[] = [
     item: 'Takoyaki',
     intro: 'Dotonbori kanalında neonları zıplayışınla yakıp söndürmeyi öğren, Kuromon’un bantlı çarşısını geç, Tsutenkaku’nun kapaklı bacasını tırman, Osaka Kalesi’nin en üst katından anahtarı al, Umeda’nın gökteki merdivenlerini aş ve Tenjin Matsuri teknesiyle meydan kapısına var.',
     facts: [
-      { title: 'Osaka Kalesi', text: 'Kalenin yapımını 1583’te Toyotomi Hideyoshi başlattı. Kale yüzyıllar içinde yandı ve yeniden kuruldu; bugünkü ana kule 1931’de yapıldı, içinde bir müze var.' },
       { title: 'Umeda Gök Binası', text: '1993’te açılan bina, kırkar katlı iki kulenin tepede bir gök bahçesiyle birleşmesinden oluşur. Bahçeye çıkan yürüyen merdivenler iki kulenin arasında, boşlukta asılıdır.' },
+      { title: 'Osaka Kalesi', text: 'Kalenin yapımını 1583’te Toyotomi Hideyoshi başlattı. Kale yüzyıllar içinde yandı ve yeniden kuruldu; bugünkü ana kule 1931’de yapıldı, içinde bir müze var.' },
       { title: 'Tenjin Matsuri', text: 'Tenmangu Tapınağı’nın bin yılı aşkın geçmişi olan şenliği her yıl 24 ve 25 Temmuz’da yapılır. Son gece nehirde yüz kadar tekne dolaşır, gökte havai fişekler patlar.' },
     ],
     secret: { title: 'Billiken', text: 'Tsutenkaku’da oturan gülümseyen Billiken bir uğur figürüdür: ayaklarının altını ovalayana şans getirdiği söylenir. Figürü 1908’de Amerikalı bir sanatçı çizdi, asıl evini ise Osaka’da buldu.' },
@@ -7443,8 +7443,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Sühbatur Meydanı’nda uçurtmanın rüzgârını öğren, Gandan’da çanları panodaki sırayla çal, donup çözülen Tuul’dan Zaisan Tepesi’ne çık, Naadam’da atla yarışıp anahtarı bul, Hustai’nin yuvalarında doğru ağzı seç ve Gobi’nin sıcak havasıyla meydan kapısına uç.',
     facts: [
       { title: 'Gandan Manastırı', text: 'Manastırın ana tapınağındaki yaldızlı Migjid Janraisig heykeli yaklaşık 26 metredir. İlki 1930’larda sökülmüş, bugünkü heykel 1996’da tamamlanmıştır.' },
-      { title: 'Naadam', text: 'Büyük Naadam şenliği her yıl 11-13 Temmuz’da yapılır. Üç oyunu güreş, okçuluk ve at yarışıdır; 2010’dan beri UNESCO’nun somut olmayan miras listesindedir.' },
       { title: 'Hustai’nin Takhi’leri', text: 'Moğol yaban atı takhi bir süre yalnız hayvanat bahçelerinde yaşadı. 1992’de Hustai bozkırına geri getirildi, bugün orada özgür sürüler hâlinde dolaşıyor.' },
+      { title: 'Naadam', text: 'Büyük Naadam şenliği her yıl 11-13 Temmuz’da yapılır. Üç oyunu güreş, okçuluk ve at yarışıdır; 2010’dan beri UNESCO’nun somut olmayan miras listesindedir.' },
     ],
     secret: { title: 'Göçebe Şehir', text: 'Ulan Batur 1639’da keçe çadırlardan bir manastır olarak kuruldu ve çadırlarıyla birlikte yirmiden fazla kez yer değiştirdi. Bugünkü yerine 1778’de yerleşti.' },
     hints: [
@@ -7484,8 +7484,8 @@ export const ASIA: LevelDef[] = [
     item: 'Halo-Halo',
     intro: 'Intramuros’ta bambu yayıyla sedef pencerelerden geç, Fort Santiago’nun nehir kapısında gelgitle yüksel, Binondo’nun çatılarından sandığın anahtarını getir, Divisoria’da jeepney’e binip pazar terazisini çöz, Pasig’i vapur ve vinç halatıyla aş, körfezde yıldız fenerlerden deniz fenerine atla.',
     facts: [
-      { title: 'Fort Santiago', text: 'İspanyollar taş kaleyi 1590’larda, Pasig’in körfeze açıldığı yere kurdu. Ulusal kahraman José Rizal, 30 Aralık 1896’da idam edilmeden önceki son günlerini burada tutuklu geçirdi.' },
       { title: 'Jeepney', text: 'İkinci Dünya Savaşı’ndan sonra geride kalan askerî ciplerin arkası uzatıldı, iki yanına sıra kondu ve üstü boyandı. Jeepney bugün de şehrin en tanınan toplu taşıtıdır.' },
+      { title: 'Fort Santiago', text: 'İspanyollar taş kaleyi 1590’larda, Pasig’in körfeze açıldığı yere kurdu. Ulusal kahraman José Rizal, 30 Aralık 1896’da idam edilmeden önceki son günlerini burada tutuklu geçirdi.' },
       { title: 'Parol', text: 'Noel yaklaşırken pencerelere asılan yıldız biçimli fenere parol denir; adı İspanyolca “farol”, yani fener sözcüğünden gelir. Geleneksel olanı bambu çıta ve ince kâğıttan yapılır.' },
     ],
     secret: { title: 'Kalyon Yolu', text: 'Manila ile Meksika’daki Acapulco arasında 16. yüzyılın ikinci yarısından 1815’e dek, yaklaşık iki yüz elli yıl boyunca kalyonlar gidip geldi. İpek ve porselen bu körfezden yola çıktı, karşılığında gümüş geldi.' },
@@ -7620,8 +7620,8 @@ export const ASIA: LevelDef[] = [
     intro: 'Güney Kapısı’nda yankına kapı açtır, hendeği köprü inikken geç. Çan Kulesi’nden Davul Kulesi’ne şafak ve akşam tahtalarıyla yürü. Müslüman Mahallesi’nde rengini seç, yaban kazlarının ardından iki pagodaya tırman. Toprak Ordu’nun arasında mıknatısı uyandır, efsanedeki Afang kapısından geç. Son soru Tang Bahçesi’nde.',
     facts: [
       { title: 'Şehri Saran Sur', text: 'Şian’ın surları 14. yüzyılda, Ming döneminde bugünkü hâlini aldı. Yaklaşık 14 kilometrelik sur eski şehri hâlâ çepeçevre sarar; üstünde bisiklete binilir.' },
-      { title: 'Kuyudan Çıkan Ordu', text: 'Toprak Ordu’yu 1974’te kuyu kazan köylüler buldu. İlk imparator Qin Shi Huang’ın mezarını bekleyen binlerce askerin yüzleri birbirinden farklıdır.' },
       { title: 'Kitapların Kulesi', text: 'Büyük Yaban Kazı Pagodası 652’de, Xuanzang’ın Hindistan’dan getirdiği kutsal metinleri korumak için yapıldı.' },
+      { title: 'Kuyudan Çıkan Ordu', text: 'Toprak Ordu’yu 1974’te kuyu kazan köylüler buldu. İlk imparator Qin Shi Huang’ın mezarını bekleyen binlerce askerin yüzleri birbirinden farklıdır.' },
     ],
     secret: { title: 'Kapanan Çatlak', text: 'Küçük Yaban Kazı Pagodası’nın 15. yüzyılın sonundaki bir depremde baştan aşağı yarıldığı, onlarca yıl sonraki başka bir depremde çatlağın kapandığı anlatılır. Tepesindeki katlar da depremde yıkılmıştır.' },
     hints: [
@@ -7668,9 +7668,9 @@ export const ASIA: LevelDef[] = [
     facts: [
       { title: 'Davul Biçimli Kapı', text: 'Kanazawa İstasyonu’nun önündeki ahşap Tsuzumi Kapısı 2005’te tamamlandı. Burgulu iki ayağı, Noh tiyatrosunda çalınan tsuzumi davulundan esinlenir.' },
       { title: 'Altın Varağın Yurdu', text: 'Japonya’da üretilen altın varağın neredeyse tamamı Kanazawa’dan çıkar. Altın, milimetrenin on binde biri kadar inceltilir.' },
-      { title: 'Gizli Merdivenler', text: 'Myoryu-ji 17. yüzyılda yapıldı. Dışarıdan iki katlı görünen tapınakta 23 oda ve 29 merdiven vardır; tuzakları ninjalar için değil, saldırıya karşı kurulmuştur.' },
+      { title: 'Altın Bataklığı', text: 'Kanazawa adı “altın bataklığı” demektir. Efsaneye göre Togoro adlı bir köylü yam köklerini burada bir pınarda yıkarken suda altın pulları görmüş. Kinjo Reitaku denen pınar, Kenroku-en’in yanında hâlâ durur.' },
     ],
-    secret: { title: 'Altın Bataklığı', text: 'Kanazawa adı “altın bataklığı” demektir. Efsaneye göre Togoro adlı bir köylü yam köklerini burada bir pınarda yıkarken suda altın pulları görmüş. Kinjo Reitaku denen pınar, Kenroku-en’in yanında hâlâ durur.' },
+    secret: { title: 'Gizli Merdivenler', text: 'Myoryu-ji 17. yüzyılda yapıldı. Dışarıdan iki katlı görünen tapınakta 23 oda ve 29 merdiven vardır; tuzakları ninjalar için değil, saldırıya karşı kurulmuştur.' },
     hints: [
       'Tsuzumi Kapısı: Plakaya bas, yankın iki buçuk saniye sonra kapıyı açar. Ne kadar durduysan kapı o kadar açık kalır.',
       'Burgulu Ayaklar: Kapının iki ayağı arasında duvardan duvara sekerek yukarı çık. Okun sesini dinle, gittikten sonra sek.',
@@ -7720,11 +7720,11 @@ export const ASIA: LevelDef[] = [
     item: 'Yeşim Bardak',
     intro: 'Yumen Geçidi’nde kumun örttüğü resmi okumayı öğren. Şeytan Şehri’nde soluk alan kayaları doğru anda durdur, Öten Kumlar’da devenin yükünü dengele, Hilal Gölü’nü su çekilmeden geç. Mogao’da ışığı aynadan aynaya taşı, Kütüphane Mağarası’nda boş rafı bul, sonunda apsaralarla birlikte tavanda yürü. Pipa Meydanı’nda dört tel seni bekliyor.',
     facts: [
-      { title: 'Beş Yüz Boyalı Mağara', text: 'Mogao’daki ilk mağaranın 366 yılında oyulduğu anlatılır. Bin yıl boyunca yenileri eklendi; bugün yaklaşık beş yüz mağarada duvar resmi ve heykel vardır.' },
-      { title: 'Duvarın Ardındaki Kitaplar', text: '1900’de bir duvarın ardında küçük bir oda bulundu; içinde on binlerce el yazması ve resim vardı. Aralarındaki 868 tarihli Elmas Sutra, tarihi bilinen en eski basılı kitaplardandır.' },
+      { title: 'İki Uçtan Okunan Resim', text: 'Dokuz renkli geyiğin öyküsü Mogao’nun 257. mağarasında uzun bir şerit gibi boyanmıştır. Olaylar iki uçtan başlar, sonu ortada buluşur.' },
       { title: 'Uğuldayan Kum', text: 'Mingsha Dağı’nın adı öten kum demektir. Kuru kum tepeden kayınca taneler birlikte titreşir ve derin bir uğultu duyulur. Hilal Gölü bu tepelerin tam dibindedir.' },
+      { title: 'Beş Yüz Boyalı Mağara', text: 'Mogao’daki ilk mağaranın 366 yılında oyulduğu anlatılır. Bin yıl boyunca yenileri eklendi; bugün yaklaşık beş yüz mağarada duvar resmi ve heykel vardır.' },
     ],
-    secret: { title: 'İki Uçtan Okunan Resim', text: 'Dokuz renkli geyiğin öyküsü Mogao’nun 257. mağarasında uzun bir şerit gibi boyanmıştır. Olaylar iki uçtan başlar, sonu ortada buluşur.' },
+    secret: { title: 'Duvarın Ardındaki Kitaplar', text: '1900’de bir duvarın ardında küçük bir oda bulundu; içinde on binlerce el yazması ve resim vardı. Aralarındaki 868 tarihli Elmas Sutra, tarihi bilinen en eski basılı kitaplardandır.' },
     hints: [
       'Yumen Geçidi: Kum duvar resmini örttü, taşların bir bölümü artık yalnız boya. Birkaç saniyede bir gerçek olanlar parlar: dur, bak, sonra yürü.',
       'Yeşim Kapısı: Bacadan sura tırman. Diziyi parlarken ezberle; çatlak parçalar gerçektir ama basınca dağılır, üstünde düşünme.',
@@ -7776,14 +7776,14 @@ export const ASIA: LevelDef[] = [
       'Teleferik İstasyonu: Çatlak tahta seni aşağı salona indirir. Zıplayıp çubuğa tutun, yukarı savrulurken bırak: üst kata böyle çıkılır.',
       'Yangtze Teleferiği: İki kabin nehrin ortasında yaklaşır, sonra ayrılır. Kabin sona varınca çubuğa zıpla, bir tur dön ve öbür kabine doğru bırak.',
       'Liziba Apartmanı: Her zıplayışında perdeler yer değiştirir: dolu olan durdurur, çizgi olan geçirir. Yerinde bir kez zıpla.',
-      'Odadan Geçen Tren: Perdeler vagonu değil seni durdurur. Sıra kalkan, baklava, kalkan, kalkan; binerken zıplaman da sayılır.',
+      'Odadan Geçen Tren: Vagona zıplayarak bin, o zıplayış da sayılır. Perdeler sırayla kalkan, baklava, kalkan, kalkan.',
       'Pinpon Avlusu: Masanın ucundaki halkada dur, topun çevresi parlayınca dash tuşuna bas. Üç karşılık kapıyı açar.',
       'Çatıdaki Masa: Halka çözülen köprünün üstünde: robot kolunu kaldırınca koş, topa vur ve masanın dibine in. Tek karşılık yeter.',
       'Hotpot Mutfağı: Bant seni geri çeker, kapaklar ritimle açılıp kapanır. Yağın üstünde bekleme; kapak belirince atla.',
       'Buhar Bacası: Buhar seni yukarı taşır, ortadaki kapak kapalıyken durursun. Kapak kalkınca yükselir, tepede yana geçersin.',
-      'Büyük Kazan: Çubuktan buhara savrul, kapak kapalıysa üstünde soluklan. Oradan ikinci çubuğa uzan ve karşı tezgâha fırla.',
+      'Büyük Kazan: Çubuktan buhara, buhardan ikinci çubuğa savrul. Kapak kapalıysa üstünde soluklan.',
       'On Sekiz Basamak: Sis dağılınca yalnız sağlam basamaklar parlar: alçak mı, yüksek mi, aklında tut. Burada düşmek güvenli.',
-      'Sisli Köprü: Köprüde durulmaz, o yüzden ilk iki taşı köprüye çıkmadan ezberle. Sağlam taşa varınca dur, sonraki taşlar yeniden parlayana dek bekle.',
+      'Sisli Köprü: Köprüde durulmaz, ilk taşı köprüye çıkmadan ezberle. Sağlam taşa varınca dur, sonraki taş yeniden parlayana dek bekle.',
     ],
     map: roadMap(chongqingRoad),
     parts: partStarts(chongqingRoad),
@@ -7992,11 +7992,11 @@ export const ASIA: LevelDef[] = [
     item: 'Minik Buz Feneri',
     intro: 'Harbin her kış nehirden kestiği buzla kendine ikinci bir şehir kurar. Songhua’nın kıyısında bloğu dash ile kaydır, Zhongyang Caddesi’nin kırılan köprüsünü ona doldurt, Ayasofya’nın çan terazisini dengele. Zhaolin Parkı’nda tek ışıkla iki kapı aç, donup çözülen nehri geç, Buz ve Kar Dünyası’nın dev kaydırağında peşinden koş. Sarayda üç blok, üç iş var.',
     facts: [
-      { title: 'Nehirden Gelen Buz', text: 'Buz heykellerin ve sarayların blokları her aralık ayında donmuş Songhua Nehri’nden kesilir. Kışlar öyle soğuktur ki yapılar aylarca erimeden durur.' },
       { title: 'Zhongyang Caddesi', text: 'Şehrin bir buçuk kilometreye yakın yaya caddesi, 1924’te döşenen granit parke taşlarıyla kaplıdır. Taşlar uzunlamasına toprağa dikildiği için bugün hâlâ yerindedir.' },
+      { title: 'Kubbenin Altındaki Müze', text: 'Harbin’in Ayasofya’sı 1907’de ahşap bir kilise olarak başladı, bugünkü tuğla yapı 1932’de tamamlandı. Yapı artık şehrin mimarlık tarihini anlatan bir sergi salonu.' },
       { title: 'Buz Fenerleri', text: 'Zhaolin Parkı’nda ilk buz feneri şenliği 1963’te yapıldı. Fikir eskidir: balıkçılar içi oyulmuş buzun içine mum koyup rüzgârdan korurdu.' },
     ],
-    secret: { title: 'Kubbenin Altındaki Müze', text: 'Harbin’in Ayasofya’sı 1907’de ahşap bir kilise olarak başladı, bugünkü tuğla yapı 1932’de tamamlandı. Yapı artık şehrin mimarlık tarihini anlatan bir sergi salonu.' },
+    secret: { title: 'Nehirden Gelen Buz', text: 'Buz heykellerin ve sarayların blokları her aralık ayında donmuş Songhua Nehri’nden kesilir. Kışlar öyle soğuktur ki yapılar aylarca erimeden durur.' },
     hints: [
       'Songhua Nehri: Yatay dash buzu kaydırır, blok durana dek gider. Sıkıştıysa mavi taşa dokun, hepsi yerine döner.',
       'Zhongyang Caddesi: Sağ taraf çıkmaz. Kırılan köprüye bak; blok boşluğa oturmayı sever.',

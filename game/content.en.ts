@@ -2461,9 +2461,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'The city of olive trees and white marble. From the streets of Plaka to the broken columns of the Ancient Agora, up Lycabettus Hill by cable car, through the marble Panathenaic Stadium to the climb of the Acropolis: the first journey in Europe.',
     note: 'The notebook’s first foreign page starts at a whitewashed house in Anafiotika. Athenians call the olive tree a gift from their goddess: one in your pocket, one for the road. Don’t rush to the top; the Acropolis waits in the evening sun.',
     facts: [
-      { title: 'The Parthenon', text: 'The Parthenon was built on the Acropolis in the 5th century BC for the goddess Athena. Its columns are carved slightly swollen and leaning inward so they look straight from afar.' },
-      { title: 'The Panathenaic Stadium', text: 'Built entirely of marble, the Panathenaic Stadium hosted the first modern Olympic Games in 1896.' },
       { title: 'The Olive', text: 'Legend says Athena gave the city an olive tree and the city took her name. The olive has been part of Athens’ table and symbols for thousands of years.' },
+      { title: 'The Panathenaic Stadium', text: 'Built entirely of marble, the Panathenaic Stadium hosted the first modern Olympic Games in 1896.' },
+      { title: 'The Parthenon', text: 'The Parthenon was built on the Acropolis in the 5th century BC for the goddess Athena. Its columns are carved slightly swollen and leaning inward so they look straight from afar.' },
     ],
     secret: { title: 'Lycabettus Hill', text: 'Lycabettus is the highest hill in central Athens, with a small white chapel on its summit. You can walk up or ride the funicular that runs inside the hill.' },
     hints: [
@@ -2489,9 +2489,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'The city of domes, fountains and seven hills. From the bank of the Tiber to the Trevi Fountain, through the ruins of the Roman Forum to the Palatine Hill, and on to the arches of the Colosseum: a tough journey.',
     note: 'A coin is taped to the edge of this page: whoever throws one into the Trevi over their shoulder comes back. In Rome the hurried get tired and the gelato-eaters rest. If you hear a roar at the Colosseum’s gate, don’t stop: run.',
     facts: [
-      { title: 'The Colosseum', text: 'The Colosseum opened in AD 80 and held tens of thousands of spectators. The tunnels beneath the arena had lifts and trapdoors.' },
-      { title: 'The Trevi Fountain', text: 'The Trevi Fountain was completed in 1762. Tradition says whoever tosses a coin over their shoulder into it will return to Rome.' },
       { title: 'Gelato', text: 'Italian gelato is churned more slowly, with less air and less fat than most ice cream, which makes it dense and silky.' },
+      { title: 'The Trevi Fountain', text: 'The Trevi Fountain was completed in 1762. Tradition says whoever tosses a coin over their shoulder into it will return to Rome.' },
+      { title: 'The Colosseum', text: 'The Colosseum opened in AD 80 and held tens of thousands of spectators. The tunnels beneath the arena had lifts and trapdoors.' },
     ],
     secret: { title: 'The Dome of the Pantheon', text: 'The Pantheon’s dome has stood for almost two thousand years and is still the largest unreinforced concrete dome in the world. Sun and rain fall in through the round opening at its top.' },
     hints: [
@@ -2545,8 +2545,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Ride a canal boat on the Singel, cross over the flower barges of the Bloemenmarkt and listen for the drawbridge bells on the Canal Ring. Dash across the pond in Vondelpark, slip through the cycle passage under the Rijksmuseum and reach the square by the Magere Brug.',
     note: 'A pressed tulip petal is tucked between these pages. Below it: ‘Here even the bridges wait; when the bell rings, you wait too. The canal isn’t going anywhere.’',
     facts: [
-      { title: 'The Canal Ring', text: 'The city’s half-ring of canals was dug in the 17th century; the Canal Ring is on the UNESCO World Heritage list.' },
       { title: 'City of Bikes', text: 'In Amsterdam the bicycle is the most common way to get around; the city is said to have about as many bikes as people.' },
+      { title: 'The Canal Ring', text: 'The city’s half-ring of canals was dug in the 17th century; the Canal Ring is on the UNESCO World Heritage list.' },
       { title: 'Stroopwafel', text: 'Caramel syrup is spread between two thin waffles; it comes from the Dutch town of Gouda.' },
     ],
     secret: { title: 'Magere Brug', text: 'Its name means “skinny bridge”; this drawbridge over the Amstel glows with hundreds of lamps at night.' },
@@ -2602,11 +2602,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Learn to dash at the Naschmarkt, dance on the Hofburg ballroom’s waltz floor that changes direction every three beats, then wall-jump up to the musicians’ balcony. Ride the Prater’s Ferris wheel cabins, find your way through the Schönbrunn maze and put it all together on the Ring. On the square road, the Opera’s curtains lift at the press of a button and the stage stones swap in waltz time.',
     note: 'An opera ticket stub is glued to this page. Below it: ‘In Vienna everything turns in three beats: the Ferris wheel, the waltz and the traveller’s head. One, two, three; then jump.’',
     facts: [
-      { title: 'The Riesenrad', text: 'The giant Ferris wheel in the Prater has been turning since 1897; it is one of the city’s best-known landmarks.' },
-      { title: 'Viennese Balls', text: 'Every winter Vienna holds hundreds of balls; many take place in palaces such as the Hofburg and open with a waltz.' },
       { title: 'Sachertorte', text: 'This chocolate cake with a layer of apricot jam was born in 19th-century Vienna; it is eaten with whipped cream.' },
+      { title: 'Viennese Balls', text: 'Every winter Vienna holds hundreds of balls; many take place in palaces such as the Hofburg and open with a waltz.' },
+      { title: 'Schönbrunn Zoo', text: 'The zoo in the palace grounds was founded in the 18th century; it is considered the oldest zoo still open today.' },
     ],
-    secret: { title: 'Schönbrunn Zoo', text: 'The zoo in the palace grounds was founded in the 18th century; it is considered the oldest zoo still open today.' },
+    secret: { title: 'The Riesenrad', text: 'The giant Ferris wheel in the Prater has been turning since 1897; it is one of the city’s best-known landmarks.' },
     hints: [
       'Naschmarkt: run, jump and dash in mid-air. Fall into this trough and you simply walk out; the next one has spikes at the bottom.',
       'The Hofburg ballroom: the floor carries you three beats right, three beats left, and turns when the lamps blink. Jump while it pushes you toward the gap.',
@@ -2630,9 +2630,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Hop from the kiosks of La Rambla onto the roof of the Boqueria and ride a golondrina boat at Barceloneta. Climb the Sagrada Família’s scaffolding with the building hoists and wall jumps, spring onto the terrace at Park Güell and cross the valley on Montjuïc by cable car. On the square road, the coloured glass of Casa Batlló swaps with every plate.',
     note: 'A broken piece of blue tile is glued to this page. Below it: ‘Nothing in Barcelona is straight; the bench curves, the roof shimmers in scales, and the towers have been rising for a hundred years. Take the road like a churro: slowly, dipping it in chocolate as you go.’',
     facts: [
+      { title: 'Churros', text: 'Dough piped through a star-shaped nozzle and fried in hot oil; in Spain it is often dipped in thick hot chocolate.' },
       { title: 'Sagrada Família', text: 'Building began in 1882; Gaudí worked on the church for more than forty years, until his death in 1926. Construction is still going on today.' },
       { title: 'Trencadís', text: 'Park Güell’s winding bench is covered in broken tiles and pieces of glass. In Catalan this mosaic is called trencadís.' },
-      { title: 'Churros', text: 'Dough piped through a star-shaped nozzle and fried in hot oil; in Spain it is often dipped in thick hot chocolate.' },
     ],
     secret: { title: 'La Boqueria', text: 'La Boqueria grew out of an open-air market held in the Middle Ages before a gate in the city walls. Work on its present building began in the 19th century.' },
     hints: [
@@ -2686,9 +2686,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Learn to dash in Covent Garden and wall-jump up Big Ben. Ride the red double-decker over Westminster Bridge, cross the Thames by river bus to the South Bank, wait for Tower Bridge’s bascules, take the lift up to the high walkway and put it all together at the Tower of London. On the square road, find the right Tube line.',
     note: 'There’s a dried tea stain on this page, and next to it a hand-drawn Tube map. In the margin: ‘In London everything queues: the bus, the bridge, the tea. Wait your turn, then run.’',
     facts: [
+      { title: 'Scone', text: 'A round, risen bake eaten with clotted cream and strawberry jam; no English afternoon tea is complete without it.' },
       { title: 'Big Ben', text: 'Big Ben is really the name of the clock tower’s great bell, which has rung since 1859. Since 2012 the tower itself has been called the Elizabeth Tower.' },
       { title: 'Tower Bridge', text: 'Opened in 1894, the bridge still raises its two bascules to let ships through; two high walkways link its towers far above the road.' },
-      { title: 'Scone', text: 'A round, risen bake eaten with clotted cream and strawberry jam; no English afternoon tea is complete without it.' },
     ],
     secret: { title: 'The Ravens of the Tower', text: 'Legend says that if the ravens ever leave the Tower of London, the Tower and the kingdom will fall; so at least six ravens are always kept there.' },
     hints: [
@@ -2715,8 +2715,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A colourful chip of concrete is glued to this page, with half a brushstroke of paint on it. In the margin: ‘In Berlin even the Wall turned into a painting. The train crosses the bridge on the upper deck, and the dome glows at night. Don’t mix up day and night, and the rest will follow.’',
     facts: [
       { title: 'Oberbaum Bridge', text: 'Opened in 1896, this double-decker bridge links Kreuzberg and Friedrichshain across the Spree; cars use the lower deck and the yellow trains of the U1 line run along the upper one.' },
-      { title: 'Fernsehturm', text: 'The 368-metre television tower, opened in 1969, is the tallest structure in Germany; its lift reaches the viewing floor, more than 200 metres up, in about 40 seconds.' },
       { title: 'Currywurst', text: 'A sliced sausage in a tomato and curry sauce. It is said to have been born in 1949 at Herta Heuwer’s snack stand in Berlin.' },
+      { title: 'Fernsehturm', text: 'The 368-metre television tower, opened in 1969, is the tallest structure in Germany; its lift reaches the viewing floor, more than 200 metres up, in about 40 seconds.' },
     ],
     secret: { title: 'East Side Gallery', text: 'It is the longest surviving stretch of the Berlin Wall, about 1.3 km long. More than a hundred artists painted it in 1990; its most famous mural is Dmitri Vrubel’s “Fraternal Kiss”, showing Brezhnev and Honecker kissing.' },
     hints: [
@@ -2825,9 +2825,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Climb the steps of the Templo Mayor from the Zócalo, ride the colourful trajineras on the canals of Xochimilco and bounce from wall to wall in the courtyard of the Blue House in Coyoacán. Climb the Pyramid of the Sun at Teotihuacan and follow the Avenue of the Dead to the Pyramid of the Moon. On the square road, the gates of the Day of the Dead switch between two realms.',
     note: 'An orange marigold petal is wedged between these pages. In the margin: ‘Mexico City was built on top of an old lake; its canals still flow in Xochimilco. On the Day of the Dead the gate between two worlds opens a crack; the stones appear depending on which world you are in.’',
     facts: [
+      { title: 'Day of the Dead', text: 'It is celebrated every year on 1 and 2 November; altars decorated with orange cempasúchil flowers are set up in homes and cemeteries. It is on UNESCO’s list of Intangible Cultural Heritage.' },
       { title: 'Xochimilco', text: 'The canals of Xochimilco are the waters left between the chinampas, island fields built up from mud and plants on the shallow lake bed; together with the historic centre of Mexico City they are a UNESCO World Heritage Site.' },
       { title: 'Teotihuacan', text: 'This ancient city lies northeast of Mexico City, and its Pyramid of the Sun is one of the largest in the Americas; it was founded centuries before the Aztecs, who found it already abandoned.' },
-      { title: 'Day of the Dead', text: 'It is celebrated every year on 1 and 2 November; altars decorated with orange cempasúchil flowers are set up in homes and cemeteries. It is on UNESCO’s list of Intangible Cultural Heritage.' },
     ],
     secret: { title: 'Templo Mayor', text: 'The ruins of the Aztecs’ great temple came to light in 1978 with a huge stone disc found by electricity workers; the disc shows the moon goddess Coyolxauhqui.' },
     hints: [
@@ -2852,8 +2852,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Jump onto the balconies of Habana Vieja and glide on the roofs of the colourful old cars on the Paseo del Prado. On the Malecón the waves surge and ebb; in the Callejón de Hamel the murals flash to the rhythm of rumba. Pass over the walls of El Morro to the mouth of the harbour. On the square road, the shutters of the old houses open and close with a doorbell plate.',
     note: 'A postcard of a pink car is wedged between these pages. In the margin: ‘In Havana the cars are seventy years old and the music never stops. On the Malecón the waves come and go; walk when the water ebbs, swim when it rises.’',
     facts: [
-      { title: 'Malecón', text: 'Havana’s seafront road and sea wall, about eight kilometres long; on stormy days the waves leap over the wall onto the road.' },
       { title: 'Old Cars', text: 'American cars from the 1950s still drive the streets of Havana; most have been kept alive for years by local mechanics who repair them by hand.' },
+      { title: 'Malecón', text: 'Havana’s seafront road and sea wall, about eight kilometres long; on stormy days the waves leap over the wall onto the road.' },
       { title: 'Callejón de Hamel', text: 'A narrow alley decorated with colourful murals and sculptures; it began in 1990 with an artist’s murals. On Sundays rumba is played here.' },
     ],
     secret: { title: 'Habana Vieja', text: 'Old Havana and the fortifications that protect it were added to the UNESCO World Heritage list in 1982.' },
@@ -2907,10 +2907,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A tango concert ticket and a dried purple jacaranda flower are pressed between these pages. In the margin: ‘In Buenos Aires everyone is a bit of a dancer. One step back, a pause, then a firm step forward: walk the tango, and this road, just like that.’',
     facts: [
       { title: 'Caminito', text: 'A short street in La Boca famous for its colourful tin houses; dock workers painted their homes with paint left over from the shipyards. In the 1950s, led by the painter Benito Quinquela Martín, it became an open-air museum.' },
-      { title: 'Subte', text: 'Línea A, the first line of the Buenos Aires metro, opened in 1913; it was the first metro in Latin America. Its first wooden cars carried passengers for about a hundred years, until 2013.' },
       { title: 'Obelisco', text: 'It was raised on the Avenida 9 de Julio in 1936 for the 400th anniversary of the city’s first founding; it is about 67 metres tall. People once climbed a narrow inside staircase to the four small windows at the top; since 2025 there has been a lift.' },
+      { title: 'Tango', text: 'Tango was born on the shores of the Río de la Plata at the end of the 19th century; in 2009 it was added to the UNESCO list as the shared heritage of Argentina and Uruguay.' },
     ],
-    secret: { title: 'Tango', text: 'Tango was born on the shores of the Río de la Plata at the end of the 19th century; in 2009 it was added to the UNESCO list as the shared heritage of Argentina and Uruguay.' },
+    secret: { title: 'Subte', text: 'Línea A, the first line of the Buenos Aires metro, opened in 1913; it was the first metro in Latin America. Its first wooden cars carried passengers for about a hundred years, until 2013.' },
     hints: [
       'La Boca: cross both the dry pit and the spiked one with a jump and a dash. In between, bounce wall to wall up the narrow gap to the roof.',
       'Subte: jump onto the wooden car; the second one crosses the spiked trench, so stay on until it stops. At the end, bounce wall to wall up to the street.',
@@ -2933,11 +2933,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Climb from the awnings of San Pedro Market onto its roof, then wall-jump between the mortarless Inca walls of Hatunrumiyoc. In the Plaza de Armas cross the fountain and the trench on moving planks, then climb the cathedral’s bell tower. Climb the zigzag walls of Sacsayhuamán step by step and cross the gorge on the Inca road with a condor feather. The Andean wind always blows at your back. On the square road, the plates of Qorikancha turn day into night.',
     note: 'A thread of bright alpaca wool is caught between these pages. In the margin: ‘Cusco was the capital of the Incas; they set its stones without mortar so tightly that not even a knife tip fits between them. The air is thin, so don’t hurry. The wind comes down from the mountains and always blows at your back; at the end of the road, the condor waits.’',
     facts: [
-      { title: 'Hatunrumiyoc', text: 'The Inca wall in this narrow street holds a famous stone with twelve angles. The stones were set without mortar so tightly that not even a knife tip fits between them; the wall belonged to the palace of Inca Roca.' },
-      { title: 'Sacsayhuamán', text: 'The three zigzag tiers of the fortress above the city are built of giant stones; some are estimated to weigh over a hundred tonnes. Every year on 24 June the Festival of the Sun, Inti Raymi, is held here.' },
       { title: 'Chullo', text: 'The Andean knitted hat with earflaps, made from alpaca or llama wool. On Taquile Island in Lake Titicaca it is the men who knit the chullos; the island’s textile art is on UNESCO’s Intangible Cultural Heritage list.' },
+      { title: 'The Puma-Shaped City', text: 'It is said that the Inca ruler Pachacuti had Cusco rebuilt in the shape of a puma: Sacsayhuamán was the puma’s head, and the place where two streams meet was its tail.' },
+      { title: 'Sacsayhuamán', text: 'The three zigzag tiers of the fortress above the city are built of giant stones; some are estimated to weigh over a hundred tonnes. Every year on 24 June the Festival of the Sun, Inti Raymi, is held here.' },
     ],
-    secret: { title: 'The Puma-Shaped City', text: 'It is said that the Inca ruler Pachacuti had Cusco rebuilt in the shape of a puma: Sacsayhuamán was the puma’s head, and the place where two streams meet was its tail.' },
+    secret: { title: 'Hatunrumiyoc', text: 'The Inca wall in this narrow street holds a famous stone with twelve angles. The stones were set without mortar so tightly that not even a knife tip fits between them; the wall belonged to the palace of Inca Roca.' },
     hints: [
       'San Pedro Market: jump the dry pit and press dash in mid-air; if you fall, walk out. Cross the spiked pit on the far side with jump + dash too.',
       'Hatunrumiyoc: jump at the low wall, then again on touching it. Climb between the two walls this way; cross the spiked trench with jump + dash.',
@@ -2962,8 +2962,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A pink cherry petal is stuck to the corner of this page, with half a train ticket under it. In the margin: ‘In Tokyo everything comes on time: the trains, the lights, the crowds. Pass through the incense smoke in Asakusa, and trust the bamboo in the forest of Meiji: whoever waits flies far. Don’t run against the current in Shibuya. When you reach Shinjuku at night, look at the neon; walk through a gate and the street turns into another street.’',
     facts: [
       { title: 'Sensō-ji', text: 'Tokyo’s oldest temple; tradition says it was founded in the 7th century. From its outer gate, Kaminarimon, hangs a red paper lantern about four metres tall and weighing close to 700 kilos; the shops of Nakamise-dōri run from the gate to the main hall.' },
-      { title: 'Tokyo Skytree', text: 'Opened in 2012, the tower is 634 metres tall, the tallest tower in the world. Its observation decks are at 350 and 450 metres. The Shinkansen opened between Tokyo and Osaka in 1964; it was the world’s first high-speed train.' },
       { title: 'Taiyaki', text: 'A cake baked in fish-shaped iron moulds and filled with sweet red bean paste (anko). It is said to have been born in Tokyo at the start of the 20th century; it takes its name from the red sea bream (tai), a lucky fish in Japan.' },
+      { title: 'Tokyo Skytree', text: 'Opened in 2012, the tower is 634 metres tall, the tallest tower in the world. Its observation decks are at 350 and 450 metres. The Shinkansen opened between Tokyo and Osaka in 1964; it was the world’s first high-speed train.' },
     ],
     secret: { title: 'Edo', text: 'Until 1868 Tokyo was called Edo; that year the city was given the name Tokyo, meaning ‘eastern capital’, and the following year the emperor moved here from Kyoto. Today, together with its surroundings, it is one of the most populous urban areas in the world.' },
     hints: [
@@ -2990,8 +2990,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A pressed maple leaf is tucked between these pages, and there is a vermilion ink stain in the margin. Written below it: ‘Kyoto was the imperial capital for more than a thousand years; its temples burned down again and again, and were rebuilt every time. Don’t try counting the gates at Fushimi Inari, you’ll lose track. In Arashiyama, trust the bamboo: it bends but doesn’t break, and it throws you to the other side. In Gion, listen to the rhythm of the lanterns; on the Kamo, step on the stones. At the end of the road the stone fox won’t want to let go of the granary key.’',
     facts: [
       { title: 'Fushimi Inari', text: 'This shrine to Inari, the god of rice and plenty, is said to have been founded early in the 8th century. Thousands of vermilion torii line the path up the mountain; each one was donated by a person or a company, whose name is written on the back. The stone foxes, seen as the god’s messengers, usually hold a key or a jewel in their mouths.' },
-      { title: 'Kiyomizu-dera', text: 'The temple was founded in 778, and its present main hall was rebuilt in 1633. The wooden stage in front of it stands about 13 metres high and rests, without a single nail, on interlocking zelkova pillars. In Japanese, making a big decision is called “jumping off the stage of Kiyomizu”.' },
       { title: 'Yatsuhashi', text: 'Kyoto’s best-known sweet souvenir is kneaded from rice flour, sugar and cinnamon. The baked kind is a curved, crunchy biscuit whose shape is likened to the koto, a stringed instrument. The unbaked soft kind is folded into a triangle around a filling of sweet red bean paste.' },
+      { title: 'Kiyomizu-dera', text: 'The temple was founded in 778, and its present main hall was rebuilt in 1633. The wooden stage in front of it stands about 13 metres high and rests, without a single nail, on interlocking zelkova pillars. In Japanese, making a big decision is called “jumping off the stage of Kiyomizu”.' },
     ],
     secret: { title: 'Heian-kyō', text: 'Kyoto was founded in 794 as Heian-kyō, “the capital of peace and tranquillity”. Its streets were laid out like a chessboard, modelled on Chang’an, the Tang capital of China. The city remained the capital for more than a thousand years, until the imperial court moved to Tokyo in 1869.' },
     hints: [
@@ -3019,8 +3019,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A bright yellow ginkgo leaf is stuck to this page. In the margin: ‘In Seoul the old and the new stand side by side; glass towers rise behind the roof tiles of a six-hundred-year-old palace. Walk quietly through the hanok lanes, and keep to the rhythm of the lights in Myeongdong. From the top of Namsan you can see the whole city. At the end of the road the stone guardian of the palace gate wakes up, so mind its horn.’',
     facts: [
       { title: 'Gyeongbokgung', text: 'Founded in 1395 as the main palace of the Joseon dynasty. It burned down in the war of 1592 and was rebuilt in the 1860s. The Gyeonghoeru pavilion in the middle of the pond stands on 48 stone pillars; the kings received foreign envoys there.' },
-      { title: 'Namsan', text: 'A cable car has carried people to the top of this mountain in the middle of the city since 1962. Work on N Seoul Tower at the summit began in 1969, and the tower opened to the public in 1980; couples hang padlocks on the railings of its terrace.' },
       { title: 'Hotteok', text: 'A sweet dough cake filled with brown sugar, cinnamon and crushed peanuts, pressed flat and fried on a griddle. It is said to have come to Korea with Chinese merchants at the end of the 19th century; in winter no street stall is without it.' },
+      { title: 'Namsan', text: 'A cable car has carried people to the top of this mountain in the middle of the city since 1962. Work on N Seoul Tower at the summit began in 1969, and the tower opened to the public in 1980; couples hang padlocks on the railings of its terrace.' },
     ],
     secret: { title: 'Hangeul', text: 'The Korean alphabet, Hangeul, was created in 1443 by King Sejong; the shapes of many of its letters come from the position of the mouth and tongue that make each sound. In South Korea, 9 October is celebrated as Hangeul Day.' },
     hints: [
@@ -3046,9 +3046,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'In the hutongs of Nanluoguxiang, climb from the eaves onto the grey-tiled roofs and up the Drum Tower. In the Forbidden City, hop across the bridge piers of the Golden Water River, then bounce from wall to wall between a red wall and the great hall to reach its roof. At Tiananmen, hang on to a kite’s handle: the spring wind carries you over the moats and the gate. At the Temple of Heaven, leap from one kite to the next and use the wing rings to reach the top of the hall. Ride the cable car up to the Great Wall and cross from watchtower to watchtower on a kite. On the square road, the Spring Festival lanterns of Ditan turn from red to gold.',
     note: 'A lantern cut from red paper and a hand’s length of kite string are stuck to this page. In the margin: ‘Beijing means Northern Capital. In spring a strong wind blows from the northwest, raising dust and filling the squares with kites. Keep the wind at your back and know when to let go of the string. Behind the red walls stands a palace six hundred years old, and outside the city a wall runs from mountain to mountain; neither opens its gate to the hasty.’',
     facts: [
+      { title: 'Tanghulu', text: 'Beijing’s winter street sweet: hawthorn fruits are threaded on bamboo skewers and dipped in boiling sugar syrup, which sets as hard as glass when it cools. Sellers stick the skewers into a bundle of straw and carry it on their shoulders.' },
       { title: 'The Forbidden City', text: 'Completed in 1420, this palace city was home to the Ming and Qing emperors for five hundred years; it holds about 980 buildings. Folk tales say it has nine thousand nine hundred and ninety-nine and a half rooms. It has been a museum since 1925.' },
       { title: 'The Great Wall', text: 'The wall is not a single wall but sections built over many centuries; all its branches together run for more than twenty thousand kilometres. The Mutianyu section north of Beijing was rebuilt in granite during the Ming era and has more than twenty watchtowers along the mountain ridge.' },
-      { title: 'Tanghulu', text: 'Beijing’s winter street sweet: hawthorn fruits are threaded on bamboo skewers and dipped in boiling sugar syrup, which sets as hard as glass when it cools. Sellers stick the skewers into a bundle of straw and carry it on their shoulders.' },
     ],
     secret: { title: 'The Swallow Kite', text: 'The kite was invented in China more than two thousand years ago. Beijing’s traditional sha yan kite looks like a swallow with its wings spread; it is made of bamboo sticks and paper. When the spring wind rises, the sky over Beijing fills with kites.' },
     hints: [
@@ -3074,9 +3074,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Ride a sampan through the floating market of Damnoen Saduak and cross the sinking rafts. On the Chao Phraya, leap from the rotten planks of the pier onto the express boat, then jump across the current to the far bank. Climb the steep steps of Wat Arun to the top of the prang, cross the dug-up road of Yaowarat by tuk-tuk and catch the rhythm of the neon signs. In Sukhumvit, glide over the dark canal on the BTS Skytrain. On the square road, the gongs of the Grand Palace swap the gold and red gates.',
     note: 'A dried jasmine garland and a crumpled boat ticket are wedged between these pages. In the margin: ‘Bangkok was built on the water; once it had more canals than streets. Everything here flows: boats, traffic, neon. Don’t run against the current, ride it.’',
     facts: [
-      { title: 'Krung Thep', text: 'Thai speakers don’t call the city Bangkok but Krung Thep, the City of Angels. Its full ceremonial name is listed in the Guinness World Records as the longest place name in the world.' },
-      { title: 'Wat Arun', text: 'The main tower, or prang, of the Temple of Dawn on the west bank of the Chao Phraya reached its present height in the mid-19th century; its surface is covered with shards of colourful Chinese porcelain that ships carried as ballast.' },
       { title: 'Damnoen Saduak', text: 'This floating market, about 100 kilometres southwest of Bangkok, lies on a canal dug in the mid-19th century; vendors sell fruit, vegetables and hot food from small boats called sampans.' },
+      { title: 'Wat Arun', text: 'The main tower, or prang, of the Temple of Dawn on the west bank of the Chao Phraya reached its present height in the mid-19th century; its surface is covered with shards of colourful Chinese porcelain that ships carried as ballast.' },
+      { title: 'Krung Thep', text: 'Thai speakers don’t call the city Bangkok but Krung Thep, the City of Angels. Its full ceremonial name is listed in the Guinness World Records as the longest place name in the world.' },
     ],
     secret: { title: 'Mae Nam', text: 'In Thai a river is called mae nam; word for word it means ‘mother of waters’. The full name of the Chao Phraya is Mae Nam Chao Phraya.' },
     hints: [
@@ -3102,9 +3102,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Climb from the awnings of the Siab Bazaar onto the market’s dome, then wall-jump up the blue-domed lane of Shah-i-Zinda. On the Silk Road, ride a camel cart across the valley of camel thorn and climb the caravanserai’s balconies to its roof. Rise to the tower on the turning gears of the Ulugh Beg Observatory and run without stopping over the cracked bricks of Bibi-Khanym. On the square road, the plates of the Registan swap fired brick for turquoise tile.',
     note: 'The scent of dried apricots has soaked into this page, and its edges are painted in turquoise ink. In the margin: ‘Samarkand was the crossroads of the Silk Road; silk from China and spices from India changed hands here. While you gaze at the blue of the domes, mind your feet: some of these bricks are older than you. The notebook’s next page runs south, to India; don’t rush, this page is read slowly.’',
     facts: [
+      { title: 'Samarkand Bread', text: 'It is baked stuck to the inner wall of a tandoor, and a pattern is pressed into its centre with a stamp called a chekich. It is famous for staying fresh for a long time; in the old days it was given to caravan travellers as provisions.' },
       { title: 'Registan', text: 'Three madrasas face one another on the city’s main square: the Ulugh Beg Madrasa was built in the 15th century, Sher-Dor and Tilya-Kori in the 17th. On the portal of Sher-Dor, two tigers carrying the sun on their backs chase white deer.' },
       { title: 'Ulugh Beg Observatory', text: 'The underground arc of the giant sextant of this 15th-century observatory can still be seen today. The star catalogue prepared here measured the positions of about a thousand stars.' },
-      { title: 'Samarkand Bread', text: 'It is baked stuck to the inner wall of a tandoor, and a pattern is pressed into its centre with a stamp called a chekich. It is famous for staying fresh for a long time; in the old days it was given to caravan travellers as provisions.' },
     ],
     secret: { title: 'The Living King', text: 'Shah-i-Zinda means “the living king”. Legend says the man buried here never died, but went down into a well beneath the earth and lives there still; over the centuries the mausoleums lined up around his grave.' },
     hints: [
@@ -3130,11 +3130,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'At Fisherman’s Wharf, cross the sea lions’ pier and bounce from wall to wall between Ghirardelli’s arch and the old chocolate factory up onto the roof. Ride the cable car on the Powell–Hyde line over the spiked trench. Zigzag up the flowery bends of Lombard Street. In Chinatown, pass under the Dragon Gate, climb up through the pagoda-topped building and leap across the lanterns of Grant Avenue. On the square road the Golden Gate is lost in the fog: as the foghorn sounds, the bridge’s planks appear and vanish.',
     note: 'A cable car ticket and a paper napkin that smells of sourdough are pressed between these pages. In the margin: ‘In San Francisco the fog slips in under the Golden Gate in the afternoon and draws back again by noon the next day. The hills are steep; whoever hurries runs out of breath. When the cable car’s bell rings, hop on, and don’t get off until it stops.’',
     facts: [
-      { title: 'The Cable Car', text: 'San Francisco’s cable car opened on Clay Street in 1873. The cars move by gripping a steel cable that runs nonstop beneath the street; today it is the last manually operated cable car system in the world.' },
+      { title: 'Sourdough', text: 'San Francisco’s sourdough bread has been baked since the Gold Rush years. One of the bacteria that give it its sour taste is named after the city: Fructilactobacillus sanfranciscensis.' },
       { title: 'Lombard Street', text: 'One block of the street on Russian Hill was too steep for cars, so in 1922 it was rebuilt with eight sharp bends. Flower beds fill the space between the turns.' },
       { title: 'The Golden Gate Bridge', text: 'It opened in 1937; its main span is about 1,280 metres long, and when it opened it was the longest suspension bridge in the world. Its colour is called International Orange; it was chosen so the bridge would stand out even in fog.' },
     ],
-    secret: { title: 'Sourdough', text: 'San Francisco’s sourdough bread has been baked since the Gold Rush years. One of the bacteria that give it its sour taste is named after the city: Fructilactobacillus sanfranciscensis.' },
+    secret: { title: 'The Cable Car', text: 'San Francisco’s cable car opened on Clay Street in 1873. The cars move by gripping a steel cable that runs nonstop beneath the street; today it is the last manually operated cable car system in the world.' },
     hints: [
       'Fisherman’s Wharf: cross the pits with jump + dash. Pass under the arch and bounce wall to wall up to the roof.',
       'The Powell–Hyde line: jump onto the cable car to cross the channel. The second car crosses the spiked trench: stay on until it stops.',
@@ -3157,8 +3157,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'The corner of this page is dusted with pink powder, and the tip of a red kite string is caught between the pages. In the margin: ‘In Jaipur everything looks pink, but in January the real colour is in the sky: the whole city goes up on the rooftops and everyone tries to cut everyone else’s string. Look at the lattice windows of Hawa Mahal; whoever looks out sees you, and you never see them. Don’t rush, even the sundial is two seconds off.’',
     facts: [
       { title: 'The Pink City', text: 'Jaipur was founded in 1727 by Maharaja Sawai Jai Singh II; it is one of the first planned cities of modern India, laid out on a grid. In 1876 the old city was painted pink for the visit of the Prince of Wales, and its façades are still kept that colour today.' },
-      { title: 'Jantar Mantar', text: 'The observatory Jai Singh II completed in the 1730s has around twenty stone instruments. About 27 metres tall, the Samrat Yantra is the world’s largest stone sundial; its shadow tells local time to within about two seconds. A UNESCO World Heritage Site since 2010.' },
       { title: 'Blue Pottery', text: 'Unlike most pottery, Jaipur’s blue pottery isn’t kneaded from clay: most of its body is quartz powder and glass. The cobalt-blue patterns come from Persian and Turkish tiles; because it is fired at a low temperature, it is thin and fragile.' },
+      { title: 'Jantar Mantar', text: 'The observatory Jai Singh II completed in the 1730s has around twenty stone instruments. About 27 metres tall, the Samrat Yantra is the world’s largest stone sundial; its shadow tells local time to within about two seconds. A UNESCO World Heritage Site since 2010.' },
     ],
     secret: { title: 'The Stairs of the Well', text: 'The criss-cross steps of Panna Meena Kund are laid out so that, as the legend goes, whoever goes down can never come back up by the same stairs. Said to date from the 16th century, the well collects rainwater; in the summer heat villagers used to sit on its steps to cool off.' },
     hints: [
@@ -3211,10 +3211,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'An L train ticket and a greasy pizza napkin are caught between these pages. In the margin: ‘In Chicago the bridges go up, the trains pass over your head and the skyscrapers turn the sky into a narrow shaft. Don’t rush in a shaft: wait for your moment, then jump again and again.’',
     facts: [
       { title: 'The Chicago River', text: 'A canal opened in 1900 reversed the flow of the Chicago River; it no longer flows into Lake Michigan but away from it. The city has dozens of bascule bridges, and every year on the morning of the St. Patrick’s Day parade the river is dyed green.' },
-      { title: 'The L', text: 'Chicago’s first elevated railway opened in 1892. The tracks that ring downtown gave the district its name: the Loop. Trains still run above the streets and between the buildings today.' },
       { title: 'Willis Tower', text: 'It opened in 1973 as the Sears Tower; at 442 metres it was the tallest building in the world for more than twenty years. The Skydeck on the 103rd floor has glass balconies that stick out from the façade.' },
+      { title: 'Ferris’s Wheel', text: 'The engineer George Ferris built the first Ferris wheel for the 1893 World’s Fair in Chicago; it was meant as an answer to the Eiffel Tower in Paris. Big wheels are still called “Ferris wheels” after him.' },
     ],
-    secret: { title: 'Ferris’s Wheel', text: 'The engineer George Ferris built the first Ferris wheel for the 1893 World’s Fair in Chicago; it was meant as an answer to the Eiffel Tower in Paris. Big wheels are still called “Ferris wheels” after him.' },
+    secret: { title: 'The L', text: 'Chicago’s first elevated railway opened in 1892. The tracks that ring downtown gave the district its name: the Loop. Trains still run above the streets and between the buildings today.' },
     hints: [
       'Riverwalk: jump the dry pit and dash in mid-air. Run when the bridges come down, jump the arrow on the second; in the shaft, press jump again and again.',
       'The Loop: jump aboard the L train, but don’t jump under the spiked girders. In the Rookery’s shaft bounce once the arrow passes; run the cracked planks, jump the pits.',
@@ -3294,10 +3294,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A smear of kaya jam is on the corner of this page, and an MRT ticket is caught between the pages. In the margin: ‘In Singapore no door opens by itself: its key is at the top of a shaft, its button on the head of a tree, its rhythm hidden in a light show. There is no running past; work out the why first, then keep the time. Let the bamboo fling you when you are ready, not when it creaks.’',
     facts: [
       { title: 'The Lion City', text: 'The name Singapore comes from the Sanskrit “Singapura”, the “lion city”. The Merlion, lion head and fish body, was unveiled in 1972 and spouts water into the bay.' },
+      { title: 'The Baby Merlion', text: 'In Merlion Park a small baby Merlion, two metres tall, stands beside the big one. Kaya toast is the symbol of breakfast: toast with coconut jam, a soft-boiled egg and kopi.' },
       { title: 'The Supertrees', text: 'Gardens by the Bay opened in 2012. The gardens have eighteen artificial trees between 25 and 50 metres tall, twelve of them in the Supertree Grove; they are covered in thousands of plants and lit up for a light show at night. The mountain inside the Cloud Forest holds a 35-metre waterfall.' },
-      { title: 'Hawker Centres', text: 'Singapore’s hawker centres, its open-air food markets, were added to UNESCO’s intangible cultural heritage list in 2020. The octagonal iron market of Lau Pa Sat, built in 1894, is among the oldest.' },
     ],
-    secret: { title: 'The Baby Merlion', text: 'In Merlion Park a small baby Merlion, two metres tall, stands beside the big one. Kaya toast is the symbol of breakfast: toast with coconut jam, a soft-boiled egg and kopi.' },
+    secret: { title: 'Hawker Centres', text: 'Singapore’s hawker centres, its open-air food markets, were added to UNESCO’s intangible cultural heritage list in 2020. The octagonal iron market of Lau Pa Sat, built in 1894, is among the oldest.' },
     hints: [
       'Pagoda Street: run across the cracked pavement without stopping. In the second shaft bounce once the arrow has passed; the plate at the top left opens the curtain.',
       'Lau Pa Sat: the belt pushes you, mind your speed; when a neon flickers, jump to the next. The last two curtains go out in turn, wait between them.',
@@ -3374,8 +3374,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Bounce up the narrow shafts of Thamel once the arrow has passed and press the plate, then wait for the lantern stones to light up in turn. At Boudhanath jump onto the tray of the prayer wheel and catch the four walls as they open one after another. On the steps of Swayambhunath get past the monkeys, climb when the ladder comes down and press only one of two plates. On the rooftops of Durbar Square wait for the vehicle and take the key; at Pashupatinath cross the Bagmati by bridge and kite. On the square road the prayer flag has three doors: its colours run from sky to earth, so choose the last one.',
     note: 'A drop of milky tea has splashed this page and a tiny string of prayer flags is caught on its edge. In the margin: ‘In Kathmandu you pass by counting and turning: a wheel is turned once, the flag is read from sky to earth, the ladder comes down when you stand beneath it, and the road stays shut until the door opens. Do not look up and be afraid; climb, the prayer comes with the wind.’',
     facts: [
-      { title: 'Boudhanath Stupa', text: 'Boudhanath Stupa is one of the largest spherical stupas in the world; pairs of eyes on its tower look in four directions. People walking around it turn the prayer wheels clockwise; the “Om mani padme hum” prayer on the wheels has six syllables.' },
       { title: 'Prayer Flags', text: 'Prayer flags in the Tibetan tradition come in five colours, in this order: blue, white, red, green, yellow, for sky, air, fire, water and earth. They carry a picture of a horse called the wind horse (lungta); the wind is believed to spread the prayers.' },
+      { title: 'Boudhanath Stupa', text: 'Boudhanath Stupa is one of the largest spherical stupas in the world; pairs of eyes on its tower look in four directions. People walking around it turn the prayer wheels clockwise; the “Om mani padme hum” prayer on the wheels has six syllables.' },
       { title: 'The Monkey Temple', text: 'Swayambhunath is also called the Monkey Temple because of the monkeys, held to be holy, that live on its hill; the hill above the city is climbed by about 365 steps. Seven monument groups in the Kathmandu Valley are on the UNESCO World Heritage list.' },
     ],
     secret: { title: 'Kasthamandap', text: 'The name Kathmandu comes from Kasthamandap, the wooden pavilion near Durbar Square: “kastha” means wood, “mandap” pavilion; by tradition it was made from a single tree. It collapsed in the 2015 earthquake, was rebuilt and reopened in 2022. Momo, meanwhile, is the steamed dumpling that Nepal’s streets love.' },
@@ -3401,11 +3401,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Bounce up the twelve shafts between the red walls of the Siq and wait out the order of the echo curtains at its end. At the Treasury cross between the world of day and the world of night: open the chest with the key from the dark chamber and a hidden bridge appears. At the Royal Tombs run the cracked stones under the arrow, on the steps of the Theatre push the crate and press the plate. In the Nabataean water channels walk against the sand drift and swim the cistern once it fills. Climb to the Monastery against the wind: trust the rising air, the wing rings and the flight feather. On the square road the echo of the Siq opens its curtains in turn with two plates.',
     note: 'This page is painted with red sand and has a tea stain on the corner. In the margin: ‘In Petra it is not force that opens a door but light and water: catch both at the right time. Bounce patiently in the Siq, go into the dark first at the Treasury and return to the day, learn to walk against the wind on the road to the Monastery. There is no running past; whoever hurries is buried in the sand.’',
     facts: [
-      { title: 'The Rose City', text: 'More than two thousand years ago Petra was the capital of the Nabataeans; its buildings were carved into red and pink sandstone, which is why it is called the “Rose City”. It joined the UNESCO World Heritage list in 1985 and was named one of the New Seven Wonders of the World in 2007.' },
       { title: 'The Siq and the Treasury', text: 'Petra is entered through the Siq, a narrow canyon about 1.2 kilometres long whose rock walls rise up to 80 metres in places. At its end Al-Khazneh, the Treasury, appears with a carved facade nearly 40 metres high.' },
-      { title: 'Nabataean Water', text: 'The Nabataeans lived in the desert: they gathered rain with channels, dams and cisterns and never left the city dry. Traces of the old water channel can still be seen on the wall of the Siq.' },
+      { title: 'The Rose City', text: 'More than two thousand years ago Petra was the capital of the Nabataeans; its buildings were carved into red and pink sandstone, which is why it is called the “Rose City”. It joined the UNESCO World Heritage list in 1985 and was named one of the New Seven Wonders of the World in 2007.' },
+      { title: 'The Monastery and Burckhardt', text: 'The Monastery of Petra (Ad Deir) stands on a hilltop reached by about 800 steps and its facade is bigger than the Treasury’s. The Swiss explorer Johann Ludwig Burckhardt reintroduced Petra to the Western world in 1812.' },
     ],
-    secret: { title: 'The Monastery and Burckhardt', text: 'The Monastery of Petra (Ad Deir) stands on a hilltop reached by about 800 steps and its facade is bigger than the Treasury’s. The Swiss explorer Johann Ludwig Burckhardt reintroduced Petra to the Western world in 1812.' },
+    secret: { title: 'Nabataean Water', text: 'The Nabataeans lived in the desert: they gathered rain with channels, dams and cisterns and never left the city dry. Traces of the old water channel can still be seen on the wall of the Siq.' },
     hints: [
       'The Siq: bounce up twelve shafts; let arrows pass and jump the moment you touch cracked stone. The three curtains at the end open in turn: wait between them.',
       'The Treasury: gates flip the light; shadow stones hold in the dark, sun stones by day. Take the dark chamber’s key, return to day, open the chest: a bridge appears.',
@@ -3482,8 +3482,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Bounce along the tiled pavements of Triana and wait for the boat on the river. Climb the ramps of the Giralda in a zigzag, watch for the arrows and take the key. Follow the rhythm of the fountain stones in the pools of the Alcázar and open the curtains with two plates. At the Plaza de España cross the bridges when they come down and climb the tiled arch. At Las Setas cross the gaps with bamboo springs. On the square road, a flamenco tablao: catch the three beats of the sevillanas stage.',
     note: 'A dried orange blossom is stuck to the edge of this page, and one corner has a blue tile stain. In the margin: ‘Every place in Seville has its own rhythm: wait for the boat, climb the ramp once the arrow has passed, jump when the fountain stones light up, cross when the bridge is down, launch when the bamboo is full. Whoever hurries stays on the cracked tile; walk like a sevillano and keep cool in the heat.’',
     facts: [
-      { title: 'The Giralda', text: 'The Giralda was built in the late 12th century as the minaret of a mosque and later became the bell tower of Seville Cathedral. Inside there are ramps instead of stairs, so gentle that the muezzin could ride up on a horse. The Cathedral, the Real Alcázar and the Archive of the Indies together form a UNESCO World Heritage Site.' },
       { title: 'Plaza de España', text: 'The Plaza de España was built for the 1929 Ibero-American Exposition to a design by the architect Aníbal González. Four tiled bridges cross the canal that curls around the semicircular building, and tiled panels along the wall depict the provinces of Spain.' },
+      { title: 'The Giralda', text: 'The Giralda was built in the late 12th century as the minaret of a mosque and later became the bell tower of Seville Cathedral. Inside there are ramps instead of stairs, so gentle that the muezzin could ride up on a horse. The Cathedral, the Real Alcázar and the Archive of the Indies together form a UNESCO World Heritage Site.' },
       { title: 'Metropol Parasol', text: 'Metropol Parasol, known as Las Setas, was designed by Jürgen Mayer and opened in 2011; it counts among the largest wooden structures in the world. Roman remains are on show beneath it and a walkway runs across the top.' },
     ],
     secret: { title: 'The Seville Orange', text: 'The streets of Seville hold thousands of bitter orange trees; the fruit is too sour to eat raw but makes marmalade. Flamenco was added to the UNESCO list of Intangible Cultural Heritage in 2010, and the Triana quarter is counted among its cradles.' },
@@ -3509,8 +3509,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Climb the shafts beside the Cloth Hall on the Rynek, cross the cracked stalls and open the curtain with the plate at the top of the shaft. In the tower of Mariacki board the clock wheel and cross the four notes of the hejnał in rhythm. On Wawel Hill find the stamp in the dragon’s den and wait for the moat bridge. In Wieliczka cross the pit by wagon and open the door with the key; in Kazimierz cross the Vistula by boat. On the square road the lamp passage of the salt mine: stepping on a plate flips the stones.',
     note: 'Sesame and poppy seeds are stuck to the edge of this page, and a trumpet tune that breaks off halfway is written in its corner. In the margin: ‘In Kraków the one who knows the order of the hour gets through: one note opens as another closes, the wheel turns a quarter, the bridge rises, the wagon sets off. The dragon’s den looks dark but it is warm inside; wait patiently for what was cut short, and it begins again.’',
     facts: [
-      { title: 'The Mariacki Hejnał', text: 'From the taller tower of St Mary’s Church a trumpet call, the hejnał, is played every hour, once in each of the four directions. The tune stands for a medieval watchman with a trumpet and breaks off suddenly on one note; the break comes from a legend.' },
       { title: 'Rynek Główny', text: 'Rynek Główny is one of the largest medieval town squares in Europe. The Cloth Hall in its middle, Sukiennice, is a long arcaded trading hall that has housed stalls for centuries.' },
+      { title: 'The Mariacki Hejnał', text: 'From the taller tower of St Mary’s Church a trumpet call, the hejnał, is played every hour, once in each of the four directions. The tune stands for a medieval watchman with a trumpet and breaks off suddenly on one note; the break comes from a legend.' },
       { title: 'The Wieliczka Salt Mine', text: 'The Wieliczka Salt Mine worked for centuries and was placed on the UNESCO World Heritage list in 1978. Its galleries are known for statues carved from salt and for the Chapel of St Kinga; the visitor route goes down to more than a hundred metres underground.' },
     ],
     secret: { title: 'Smok Wawelski', text: 'In the legend of Kraków the dragon in the cave below Wawel ate a sheep stuffed with sulphur and then drank so much of the Vistula that it burst. Its den, Smocza Jama, can be visited today, and the dragon statue by the river now and then breathes fire.' },
@@ -3564,10 +3564,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A salty drop of sea has landed on this page, and a tiny umbrella is drawn in the margin. In the margin it says: ‘In Cartagena the rope sulks at anyone in a hurry: watch it swing, grab it as it comes, let go at the far end. If two ropes swing apart, wait in the middle and do not forget the key; rhythm in the tunnel, patience in the harbour, arrows in the tower.’',
     facts: [
       { title: 'A City Within Walls', text: 'The walled old town of Cartagena and the forts around it were added to the UNESCO World Heritage list in 1984. The Spanish founded the city in 1533; as one of the Caribbean’s key ports it was ringed with kilometres of wall and forts against pirate raids.' },
-      { title: 'San Felipe de Barajas', text: 'The Castle of San Felipe de Barajas stands on a hill and counts among the largest forts of the Spanish colonial era in the Americas. Its underground galleries are said to carry sound, so approaching enemies could be heard.' },
+      { title: 'García Márquez', text: 'The Nobel-winning writer Gabriel García Márquez worked as a young journalist in Cartagena and came to love the city; the damp air of the Caribbean coast, its balconied streets and its walls echo through his books. Cocada, meanwhile, is a sweet of coconut and sugar sold at the city’s stalls.' },
       { title: 'The Palenqueras', text: 'The palenqueras, colourfully dressed women who carry fruit bowls on their heads, come from the village of San Basilio de Palenque near Cartagena. The culture of that village is on UNESCO’s list of intangible cultural heritage.' },
     ],
-    secret: { title: 'García Márquez', text: 'The Nobel-winning writer Gabriel García Márquez worked as a young journalist in Cartagena and came to love the city; the damp air of the Caribbean coast, its balconied streets and its walls echo through his books. Cocada, meanwhile, is a sweet of coconut and sugar sold at the city’s stalls.' },
+    secret: { title: 'San Felipe de Barajas', text: 'The Castle of San Felipe de Barajas stands on a hill and counts among the largest forts of the Spanish colonial era in the Americas. Its underground galleries are said to carry sound, so approaching enemies could be heard.' },
     hints: [
       'Getsemaní: jump for the rope as it comes, let go at the far end. In the second chimney bounce after the arrow; the top plate opens the curtain.',
       'Las Murallas: drop from the first rope onto the island, for the door key. Grab the second as it comes and land across; bounce up the tower after the arrow.',
@@ -3617,9 +3617,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'In the Old Quarter ride the moving belts that run like the moped stream, bounce up the tube-house shafts once the arrow has passed and press the plate. On Train Street ride the train over the spiked pit, then cross the stones that light up in rhythm and the three walls. At Hoàn Kiếm Lake cross when the bridge is down, take the stamp from the island shaft, ride the boat across, take the sword from the turtle tower and open the door. On Long Biên Bridge bounce up the iron shaft, take the kite over the spiked gap and work out the order of the day and night doors. At Văn Miếu cross the pit with the bamboo and press the last plate.',
     note: 'A drop of hot egg coffee foam has splashed the edge of this page and a tiny paper lantern hangs from its corner. In the margin: ‘In Hanoi whoever hurries meets a moped: count the stream, listen for the train, take the sword from the lake. Doors open in an order; whoever finds the order passes, whoever does not circles the street. Be like the turtle: not slow, but on time.’',
     facts: [
-      { title: 'Hoàn Kiếm Lake', text: 'Hoàn Kiếm means “returned sword”. By legend Lê Lợi gave the magic sword that had beaten the invaders back to the golden turtle of the lake. On a small island in the middle stands the Turtle Tower (Tháp Rùa).' },
       { title: 'The Old Quarter', text: 'Hanoi’s Old Quarter is known as the “36 Streets”, though there are more than that today. Many are still named after the goods once sold there: silk, copper, paper, mats… The narrow, deep “tube houses” stand side by side here.' },
       { title: 'Long Biên Bridge', text: 'Long Biên is a steel lattice bridge about two kilometres long over the Red River, opened in the early 20th century. It has carried trains for over a century, and today bicycles and mopeds cross beside them.' },
+      { title: 'Hoàn Kiếm Lake', text: 'Hoàn Kiếm means “returned sword”. By legend Lê Lợi gave the magic sword that had beaten the invaders back to the golden turtle of the lake. On a small island in the middle stands the Turtle Tower (Tháp Rùa).' },
     ],
     secret: { title: 'Egg Coffee', text: 'Egg coffee (cà phê trứng) was born when milk was scarce and egg yolk whipped with sugar was spooned on top of the coffee. Văn Miếu, meanwhile, is the Temple of Literature founded in 1070: 82 stone slabs carved with the names of scholars stand on the backs of stone turtles.' },
     hints: [
@@ -3644,11 +3644,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Bounce wall to wall up the brick chimneys of the Grand Bazaar, hop the rhythm stones of Naqsh-e Jahan, board the boat at Si-o-se-pol, flip between sun and shadow in the pool of Chehel Sotoun, and catch the platforms that sway together at Menar Jonban.',
     note: 'A drop of rose water has splashed on this page and a tiny tile shard is stuck to its edge. Written along the margin: ‘In Isfahan you count the rhythm and flip the world: the stones come in turn and the door carries you to the other side; board the boat and catch the platforms swaying in step. Tile breaks, the road does not.’',
     facts: [
-      { title: 'Naqsh-e Jahan Square', text: 'Naqsh-e Jahan Square in the heart of Isfahan was laid out in the early 17th century under Shah Abbas; the Sheikh Lotfollah Mosque, the Ali Qapu Palace and the gate of the Grand Bazaar line its sides. It is on the UNESCO World Heritage List.' },
-      { title: 'Si-o-se-pol', text: 'Si-o-se-pol means “the bridge of thirty-three arches”. It crosses the Zayande River, about 300 metres long and two storeys high; it was built in the early 17th century. People walk through the arches of the lower level.' },
       { title: 'Chehel Sotoun', text: 'Chehel Sotoun means “forty columns”. The pavilion’s wooden columns number twenty; mirrored in the long pool in front, they look like forty. It was built in the 17th century in the garden of the Safavid palace.' },
+      { title: 'Naqsh-e Jahan Square', text: 'Naqsh-e Jahan Square in the heart of Isfahan was laid out in the early 17th century under Shah Abbas; the Sheikh Lotfollah Mosque, the Ali Qapu Palace and the gate of the Grand Bazaar line its sides. It is on the UNESCO World Heritage List.' },
+      { title: 'Menar Jonban', text: 'Menar Jonban means “the shaking minarets”: when one of the two minarets of a shrine is made to sway, the other trembles too. The shrine dates from the 14th century; the minarets were added later.' },
     ],
-    secret: { title: 'Menar Jonban', text: 'Menar Jonban means “the shaking minarets”: when one of the two minarets of a shrine is made to sway, the other trembles too. The shrine dates from the 14th century; the minarets were added later.' },
+    secret: { title: 'Si-o-se-pol', text: 'Si-o-se-pol means “the bridge of thirty-three arches”. It crosses the Zayande River, about 300 metres long and two storeys high; it was built in the early 17th century. People walk through the arches of the lower level.' },
     hints: [
       'The Grand Bazaar: bounce up the first chimney and don’t stop on cracked stones. In the second, bounce once the arrow passes; the top plate opens the curtain.',
       'Naqsh-e Jahan: hop onto the rhythm stone that has just appeared. Past the bridge the first rhythm wall is open; wait in between for the second.',
@@ -3698,9 +3698,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'In the Signoria marble workshop turn the lamp’s beam with a mirror onto the receiver and open the gate; bounce up the tower shaft and land on the top mirror. At the Ponte Vecchio cross the rhythm stones over the Arno, bounce up the shop shaft, keep moving over the cracked roof slats and step on the plate. In the Uffizi turn two mirrors in the right order. In the Boboli Gardens ride the cart and take the key. Between the two shells of the Duomo dome bounce up the shafts and leap for the ropes, then turn the last two mirrors in the Vasari Corridor and climb out of the window.',
     note: 'This page is dusted grey with marble powder and a gold-leaf lily is pressed into its corner. In the margin: ‘In Florence light shows the way: land on the mirror, let the beam turn, let the gate open. Follow the rhythm over the Arno, bounce between the two shells of the dome. Whoever hurries cracks the marble.’',
     facts: [
-      { title: 'The Duomo Dome', text: 'The dome of Santa Maria del Fiore was completed in 1436. Brunelleschi built it as two nested shells in a herringbone brick pattern, without wooden centering; it is still among the largest brick domes in the world.' },
       { title: 'Ponte Vecchio', text: 'The Ponte Vecchio is one of the oldest stone bridges over the Arno; it was rebuilt in 1345. The shops on it have belonged to goldsmiths since the late 16th century, and the bridge escaped destruction in the Second World War.' },
       { title: 'The Vasari Corridor', text: 'The Vasari Corridor was built in a few months in 1565 for Cosimo I: an enclosed passage about a kilometre long linking the Palazzo Vecchio to the Pitti Palace over the Uffizi and the Ponte Vecchio.' },
+      { title: 'The Duomo Dome', text: 'The dome of Santa Maria del Fiore was completed in 1436. Brunelleschi built it as two nested shells in a herringbone brick pattern, without wooden centering; it is still among the largest brick domes in the world.' },
     ],
     secret: { title: 'The Florin', text: 'Florence’s gold coin, the fiorino, was first struck in 1252 and bore the city’s lily on one side. For centuries it was the yardstick of European trade, and the name “florin” passed into many languages.' },
     hints: [
@@ -3791,10 +3791,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A pinch of blue tile dust is stuck to the edge of this page and a tiny lighthouse is drawn in its corner. Written in the margin: ‘In Porto the light does as it is told: it goes wherever you turn it. Land on the mirror, aim the beam; the gate opens once it sees the light. Be like a cask: ripen patiently, but roll when the time comes.’',
     facts: [
       { title: 'Ribeira', text: 'Porto’s Ribeira is the old quay on the Douro River, packed with narrow coloured houses. The historic centre of the city joined the UNESCO World Heritage List in 1996.' },
-      { title: 'São Bento Station', text: 'The entrance hall of São Bento Station is covered with about twenty thousand blue and white azulejo tiles. Jorge Colaço’s panels tell scenes from Portuguese history.' },
       { title: 'Dom Luís I Bridge', text: 'The Dom Luís I Bridge is a double-deck iron arch bridge that opened in 1886. The metro and pedestrians use the upper deck; buses, taxis and pedestrians the lower one.' },
+      { title: 'Port Wine', text: 'The grapes for port wine grow in the Douro Valley, but the casks where it ages stand on the other bank, in the cellars of Vila Nova de Gaia. Boats called rabelos used to bring the casks down the river.' },
     ],
-    secret: { title: 'Port Wine', text: 'The grapes for port wine grow in the Douro Valley, but the casks where it ages stand on the other bank, in the cellars of Vila Nova de Gaia. Boats called rabelos used to bring the casks down the river.' },
+    secret: { title: 'São Bento Station', text: 'The entrance hall of São Bento Station is covered with about twenty thousand blue and white azulejo tiles. Jorge Colaço’s panels tell scenes from Portuguese history.' },
     hints: [
       'Ribeira Quay: bounce wall to wall up the narrow alley. Land on the mirror beyond the pit: the light climbs to the receiver above and the gate opens.',
       'Clérigos Tower: jump to the stone about to light, not the lit one. Enter the first of the last doors, leave once the second opens.',
@@ -3819,8 +3819,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A drop of mate has splashed the edge of this page and a tiny drumstick is wedged in its corner. In the margin: ‘In Montevideo, when the plank creaks, do not linger: know beforehand where you will land. Count the rhythm, distrust the awning, drop onto the seesaw from high up: it throws you across. The drum falls silent, the road does not.’',
     facts: [
       { title: 'The Rambla', text: 'The Rambla runs along Montevideo’s shore for about 22 kilometres. In the late afternoon people sit by the sea with a thermos under one arm and a mate in hand.' },
-      { title: 'Candombe', text: 'Candombe is the drumming tradition of Uruguayans of African descent. It is played on three drums called chico, repique and piano, and in 2009 it was added to UNESCO’s list of Intangible Cultural Heritage.' },
       { title: 'Palacio Salvo', text: 'When Palacio Salvo was finished in 1928 it was the tallest building in South America. It rises about a hundred metres beside Plaza Independencia.' },
+      { title: 'Candombe', text: 'Candombe is the drumming tradition of Uruguayans of African descent. It is played on three drums called chico, repique and piano, and in 2009 it was added to UNESCO’s list of Intangible Cultural Heritage.' },
     ],
     secret: { title: 'Mate Gourd', text: 'Uruguayans carry their mate everywhere: a gourd in one hand, a thermos of hot water under the arm. The Mercado del Puerto, opened in 1868, is an iron-framed market famous for the smoke of its grills.' },
     hints: [
@@ -3875,10 +3875,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A drop of rain has landed on the corner of this page and a tiny cedar leaf is stuck to its edge. Written along the margin: ‘In Vancouver the rain, the timber and the steam clock all come in rhythm: whoever can count gets through. Drop onto the seesaw from above, let go of the rope as it swings across.’',
     facts: [
       { title: 'The Gastown Steam Clock', text: 'The steam clock in Gastown was built in 1977; its whistles blow with steam every quarter hour. Its steam comes from the city’s district heating network.' },
-      { title: 'Capilano Suspension Bridge', text: 'The suspension bridge over the Capilano River is about 140 metres long and roughly 70 metres above the river. The first bridge was hung in 1889 from rope and cedar planks.' },
+      { title: 'The Name Vancouver', text: 'The city carries the name of Captain George Vancouver, who charted these shores in 1792. The city received its name in 1886; the Musqueam, Squamish and Tsleil-Waututh peoples have lived here for thousands of years.' },
       { title: 'Stanley Park', text: 'Stanley Park opened in 1888 and covers more than 400 hectares of city forest. A seawall path of about 9 kilometres rings it; the Lions Gate Bridge opened in 1938.' },
     ],
-    secret: { title: 'The Name Vancouver', text: 'The city carries the name of Captain George Vancouver, who charted these shores in 1792. The city received its name in 1886; the Musqueam, Squamish and Tsleil-Waututh peoples have lived here for thousands of years.' },
+    secret: { title: 'Capilano Suspension Bridge', text: 'The suspension bridge over the Capilano River is about 140 metres long and roughly 70 metres above the river. The first bridge was hung in 1889 from rope and cedar planks.' },
     hints: [
       'Gastown: jump to the rhythm stone about to light, not the one fading. Pass each of the three rhythm columns when it fades, and wait clear of the spikes.',
       'Coal Harbour: board the boat when it docks and step off across. Drop onto the seesaw’s high end from at least three tiles up: it throws you across.',
@@ -3933,9 +3933,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     facts: [
       { title: 'The Ghats', text: 'Varanasi is known for its more than eighty ghats, stone-stepped banks that run along the Ganga from Assi to Rajghat. Bathers fill the steps at dawn and lamplight fills them at dusk; a boat on the river is the best way to read the city.' },
       { title: 'The Evening Ganga Aarti', text: 'Every evening a Ganga Aarti ceremony takes place at Dashashwamedh Ghat: priests swing oil lamps toward the river in rhythm, with bells and hymns. Thousands watch from the steps or from boats.' },
-      { title: 'Banaras Silk', text: 'Banaras (Banarasi) silk brocade has been known for centuries for its zari work in gold and silver thread. The weavers’ quarters of Varanasi fill the narrow lanes with the sound of hand looms.' },
+      { title: 'Sarnath', text: 'Sarnath, about 10 kilometres north-east of Varanasi, is known as the place where the Buddha gave his first sermon. In mid-January, at Makar Sankranti, the city’s rooftops fill with kites.' },
     ],
-    secret: { title: 'Sarnath', text: 'Sarnath, about 10 kilometres north-east of Varanasi, is known as the place where the Buddha gave his first sermon. In mid-January, at Makar Sankranti, the city’s rooftops fill with kites.' },
+    secret: { title: 'Banaras Silk', text: 'Banaras (Banarasi) silk brocade has been known for centuries for its zari work in gold and silver thread. The weavers’ quarters of Varanasi fill the narrow lanes with the sound of hand looms.' },
     hints: [
       'Assi Ghat: land on the mirror to turn the ray; the gate opens when it reaches the receiver up top. The old steps crumble: keep moving.',
       'On the river: board the boat near the bank, then land on the island’s mirror. The ray climbs to the receiver and opens the second boat’s gate.',
@@ -3959,8 +3959,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Learn the seesaw on the roof of the Shilin Night Market, ride the gondola up to Maokong, descend the lantern stairs of Jiufen, take the lifts of Taipei 101 to the damper hall, and walk the Tamsui quay against the typhoon to the square gate.',
     note: 'This notebook page is damp with steam: tofu smell on one edge, a golden sphere drawn on the other. The city’s secret: even the tallest tower dances with a pendulum. This road’s advice: drop from above, get thrown, and trust the counterweight.',
     facts: [
-      { title: 'Taipei 101', text: 'At 508 metres, Taipei 101 was the tallest building in the world when it opened in 2004. Against typhoons and earthquakes a golden damper sphere of about 660 tonnes hangs near its top.' },
       { title: 'Night Markets', text: 'The night markets are part of everyday life in Taipei. Shilin is one of the big markets with a history of over a century; stinky tofu and oyster omelette are among its best-known bites.' },
+      { title: 'Taipei 101', text: 'At 508 metres, Taipei 101 was the tallest building in the world when it opened in 2004. Against typhoons and earthquakes a golden damper sphere of about 660 tonnes hangs near its top.' },
       { title: 'Maokong Gondola', text: 'The Maokong Gondola opened in 2007 and lifts visitors from the city to the tea hills. Maokong is known for its tea growing and its tea houses.' },
     ],
     secret: { title: 'Beitou', text: 'Beitou, in the north of Taipei, is a district famous for its hot springs; they are fed by the volcanic mass of the Tatun Mountains.' },
@@ -3997,10 +3997,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'This page smells of cinnamon, and a ferry ticket is tucked into its edge. The Wanderer wrote: “Stockholm makes the hurried wait and lets the patient through. Climb when the alley narrows, walk when the lake freezes, dive when it thaws. Do not despair at a locked door; the key is usually somewhere behind you.”',
     facts: [
       { title: 'Mårten Trotzigs Gränd', text: 'Mårten Trotzigs Gränd is the narrowest alley in Gamla Stan, about 90 centimetres across at its tightest. The stepped passage is named after a merchant who settled here in the 16th century.' },
-      { title: 'The Vasa', text: 'The warship Vasa sank on her maiden voyage in 1628, before she had even left the harbour. She was raised from the seabed in 1961 and now stands in her own museum, most of her timbers original.' },
       { title: 'The World’s Longest Exhibition', text: 'More than ninety of the hundred stations on the Stockholm metro are decorated with art. The blue vines painted on the bare rock of T-Centralen have greeted passengers since 1975.' },
+      { title: 'The Blue Hall That Isn’t Blue', text: 'The Blue Hall of the City Hall is not blue. Architect Ragnar Östberg liked the red brick so much that he gave up the idea of painting it, but the name stayed. The Nobel banquet is held here every December, and the hall’s organ has more than ten thousand pipes.' },
     ],
-    secret: { title: 'The Blue Hall That Isn’t Blue', text: 'The Blue Hall of the City Hall is not blue. Architect Ragnar Östberg liked the red brick so much that he gave up the idea of painting it, but the name stayed. The Nobel banquet is held here every December, and the hall’s organ has more than ten thousand pipes.' },
+    secret: { title: 'The Vasa', text: 'The warship Vasa sank on her maiden voyage in 1628, before she had even left the harbour. She was raised from the seabed in 1961 and now stands in her own museum, most of her timbers original.' },
     hints: [
       'Gamla Stan: When the walls tremble and draw close, get between them and keep pressing jump. The stones between the roofs come and go with the same breath.',
       'Mårten Trotzigs Gränd: There is no wall behind this shaft, so it can only be climbed while it is narrow. Wait on the safe stone in the middle and watch for the tremble.',
@@ -4209,8 +4209,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Learn to switch the neons with your jumps on the Dotonbori canal, cross the belts of Kuromon Market, climb the shuttered shaft of Tsutenkaku, take the key from the top floor of Osaka Castle, pass the escalators in the sky at Umeda and ride the Tenjin Matsuri boat to the square gate.',
     note: 'There is a sauce stain in the corner of this page and two blinking marks in the middle: a shield and a diamond. The secret of the city: in Osaka every step has its light, and each jump lights the other one. The advice of this road: count while your feet are on the ground, do not change your mind in the air.',
     facts: [
-      { title: 'Osaka Castle', text: 'Toyotomi Hideyoshi began building the castle in 1583. It burned and was rebuilt over the centuries; the main tower standing today dates from 1931 and houses a museum.' },
       { title: 'Umeda Sky Building', text: 'Opened in 1993, the building is a pair of forty-storey towers joined at the top by a garden in the sky. The escalators up to it hang in the open air between the two towers.' },
+      { title: 'Osaka Castle', text: 'Toyotomi Hideyoshi began building the castle in 1583. It burned and was rebuilt over the centuries; the main tower standing today dates from 1931 and houses a museum.' },
       { title: 'Tenjin Matsuri', text: 'The festival of the Tenmangu Shrine, more than a thousand years old, is held every year on 24 and 25 July. On the last night about a hundred boats sail the river under fireworks.' },
     ],
     secret: { title: 'Billiken', text: 'The smiling Billiken who sits in Tsutenkaku is a good luck figure: rubbing the soles of his feet is said to bring luck. An American artist designed him in 1908, but he found his real home in Osaka.' },
@@ -4243,8 +4243,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A blue silk ribbon is pinned to the edge of this page, with four small marks drawn beneath it: a circle, a square, a triangle, a star. The secret of the city: the wind here always blows the same way, but the bells never ring straight down the line. The advice of this road: read the board first, then decide which bell you will pass in silence.',
     facts: [
       { title: 'Gandan Monastery', text: 'The gilded Migjid Janraisig in the monastery’s main temple is about 26 metres tall. The original was taken down in the 1930s; today’s statue was completed in 1996.' },
-      { title: 'Naadam', text: 'The great Naadam festival is held every year from 11 to 13 July. Its three games, wrestling, archery and horse racing, have been on UNESCO’s intangible heritage list since 2010.' },
       { title: 'The Takhi of Hustai', text: 'The takhi, the Mongolian wild horse, survived only in zoos for a while. It was returned to the Hustai steppe in 1992, and today it lives there in free herds.' },
+      { title: 'Naadam', text: 'The great Naadam festival is held every year from 11 to 13 July. Its three games, wrestling, archery and horse racing, have been on UNESCO’s intangible heritage list since 2010.' },
     ],
     secret: { title: 'The Wandering City', text: 'Ulaanbaatar was founded in 1639 as a monastery of felt tents and moved with its tents more than twenty times. It settled where it stands today in 1778.' },
     hints: [
@@ -4274,8 +4274,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Fly through shell windows on a bamboo spring in Intramuros, rise with the tide at the river gate of Fort Santiago, fetch the key to the chest over the roofs of Binondo, ride a jeepney and solve the market scales in Divisoria, cross the Pasig by ferry and crane rope, and leap past star lanterns to the lighthouse on the bay.',
     note: 'A thin pane of window shell is glued to this page; hold it to the light and a star lantern appears behind it. The city’s secret: nothing stays still here; the water, the walls and the scales all breathe. This road’s advice: find the place where you can wait, do your thinking there, then go without stopping.',
     facts: [
-      { title: 'Fort Santiago', text: 'The Spanish built the stone fort in the 1590s where the Pasig meets the bay. National hero José Rizal spent his last days imprisoned here before his execution on 30 December 1896.' },
       { title: 'The Jeepney', text: 'After the Second World War, surplus military jeeps were lengthened, fitted with two facing benches and painted. The jeepney is still the city’s best-known form of public transport.' },
+      { title: 'Fort Santiago', text: 'The Spanish built the stone fort in the 1590s where the Pasig meets the bay. National hero José Rizal spent his last days imprisoned here before his execution on 30 December 1896.' },
       { title: 'The Parol', text: 'The star-shaped lantern hung in windows towards Christmas is called a parol, from the Spanish word “farol”, meaning lantern. The traditional one is made of bamboo sticks and thin paper.' },
     ],
     secret: { title: 'The Galleon Route', text: 'For about two hundred and fifty years, from the second half of the 16th century to 1815, galleons sailed between Manila and Acapulco in Mexico. Silk and porcelain left from this bay, and silver came back to it.' },
@@ -4341,9 +4341,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Fall to the ceiling in the arcade by the Arno and choose the right gate among the thorns of Santa Maria della Spina. Climb upside down through the arches of Borgo Stretto, count the guard stones in Knights’ Square and fly by bamboo to a gate in mid-air at the botanical garden. Leave your echo in the Baptistery and run for the gate, then leap from the Leaning Tower. In the Square of Miracles both await you at once.',
     note: 'This page is glued in crooked; two stones are drawn in the margin, one big and one small, touching the ground together. The Wanderer wrote: “In Pisa you must choose between floor and sky. Whoever runs on the ceiling cannot touch what lies below, and whoever stands below cannot pass what hangs above. Don’t hurry: leave your voice behind, let it come back and open the gate.”',
     facts: [
-      { title: 'Crooked from the Start', text: 'Work on the tower began in 1173, and the soft ground made it lean by the third storey. The upper floors were built slightly curved to make up for it. Works between 1990 and 2001 reduced the lean by about half a degree.' },
       { title: 'The Church That Moved', text: 'Santa Maria della Spina takes its name from a thorn believed to come from the Crown of Thorns. In 1871 the small Gothic church was taken apart stone by stone and rebuilt a little higher, safe from the floods of the Arno.' },
       { title: 'The University’s Garden', text: 'The Botanical Garden of Pisa was founded in the 1540s by the physician and botanist Luca Ghini. It is one of the oldest university gardens in the world.' },
+      { title: 'Crooked from the Start', text: 'Work on the tower began in 1173, and the soft ground made it lean by the third storey. The upper floors were built slightly curved to make up for it. Works between 1990 and 2001 reduced the lean by about half a degree.' },
     ],
     secret: { title: 'The Story of the Lamp', text: 'They say young Galileo timed a swinging lamp in the cathedral with his pulse: the swing grows smaller, yet it always takes the same time. The lamp that hangs there today, however, was put up a few years after the date in the story.' },
     hints: [
@@ -4377,9 +4377,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'A snowy evening, a few days before Christmas. Shrink at the gate beside the Beautiful Fountain, ride the wind-up train in the Toy Museum, and stop the hammers and the mainspring in the watchmaker’s workshop. Drop through the glass roof into the Handwerkerhof and leave over the leaves, count the floors in Dürer’s House, glide over the moat from the tower of the Imperial Castle, then drop to the bottom of the Deep Well and bounce back out. At the Christkindlesmarkt, the Christmas market, the train, the plate and you must all fit into the same three seconds.',
     note: 'A tiny door is drawn in the corner of this page, with a magnifying glass hanging beside it. The Wanderer wrote: “In Nuremberg you choose your size to suit the road. The big one has weight, the small one has patience. Ask two questions before you run: which of my sizes will this stone carry, and which one is this door waiting for? If the clock stops, don’t be puzzled; those three seconds are a gift to you.”',
     facts: [
-      { title: 'Seven Electors and an Emperor', text: 'Every day at noon, seven electors, the princes who chose the emperor, circle Charles IV on the clock of the Frauenkirche on the Hauptmarkt. This early 16th-century show is called the Männleinlaufen and recalls the Golden Bull of 1356.' },
-      { title: 'A Watch to Carry', text: 'In the early 16th century the Nuremberg locksmith Peter Henlein made small spring-driven clocks that could be worn. The city’s egg-shaped watches later became famous as “Nuremberg eggs”.' },
       { title: 'The Capital of Toys', text: 'Nuremberg has been a city of toymakers for centuries. The Toy Museum opened in 1971, and every winter the city hosts one of the largest toy fairs in the world.' },
+      { title: 'A Watch to Carry', text: 'In the early 16th century the Nuremberg locksmith Peter Henlein made small spring-driven clocks that could be worn. The city’s egg-shaped watches later became famous as “Nuremberg eggs”.' },
+      { title: 'Seven Electors and an Emperor', text: 'Every day at noon, seven electors, the princes who chose the emperor, circle Charles IV on the clock of the Frauenkirche on the Hauptmarkt. This early 16th-century show is called the Männleinlaufen and recalls the Golden Bull of 1356.' },
     ],
     secret: { title: 'The Cellar in the Rock', text: 'Storey upon storey of cellars run through the sandstone under the Old Town. Beer has been kept cool there since the Middle Ages, and in the Second World War part of the city’s art was protected in a cellar beneath the castle hill.' },
     hints: [
@@ -4515,10 +4515,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'This page holds an unfinished hummingbird whose beak runs off the edge of the notebook. Beneath it the Wanderer wrote: “Walking in Nazca I saw nothing, from the tower I saw everything, and on the way down I forgot half. When the light goes out the path is not lost, it is only entrusted to you.”',
     facts: [
       { title: 'Lift the Stone, Leave the Line', text: 'The Nazca Lines were not carved but uncovered: moving the dark surface stones aside revealed the paler ground beneath. In a desert with hardly any rain, they have lasted for about two thousand years.' },
+      { title: 'The Nine-Fingered Monkey', text: 'Nazca’s spiral-tailed monkey has nine fingers in all: five on one hand and four on the other. Nobody knows for certain why.' },
       { title: 'The Broom of the Lines', text: 'The German mathematician Maria Reiche spent decades of her life measuring, sweeping and protecting the lines. She also had the viewing tower beside the Pan-American Highway built.' },
-      { title: 'Wells That Still Flow', text: 'Dozens of ancient underground water channels are known around Nazca, and some still water the fields today. Their spiral mouths let people walk down to the water and clean the channel.' },
     ],
-    secret: { title: 'The Nine-Fingered Monkey', text: 'Nazca’s spiral-tailed monkey has nine fingers in all: five on one hand and four on the other. Nobody knows for certain why.' },
+    secret: { title: 'Wells That Still Flow', text: 'Dozens of ancient underground water channels are known around Nazca, and some still water the fields today. Their spiral mouths let people walk down to the water and clean the channel.' },
     hints: [
       'Lines in the Desert: All the stones look alike, but some are only a drawing. Every few seconds the real ones glow: wait, look, remember, then walk.',
       'The Mirador: From up here you can see the whole line. Count the gaps before the light fades; if you fall, the steps lead you back up.',
@@ -4591,8 +4591,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A red thread is glued to this page, with a tiny compass needle at its end. The Wanderer wrote: “In Xi’an the bell speaks for the morning and the drum for the evening, and both send you their sound late. The stone you walk on may be a lid, with another stone asleep beneath it. Know its colour before you wake it.”',
     facts: [
       { title: 'A Wall Around the City', text: 'The walls of Xi’an took their present shape in the 14th century, under the Ming. About 14 kilometres long, they still circle the whole old city, and people ride bicycles on top.' },
-      { title: 'The Army in the Well', text: 'The Terracotta Army was found in 1974 by farmers digging a well. Thousands of soldiers guard the tomb of Qin Shi Huang, the first emperor, and their faces differ from one another.' },
       { title: 'A Tower for Books', text: 'The Giant Wild Goose Pagoda was built in 652 to protect the sacred texts Xuanzang had brought back from India.' },
+      { title: 'The Army in the Well', text: 'The Terracotta Army was found in 1974 by farmers digging a well. Thousands of soldiers guard the tomb of Qin Shi Huang, the first emperor, and their faces differ from one another.' },
     ],
     secret: { title: 'The Crack That Closed', text: 'They say an earthquake in the late 15th century split the Small Wild Goose Pagoda from top to bottom, and another one decades later closed the crack again. Its topmost storeys were also lost to an earthquake.' },
     hints: [
@@ -4628,9 +4628,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     facts: [
       { title: 'A Gate Shaped Like a Drum', text: 'The wooden Tsuzumi Gate in front of Kanazawa Station was completed in 2005. Its two twisted pillars are inspired by the tsuzumi, a drum played in Noh theatre.' },
       { title: 'The Home of Gold Leaf', text: 'Almost all the gold leaf made in Japan comes from Kanazawa. The gold is beaten to about one ten-thousandth of a millimetre.' },
-      { title: 'Hidden Stairs', text: 'Myoryu-ji was built in the 17th century. It looks two storeys high from outside, yet holds 23 rooms and 29 staircases; its traps were made against attack, not for ninjas.' },
+      { title: 'The Marsh of Gold', text: 'The name Kanazawa means “marsh of gold”. Legend says a peasant named Togoro was washing his yams in a spring here when he saw flakes of gold in the water. The spring, called Kinjo Reitaku, is still there beside Kenroku-en.' },
     ],
-    secret: { title: 'The Marsh of Gold', text: 'The name Kanazawa means “marsh of gold”. Legend says a peasant named Togoro was washing his yams in a spring here when he saw flakes of gold in the water. The spring, called Kinjo Reitaku, is still there beside Kenroku-en.' },
+    secret: { title: 'Hidden Stairs', text: 'Myoryu-ji was built in the 17th century. It looks two storeys high from outside, yet holds 23 rooms and 29 staircases; its traps were made against attack, not for ninjas.' },
     hints: [
       'The Tsuzumi Gate: Step on the plate, and your echo opens the gate two and a half seconds later. It stays open for as long as you stood.',
       'The Twisted Pillars: Bounce from wall to wall between the two pillars. Listen for the arrow and climb once it has passed.',
@@ -4669,11 +4669,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Learn at Yumen Pass to read a painting the sand has covered. Stop the breathing rocks of Devil City at the right moment, balance the camel’s load on the Singing Sands and cross Crescent Lake before it drains. Pass the light from mirror to mirror at Mogao, find the empty shelf in the Library Cave, and at last walk the ceiling with the apsaras. Four strings are waiting in Pipa Square.',
     note: 'A handful of fine sand runs out from between these pages, and beneath it is a painting in deep blue and copper green. The Wanderer has written in the margin: “Every night the sand erased the road and every morning I drew it again. I was never lost in Dunhuang; I only learned to remember. Before you turn the hourglass, look at what you see.”',
     facts: [
-      { title: 'Five Hundred Painted Caves', text: 'The first cave at Mogao is said to have been cut in the year 366. More were added for a thousand years, and today close to five hundred hold murals and statues.' },
-      { title: 'Books Behind the Wall', text: 'In 1900 a small room was found behind a wall, packed with tens of thousands of manuscripts and paintings. Among them was the Diamond Sutra of 868, one of the oldest printed books that carries a date.' },
+      { title: 'A Painting Read from Both Ends', text: 'The tale of the nine-coloured deer is painted as a long strip in Mogao’s Cave 257. The story starts from both ends and its climax meets in the middle.' },
       { title: 'The Humming Sand', text: 'Mingsha Shan means the mountain of singing sand. When dry sand slides down the slope, the grains vibrate together and give a deep hum. Crescent Lake lies right at the foot of these dunes.' },
+      { title: 'Five Hundred Painted Caves', text: 'The first cave at Mogao is said to have been cut in the year 366. More were added for a thousand years, and today close to five hundred hold murals and statues.' },
     ],
-    secret: { title: 'A Painting Read from Both Ends', text: 'The tale of the nine-coloured deer is painted as a long strip in Mogao’s Cave 257. The story starts from both ends and its climax meets in the middle.' },
+    secret: { title: 'Books Behind the Wall', text: 'In 1900 a small room was found behind a wall, packed with tens of thousands of manuscripts and paintings. Among them was the Diamond Sutra of 868, one of the oldest printed books that carries a date.' },
     hints: [
       'Yumen Pass: Sand has covered the wall painting and some of the stones are only paint now. Every few seconds the real ones glow: stop, look, then walk.',
       'The Jade Gate: Climb the shaft to the rampart. Learn the row while it glows; the cracked pieces are real but crumble underfoot, so don’t stop on them to think.',
@@ -4743,10 +4743,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'The edge of this page got wet and dried again, and a small harp is drawn in the middle with one string missing. The Wanderer wrote: “In Dublin neither water nor books speak; they wait. Wait for the river to go out, keep in mind which shelf is empty, and before you touch a valve think where the water will go. Whoever hurries reads the same page twice.”',
     facts: [
       { title: 'The Halfpenny Bridge', text: 'The cast-iron footbridge over the Liffey opened in 1816. For about a hundred years people paid to cross; the toll began at half a penny, and the name stayed.' },
-      { title: 'The Long Room', text: 'The Long Room in the Old Library of Trinity College is about 65 metres long. It was built in the eighteenth century and has housed around 200,000 of the library’s oldest books.' },
+      { title: 'A City with Two Names', text: 'The name Dublin comes from Dubh Linn, the “black pool” where the River Poddle met the Liffey. The city’s Irish name is quite different: Baile Átha Cliath, the town of the hurdled ford.' },
       { title: 'Deer in the City', text: 'Phoenix Park was founded in the 1660s as a royal deer park. Fallow deer still roam its more than 700 hectares, and the Wellington Monument stands about 62 metres tall.' },
     ],
-    secret: { title: 'A City with Two Names', text: 'The name Dublin comes from Dubh Linn, the “black pool” where the River Poddle met the Liffey. The city’s Irish name is quite different: Baile Átha Cliath, the town of the hurdled ford.' },
+    secret: { title: 'The Long Room', text: 'The Long Room in the Old Library of Trinity College is about 65 metres long. It was built in the eighteenth century and has housed around 200,000 of the library’s oldest books.' },
     hints: [
       'The Liffey Quay: The river has a tide. When the water is out, walk under the bridge pier, then wait for it to rise; you can only climb the far quay at high water.',
       'The Ha’penny Bridge: Bounce up the shaft. Don’t stop on the cracked deck of the bridge, and jump over the arrow from the tower.',
@@ -4776,11 +4776,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Catch a bar under the iron dome of the Central Market and let go mid-swing. Sink the scales at the Silk Exchange and climb the twisted columns, then fly from bar to bar along the dry bed of the Turia. Shoot up like a rocket in the Fallas workshop, count the guard stones beneath the white ribs and take a boat into the sunset on the Albufera. The bells of the Miguelete are waiting.',
     note: 'The edge of this page is lightly singed, and a curl of orange peel is stuck in the corner. The Wanderer wrote: “In Valencia they work for a year, burn it all in one night, then laugh and begin again. Think of that while you circle the bar. Waiting is not standing still; the right moment comes round anyway, you only need to know when to let go.”',
     facts: [
+      { title: 'The Water Court', text: 'For centuries the Water Court has settled disputes between farmers who share the irrigation canals. It meets every Thursday at noon by the cathedral’s Door of the Apostles; cases are heard aloud and decided on the spot.' },
       { title: 'Art for One Night', text: 'For the Fallas festival the neighbourhoods build giant puppets and burn them on the night of 19 March. Two figures chosen by public vote, one large and one small, are spared and go to a museum. UNESCO added the festival to its intangible cultural heritage list in 2016.' },
-      { title: 'The Hall of Silk', text: 'Work on the Silk Exchange, or Lonja de la Seda, began in 1482. The twisted columns of its Contract Hall open out at the ceiling like palm branches. The building has been a UNESCO World Heritage Site since 1996.' },
       { title: 'The River That Became a Garden', text: 'After the great flood of 1957 the Turia was moved to a new course south of the city. The old bed it left behind is now a garden that runs for kilometres beneath the bridges.' },
     ],
-    secret: { title: 'The Water Court', text: 'For centuries the Water Court has settled disputes between farmers who share the irrigation canals. It meets every Thursday at noon by the cathedral’s Door of the Apostles; cases are heard aloud and decided on the spot.' },
+    secret: { title: 'The Hall of Silk', text: 'Work on the Silk Exchange, or Lonja de la Seda, began in 1482. The twisted columns of its Contract Hall open out at the ceiling like palm branches. The building has been a UNESCO World Heritage Site since 1996.' },
     hints: [
       'The Central Market: Touch an iron bar in the air and you catch it and swing around it. Jump, and you fly off the way you are swinging at that instant.',
       'The Iron Dome: Bounce up between the columns to the dome. You may circle the bar as long as you like, so let go when the glowing rhythm curtain fades.',
@@ -4817,10 +4817,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'There is sand stuck to the page and a purple ticket stub in the corner. The Wanderer wrote: “In Los Angeles they told me the floor was fake, and I walked on it anyway. A hoop is much the same: everyone talks while you hold the ball. Keep your eyes on the rim, let go at the very top and leave the rest to the ball.”',
     facts: [
       { title: 'The Neighbourhood of Canals', text: 'Venice opened in 1905 as the dream of developer Abbot Kinney: a seaside town with canals inspired by Venice in Italy. Most of the canals later became roads, but small boats still float on a few of them.' },
-      { title: 'Tar in the Middle of Town', text: 'At La Brea, natural asphalt seeping from the ground trapped animals for tens of thousands of years. Mammoths, sabre-toothed cats and thousands of dire wolves have been found here, and the digging still goes on.' },
+      { title: 'The White Letters on the Hill', text: 'The giant white letters on the hill went up in 1923 to advertise building plots. Back then the word was four letters longer; it was meant to last only a year and a half and became the symbol of the city.' },
       { title: 'A Sky for Everyone', text: 'Griffith Observatory opened in 1935. The Foucault pendulum in its entrance hall shows that the Earth turns, and admission to the building has been free since the first day.' },
     ],
-    secret: { title: 'The White Letters on the Hill', text: 'The giant white letters on the hill went up in 1923 to advertise building plots. Back then the word was four letters longer; it was meant to last only a year and a half and became the symbol of the city.' },
+    secret: { title: 'Tar in the Middle of Town', text: 'At La Brea, natural asphalt seeping from the ground trapped animals for tens of thousands of years. Mammoths, sabre-toothed cats and thousands of dire wolves have been found here, and the digging still goes on.' },
     hints: [
       'Beach Bars: Touch a bar in mid-air to grab it and swing. Jump, and you fly the way you were swinging; the skate bowl is safe, so practise here.',
       'Over the Ocean: Drop from the bar onto the float, but don’t linger, it crumbles. Reach for the second bar from there.',
@@ -4828,7 +4828,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Beach Court: Touch the ball to pick it up, face the hoop and press dash to shoot. The gate opens once you score.',
       'Rooftop Court: Shoot at the near hoop from the ground, at the high one from the very top of your jump. The gate needs both baskets.',
       'Film Set: When the light comes on, only the solid tiles glow; remember where they are. It is safe underneath if you fall.',
-      'The Spotlight: Each landing on a mirror turns it; the door opens when light reaches its eye. Turn the mirror on the ground first, then the one above.',
+      'The Spotlight: A mirror turns each time you step onto it; the door opens when light reaches its eye. Turn the mirror on the ground first, then the one above.',
       'Final Scene: The same scenery, but with spikes below. Memorise the solid tiles; the lit stone in the middle comes and goes with the beat, so cross it while it glows.',
       'Warm-Up: In the great arena the hoop won’t stand still. Take the ball, watch it slide back and forth and shoot as it comes toward you.',
       'The Big Game: Shoot low when the blocker leaves a gap. For the high hoop, carry the ball onto the cracked seat, jump at once and shoot at the top.',
@@ -4895,9 +4895,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     facts: [
       { title: 'Hockey Comes Indoors', text: 'The first recorded organised indoor hockey game was played in Montreal on 3 March 1875, at the Victoria Skating Rink. A flat wooden disc was used instead of a ball so that it would not fly into the crowd.' },
       { title: 'Homes Stacked in the Sky', text: 'Habitat 67 was built for the 1967 World’s Fair to a design by the architect Moshe Safdie. Its 354 prefabricated concrete boxes were stacked by crane, so that one home’s roof became another’s garden.' },
-      { title: 'The Winter Road Below', text: 'The underground network in the centre of Montreal runs for more than thirty kilometres. It links metro stations, shops, schools and concert halls, so on a snowy day you can cross downtown without a coat.' },
+      { title: 'No Building Above the Mountain', text: 'New buildings in Montreal may not rise above the top of Mont-Royal. The city limits their height so that the mountain it is named after stays in view, and even the skyscrapers know their place.' },
     ],
-    secret: { title: 'No Building Above the Mountain', text: 'New buildings in Montreal may not rise above the top of Mont-Royal. The city limits their height so that the mountain it is named after stays in view, and even the skyscrapers know their place.' },
+    secret: { title: 'The Winter Road Below', text: 'The underground network in the centre of Montreal runs for more than thirty kilometres. It links metro stations, shops, schools and concert halls, so on a snowy day you can cross downtown without a coat.' },
     hints: [
       'Old Port: The water freezes every few seconds; run and jump on it while it is frozen. When the ice crackles it is about to melt.',
       'Between the Silos: Bounce up between the two walls. Count the arrow trap near the top, then pass.',
@@ -4941,14 +4941,14 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Cable Car Station: The cracked boards drop you into the hall below. Jump and grab the bar, then let go as you swing upward: that is the way to the upper floor.',
       'The Yangtze Cable Car: Two cabins draw close in the middle of the river, then part. When yours reaches the end, jump to the bar, swing around once and let go toward the other cabin.',
       'Liziba Block: Every jump swaps the curtains: a solid one blocks you, an outline lets you through. Jump once on the spot.',
-      'The Train Through the House: The curtains stop you, not the carriage. The order is shield, diamond, shield, shield; the jump you board with counts too.',
+      'The Train Through the House: Jump aboard, and that jump counts too. The curtains go shield, diamond, shield, shield.',
       'The Ping-Pong Yard: Stand in the ring at the end of the table and press dash when the ball lights up. Three returns open the gate.',
       'The Rooftop Table: The ring is on an unravelling bridge: run when the robot raises its arm, hit the ball and drop beside the table. One return will do.',
       'The Hotpot Kitchen: The belts drag you back, and the lids come and go with the beat. Don’t linger over the oil; leap when a lid appears.',
       'The Steam Shaft: Steam carries you up, and a shut lid holds you halfway. When it lifts, rise to the top and step off to the side.',
-      'The Great Cauldron: Fling yourself from the bar into the steam; if the lid is shut, rest there. Then reach for the second bar and fly to the far counter.',
+      'The Great Cauldron: Swing from the bar into the steam, and from the steam to the second bar. If the lid is shut, rest on it.',
       'The Eighteen Steps: When the fog parts, only the solid steps glow: low or high, remember which. It is safe to fall here.',
-      'The Bridge in the Fog: You can’t stop on the bridge, so memorise the first two stones before you step on. Once you reach a solid stone, wait there until the next ones glow again.',
+      'The Bridge in the Fog: You can’t stop on the bridge, so memorise the first stone before you step on. Once you reach a solid stone, wait there until the next one glows again.',
     ],
     npcs: [
       { name: 'Dequan the Noodle Cook', text: 'Welcome! My noodles are hot, and I scatter peanuts on top. I have three bowls left: one in the second shaft of this house, on top of the ledge; one in the middle of the river, above the spot where the cabin turns back; and one in the kitchen, in the steam of the great cauldron.' },
@@ -5076,10 +5076,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'The edge of the page has rippled from the snow, and a single line runs across it: downhill, then out into the air. Beneath it the Wanderer wrote: “In Oslo nobody stops on the rail, so do your thinking at the top of it. Speed is a gift of the slope; where you let go is up to you. Read the gate, the stone and the curtain first, then give yourself to the snow.”',
     facts: [
       { title: 'A Roof to Walk On', text: 'The Oslo Opera House opened in 2008. Its marble roof slopes up from the water’s edge, and anyone may walk to the top and look out over the fjord.' },
+      { title: 'Three Centuries under Another Name', text: 'After the great fire of 1624, King Christian IV had the city rebuilt beside the fortress and named it Christiania. It did not take back its old name, Oslo, until 1925.' },
       { title: 'A Tower from One Stone', text: 'The Monolith in Vigeland Park was carved from a single block of granite. The column is about 14 metres tall and holds 121 human figures wound around one another.' },
-      { title: 'Jumping above the City', text: 'Ski jumping competitions have been held at Holmenkollen since 1892. The Ski Museum on the hill opened in 1923 and is among the oldest of its kind in the world.' },
     ],
-    secret: { title: 'Three Centuries under Another Name', text: 'After the great fire of 1624, King Christian IV had the city rebuilt beside the fortress and named it Christiania. It did not take back its old name, Oslo, until 1925.' },
+    secret: { title: 'Jumping above the City', text: 'Ski jumping competitions have been held at Holmenkollen since 1892. The Ski Museum on the hill opened in 1923 and is among the oldest of its kind in the world.' },
     hints: [
       'The Oslofjord: Land on the rail from above and you slide by yourself. You gain speed downhill, and a jump at the end carries all of it with you.',
       'The Quay: This time there is water below. Wait for the very end of the rail and jump there; let go early and you get wet.',
@@ -5139,8 +5139,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'In the middle of the page is a clock with no hour hand, and an onion skin is stuck to the margin. Beneath it the Wanderer wrote: “In Bern, between two clock posts, the world keeps my time. When I stand still the arrow hangs in the air; when I walk the planks begin to stir. Waiting does nothing here. Spend time with your feet, but think first about where to spend it.”',
     facts: [
       { title: 'Kramgasse 49', text: 'Albert Einstein lived on the second floor of this house from 1903 to 1905 while working at the patent office. He published special relativity in 1905, while living in Bern.' },
-      { title: 'Lauben', text: 'Bern’s stone arcades run for about six kilometres, so you can stroll in the rain and stay dry. The old city has been a UNESCO World Heritage Site since 1983.' },
       { title: 'The Minster and the Mattelift', text: 'The tower of Bern Minster is about 100 metres tall, the highest church tower in Switzerland. The small lift beside it has run from the terrace down to the Matte quarter since 1897.' },
+      { title: 'Lauben', text: 'Bern’s stone arcades run for about six kilometres, so you can stroll in the rain and stay dry. The old city has been a UNESCO World Heritage Site since 1983.' },
     ],
     secret: { title: 'The Early Jester', text: 'The astronomical clock of the Zytglogge dates from around 1530. The little jester above it shakes his bells before the hour is up: the first joke about time in Bern.' },
     hints: [
@@ -5170,8 +5170,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Karlovy Vary, the valley of hot springs! Ride bubbles up to the roof of the Mill Colonnade, through the steam of the Vřídlo, over the forest at Diana and across the ballroom of the Grandhotel Pupp. Inside a bubble the world cannot touch you; when to step out is up to you.',
     note: 'The page has buckled a little, and there is the round mark of a cup in the corner. Below it the Wanderer wrote: “In this valley the ground breathes, and steam rises under every bridge. I climbed into a bubble and the world could not touch me. The skill is not in staying there, it is in knowing when to come out.”',
     facts: [
-      { title: 'Vřídlo', text: 'The water of the Vřídlo, the hottest spring in Karlovy Vary, is above 70 degrees and shoots up to about 12 metres high.' },
       { title: 'Mill Colonnade', text: 'The architect Josef Zítek designed the Mill Colonnade. Five springs flow beneath its 124 columns, and it was finished in 1881.' },
+      { title: 'Vřídlo', text: 'The water of the Vřídlo, the hottest spring in Karlovy Vary, is above 70 degrees and shoots up to about 12 metres high.' },
       { title: 'The Spouted Cup', text: 'Here spa water is drunk from a porcelain cup whose handle is a thin pipe: the hot water comes through the handle, sip by sip.' },
     ],
     secret: { title: 'The Stone Rose', text: 'The minerals in the Vřídlo slowly coat anything left in the water with stone. The town’s souvenir roses are made of paper; after a soak they turn into stone roses.' },
@@ -5200,10 +5200,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'There are six colours on the page, and two have run together. The Wanderer did not wipe them; beside the stain is written: “In this town a colour is a key, but it is also a pit. The colour that opens a wall for you takes the floor of that colour from under your feet. Before you touch the paint, look not only at the door but at the ground you stand on.”',
     facts: [
       { title: 'The Place of Frogs', text: 'The town’s name comes from the Purépecha language and is translated as “the place of frogs”. You still meet stone frogs in the squares and glazed ones in the shops.' },
+      { title: 'The Missing Sister', text: 'Muses stand on the roof of the Teatro Juárez, opened in 1903. In the myths there are nine sisters; on the roof there are eight. Everyone in town has a different story about where the ninth one is.' },
       { title: 'From River to Street', text: 'A river used to run beneath the town, and it often flooded. Once the water was sent another way, the dry bed became a street in the 1960s: today cars drive under the old arches.' },
-      { title: 'Built on Silver', text: 'In the 18th century La Valenciana was among the richest silver mines in the world. The old town and its mines joined the UNESCO World Heritage List in 1988.' },
     ],
-    secret: { title: 'The Missing Sister', text: 'Muses stand on the roof of the Teatro Juárez, opened in 1903. In the myths there are nine sisters; on the roof there are eight. Everyone in town has a different story about where the ninth one is.' },
+    secret: { title: 'Built on Silver', text: 'In the 18th century La Valenciana was among the richest silver mines in the world. The old town and its mines joined the UNESCO World Heritage List in 1988.' },
     hints: [
       'Positos Street: A stone of your colour is not there for you: a door lets you in, a floor lets you down. Two paints make a new colour, and the fountain washes them all away.',
       'The Alley of the Kiss: Paper garlands hold only the small. Grow, and you drop onto the roof below; choose your roof and your colour first.',
@@ -5227,11 +5227,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'In one of the southernmost cities in the world, the wind draws the road. Fly across the port without touching a weathercock, hop on sinking ice in the Beagle Channel to call the sailing stone, and send it ahead of you at the Martial Glacier. Ride a kite through the flag trees, take the rope in the yard of the old prison and keep pace with the Train at the End of the World. At the lighthouse it is you who must stop the stone.',
     note: 'The page was written in the wind: every letter leans to the right. In the corner an arrow has been crossed out and a new one drawn the other way. Beneath it: “It is easy to put the wind at your back. The hard part is knowing now where it will blow from at the end of the road.”',
     facts: [
-      { title: 'A Prison Turned Museum', text: 'Ushuaia’s prison was built by the prisoners themselves. It closed in 1947, and today the building is a maritime and prison museum.' },
+      { title: 'The Wrong Lighthouse', text: 'Les Éclaireurs lighthouse in the Beagle Channel is often taken for Jules Verne’s “Lighthouse at the End of the World”. The one in the novel stands on another island: San Juan de Salvamento, on Isla de los Estados.' },
       { title: 'Flag Trees', text: 'In Tierra del Fuego the wind blows hard from the same side all year. The lenga beeches grow with it, and their branches stretch to one side like a flag.' },
       { title: 'The Train at the End of the World', text: 'The narrow railway that once took prisoners to the forest to cut wood has run as a sightseeing train since 1994. Along the way you can still see tree stumps from those days.' },
     ],
-    secret: { title: 'The Wrong Lighthouse', text: 'Les Éclaireurs lighthouse in the Beagle Channel is often taken for Jules Verne’s “Lighthouse at the End of the World”. The one in the novel stands on another island: San Juan de Salvamento, on Isla de los Estados.' },
+    secret: { title: 'A Prison Turned Museum', text: 'Ushuaia’s prison was built by the prisoners themselves. It closed in 1947, and today the building is a maritime and prison museum.' },
     hints: [
       'Muelle Turístico: Touching a weathercock turns the wind. If the wind is behind you, jump over the cock, then leap far.',
       'The Beagle Channel: The ice will not hold you for long, so keep hopping. The weathercock is at the left tip; when the wind turns left, the stone comes to you.',
@@ -5325,11 +5325,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     intro: 'Every winter Harbin builds itself a second city from ice cut out of the river. Slide the blocks with a dash on the bank of the Songhua, let one fill the broken bridge on Zhongyang Avenue and balance the bell scales of Saint Sophia. Open two doors with a single light in Zhaolin Park, cross the river as it freezes and melts, and run after the block on the giant slide of Ice and Snow World. In the palace there are three blocks and three jobs.',
     note: 'The page has gone stiff with cold, and in the corner is the mark of a melted drop. The Wanderer drew one block of ice four times: a road, an island, a weight, a door. Beneath it: “Ice becomes whatever it settles into. Before you strike it, tell it what you want it to be.”',
     facts: [
-      { title: 'Ice from the River', text: 'The blocks for the ice sculptures and palaces are cut every December from the frozen Songhua River. The winters are so cold that the buildings stand for months without melting.' },
       { title: 'Zhongyang Avenue', text: 'The city’s pedestrian avenue, nearly a kilometre and a half long, is paved with granite blocks laid in 1924. They were set into the ground on end, which is why they are still in place.' },
+      { title: 'The Museum Under the Dome', text: 'Harbin’s Saint Sophia began in 1907 as a wooden church, and the brick building of today was finished in 1932. It is now an exhibition hall that tells the story of the city’s architecture.' },
       { title: 'Ice Lanterns', text: 'The first ice lantern fair in Zhaolin Park was held in 1963. The idea is older: fishermen used to hollow out ice and put a candle inside to keep it from the wind.' },
     ],
-    secret: { title: 'The Museum Under the Dome', text: 'Harbin’s Saint Sophia began in 1907 as a wooden church, and the brick building of today was finished in 1932. It is now an exhibition hall that tells the story of the city’s architecture.' },
+    secret: { title: 'Ice from the River', text: 'The blocks for the ice sculptures and palaces are cut every December from the frozen Songhua River. The winters are so cold that the buildings stand for months without melting.' },
     hints: [
       'The Songhua River: A level dash sends the ice sliding until something stops it. If you are stuck, touch the blue stone and every block goes back.',
       'Zhongyang Avenue: The right side is a dead end. Look at the bridge that broke; a block likes to settle into a gap.',

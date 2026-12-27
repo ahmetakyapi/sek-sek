@@ -228,6 +228,7 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   Yeni şehir kendi satırını getirir (`tests/cityFacts.test.ts`). Başlıktaki şehir şeridinde uzun ad küçülmez, kart ada göre yer açar.
 - **Dans tuşu (23 Aralık 2026, kullanıcı).** HUD'da küçük düğme, klavyede M: yalnız yerde dururken başlar, her basışta başka dans, dans müziği
   çalar, yolcu kıpırdayınca biter (`pressDance`, `danceTheme`). Azaltılmış harekette düğme görünmez.
+- **Tabela kutusu gidilecek yolu örtmez.** Üstte yer yoksa kutu önce yolcunun arkasına (sola), sığmazsa sağa açılır (`render.ts` `placeBubble`, `tests/bubble.test.ts`).
 - **Üst çubuğun arkasında oyun bilgisi kalmaz.** Spor tabelası kamera aşağıdayken en çok 3 karo iner (`sportDraw.ts` `drawBoard`).
 - **Yatay telefonda mankenin önü boş kalır.** Mağaza sahnesinin düğmeleri sağ kenarda alt altadır.
 - **Tuş işareti (22 Aralık 2026, kullanıcı: "üst oka üst üste basılınca geçileceği ilk karşılaşmada anlaşılsın; böyle ux detayları da ekleyelim").**

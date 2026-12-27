@@ -24,7 +24,7 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
@@ -204,6 +204,29 @@ function watchVisibility(r: Renderer) {
       }
     })
   watched.add(new WeakRef(r))
+}
+
+/** how much of a street picture above the ground line counts as its feet (px) */
+const FEET = 6
+/** feet may stick out this much in all (px) before a picture is left out */
+const FEET_LOOSE = 14
+/** painted span of a street picture just above the ground line, px from its middle */
+function feetOf(cv: HTMLCanvasElement): readonly [number, number] {
+  const small = document.createElement('canvas')
+  small.width = SCENE_W
+  small.height = FEET
+  const c = small.getContext('2d', { willReadFrequently: true })!
+  c.drawImage(cv, 0, (SCENE_UP - FEET) * 3, SCENE_W * 3, FEET * 3, 0, 0, SCENE_W, FEET)
+  const px = c.getImageData(0, 0, SCENE_W, FEET).data
+  let l = SCENE_W
+  let r = -1
+  for (let i = 3; i < px.length; i += 4) {
+    if (px[i] < 90) continue
+    const x = ((i - 3) / 4) % SCENE_W
+    if (x < l) l = x
+    if (x > r) r = x
+  }
+  return r < 0 ? [0, 0] : [l - SCENE_W / 2, r + 1 - SCENE_W / 2]
 }
 
 export class Renderer {
@@ -2540,6 +2563,10 @@ export class Renderer {
 
   /** cached vector street scenery (streetScenes.ts), one canvas per picture; empty after a GPU reset (`recover`) */
   private sceneArt = new Map<object, HTMLCanvasElement>()
+  /** left and right edge of each picture's feet, px from its middle: `sceneShift` keeps them on the ground */
+  private sceneFeet = new Map<object, readonly [number, number]>()
+  /** where each picture stands, per world and decor tile: measured once, so a cracked stone breaking beside it never moves the building */
+  private sceneSpots = new WeakMap<World, Map<number, number | null>>()
 
   private sceneAt(w: World, ch: string, tx: number) {
     const square = !!w.arrival && tx * T >= w.arrival.x - 8 * T
@@ -2556,10 +2583,38 @@ export class Renderer {
     const cv = this.sceneShot(paint)
     const smooth = b.imageSmoothingEnabled
     b.imageSmoothingEnabled = true
-    b.drawImage(cv, x + T / 2 - SCENE_W / 2, bot - SCENE_UP, SCENE_W, SCENE_UP + SCENE_DOWN)
-    this.back.add(x + T / 2 - SCENE_W / 2 - this.backX, bot - SCENE_UP - this.backY, SCENE_W, SCENE_UP + SCENE_DOWN)
+    let spots = this.sceneSpots.get(w)
+    if (!spots) this.sceneSpots.set(w, (spots = new Map()))
+    const ty = Math.round(bot / T) - 1
+    const spot = ty * w.cols + tx
+    let shift = spots.get(spot)
+    if (shift === undefined) spots.set(spot, (shift = this.sceneShift(w, paint, tx, ty)))
+    if (shift === null) return true
+    const left = x + T / 2 - SCENE_W / 2 + shift
+    b.drawImage(cv, left, bot - SCENE_UP, SCENE_W, SCENE_UP + SCENE_DOWN)
+    this.back.add(left - this.backX, bot - SCENE_UP - this.backY, SCENE_W, SCENE_UP + SCENE_DOWN)
     b.imageSmoothingEnabled = smooth
     return true
+  }
+
+  /**
+   * Wide pictures slide inwards when their feet would hang over an edge or run into a wall (Los Angeles observatory, played by hand).
+   * null: the ground is far narrower than the picture, it would float on both sides (Napoli's three-tile rock), so nothing is drawn.
+   */
+  private sceneShift(w: World, paint: NonNullable<ReturnType<typeof scenePaint>>, tx: number, ty: number): number | null {
+    const [l, r] = this.sceneFeet.get(paint) ?? [0, 0]
+    const stands = (c: number) => w.isSolid(c, ty + 1) && !w.isSolid(c, ty)
+    const reach = Math.ceil((r - l) / T) + 1
+    let a = tx
+    let z = tx
+    while (tx - a < reach && stands(a - 1)) a--
+    while (z - tx < reach && stands(z + 1)) z++
+    // how far the picture may move left and right with its feet on the ground
+    const mid = tx * T + T / 2
+    const lo = a * T - (mid + l)
+    const hi = (z + 1) * T - (mid + r)
+    if (lo > hi) return lo - hi > FEET_LOOSE ? null : (lo + hi) / 2
+    return Math.min(hi, Math.max(lo, 0))
   }
 
   private sceneShot(paint: NonNullable<ReturnType<typeof scenePaint>>) {
@@ -2575,6 +2630,7 @@ export class Renderer {
       brush.lineJoin = 'round'
       paint(brush)
       this.sceneArt.set(paint, cv)
+      this.sceneFeet.set(paint, feetOf(cv))
     }
     return cv
   }
@@ -10047,7 +10103,7 @@ export class Renderer {
     for (const g of w.gears) {
       const m = g.r + g.w
       if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
-      const paint = this.city === 'kathmandu' ? drawPrayerWheel : drawGear
+      const paint = this.city === 'kathmandu' ? drawPrayerWheel : this.city === 'chongqing' ? drawStoneWheel : drawGear
       paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK, station: this.city === 'zurih' })
     }
   }
@@ -13735,9 +13791,9 @@ export function placeBubble(
   let by = Math.max(o.top, o.tipY - o.tail - o.bh)
   const hits = (x: number, y: number) => !!hero && x < hero.x1 && x + o.bw > hero.x0 && y < hero.y1 && y + o.bh > hero.y0
   if (hero && hits(bx, by)) {
-    // yanına: sağda yer varsa sağa, yoksa sola; baş hizasında
-    const right = o.W - o.edge - (hero.x1 + o.gap)
-    bx = right >= o.bw ? hero.x1 + o.gap : clampX(hero.x0 - o.gap - o.bw)
+    // yanına, baş hizasında: önce arkasına. Yol sağa gider; sağa açılan kutu zıplanacak yeri örtüyordu (Chongqing, iki oyuncu)
+    const behind = hero.x0 - o.gap - o.bw
+    bx = behind >= o.edge ? behind : clampX(hero.x1 + o.gap)
     by = Math.max(o.top, Math.min(o.H - o.bh - o.edge, hero.y0))
     // iki yanda da yer yoksa (çok dar ekran) karakterin altına
     if (hits(bx, by)) by = Math.min(o.H - o.bh - o.edge, hero.y1 + o.gap)

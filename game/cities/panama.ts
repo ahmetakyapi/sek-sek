@@ -6,7 +6,8 @@ import type { CityRoad } from './types'
  *  1. Casco Viejo: iki evin arasındaki baca, balkonlar arasında açılıp kapanan tenteler; iç avluda kuru sarnıcı dolduran ilk çark.
  *  2. Miraflores: iki kademeli havuz. Kapıdaki iki çarktan soldaki (borusuyla) üst, sağdaki alt havuzundur; üst havuz dolu başlar. Yürüyüp
  *     ikisine de dokunan üstü boşaltır ve girintideki göl çarkıyla yeniden doldurur (hatıra orada); soldakinin üstünden atlayan kestirmeyi
- *     bulur. Islak kapaklar (`;`) tırmanılmaz, yalnız su kaldırır.
+ *     bulur. Islak kapaklar (`;`) tırmanılmaz, yalnız su kaldırır; varış kıyısının
+ *     üst iki karosu kuru: dolu havuzda kıyıya çıkanı geri bastırmaz.
  *  3. Culebra Geçidi: heyelan basamakları, sonra kazı vagonu: perdelerin ritmi binmeden sayılır, çünkü vagon beklemez. Sonda oklu baca.
  *  4. Gatún Gölü: yüzen adacıklar; timsahlı suda tekne, batık gövdelerin üstünden zıplanır; savağın iki kapağı ters evrede iner çıkar.
  *  5. Yağmur ormanı: çözülen köprü önce derenin üstünde öğretilir (düşen pulu bulur), sonra ucu sarmaşığa yetişir, en son ters çalışır:
@@ -50,15 +51,15 @@ export const road: CityRoad = {
       '         ##################    f                    ',
       '         ##################                         ',
       '         ##################                         ',
-      '         ##################;ùùùÿÿùù;#######  #######',
-      '         ##################;ùùùùùùù;#######^^#######',
+      '         ##################;ùùùÿÿùùù#######  #######',
+      '         ##################;ùùùùùùùù#######^^#######',
       '         ##################;ùùùùùùù;################',
       '         ##    vv          ;ùùùùùùù;################',
       '         #>                ;ùùùùùùù;################',
       '         ##                ;ùùùùùùù;C  #############',
       '         ##           F ?  ;ùùùùùùù;  Ý#############',
-      '         ##;ùùÿÿùùù;########ÙÙÙÙÙÙÙ#################',
-      '         ##;ùùùùùùù;#######ÙÙÙÙÙÙÙÙ#################',
+      '         ##;ùùÿÿùùùù########ÙÙÙÙÙÙÙ#################',
+      '         ##;ùùùùùùùù#######ÙÙÙÙÙÙÙÙ#################',
       '         ##;ùùùùùùù;#######Ù########################',
       '         ##;ùùùùùùù;#######Ù########################',
       '           ;ùùùùùùù;#######Ù########################',

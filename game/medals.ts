@@ -134,7 +134,7 @@ export const SOLVER_TIME: Record<string, number> = {
   losangeles: 136.8, // npx tsx scripts/solver-time.ts losangeles (road 115.8 + square road 21.0); since the bar's longer grab the search finds 141.4, the shorter road is still open
   panama: 135.1, // node scripts/run.mjs scripts/solver-time.ts panama (road 98.1 + square road 37.0)
   montreal: 124.9, // npx tsx scripts/solver-time.ts montreal (road 104.7 + square road 20.2)
-  chongqing: 115.8, // solver-time.ts chongqing (road 94.9 + square road 20.9)
+  chongqing: 121.5, // npx tsx scripts/solver-time.ts chongqing (road 97.5 + square road 23.9)
   yogyakarta: 116.3, // node scripts/run.mjs scripts/solver-time.ts yogyakarta (road 90.2 + square road 26.1)
   tiflis: 132.4, // node scripts/run.mjs scripts/solver-time.ts tiflis (road 111.6 + square road 20.8)
   kualalumpur: 124.6, // node scripts/run.mjs scripts/solver-time.ts kualalumpur (road 104.2 + square road 20.4)

@@ -15,6 +15,8 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   sanfrancisco: ['Pagodanın çıkışına bayrak geldi, ardındaki ilk tahta daha yakın.', 'A new flag at the pagoda exit, and the first plank after it is closer.'],
   tiflis: ['Balkonlardaki ritim taşı genişledi, üstündeki tavan açıldı.', 'The rhythm stone on the balconies is wider, with more headroom above it.'],
   yogyakarta: ['Borobudur’un sek sekinden sonra yeni bir bayrak var.', 'A new flag waits right after the Borobudur hopscotch.'],
-  panama: ['Çatıya bayrak geldi, yola karışan iki hayvan kalktı, baraj kapakları yer değiştirdi.', 'A flag on the roof, two animals off your path, and the lock gates moved.'],
-  losangeles: ['Tutunma çubuğu yaklaştı, sudaki duba iki kat genişledi.', 'The swing bar is closer, and the float on the water is twice as wide.'],
+  panama: ['Miraflores’te dolu havuzdan kıyıya çıkarken su artık seni geri bastırmıyor.', 'At Miraflores the full lock no longer pushes you back as you climb ashore.'],
+  buenosaires: ['Vinç halatlarının hemen önüne yeni bir bayrak geldi.', 'A new flag stands right before the crane ropes.'],
+  chongqing: ['Büyük Kazan’da ilk çubuk yaklaştı, buhar sütunu genişledi.', 'At the Great Cauldron the first bar is closer and the steam column is wider.'],
+  losangeles: ['İlk çubuğa zıplamak kolaylaştı, sudaki duba iki kat genişledi.', 'The first swing bar is easier to reach, and the float is twice as wide.'],
 }

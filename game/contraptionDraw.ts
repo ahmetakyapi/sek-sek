@@ -92,7 +92,7 @@ function plank(c: C, x: number, y: number, seed: number, hot: number) {
   }
 }
 
-function drawRopeBridge(c: C, b: RopeBridge, f: Frame) {
+function drawRopeBridge(c: C, w: World, b: RopeBridge, f: Frame) {
   const y = b.ty * T
   const xa = b.x0 * T
   const xb = (b.x1 + 1) * T
@@ -153,11 +153,12 @@ function drawRopeBridge(c: C, b: RopeBridge, f: Frame) {
   if (weave > 0 && b.dir) rail(13, xa, xb, weave)
   if (gone > 0 && gone < xb - xa) {
     const x = b.dir > 0 ? from : to
-    const w = Math.sin(t * 7) * 2
-    for (const [col, lw] of [[ROPE_DARK, 2], [ROPE, 1.1]] as const) line(c, col, lw, x, y - 13 + sag(x), x - b.dir * 2 + w, y - 5, x - b.dir + w * 1.6, y + 5)
+    const sway = Math.sin(t * 7) * 2
+    for (const [col, lw] of [[ROPE_DARK, 2], [ROPE, 1.1]] as const) line(c, col, lw, x, y - 13 + sag(x), x - b.dir * 2 + sway, y - 5, x - b.dir + sway * 1.6, y + 5)
   }
-  // iki uçtaki kazıklar
-  for (const x of [xa - 1.5, xb + 1.5]) {
+  // iki uçtaki kazıklar: dayanağı olmayan uçtaki, son kalasla birlikte gider (havada asılı kalıyordu)
+  for (const [x, side, end] of [[xa - 1.5, b.x0 - 1, b.x0], [xb + 1.5, b.x1 + 1, b.x1]] as const) {
+    if (!w.isSolid(side, b.ty) && b.dir && plankAt(b, end) <= t && weave <= 0) continue
     box(c, x - 2, y - 17, 4, 19, 1.2, '#7c5230', '#38200f', 0.8)
     box(c, x - 1.3, y - 16, 1.1, 17, 0.5, 'rgba(255,226,170,0.45)')
     for (const k of [12.2, 14]) line(c, ROPE, 1.2, x - 2.3, y - k, x + 2.3, y - k + 0.5)
@@ -507,7 +508,7 @@ export function drawDuzenek(c: C, w: World, f: Frame, city: CityKey, rich: boole
   c.lineJoin = 'round'
   d.pools.forEach((_, id) => drawPoolBack(c, w, id, f, rich))
   for (const v of d.valves) drawValve(c, w, v, f, s.dark, s.body)
-  for (const b of d.bridges) drawRopeBridge(c, b, f)
+  for (const b of d.bridges) drawRopeBridge(c, w, b, f)
   for (const q of d.pillars) drawPillar(c, w, q, f, city)
   d.bars.forEach((b, i) => {
     if (!seen(f, b.x - 5 * T, b.y - 5 * T, 10 * T, 10 * T)) return

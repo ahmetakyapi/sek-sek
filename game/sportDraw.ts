@@ -517,7 +517,8 @@ function drawBoard(c: C, w: World, s: Sinav, f: Frame) {
   const mid = x + wide / 2
   const col = s.done ? (flash ? '#fff6d0' : GOLD) : '#ffb03a'
   digit(c, won, mid - 12, y + 6.5, col)
-  path(c, mid - 2, y + 11.5, mid + 2, y + 11.5)
+  // eğik çizgi: "3-3" berabere sanılıyordu, oysa üç karşılığın üçü demek
+  path(c, mid - 1.8, y + 15.5, mid + 1.8, y + 7.5)
   stroke(c, col, 1.4)
   digit(c, s.hedefler.length, mid + 6, y + 6.5, col)
   // hedef başına bir top: vurulan dolu, kalan boş halka

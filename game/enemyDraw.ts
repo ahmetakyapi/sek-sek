@@ -11235,6 +11235,91 @@ export function drawGear(c: CanvasRenderingContext2D, x: number, y: number, sc: 
 }
 
 /**
+ * Taş çark (Chongqing, Dazu oymaları; aynı fizik ve ölçü): (x, y) göbeğin merkezi, `drawGear` ile aynı imza. Kumtaşı disk kollarla birlikte
+ * döner: iki halka arasında lotus yaprakları, içte altı dilim ve oyma sarmallar; kenarında aşınma ve yosun. Göbekteki lotus dönmeden önce iki kez ışır.
+ */
+export function drawStoneWheel(c: CanvasRenderingContext2D, x: number, y: number, sc: number, _t: number, o: { r: number; w: number; ang: number; warnK: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const R = o.r
+    const Rd = R - 13
+    const [DARK, DEEP, STONE, PALE] = ['#54332c', '#8a5a48', '#c08a6c', '#ecc8a0']
+    const spin = o.ang - Math.PI / 2
+    ell(c, 0, 0, Rd + 3.2, Rd + 3.2, STONE, DARK)
+    c.save()
+    c.rotate(o.ang)
+    ell(c, 0, 0, Rd - 1, Rd - 1, DEEP, DARK)
+    // lotus yaprağı kuşağı
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU
+      ell(c, Math.cos(a) * (Rd - 6), Math.sin(a) * (Rd - 6), 4.2, 2.9, i % 2 ? STONE : '#d09c7a', DARK, a)
+      dab(c, Math.cos(a) * (Rd - 5), Math.sin(a) * (Rd - 5), 1.7, 0.8, PALE)
+    }
+    const Ri = Rd - 11.5
+    ell(c, 0, 0, Ri, Ri, STONE, DARK)
+    ring(c, 0, 0, Ri - 1.8, 0.8, PALE)
+    // altı dilim: oyma çizgi, yanında ışık alan kenar; dilimlerde sarmal bulut
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + 0.26
+      const [ca, sa] = [Math.cos(a), Math.sin(a)]
+      line(c, [ca * 7, sa * 7, ca * (Ri - 2.4), sa * (Ri - 2.4)], 1.3, DARK)
+      line(c, [ca * 7 - sa, sa * 7 + ca, ca * (Ri - 2.4) - sa, sa * (Ri - 2.4) + ca], 0.5, PALE, false)
+      const b = a + Math.PI / 6
+      const m = Ri * 0.64
+      ring(c, Math.cos(b) * m, Math.sin(b) * m, 3, 0.9, DEEP)
+      dab(c, Math.cos(b) * m, Math.sin(b) * m, 1.1, 1.1, DARK)
+    }
+    // aşınmış kenar ve yosun: dönüş buradan okunur
+    for (const [a, w] of [[0.5, 3.4], [2.3, 2.4], [4.4, 2.9]] as const) dab(c, Math.cos(a) * (Rd + 0.8), Math.sin(a) * (Rd + 0.8), w, 1.3, '#7e8c54')
+    c.restore()
+    // ışık sol üstten
+    c.beginPath()
+    c.arc(0, 0, Rd + 1.4, Math.PI * 1.02, Math.PI * 1.62)
+    c.strokeStyle = 'rgba(255,232,196,0.6)'
+    c.lineWidth = 1.2
+    c.stroke()
+    const plates = [0, 1, 2, 3].map((i) => {
+      const a = (i * Math.PI) / 2 + spin
+      return [Math.cos(a) * R, Math.sin(a) * R] as const
+    })
+    for (const [px, py] of plates) {
+      line(c, [0, 0, px, py + 3], 3.4, DARK)
+      line(c, [0, 0, px, py + 3], 2, '#a87256', false)
+      line(c, [0, -0.5, px, py + 2.5], 0.5, PALE, false)
+    }
+    const warn = o.warnK >= 0
+    const pulse = warn ? 0.5 + 0.5 * Math.cos(o.warnK * Math.PI * 4) : 0
+    if (warn) {
+      c.save()
+      c.globalAlpha = 0.55 * pulse
+      glow(c, 11, '#fff2b0')
+      c.restore()
+    }
+    ell(c, 0, 0, 6.6, 6.6, DEEP, DARK)
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + o.ang
+      ell(c, Math.cos(a) * 3.9, Math.sin(a) * 3.9, 2.1, 1.3, PALE, DARK, a)
+    }
+    ell(c, 0, 0, 2.3, 2.3, warn && pulse > 0.4 ? '#fffbe6' : '#f0b860', DARK)
+    // tepsiler hep yatay: oymalı taş levha
+    for (const [px, py] of plates) {
+      const hw = o.w / 2
+      c.fillStyle = DARK
+      c.fillRect(px - hw - 0.6, py - 0.6, o.w + 1.2, 6.2)
+      c.fillStyle = STONE
+      c.fillRect(px - hw, py, o.w, 5)
+      c.fillStyle = PALE
+      c.fillRect(px - hw, py, o.w, 1.5)
+      c.fillStyle = DEEP
+      for (let k = 1; k < 6; k++) c.fillRect(px - hw + (o.w * k) / 6 - 0.4, py + 2.2, 0.8, 2.4)
+      if (warn) dab(c, px, py + 0.7, hw * 0.8 * pulse, 0.7, '#fff2b0')
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
  * Dua çarkı (Kathmandu; Orloj dişlisinin yerine, aynı fizik ve ölçü): (x, y) göbeğin merkezi, `drawGear` ile aynı imza. Arkada sabit
  * bordo mandala (altın halka, sekiz lotus yaprağı, beş renkli bayrak noktaları); önünde dönen pirinç silindir çark (kabartma
  * halkalar, dönen mani yazıları, kenarında zincirli ağırlık), kolların ucunda hep yatay duran ahşap tepsiler ve kenarlarında beş

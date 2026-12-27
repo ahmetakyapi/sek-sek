@@ -5271,6 +5271,10 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
     padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
   }
 }
+/* uzun ipucu kartı üç satırdır: hatıra bildirimi altına iner, üstüne binmez */
+@media (orientation: landscape) and (min-height: 501px) {
+  .msg-lane[data-tip='long'] { top: calc(var(--safe-top) + 122px); }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .tip-row { padding-inline: calc(max(12px, env(safe-area-inset-left)) + 100px) calc(max(12px, env(safe-area-inset-right)) + 282px); }
   .msg-lane[data-tip='short'] { top: calc(var(--safe-top) + 66px); }

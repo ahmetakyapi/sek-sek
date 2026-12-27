@@ -6680,19 +6680,17 @@ const losangeles: CityScenes = {
       rod(c, [-28, -23, -28, -33, 30, -33], 0.9, '#fff0dc')
       poly(c, [-25, -32, -20, -32, -19, -25, -26, -25], '#f0402e', 0.4)
     },
-    // playground hoop behind a slab of painted wall, a tape deck on the bench
+    // playground floodlight behind a slab of painted wall, a tape deck on the bench
     (c) => {
       box(c, -48, -34, 62, 34, '#e8745c')
       poly(c, [-48, -34, -20, -34, -34, 0, -48, 0], '#ffb84c', 0)
       poly(c, [-6, -34, 14, -34, 14, -8, 0, 0, -20, 0], '#6c4cb4', 0)
       hoopBall(c, -18, -18, 11)
       for (const [x, y] of [[-40, -26], [-38, -8], [6, -24]] as const) dot(c, x, y, 2.4, '#fff4dc')
-      rod(c, [40, 0, 40, -56, 30, -62], 3, '#5c6478')
-      poly(c, [24, -80, 32, -82, 32, -52, 24, -50], '#fff8ec')
-      poly(c, [24.8, -70, 28, -70.8, 28, -60, 24.8, -59.4], '#ff6a4c', 0)
-      rod(c, [12, -57, 24, -57], 1.8, '#ff6a2c')
-      for (let k = 0; k < 5; k++) rod(c, [13 + k * 2.6, -56, 15 + k * 1.5, -46], 0.6, '#ffffff', false)
-      rod(c, [14, -51, 22, -51], 0.5, '#ffffff', false)
+      // a floodlight, not a hoop: a painted hoop beside the real ones was taken for a target (played by hand)
+      rod(c, [40, 0, 40, -72], 3, '#5c6478')
+      box(c, 27, -82, 26, 11, '#3c3c50')
+      for (const x of [33, 40, 47]) orb(c, x, -76.5, 3, 3, '#fff0b8', 0.4)
       box(c, -2, -9, 26, 2.4, '#a8704a')
       for (const x of [1, 20]) rod(c, [x, -7, x, 0], 1.4, '#5c6478')
       box(c, 3, -19, 17, 10, '#3c3c50')

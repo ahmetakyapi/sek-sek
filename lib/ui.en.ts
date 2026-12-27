@@ -324,7 +324,7 @@ export const UI_EN: Record<string, string> = {
   'Tramvay': 'Tram',
   'Açılır Köprü': 'Drawbridge',
   'Saat Dişlisi': 'Clock Gear',
-  'Vals Pisti': 'Waltz Floor',
+  'Dans Pisti': 'Dance Floor',
   'Yan yana iki karo bir dişli (göbek). Dört tepsisi dört karo yarıçapla saat yönünde döner, 12-3-6-9’da kısa bekler; dönmeden önce zil çalar. Tepsi binince taşır. Çevresinde dört karo boşluk bırak.':
     'Two tiles side by side make one gear (the hub). Its four trays turn clockwise on a four-tile radius and pause briefly at 12, 3, 6 and 9; a bell rings before it turns. A tray carries whoever rides it. Leave four tiles of space around it.',
   'Taş gibi katı; üstünde duranı bant gibi taşır ama yönü vals ölçüsüyle döner: üç vuruş sağa, üç vuruş sola. Üçüncü vuruşta lambalar yanıp söner, yön değişecek demektir.':

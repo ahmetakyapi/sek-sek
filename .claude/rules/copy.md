@@ -32,3 +32,5 @@ paths:
   araç plakası "Pressure Plate", sıralamada "Katmandu (Tapınaklar Vadisi)" ve Düello'da kesilen ikinci kart çıktı. Aynı Türkçe sözcük iki anlama
   geliyorsa ya da sayının yanında İngilizcesi çoğulsa anahtar `{ek}` ile ayrılır (`'Plaka{ek}'`, `'Şehir{ek}'`). "1 keepsake" tekilini `makeT` yapar;
   sayılı İngilizce tümcede fiil kullanma ("Waiting for you: {n} cities"). `ALL_LEVELS`ten gelen ad ekrana `localize` ile yazılır. İmla İngiliz: Traveller, Colour.
+- **Bilgi kartı, hatıranın bulunduğu yeri anlatır.** `facts` sırası toplanan hatıranın sırasıdır, `secret` gizli pulundur: hatıra Skytree'nin tepesindeyse o sıradaki
+  kart Skytree'dir (52 şehirde kart başka yerde açılıyordu, 27 Aralık 2026). TR ve EN sırası aynıdır.

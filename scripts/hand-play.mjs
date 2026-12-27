@@ -231,7 +231,7 @@ async function serve(dir) {
         if (!cv.clientWidth || cv.width < 200) continue
         const img = document.createElement('img')
         img.dataset.oyna = '1'
-        try { img.src = cv.toDataURL('image/jpeg', 0.9) } catch { continue }
+        try { img.src = cv.toDataURL('image/webp', 0.9) } catch { continue }
         img.className = cv.className
         img.style.cssText = `${cv.style.cssText};pointer-events:none`
         cv.after(img)
