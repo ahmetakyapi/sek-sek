@@ -2,15 +2,15 @@ import type { CityRoad } from './types'
 
 /**
  * Tiflis ana yolu, altı parça (Çok Zor; önde giden mekanikler: vana `ý ù` + buhar `V`, çözülen köprü `õ`).
- *  1. Abanotubani: su dolunca kubbenin eteği altından dalınır, buhar yukarı taşır. Sonra kuru havuz: vanası soğuk havuzun dibinden
+ *  1. Abanotubani: su dolunca kubbenin eteği altından dalınır, buhar yukarı taşır (dibi düz: ilk dalış cezasız). Sonra kuru havuz: vanası soğuk havuzun dibinden
  *     geçilen külhan odasındadır (havası olan cep, bayrak orada).
  *  2. Leghvtakhevi: köprü önce tek başına, sonra nöbet taşlarıyla. Girişle çıkışın takımı farklıysa köprüde tek, aynıysa çift zıplanır;
  *     sarkıtların altı güvenli ama zıplatmaz (sayı yanlışsa köprü örülünce geri dönülür).
  *  3. Narikala: baca, halattan gondola bırakış, gondoldan ikinci halata zıplayış, asılı beklenen iki kepenk.
- *  4. Eski Tiflis: teraziyle dama (sepetler), sonra sarmaşıkta bekleyip sırayla beliren balkon tahtaları.
+ *  4. Eski Tiflis: teraziyle dama (sepetler), sonra sarmaşıkta bekleyip sırayla beliren balkon tahtaları (tavanı yüksek, ikinci sarmaşık uzun: düz zıplayış yeter).
  *  5. Eğik saat kulesi: dişli öğretilir, sonra köprünün ucuna varış tepsinin duruşuna denk getirilir; kukla sahnesinde aynı nöbet taşı
  *     kuralı baş aşağı. Gizli pul ilk çarkın karşı kıyısının içindeki oyukta.
- *  6. Mtatsminda: fünikülerin yarı yolundaki plaka tepedeki kapıyı açar; ardından salıncak ve son baca.
+ *  6. Mtatsminda: fünikülerin yarı yolundaki plaka tepedeki kapıyı açar; ardından salıncak, bayrak ve son baca.
  */
 export const road: CityRoad = {
   chunks: [
@@ -36,7 +36,7 @@ export const road: CityRoad = {
       '###################ùùùùùùùùùùùùù##########WWWWWWWW####^^^^^^^^^^^#####',
       '###################ùùùùùùùùùùùùù##########CWWWWWWW####################',
       '###################ùùùùùùùùùùùùù######################################',
-      '###################^^^^^^^^^^^^^######################################',
+      '######################################################################',
       '######################################################################',
       '######################################################################',
     ],
@@ -95,17 +95,17 @@ export const road: CityRoad = {
     [
       '                                               ###########     ###          ',
       '                                       L       ###########     ###          ',
-      '                                       L       ###########     ###          ',
-      '                                       L       ###########     ###          ',
+      '                                       L           L           ###          ',
+      '                                       L           L           ###          ',
       '   n                                   L           L           ##>          ',
       '######                        F ?      L           L           ###   ###    ',
       '######                     ##########  L           L           ###   ###    ',
       '######                     ##########  L           L           ###   ###    ',
       '######                              #      {{{{    L           ###   ###    ',
       '######XXX                           #              L           ###   ###    ',
-      '######                              #                  }}            ###    ',
-      '######                              #                                ###    ',
-      '######     F ?                      #                       ############   #',
+      '######                              #              L   }}            ###    ',
+      '######                              #              L                 ###    ',
+      '######     F ?                      #              L        ############   #',
       '############### âââ == âââ          #                       ############   #',
       '###############                     #                       ############^^^#',
       '###############                     #                       ################',
@@ -127,7 +127,7 @@ export const road: CityRoad = {
       '                                                           ###      à               à     ',
       '                                                           ###      à               à     ',
       '                                            ##################      à               à     ',
-      '                                                ############## F ?  à               à  e  ',
+      '                                                ############## F ?  à               à     ',
       '                                                ####################^^^^^^^^^^^^^^^^^#####',
       '                                                ##########################################',
       ' F ? n               F ?                        ##########################################',
@@ -155,7 +155,7 @@ export const road: CityRoad = {
       '                        ########      ö        ###   ###                    ',
       '                        ######## C             ###   ###                    ',
       '                        ######## ==                  ###                    ',
-      '                        ########        c            ###                E   ',
+      '                        ########        f     F      ###                E   ',
       '                  F _   ########            ################{{  X  }}#######',
       '                 =======########            ################         #######',
       '                        ########            ################         #######',

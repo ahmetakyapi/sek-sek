@@ -473,8 +473,8 @@ export function underPath(w: World, floorY: number, vw: number): number {
 
 const PAD_TILES = new Set<number>([CRUMBLE, BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, REALM_SUN, REALM_SHADE, MEM_REAL, MEM_FAKE])
 
-/** Yürüyüş çizgisinin üstünde duran ve düğmelerin ardında kalmaması gereken harita harfleri: sek sek taşı, toplar, çıkış, kayak rayı, uçuş tüyü, plaka */
-const PAD_CHARS = 'œčČEž4_'
+/** Yürüyüş çizgisinin üstünde duran ve düğmelerin ardında kalmaması gereken harita harfleri: sek sek taşı, toplar, çıkış, kayak rayı, uçuş tüyü, plaka, terazi kefesi, saat dişlisi */
+const PAD_CHARS = 'œčČEž4_âç'
 /** çizginin en çok bu kadar altındaki diken çukuru da düğmelerin üstüne çıkar (karo) */
 const PAD_PIT = 2
 

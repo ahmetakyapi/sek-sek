@@ -195,7 +195,12 @@ Karar: DÜZELT (ortak kod). Yatay telefonda ders kutuları iki tuş takımının
 
 Paket (Havana, Meksiko, Cusco): check.sh hepsi geçti (1193 test), üretim derlemesi temiz, menü denetimi (orta, dikey) taşma 0, bağımsız inceleme iki tur; duran yolcuda kadraj salınımı 14 şehirde 332 noktada 0 (eski kamerada 13).
 
-**Sıradaki ilk adım:** Tiflis ve Yogyakarta'nın yeniden oynanması; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
+Tiflis yeniden oynandı (Gezgin, yatay telefon): 9:42,5, 22 düşüş (6'sı boss; 1 haksız, 5 sınırda), bütün toplananlar. Yön 7 · Okunurluk 6 · Çeşit 9 · Söz 8 · İşçilik 7 · Adillik 6 · Anladım 9 · Boss 8 · İstek 7. Bulgusu: ilk havuzun dibindeki dikenler görünmeden öldürüyor, ikinci sarmaşıkta baş tavana çarpıyor, keçi tam iniş yerinde, koç havada yürüyor, son bacada ölünce 18 sn tekrar.
+Karar: DÜZELT. Havuz dibi düz, sarmaşığın tavanı iki karo yükseldi ve ip uzadı, keçi kalktı, koçun yerine kuş, son bacadan önce bayrak; telefonda terazi ve saat çarkı da tuşların üstüne kalkar. Altı adım ✓, çözücü 132,5 sn. Düzeltmeler taze oyuncuyla yeniden oynanmadı.
+Açık (Tiflis): son canda dalıştan kalkan boss zıplayan yolcuya çarpıyor (ortak boss kodu; önce başka şehirde de ölçülecek), ölüm sözleri nedenle ilgisiz, pul oyuğunun çıkışı belirsiz, ilk karşılaşma kartları ok atıcısını örtüyor.
+Paket (Tiflis): check.sh hepsi geçti, üretim derlemesi temiz, beş şehirde duran yolcuda kadraj salınımı 151 noktada 0; bağımsız kod incelemesi yapılmadı (küçük fark).
+
+**Sıradaki ilk adım:** Yogyakarta'nın yeniden oynanması, sonra Tiflis'in boss'u; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
