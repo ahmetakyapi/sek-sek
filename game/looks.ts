@@ -263,7 +263,6 @@ export const EYE_COLORS: Record<string, string> = {
 
 /** ifade: göz açıklığı (lid), bakış, ağız ve kaşın ruh hâli */
 export type Expr = 'ozgun' | 'neseli' | 'uykulu' | 'saskin' | 'kurnaz' | 'sevecen' | 'kahkaha' | 'utangac' | 'kararli' | 'gozkirp'
-export const EXPRESSIONS: readonly Expr[] = ['ozgun', 'neseli', 'uykulu', 'saskin', 'kurnaz', 'sevecen', 'kahkaha', 'utangac', 'kararli', 'gozkirp']
 
 export type Pattern = 'duz' | 'cizgili' | 'ekose' | 'yildiz' | 'puantiyeli' | 'zigzag' | 'cini' | 'kareli' | 'dalga' | 'cicekli' | 'kalpli' | 'kilim' | 'baklava' | 'gokkusagi'
 
@@ -288,7 +287,6 @@ export const STANCES: Record<string, StanceDef> = {
 
 /** koşu tarzı: adım, diz, kol ve gövde ayarları (heroDraw `gaitInto`) */
 export const RUN_STYLES = ['normal', 'sportif', 'tirisa', 'omuz', 'ninja'] as const
-export type RunStyle = (typeof RUN_STYLES)[number]
 
 const opt = (id: string, name: string, nameEn: string, price = 0, extra: Partial<LookOption> = {}): LookOption => ({ id, name, nameEn, price, ...extra })
 /** 5 Aralık 2026 genişlemesi: yeni seçenekler o günden vitrine girer; eskiden tek yolcuya özgü saç stilleri artık ikisine de açık */

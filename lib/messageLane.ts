@@ -17,14 +17,6 @@ export function laneMs(kind: LaneKind, text = ''): number {
   return Math.min(5200, Math.max(LANE_MS[kind], 1100 + text.length * 50))
 }
 
-/** Lane position rule (CSS lives in globals.css `.msg-lane`): under the HUD on portrait / wide screens, in the HUD row on a landscape phone. */
-export const LANE_RULE = {
-  /** px below the HUD safe line when the lane sits under the HUD */
-  belowHud: 50,
-  /** landscape phone: the lane sits in the HUD row between the two HUD groups, centred */
-  landscapeMaxHeight: 500,
-}
-
 export function pickLane(active: Partial<Record<LaneKind, boolean>>): LaneKind | null {
   return LANE_ORDER.find((k) => active[k]) ?? null
 }

@@ -30,8 +30,6 @@ export function talk(hi: Bi, asks: readonly [readonly [Bi, Bi], readonly [Bi, Bi
   return { hi, asks: [ask(asks[0]), ask(asks[1]), ask(asks[2])], gift: { title: gift[0], text: gift[1] } }
 }
 
-export const TONE_NAMES = ['Merak', 'Şaka', 'Saygı'] as const
-
 const ROLE: Record<Hero, Bi> = {
   uktun: ['Haritacı', 'Mapper'],
   memo: ['Telefoncu', 'Phone Fixer'],
@@ -72,6 +70,3 @@ export function nodesOf(t: Talk): DNode[] {
   out.push({ id: 'gift', text: t.gift.text, choices: [{ label: null, to: null }] })
   return out
 }
-
-/** Yıldız sayısı: sorulmuş soru sayısı (0-3) */
-export const BOND_MAX = 3

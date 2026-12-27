@@ -38,7 +38,7 @@ Parça parça: yer, fikir, hangi mekanikler nasıl bağlı, "önce düşün" an�
 
 # İkinci dalga (valletta, karlovyvary, guanajuato, ushuaia, agra, harbin, chiangmai): ilk üç şehirden öğrenilenler
 
-**Tasarımın hazır.** Şehrinin planı `docs/devir/tasarim/<id>.md`; onu iki eleştirmen inceledi: `<id>.oyuncu.md` (hangi parça zayıf, yerine ne) ve `<id>.motor.md` (motorda çalışan ölçü, kapatılacak kestirme). Motor kusuru varsa `tasarim/motor-kusurlari.md`. Kurarken önce planı ve iki eleştiriyi birlikte oku; eleştirmenin "mutlaka" dediği uygulanır ya da neden uygulanmadığı rapora yazılır. Plan taslaktır: ekranda daha iyi oynayan bir şey bulursan değiştir, ama ana mekanik ve yan mekanik havuzun değişmez (öbür şehirlerle çakışmasın diye paylaştırıldı).
+**Tasarımın hazır.** Şehrinin planı `docs/devir/tasarim/<id>.md`; onu iki eleştirmen inceledi: `<id>.oyuncu.md` (hangi parça zayıf, yerine ne) ve `<id>.motor.md` (motorda çalışan ölçü, kapatılacak kestirme). Kurarken önce planı ve iki eleştiriyi birlikte oku; eleştirmenin "mutlaka" dediği uygulanır ya da neden uygulanmadığı rapora yazılır. Plan taslaktır: ekranda daha iyi oynayan bir şey bulursan değiştir, ama ana mekanik ve yan mekanik havuzun değişmez (öbür şehirlerle çakışmasın diye paylaştırıldı).
 
 **Laboratuvar** (haritayı kurmadan önce ve sonra): `node scripts/kos.mjs scripts/parca-lab.ts <id> <n>`
 - `--sil=<karolar> [--yerine='#']`: mekanik gerekli mi. Kestirme varsa çıkış kodu 1 ve kestirmenin yolu. Her parçada koş; "gerekli" çıkmayan parça bitmemiştir.

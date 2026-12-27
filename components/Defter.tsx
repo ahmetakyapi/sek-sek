@@ -14,15 +14,12 @@ import { MedalBadge, Overlay, SectionTitle, displayName, fitName, medalFor, ic }
 import type { Sound } from '@/game/audio'
 import { BOSSES } from '@/game/boss'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, cityOpenAt, plateOf } from '@/game/levels'
-import { SCARVES, emptyStats, liveStreak, travellerTitle } from '@/lib/extras'
+import { RUSH_NEEDS, SCARVES, emptyStats, liveStreak, travellerTitle } from '@/lib/extras'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { ACHIEVEMENTS } from '@/lib/achievements'
 import styles from './Progress.module.css'
 import { profileFromSave } from '@/lib/profile'
 import { formatTime, titleFacts, type Save } from '@/lib/storage'
-
-/** Boss Rush’ın açılması için yenilmesi gereken boss sayısı */
-export const RUSH_NEEDS = 3
 
 /**
  * Yol Defteri: yolculukta toplanan her şey tek sayfada. Üstte toplamlar tek şeritte; sekmeler şehirler (üç hatıra,

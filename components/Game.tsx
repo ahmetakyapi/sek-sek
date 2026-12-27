@@ -26,8 +26,7 @@ import SyncStatus from '@/components/SyncStatus'
 import AuthForm from '@/components/AuthForm'
 import TitleMenu from '@/components/TitleMenu'
 import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
-import { About, Bestiary, BestiaryStrip, CarkScreen, ChainEnd, ChainSetup, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, warmScreens } from '@/components/lazyScreens'
-import Defter, { RUSH_NEEDS } from '@/components/Defter'
+import { About, Bestiary, BestiaryStrip, BookEnding, BookMapScreen, CarkScreen, ChainEnd, ChainSetup, ChallengeEnd, ChallengeList, Coop, CoopEnd, CoopSetup, DailyEnd, Defter, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, GorevlerHub, KumEnd, KumSetup, KupaEnd, KupaSetup, MapGallery, ModesHub, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, loadCourses, warmScreens } from '@/components/lazyScreens'
 import { recommend } from '@/lib/modeHints'
 import { erkenDokunus } from '@/lib/erkenDokunus'
 import CityScores, { CityScoreChip } from '@/components/CityScores'
@@ -38,9 +37,8 @@ import { gunlukParkur } from '@/game/gunlukParkur'
 import { PLUS_HEAD, PLUS_MODES, PLUS_NAME, dailyGauntlet, harvestScore, isParkur, plusOpen, twistScore, type PlusMode } from '@/lib/dailyPlus'
 import type { DailyResult } from '@/components/Modes'
 import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
-import { ChallengeEnd, ChallengeList, nextChallenge, type ChallengeResult } from '@/components/Challenges'
-import BookEnding from '@/components/BookEnding'
-import { BookMapScreen } from '@/components/BookMap'
+import type { ChallengeResult } from '@/components/Challenges'
+import { nextChallenge } from '@/lib/challengeGuide'
 import type { TournamentResult } from '@/components/Tournament'
 import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone } from '@/lib/gorevler'
 import { CalmSetup, GezginHub } from '@/components/FunModes'
@@ -102,7 +100,7 @@ import { World } from '@/game/sim'
 import { STORY, fill } from '@/game/story'
 import { emptyInput } from '@/game/types'
 import { bindCookie, createSaveSync, restorePlayer, signOutPlayer, syncBests } from '@/lib/cloud'
-import { IDLE_GRACE, livesLeft, settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travellerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
+import { IDLE_GRACE, RUSH_NEEDS, livesLeft, settleTournamentRun, gezginFor, gezginKey, gezginTotal, CHALLENGE_TEXT, DAILY_RULES, completes, dailyChallenge, dailyAdjust, dailyNet, dailyRun, dailyScore, dailyTaken, netTime, PICKUP_SECONDS, dailyTryKey, ruleText, extraMissing, duelFirst, duelResult, duelScoreWith, travellerTitle, emptyStats, addStats, istanbulDay, liveStreak, markDaily, scarfFor, weeklyChallenge, type Challenge, type DailyRun, type DailyRule, type DuelRounds, type DuelRun, ruleKey, ruleFits, ruleLevel, ruleLimit, rushPlan, markTournament, tournamentIds, markTrio, settleTrio, trioCount, trioParts, dailyBoss, dailyMini, swapPhase, tournamentWeek, RAGE_RULES, type RageRule } from '@/lib/extras'
 import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
@@ -561,16 +559,15 @@ export default function Game() {
     })
   }, [screen])
 
-  // defter sonu görüldü (defter başına): sıradaki bitişte bir daha açılmaz, defter ekranından yeniden izlenir
-  useEffect(() => {
-    if (screen !== 'bookEnd') return
+  // defter sonu görüldü (defter başına): sıradaki bitişte bir daha açılmaz, defter ekranından yeniden izlenir.
+  // Sahne geç iner: işareti ekran değil, gerçekten çizilen sahne koydurur (inemezse sonraki bitişte yeniden açılır)
+  const bookEndSeen = () =>
     setSave((prev) => {
       if (prev.bookEndings?.[bookId]) return prev
       const next = { ...prev, bookEndings: { ...prev.bookEndings, [bookId]: true as const } }
       writeSave(next)
       return next
     })
-  }, [screen, bookId])
 
   useEffect(() => {
     relaxedRef.current = save.relaxed
@@ -2208,6 +2205,8 @@ export default function Game() {
     rushRef.current = null
     modeRef.current = null
     rivalRef.current = null
+    // sonuç ekranı koşu sürerken insin: bitişte ağ kopuksa da açılır
+    loadCourses()
     challengeRef.current = c
     tournamentRef.current = week
     dailyChRef.current = dailyDay
@@ -5322,6 +5321,7 @@ export default function Game() {
           heroShort={hero.short}
           scarf={heroScarf}
           accessory={heroAcc}
+          onSeen={bookEndSeen}
           onBook={() => openBook(bookId)}
           onCities={() => setScreen('map')}
           onTitle={() => setScreen('title')}

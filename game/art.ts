@@ -139,21 +139,6 @@ export function minaret(c: Ctx, x: number, base: number, h: number, color: strin
   for (let i = 0; i < 7; i++) rect(c, x + w / 2 - Math.max(0, (w + 1) / 2 - i / 3), base - h - i, Math.max(1, w + 1 - (i * 2) / 3), 1, color)
 }
 
-export function sprite(c: Ctx, rows: string[], pal: Record<string, string>, x: number, y: number, flip = false) {
-  const w = rows[0].length
-  for (let j = 0; j < rows.length; j++) {
-    const row = rows[j]
-    for (let i = 0; i < w; i++) {
-      const ch = row[i]
-      if (ch === '.' || ch === ' ') continue
-      const col = pal[ch]
-      if (!col) continue
-      c.fillStyle = col
-      c.fillRect(Math.round(x + (flip ? w - 1 - i : i)), Math.round(y + j), 1, 1)
-    }
-  }
-}
-
 /* ── Şehir stilleri ───────────────────────────────────────────── */
 export interface CityStyle {
   sky: [string, string, string]

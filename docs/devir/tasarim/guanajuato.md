@@ -1,7 +1,6 @@
 # Guanajuato bölüm tasarımı (ana mekanik: boya `ą ę į ų`, renkli taşlar `Ą Ę Į ŏ ĝ ů`)
 
-Kurucuya: taslakların tam hâli `docs/devir/tasarim/guanajuato/cekirdek.mjs` içindedir (`node cekirdek.mjs p1,p2,…` 24 satırlık haritayı basar); aşağıdaki kesitler onun
-çıktısıdır. Elle oynayan bot `docs/devir/tasarim/guanajuato/bot.ts`, bacak bacak çözücü `docs/devir/tasarim/guanajuato/coz.ts`. Parçalar soldan sağa eklenir, zemin 20-23. satır, yürünen satır 19.
+Kurucuya: taslakların tam hâli (24 satırlık harita) `docs/devir/tasarim/guanajuato/p1.txt` … `p6.txt` ve `m.txt` içindedir; aşağıdaki kesitler onlardandır. Parçalar soldan sağa eklenir, zemin 20-23. satır, yürünen satır 19.
 
 ## 1. His ve tempo
 

@@ -7,7 +7,7 @@ import { CourseScene } from '@/components/MapThumb'
 import { RankTag } from '@/components/RankTag'
 import { useTilt } from '@/components/useTilt'
 import { medalFor } from '@/components/medal'
-import { challengeGroup, challengeTargets, coursesIn, kindOf, nextMedal, tierOrder, type ChallengeTier as Tab } from '@/lib/challengeGuide'
+import { challengeTargets, coursesIn, gapText, kindOf, nextMedal, tierOrder, type ChallengeTier as Tab } from '@/lib/challengeGuide'
 import styles from './Modes.module.css'
 import { Board } from '@/components/ScoreBoard'
 import { MedalBadge, Overlay, SectionTitle, displayName, ic } from '@/components/ui'
@@ -15,7 +15,7 @@ import { ALL_CHALLENGES, CHALLENGES, ESCAPE_ROOMS, LEGEND_UNLOCK, MASTER_COURSES
 import { ALL_LEVELS } from '@/game/levels'
 import { localize, useLang, useT } from '@/lib/i18n'
 import { useListRanks } from '@/lib/listRanks'
-import { formatGap, formatSec, formatTime } from '@/lib/storage'
+import { formatSec, formatTime } from '@/lib/storage'
 
 const BASE_COURSES = [...CHALLENGES, ...MASTER_COURSES]
 const MEDALS = ['altin', 'gumus', 'bronz'] as const
@@ -57,17 +57,6 @@ function Pips({ n, color, on }: { n: number; color: string; /** dolu sekmede: bo
       ))}
     </span>
   )
-}
-
-/**
- * Aynı öbekte (Kesit, Usta, Efsane, Evren, Kâbus; Öfke Parkurları; Kaçış Odaları) listede bir sonraki açık mücadele.
- * Sıra listedekiyle aynıdır (elle çizilmiş kademelerde kolaydan zora). Bitiş ekranında "Sıradaki" (Enter) buna gider.
- */
-export function nextChallenge(c: Challenge, finished: Set<string>, best: Record<string, number>): Challenge | null {
-  const group = challengeGroup(c)
-  const i = group.findIndex((x) => x.id === c.id)
-  for (let j = i + 1; j < group.length; j++) if (courseOpen(group[j], finished, best)) return group[j]
-  return null
 }
 
 export function ChallengeList({ powers, rage: rageList, rooms, best, finished, player, onStart, onBack }: { /** Öfke Parkurları (RAGE_COURSES) */ rage?: boolean; powers?: boolean; /** Kaçış Odaları (ESCAPE_ROOMS) */ rooms?: boolean; best: Record<string, number>; finished: Set<string>; player: string; onStart: (c: Challenge) => void; onBack: () => void }) {
@@ -450,13 +439,6 @@ function MedalTrack({ medals, best }: { medals: [number, number, number]; best?:
       </p>
     </div>
   )
-}
-
-// Fark küçükken 0,0 sn gösterme. Bir saniyenin altında kayıttaki milisaniyeyi koru.
-export function gapText(ms: number, lang: string) {
-  if (ms >= 1000) return formatGap(ms / 1000, lang)
-  const value = (ms / 1000).toFixed(3)
-  return lang === 'en' ? `${value} s` : `${value.replace('.', ',')} sn`
 }
 
 export interface ChallengeResult {

@@ -1,8 +1,7 @@
-import { gapText } from '@/components/Challenges'
 import { PortraitHead } from '@/components/Portrait'
 import { MEDAL } from '@/components/ui'
 import type { CharacterId } from '@/game/characters'
-import { nextMedal } from '@/lib/challengeGuide'
+import { gapText, nextMedal } from '@/lib/challengeGuide'
 import { useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 

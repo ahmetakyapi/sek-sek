@@ -1,5 +1,5 @@
-import { HEROES, forHero, hasAccessory, type AccessoryId, type Hero } from '@/game/accessories'
-import { LOOK_AXES, hasLook, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
+import { HEROES, forHero, type AccessoryId, type Hero } from '@/game/accessories'
+import { LOOK_AXES, inVitrin, lookKey, optionsFor, type Axis } from '@/game/looks'
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '@/game/levels'
 import { draftCity } from './draft'
 import { poolOrder, poolRows } from './poolOrder'
@@ -483,9 +483,6 @@ export function vitrinFor(day: string, hero: Hero): Deal[] {
 }
 /** vitrinden alınmış mı (bu gün, bu yolcu, bu yuva) */
 export const dealBought = (odul: Rewards | null | undefined, day: string, hero: Hero, i: number) => !!((odul?.[`v:${day}:${hero}`] ?? 0) & (1 << i))
-/** vitrinde zaten sahip olunan öğe (başka yoldan alınmış) */
-export const dealOwned = (d: Deal, owned: Record<string, boolean> | undefined, hero: Hero) =>
-  d.kind === 'acc' ? hasAccessory(owned, hero, d.id) : hasLook(owned, hero, d.axis, optionsFor(hero, d.axis).find((o) => o.id === d.id)!)
 /** sahiplik anahtarı (owned) */
 export const dealKey = (d: Deal, hero: Hero) => (d.kind === 'acc' ? `${hero}:${d.id}` : lookKey(hero, d.axis, d.id))
 /**

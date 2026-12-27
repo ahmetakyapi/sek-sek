@@ -8,7 +8,7 @@ import { expect, it, vi } from 'vitest'
 import { warmParts } from '../lib/warm'
 
 const ROOT = join(__dirname, '..')
-const LATE = ['Modes', 'Shop', 'StoryMode', 'Coop', 'Race', 'Tournament', 'Etkinlik', 'Gorevler', 'Chain', 'KumSaati', 'Kupa', 'Cark', 'Quiz', 'About', 'Bestiary', 'Editor', 'MapGallery']
+const LATE = ['Modes', 'Shop', 'StoryMode', 'Coop', 'Race', 'Tournament', 'Etkinlik', 'Gorevler', 'Chain', 'KumSaati', 'Kupa', 'Cark', 'Quiz', 'About', 'Bestiary', 'Editor', 'MapGallery', 'Defter', 'BookMap', 'BookEnding', 'Challenges']
   .map((n) => `components/${n}.tsx`)
   .concat('game/content.en.ts', 'lib/ui.en.ts', 'game/stories/index.ts')
 
@@ -63,7 +63,7 @@ it('bekleme ekranının her zaman çıkışı vardır: çıkış proplu ya da ka
   const stuck: string[] = []
   for (const m of src.matchAll(/^export const (\w+) = screen\((.*)\)$/gm)) {
     if (m[2].endsWith(', true')) continue
-    for (const use of pages.split(new RegExp(`<${m[1]}\\s`)).slice(1)) if (!/^[\s\S]{0,6000}?\bon(Back|Quit|Close|Modes|Menu)=/.test(use)) stuck.push(m[1])
+    for (const use of pages.split(new RegExp(`<${m[1]}\\s`)).slice(1)) if (!/^[\s\S]{0,6000}?\bon(Back|Quit|Close|Modes|Menu|Title|List)=/.test(use)) stuck.push(m[1])
   }
   expect(stuck).toEqual([])
 })

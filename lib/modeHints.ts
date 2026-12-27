@@ -148,7 +148,6 @@ export const FAMILY: Record<Family, { name: string; glyph: string; tone: string 
   birlikte: { name: 'Birlikte', glyph: '●●', tone: 'var(--color-teal)' },
   kesif: { name: 'Keşfet ve Üret', glyph: '☾', tone: 'var(--color-accent-2)' },
 }
-export const FAMILY_ORDER: Family[] = ['yol', 'meydan', 'birlikte', 'kesif']
 
 /** Izgaranın kutucukları */
 export type TileId = 'kural' | 'sinir' | 'mucadele' | 'boss' | 'kupa' | 'speedrun' | 'duel' | 'coop' | 'kesif' | 'atolye'

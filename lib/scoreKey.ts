@@ -16,7 +16,6 @@ export const scoreCity = (key: string) => key.split('@')[0]
 /** Speedrun kategorileri: %100 şehir koşusu ("yuzde:istanbul"), ilk defterin tam turu ("tur") ve aynalı tam tur ("aynatur") */
 export const fullScoreKey = (levelId: string) => `yuzde:${levelId}`
 export const TOUR_KEYS = ['tur', 'aynatur'] as const
-export type TourKey = (typeof TOUR_KEYS)[number]
 
 /** Günlük Meydan Okuma'nın tablo anahtarı: "gunluk:2026-11-14" */
 export const dailyScoreKey = (day: string) => `gunluk:${day}`
@@ -26,9 +25,6 @@ export const dailyQuitKey = (day: string) => `gunluk-y:${day}`
 
 /** Mücadele haritasının tablo anahtarı: "mucadele-corum-leblebi-2" → "mucadele:corum-leblebi-2" */
 export const challengeScoreKey = (levelId: string) => `mucadele:${levelId.slice('mucadele-'.length)}`
-
-/** Günün Mücadelesi ve Günün Boss'u: "gunluk-m:2026-11-21", "gunluk-b:2026-11-21" (lib/extras.ts dailyMiniKey / dailyBossKey ile aynı) */
-export const DAILY_PARTS = ['gunluk-m', 'gunluk-b'] as const
 
 /** Kurallı Koşu ve Sinir Bozucu: şehir + kural başına tablo ("kural:istanbul:tekcan"); skor süre + cezalar */
 export const ruleScoreKey = (city: string, rule: string) => `kural:${city}:${rule}`

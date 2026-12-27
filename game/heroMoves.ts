@@ -490,9 +490,6 @@ export function bubbleInto(out: Pose, steer: number, t: number): Pose {
   return out
 }
 
-/** how long a chain move lasts (s): the gap between two wall jumps is ~0.2-0.35 s */
-export const CHAIN_T = 0.3
-
 /** swoop (Uktun): arms spread like wings, body stretched along the wind, legs trailing */
 export const SWOOP: Pose = { legs: [[-26, 20], [-8, 40]], arms: [[-125, -105], [138, 112]], lean: -0.6, tilt: 0.34, hair: 1.3, head: -0.2, lift: 0.6, feet: [50, 44], reach: [1.05, 1.08], palm: 1 }
 /** ram (Memo): compact, fists forward, knees driving, head down behind the shoulders */
