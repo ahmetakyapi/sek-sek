@@ -21,8 +21,8 @@ export const CAM = {
    */
   padLift: 0.1,
   /**
-   * Dokunmatikte yol üstünde bulmaca taşı (ritim, hafıza, sek sek, evren, çatlak) varsa kadraj, bu kadar aşağıda bir yol varmış gibi
-   * kalkar (dünya pikseli): taşlar yürüyüş çizgisindedir, o çizgi DASH ve ZIPLA düğmelerinin hizasıdır (elle oynanan Yogyakarta)
+   * Dokunmatikte yol üstünde bakılacak bir şey (bulmaca taşı, bant, top, düşman, dikenli çukur, çıkış; `padTiles`) varsa kadraj, bu kadar
+   * aşağıda bir yol varmış gibi kalkar (dünya pikseli): bunlar yürüyüş çizgisindedir, o çizgi DASH ve ZIPLA düğmelerinin hizasıdır (elle oynanan Yogyakarta)
    */
   padUnder: 46,
   /** boss dövüşünde bir tık yumuşak */
@@ -128,6 +128,8 @@ export const CAM = {
   underDeepen: 0.1,
   /** alttaki yol kadrajdan çıkınca kadraj bu kadar (sn) bekleyip iner */
   underHold: 1.2,
+  /** derinleşen kadraj, yolcu bu kadar (dünya pikseli) uzaklaşana dek sığlaşmaz */
+  underStay: 3 * T,
 } as const
 
 /** Kameranın kare arası durumu: konum ve yumuşatılmış takip payları */
@@ -150,8 +152,10 @@ export interface CamState {
   bossTx?: number
   /** ekranda dokunmatik tuşlar var: boss kadrajında da zemin tuşların üstünde kalır */
   pads?: boolean
-  /** dokunmatikte yakında bulmaca taşı var (`padTiles`) */
+  /** dokunmatikte yolun yakınında bakılacak bir şey var (`padTiles`) */
   padNear?: boolean
+  /** aşağı bakışın derinliği son alındığında yolcunun yeri: buradan ayrılana dek kadraj inmez (devriye gezen düşman ekranı sallamasın) */
+  underPos?: [number, number]
   /** haritanın dibinin altından görünen pay (ekran boyunun oranı): `CAM.padLift` dövüşte yumuşakça açılır, bitince kapanır */
   below?: number
   /** boss yayının karışım payı (1 dövüşte, bitince `CAM.bossExit` içinde 0'a iner) */
@@ -469,15 +473,30 @@ export function underPath(w: World, floorY: number, vw: number): number {
 
 const PAD_TILES = new Set<number>([CRUMBLE, BLOCK_A, BLOCK_B, RHYTHM_A, RHYTHM_B, REALM_SUN, REALM_SHADE, MEM_REAL, MEM_FAKE])
 
-/** Yürüyüş çizgisinde ya da bir karo altında, kadrajın içinde bulmaca taşı var mı (dokunmatik düğmelerin hizası). */
+/** Yürüyüş çizgisinin üstünde duran ve düğmelerin ardında kalmaması gereken harita harfleri: sek sek taşı, toplar, çıkış, kayak rayı, uçuş tüyü, plaka */
+const PAD_CHARS = 'œčČEž4_'
+/** çizginin en çok bu kadar altındaki diken çukuru da düğmelerin üstüne çıkar (karo) */
+const PAD_PIT = 2
+
+/**
+ * Kadrajın içinde, yürüyüş çizgisinde bakılması gereken bir şey var mı: bulmaca taşı, yürüyen bant, top, çıkış, dikenli çukur ya da
+ * düşman (dokunmatik düğmelerin hizası). Düz yolda çizgi masaüstündekiyle aynı kalır (27 Aralık 2026, telefonda oynanan Havana).
+ */
 function padTiles(w: World, floorY: number, vw: number): boolean {
   if (w.player.inv) return false
   const row = Math.floor((floorY + 1) / T)
-  const cx = Math.floor((w.player.x + w.player.w / 2) / T)
+  const px = w.player.x + w.player.w / 2
+  const cx = Math.floor(px / T)
   const span = Math.round((vw * CAM.underSpan) / T)
-  for (let ty = row; ty <= row + 1; ty++)
-    for (let tx = cx - span; tx <= cx + span; tx++) if (PAD_TILES.has(w.tile(tx, ty)) || w.level.map[ty]?.[tx] === 'œ') return true
-  return false
+  for (let tx = cx - span; tx <= cx + span; tx++) {
+    for (let ty = row - 1; ty <= row + 1; ty++) {
+      if (PAD_TILES.has(w.tile(tx, ty)) || w.belts.has(ty * w.cols + tx) || PAD_CHARS.includes(w.level.map[ty]?.[tx] ?? ' ')) return true
+    }
+    if (!w.isSolid(tx, row)) for (let d = 0; d <= PAD_PIT; d++) if (w.tile(tx, row + d) === SPIKE_UP) return true
+  }
+  // gidip gelen tahta: anlık yeri değil bütün hattı ölçülür (kadraj tahtayla inip kalkmaz)
+  if (w.platforms.some((b) => b.axis === 'x' && Math.abs(b.y - floorY) < T * 1.5 && b.max + b.w > px - span * T && b.min < px + span * T)) return true
+  return w.enemies.some((e) => e.alive && Math.abs(e.x + e.w / 2 - px) < span * T && Math.abs(e.y + e.h - floorY) < T * 1.5)
 }
 
 /**
@@ -573,14 +592,15 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     cam.fy = Math.max(feet - CAM.feetWin, Math.min(feet + CAM.feetWin, fy))
   }
   // alttaki yol yalnız zemine basarken ölçülür (havada, halatta, suda eski değer kalır: zıplayışta kadraj inip çıkmaz)
-  // Derinleşme hemen alınır, sığlaşma ancak `underHold` sn sürerse: platformdan platforma sekerken kadraj inip çıkmaz
+  // Derinleşme hemen alınır, sığlaşma ancak `underHold` sn sürer ve yolcu yerinden ayrılırsa: platformdan platforma sekerken kadraj inip çıkmaz
   if (full && (cam.underWant === undefined || (p.grounded && !p.dead))) {
     const near = !!cam.pads && padTiles(w, cam.fy ?? feet, vw)
     const want = Math.max(underPath(w, cam.fy ?? feet, vw), near ? CAM.padUnder : 0)
     if (cam.underWant === undefined || want >= cam.underWant) {
       cam.underWant = want
       cam.underAt = w.clock
-    } else if (w.clock - (cam.underAt ?? 0) >= CAM.underHold) cam.underWant = want
+      cam.underPos = [p.x, feet]
+    } else if (w.clock - (cam.underAt ?? 0) >= CAM.underHold && (!cam.underPos || Math.abs(p.x - cam.underPos[0]) >= CAM.underStay || Math.abs(feet - cam.underPos[1]) >= T)) cam.underWant = want
     cam.padNear = near || (!!cam.padNear && cam.underWant > want)
   }
   if (full) {
@@ -715,6 +735,16 @@ function railLead(w: World, vw: number): number | null {
   return dir * Math.max(vw * 0.12, Math.min(vw * 0.32, (end - p.x) * dir + 7 * T))
 }
 
+/** İnen rayda kadraj, rayın önündeki en alçak yeri de gösterecek kadar aşağı bakar: ucu görmeden zıplanmasın (27 Aralık 2026, telefonda oynanan Cusco) */
+function railDip(w: World, vh: number): number {
+  const p = w.player
+  const r = p.ride === RIDE.rail ? w.harika?.rails[p.rideI] : undefined
+  if (!r) return 0
+  const i = Math.floor((p.x + p.w / 2 - r.x) / T)
+  const ahead = p.vx < 0 ? r.ys.slice(0, Math.max(1, i + 1)) : r.ys.slice(Math.min(i, r.ys.length - 1))
+  return Math.min(vh * 0.34, Math.max(0, Math.max(...ahead) - (p.y + p.h)))
+}
+
 /**
  * Normal takip: karakter ekranın ortasında, koşu yönünde biraz önde; önünde düşüş varsa biraz aşağıda.
  * Dikeyde kamera her zıplamada sallanmaz: yerde ya da duvarda iken basılan yüksekliğe (feet) bakar, havadayken
@@ -787,7 +817,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   }
   // aşağı bakış (düşüş, uçurum kenarı) ile yukarı bakış (tırmanış) tek bir yumuşak payda. `cam.feet` her fizik adımında
   // `observe()` içinde yazılır (çizim hızından bağımsız)
-  const look = lookDown(w, vh, cam?.feet, cam?.peek) - vh * CAM.climbUp * climb
+  const look = Math.max(lookDown(w, vh, cam?.feet, cam?.peek), railDip(w, vh)) - vh * CAM.climbUp * climb
   if (cam) cam.look = cam.look === undefined ? look : approach(cam.look, look, dt, CAM.lookKeep)
   // under water the frame centres a little (the dive and the surface both stay in view)
   // (smoothed: entering or leaving water used to move the target by ~18% of the screen in one frame)

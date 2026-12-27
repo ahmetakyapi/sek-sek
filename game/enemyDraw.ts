@@ -10878,6 +10878,31 @@ export function drawFireLadder(c: CanvasRenderingContext2D, x: number, y: number
 /** evren renkleri: Gün (güneş taşı, altın kum taşı) ve Gölge (gölge taşı, mor-lacivert); [dolgu, gölge, ışık] */
 export const REALM_COLORS: Record<0 | 1, [string, string, string]> = { 0: ['#e6b45c', '#9a6a2c', '#fff0c0'], 1: ['#7a62c4', '#3e2c78', '#cdbfff'] }
 
+/** öbür evrendeki taşın hayaleti: boyalı manzarada seçilecek kadar dolgu, kesik hat ve biçim işareti (güneş daire, gölge hilal) */
+function ghostStone(c: Ctx, t: number, realm: 0 | 1, fill: string, light: string, a: number) {
+  const beat = Math.sin(t * 2) * 0.06
+  c.globalAlpha = (0.2 + beat) * a
+  c.fillStyle = fill
+  c.fillRect(1, 1, 14, 14)
+  c.globalAlpha = (0.62 + beat) * a
+  c.setLineDash([2.2, 1.6])
+  c.strokeStyle = light
+  c.lineWidth = 0.9
+  c.strokeRect(1, 1, 14, 14)
+  c.setLineDash([])
+  c.beginPath()
+  if (realm === 0) {
+    c.arc(8, 8, 2.8, 0, TAU)
+    c.stroke()
+  } else {
+    // dolu hilal: yalnız yay "C" harfi gibi okunuyordu
+    c.arc(8, 8, 3.8, Math.PI * 0.35, Math.PI * 1.65)
+    c.arc(9.8, 8, 3, Math.PI * 1.55, Math.PI * 0.45, true)
+    c.fillStyle = light
+    c.fill()
+  }
+}
+
 /**
  * Evren taşı: kendi evreninde katı, boyalı taş (güneşte ışınlı daire, gölgede hilal kazıması); öbür evrende kesik hatlı soluk
  * hayalet (içinden geçilir). (x, y) karonun sol üst köşesi (ekran pikseli); k (0..1) geçişte yumuşak belirme.
@@ -10888,12 +10913,7 @@ export function drawRealmStone(c: CanvasRenderingContext2D, x: number, y: number
   begin(c, x, y, sc)
   try {
     if (k < 1) {
-      c.globalAlpha = (0.3 + Math.sin(t * 2 + x * 0.013) * 0.06) * (1 - k)
-      c.setLineDash([1.6, 1.4])
-      c.strokeStyle = light
-      c.lineWidth = 0.7
-      c.strokeRect(1, 1, 14, 14)
-      c.setLineDash([])
+      ghostStone(c, t + x * 0.0065, realm, fill, light, 1 - k)
     }
     if (k > 0) {
       c.globalAlpha = k
@@ -10961,15 +10981,11 @@ export function drawRealmGate(c: CanvasRenderingContext2D, x: number, y: number,
  * açık oklar (saatten: bandın hızıyla, BELT.speed). (x, y) karonun sol üst köşesi (ekran pikseli); dir 1 sağa, -1 sola;
  * left / right: şeridin o ucu bitiyor mu (makara çizilir). Oklar tehlike değil yön işaretidir: siyah mürekkep yok.
  */
-export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number, skin?: 'water' | 'car' | 'cart' | 'sand'): void {
+export function drawBelt(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number, skin?: 'water' | 'cart' | 'sand'): void {
   begin(c, x, y, sc)
   try {
     if (skin === 'water') {
       drawChannel(c, t, dir, left, right, speed)
-      return
-    }
-    if (skin === 'car') {
-      drawCarRoof(c, t, dir, left, right, speed)
       return
     }
     if (skin === 'sand') {
@@ -11538,36 +11554,125 @@ export function drawWaltz(c: CanvasRenderingContext2D, x: number, y: number, sc:
   }
 }
 
+/** Havana'nın araba boyaları: gövde, gölge, ışık */
+const CAR_PAINT = [
+  ['#e86a8c', '#9c3458', '#ffb4c4'],
+  ['#36a6b4', '#1a6474', '#9ce4e4'],
+  ['#e8b040', '#a06a1c', '#ffe49c'],
+  ['#d8503c', '#8c2424', '#ffa488'],
+  ['#5cb07c', '#2c6c50', '#b8ecc4'],
+] as const
+
 /**
- * Havana'nın bandı: Paseo del Prado'da ağır ağır kayan eski Amerikan arabasının tavanı. Bandın bir sırası tek araba: uçlarda
- * yuvarlak krom tampon, ortada pastel boyalı tavan (rengi bandın yönüne göre: sağa giden pembe, sola giden turkuaz), üstünde
- * bandın hızıyla kayan krom şerit ışıltısı. Kural yürüyen bantla aynı.
+ * Havana'nın bandı: üstü açık 1950'ler arabası. Bir bant sırası tek arabadır (`n` karo uzun, 2 karo boylu); burnu bandın yönüne bakar,
+ * basılan yüz kaput, koltuk sırtı ve bagaj hizasıdır. Ön cam ve kuyruk kanadı yolcunun arkasında kalır. Yönü burun, dönen teker ve
+ * yandaki kayan oklar söyler. (x, y) bandın sol üst köşesi; `wet`: alt yarısı suyun içinde. Kural yürüyen bantla aynı.
  */
-function drawCarRoof(c: Ctx, t: number, dir: 1 | -1, left: boolean, right: boolean, speed: number) {
-  const body = dir > 0 ? '#f29ab4' : '#4ab0c4'
-  const dark = dir > 0 ? '#b45a78' : '#2a7a8a'
-  const x0 = left ? 1 : 0
-  const x1 = right ? 15 : 16
-  c.fillStyle = body
-  c.fillRect(x0, -0.8, x1 - x0, 5)
-  c.fillStyle = dark
-  c.fillRect(x0, 3.4, x1 - x0, 0.8)
-  c.fillStyle = 'rgba(255,255,255,0.4)'
-  c.fillRect(x0, -0.8, x1 - x0, 0.8)
-  // krom şerit: bandın hızıyla kayan ışıltı
-  const off = (((t * speed * dir) % 8) + 8) % 8
-  c.save()
-  c.beginPath()
-  c.rect(x0, -0.8, x1 - x0, 5)
-  c.clip()
-  c.fillStyle = '#eef0f4'
-  c.fillRect(x0, 1.4, x1 - x0, 0.6)
-  for (let k = -1; k < 3; k++) dab(c, k * 8 + off, 1.7, 1.4, 0.5, 'rgba(255,255,255,0.9)')
-  c.restore()
-  // uçlarda yuvarlak tampon
-  for (const [on, mx] of [[left, 1.2], [right, 14.8]] as const) {
-    if (!on) continue
-    ell(c, mx, 1.6, 1.6, 2.6, '#dcdee4', '#8a8e98')
+export function drawBeltCar(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, dir: 1 | -1, n: number, speed: number, tone: number, wet: boolean): void {
+  begin(c, x, y, sc)
+  try {
+    const L = n * 16
+    const [paint, dark, light] = CAR_PAINT[tone % CAR_PAINT.length]
+    const spin = t * speed * 0.16
+    c.save()
+    // buradan sonrası burnu sağa bakan araba; sola gideni ayna
+    if (dir < 0) {
+      c.translate(L, 0)
+      c.scale(-1, 1)
+    }
+    const rear = L * 0.2
+    const front = L * 0.8
+    const seat = L * 0.34
+    const glass = L * 0.6
+    // alt gölge ve şasi
+    c.fillStyle = '#2c2230'
+    c.fillRect(0, 16, L, 16)
+    // koltuklar ve ön cam: gövdenin arkasında
+    c.beginPath()
+    c.roundRect(seat, -2.6, 9, 8, 2.4)
+    c.roundRect(seat + 12, -2.6, 8, 8, 2.4)
+    c.fillStyle = '#fff0dc'
+    c.fill()
+    line(c, [glass, 2, glass - 6, -8.4], 1.1, '#e8ecf2')
+    poly(c, [glass - 0.6, 1.6, glass - 6, -7.6, glass - 8.4, -7.2, glass - 5, 1.6], 'rgba(190,226,236,0.55)')
+    // kuyruk kanadı
+    poly(c, [1, 6, 0.6, -4.6, 5, -3.4, 17, 1.6, 17, 6], paint, dark)
+    ell(c, 1.8, 0.6, 1.3, 2, '#ff6a4c', '#a02420')
+    // gövde: bagaj, kapı, uzun kaput
+    shape(
+      c,
+      () => {
+        c.moveTo(1, 3)
+        c.quadraticCurveTo(1.4, 0, 6, 0)
+        c.lineTo(L - 10, 0)
+        c.quadraticCurveTo(L - 1.6, 0.4, L - 1, 6)
+        c.lineTo(L - 1.4, 19)
+        c.quadraticCurveTo(L - 2, 22, L - 6, 22)
+        c.lineTo(5, 22)
+        c.quadraticCurveTo(1, 21.6, 1, 17)
+      },
+      paint,
+      dark,
+    )
+    line(c, [7, 0.9, L - 11, 0.9], 1, light, false)
+    // iki renkli yan panel ve üstünden kayan oklar: gidilen yön
+    c.beginPath()
+    c.moveTo(4, 8)
+    c.lineTo(L - 24, 8)
+    c.quadraticCurveTo(L - 17, 9, L - 15, 11.4)
+    c.quadraticCurveTo(L - 18, 14.6, L - 25, 14.8)
+    c.lineTo(4, 14.8)
+    c.closePath()
+    c.fillStyle = '#fff6e6'
+    c.fill()
+    c.strokeStyle = '#c4c8d2'
+    c.lineWidth = 0.8
+    c.stroke()
+    c.save()
+    c.clip()
+    const off = (t * speed) % 12
+    for (let ax = off - 12; ax < L; ax += 12) line(c, [ax, 9.2, ax + 2.6, 11.4, ax, 13.6], 1.3, dark, false)
+    c.restore()
+    // kapı çizgisi ve kolu
+    line(c, [glass - 2, 2.4, glass - 2, 7.6], 0.5, dark, false)
+    line(c, [glass - 8, 5, glass - 5, 5], 0.8, '#eef0f4', false)
+    // tekerler: beyaz yanak, dönen krom göbek
+    for (const wx of [rear, front]) {
+      c.beginPath()
+      c.arc(wx, 22, 9, Math.PI, 0)
+      c.fillStyle = dark
+      c.fill()
+      ell(c, wx, 24, 7.6, 7.6, '#2c2830', '#17141c')
+      ring(c, wx, 24, 4.9, 1.6, '#fff6ea', '#a8a2a4')
+      dab(c, wx, 24, 3.2, 3.2, '#b8bec8')
+      for (let k = 0; k < 3; k++) {
+        const a = spin + (k * Math.PI) / 3
+        line(c, [wx - Math.cos(a) * 3, 24 - Math.sin(a) * 3, wx + Math.cos(a) * 3, 24 + Math.sin(a) * 3], 0.7, '#5c626e', false)
+      }
+    }
+    // tamponlar, ızgara, far
+    ell(c, 2.4, 19.4, 4, 1.9, '#e8ebf0', '#8a90a0')
+    ell(c, L - 4, 19.4, 5, 2.1, '#f0f2f6', '#8a90a0')
+    for (let k = 0; k < 3; k++) line(c, [L - 8, 12.4 + k * 1.7, L - 2, 12.4 + k * 1.7], 0.7, '#e4e8ee', false)
+    ell(c, L - 4.4, 7, 2.6, 3, '#fff4c4', '#d0a850')
+    dab(c, L - 5, 6, 1, 1.2, '#ffffff')
+    if (wet) {
+      // patinaj: arka tekerin savurduğu damlalar
+      for (let k = 0; k < 6; k++) {
+        const u = (t * 1.7 + k * 0.17) % 1
+        dab(c, rear - 7 - u * (8 + k * 1.4), 17 - Math.sin(u * Math.PI) * (5 + (k % 3) * 2.4) + u * 3, 0.9 * (1 - u) + 0.3, 0.9 * (1 - u) + 0.3, '#d8f2f4')
+      }
+    }
+    c.restore()
+    if (wet) {
+      c.fillStyle = 'rgba(52,122,142,0.62)'
+      c.fillRect(0, 18.6, L, 13.4)
+      const wave = [0, 18.8]
+      for (let px = 4; px <= L; px += 4) wave.push(px, 18.6 + Math.sin(px * 0.21 + t * 2.4) * 0.6)
+      line(c, wave, 0.9, '#d4f0ee', false)
+    }
+  } finally {
+    end(c)
   }
 }
 
@@ -12933,12 +13038,7 @@ export function drawRealmStoneTokyo(c: CanvasRenderingContext2D, x: number, y: n
   begin(c, x, y, sc)
   try {
     if (k < 1) {
-      c.globalAlpha = (0.3 + Math.sin(t * 2 + x * 0.013) * 0.06) * (1 - k)
-      c.setLineDash([1.6, 1.4])
-      c.strokeStyle = light
-      c.lineWidth = 0.7
-      c.strokeRect(1, 1, 14, 14)
-      c.setLineDash([])
+      ghostStone(c, t + x * 0.0065, realm, fill, light, 1 - k)
     }
     if (k > 0) {
       c.globalAlpha = k

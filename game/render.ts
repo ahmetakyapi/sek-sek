@@ -24,7 +24,7 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
@@ -88,8 +88,23 @@ interface Fx {
 const SPICE = ['#d8432c', '#8ab84a', '#f2b43a', '#b8321e']
 const PAINTS = ['224,64,90', '242,193,78', '47,179,192', '240,138,160', '79,154,74']
 /** aynı anda en çok efekt (eskisi düşer): çizim yükü sınırlı kalır */
-/** the moving belt's coat: Mardin's running water, Havana's car roof, El Alto's porter carts, Gobi's loose sand */
-const BELT_SKIN: Partial<Record<CityKey, 'water' | 'car' | 'cart' | 'sand'>> = { mardin: 'water', havana: 'car', lapaz: 'cart', ulanbator: 'sand', nazca: 'sand', dunhuang: 'sand' }
+/** Havana: araba olarak çizilecek en kısa bant (karo); daha kısası ya da iki yanı taşa dayalı olan düz bant kalır */
+const BELT_CAR_MIN = 4
+/** bandın ait olduğu araba: ilk karosu, boyu, tekerleri suda mı; araba sığmıyorsa null */
+function beltCarRun(w: World, idx: number, dir: 1 | -1): { first: number; n: number; wet: boolean } | null {
+  const ty = Math.floor(idx / w.cols)
+  const row = ty * w.cols
+  let a = idx
+  let b = idx
+  while (a > row && w.belts.get(a - 1) === dir) a--
+  while (b < row + w.cols - 1 && w.belts.get(b + 1) === dir) b++
+  const n = b - a + 1
+  if (n < BELT_CAR_MIN || w.isSolid(a - row - 1, ty) || w.isSolid(b - row + 1, ty)) return null
+  const side = w.tile(a - row - 1, ty + 1)
+  return { first: a, n, wet: side === WATER || side === SWIM }
+}
+/** the moving belt's coat: Mardin's running water, El Alto's porter carts, Gobi's loose sand (Havana's cars: `drawBeltCar`) */
+const BELT_SKIN: Partial<Record<CityKey, 'water' | 'cart' | 'sand'>> = { mardin: 'water', lapaz: 'cart', ulanbator: 'sand', nazca: 'sand', dunhuang: 'sand' }
 /** La Paz: the scale by road part: herb seller's straw pans, station counterweight, logs on the Yungas road; the square's is stone */
 const PAZ_SCALE: Partial<Record<number, ScaleLook>> = { 0: 'straw', 2: 'steel', 5: 'log' }
 /** Manila: breathing walls by road part: capiz window, stone loophole, folding shop shutter, pier hatch */
@@ -1858,6 +1873,11 @@ export class Renderer {
   /** "aşağı"yla kapatılan söz (yanından ayrılınca unutulur) ve tuşun önceki hâli */
   private dlgShut = ''
   private dlgDown = false
+  /** "aşağı"nın sözü ilerlettiğini öğrendi: işaretin yanındaki yazı kalkar */
+  private dlgTaught = false
+  /** sözün "Devam" tuşunun yeri (tuval pikseli) ve ona dokunuldu mu */
+  private dlgKeyBox: [number, number, number, number] | null = null
+  private dlgTap = false
   /** burada "aşağı" platformdan indirir: balon ilerletme oku göstermez */
   private dlgDrop = false
   private heard = new Set<string>()
@@ -4960,43 +4980,6 @@ export class Renderer {
         rect(b, x - 6, bot - 33, 32, 7, `rgba(255,90,122,${(0.12 + 0.05 * Math.sin(this.t * 3)).toFixed(2)})`)
         break
       }
-      case 'cusco': {
-        // San Pedro Pazarı'nın dokuma tezgâhı: önü çizgili aguayo örtülü masa, üstünde katlı alpaka battaniyeleri, ipte sallanan
-        // kulaklıklı chullolar (ponponlu örgü başlık); tepede kırmızı-sarı-yeşil çizgili And tentesi
-        rect(b, x - 4, bot - 9, 26, 9, '#c8323a')
-        const AG = ['#f2c232', '#2e8a5a', '#e8467a', '#2e5aa8', '#f8f4ec']
-        for (let i = 0; i < 5; i++) rect(b, x - 4, bot - 8 + i * 2, 26, 1, AG[i])
-        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 7, 1, 1, '#1e1a24')
-        rect(b, x - 5, bot - 10, 28, 1, '#8a5a36')
-        // katlı battaniyeler
-        const ST = ['#a8643a', '#e8e2d6', '#c8323a', '#5a7ab0']
-        for (let i = 0; i < 4; i++) {
-          rect(b, x - 2, bot - 12 - i * 2, 10, 2, ST[i])
-          rect(b, x - 2, bot - 12 - i * 2, 10, 1, 'rgba(255,255,255,0.25)')
-        }
-        // ipte üç chullo, rüzgârda hafif sallanır
-        rect(b, x - 5, bot - 26, 30, 1, '#5a3c26')
-        const CH = [['#c8323a', '#f2c232'], ['#2e5aa8', '#f8f4ec'], ['#2e8a5a', '#e8467a']]
-        for (let i = 0; i < 3; i++) {
-          const cx = x + 1 + i * 8 + Math.round(Math.sin(this.t * 1.3 + i * 1.7) * 0.6)
-          const [m, s] = CH[i]
-          rect(b, cx, bot - 25, 5, 4, m)
-          rect(b, cx, bot - 23, 5, 1, s)
-          rect(b, cx - 1, bot - 21, 2, 3, m)
-          rect(b, cx + 4, bot - 21, 2, 3, m)
-          disc(b, cx - 1, bot - 17, 1, s)
-          disc(b, cx + 6, bot - 17, 1, s)
-          rect(b, cx + 2, bot - 26, 1, 1, s)
-        }
-        rect(b, x + 13, bot - 15, 6, 5, '#8a5a36')
-        rect(b, x + 13, bot - 15, 6, 1, '#b4825a')
-        rect(b, x + 14, bot - 14, 4, 3, '#e8e2d6')
-        rect(b, x - 6, bot - 31, 1, 21, '#5a3c26')
-        rect(b, x + 25, bot - 31, 1, 21, '#5a3c26')
-        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, ['#c8323a', '#f2c232', '#2e8a5a'][i % 3])
-        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
-        break
-      }
       case 'semerkant': {
         // Siyob Pazarı'nın nan tezgâhı: önü suzani örtülü masa (krem zemin, kırmızı yuvarlak çiçekler), üstünde damgalı ortası
         // ve kabarık kenarıyla yığılmış Semerkant nanları; yanda ağzında köz parlayan kil tandır; tepede turkuaz-beyaz tente
@@ -5029,66 +5012,6 @@ export class Renderer {
         for (let i = 0; i < 6; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#f4ecd8' : '#1e94a8')
         for (let i = 0; i < 6; i++) rect(b, x - 6 + i * 4, bot - 29, 2, 1, i % 2 ? '#f4ecd8' : '#1e94a8')
         rect(b, x - 7, bot - 28, 26, 1, 'rgba(40,30,20,0.3)')
-        break
-      }
-      case 'meksiko': {
-        // alebrije tezgâhı: boyalı ahşap masa, üstünde nokta nokta boyalı kanatlı jaguar, boynuzlu balık ve kedi; tepede papel
-        // picado (renkli delikli kâğıt bayraklar) sallanır
-        rect(b, x - 4, bot - 9, 26, 9, '#2a8a6a')
-        rect(b, x - 4, bot - 9, 3, 9, '#4aaa8a')
-        for (let i = 0; i < 6; i++) rect(b, x - 2 + i * 4, bot - 6, 2, 2, ['#f2c24a', '#e8467a', '#46a8d8'][i % 3])
-        rect(b, x - 5, bot - 10, 28, 1, '#f2c24a')
-        // kanatlı jaguar
-        rect(b, x - 1, bot - 15, 7, 4, '#f4a43a')
-        rect(b, x + 5, bot - 17, 3, 3, '#f4a43a')
-        rect(b, x + 1, bot - 19, 3, 4, '#a85ad0')
-        for (const d of [0, 2, 4]) rect(b, x + d, bot - 14, 1, 1, '#2a2224')
-        // boynuzlu balık
-        rect(b, x + 9, bot - 14, 6, 3, '#46a8d8')
-        rect(b, x + 15, bot - 15, 2, 5, '#e8467a')
-        rect(b, x + 10, bot - 16, 1, 2, '#f2d43a')
-        rect(b, x + 13, bot - 16, 1, 2, '#f2d43a')
-        // kedi
-        rect(b, x + 18, bot - 16, 3, 6, '#e8467a')
-        rect(b, x + 18, bot - 17, 1, 1, '#e8467a')
-        rect(b, x + 20, bot - 17, 1, 1, '#e8467a')
-        rect(b, x + 19, bot - 13, 1, 1, '#f2d43a')
-        rect(b, x - 6, bot - 31, 1, 21, '#7a4a2e')
-        rect(b, x + 25, bot - 31, 1, 21, '#7a4a2e')
-        rect(b, x - 6, bot - 31, 32, 1, '#4a3a3a')
-        const sw = Math.round(Math.sin(this.t * 1.6))
-        for (let i = 0; i < 7; i++) {
-          const col = ['#e8467a', '#f4a43a', '#46a8d8', '#8ac43a', '#a85ad0', '#f2d43a', '#e8467a'][i]
-          rect(b, x - 5 + i * 4.4, bot - 30 + (i % 2 ? sw : 0), 4, 4, col)
-          rect(b, x - 4 + i * 4.4, bot - 29 + (i % 2 ? sw : 0), 2, 1, 'rgba(255,255,255,0.45)')
-        }
-        break
-      }
-      case 'havana': {
-        // marakas tezgâhı: pastel turkuaz tahta masa, sepette kırmızı-sarı marakaslar, mango ve ananas; pembe-beyaz çizgili tente
-        rect(b, x - 4, bot - 9, 26, 9, '#4ab0c4')
-        rect(b, x - 4, bot - 9, 3, 9, '#7ac8d8')
-        for (let i = 0; i < 5; i++) rect(b, x - 2 + i * 5, bot - 8, 1, 8, '#3a8a9a')
-        rect(b, x - 5, bot - 10, 28, 1, '#f2e8d2')
-        // sepet ve marakaslar
-        rect(b, x - 2, bot - 14, 10, 4, '#b4844a')
-        for (let i = 0; i < 4; i++) rect(b, x - 2 + i * 3, bot - 13, 1, 3, '#8a5a2a')
-        for (const [dx, col] of [[0, '#d83a3a'], [3, '#f2c232'], [6, '#d83a3a']] as const) {
-          rect(b, x + dx + 1, bot - 18, 1, 4, '#8a5a34')
-          disc(b, x + dx + 1, bot - 19, 2, col)
-          rect(b, x + dx, bot - 20, 1, 1, '#fff6dc')
-        }
-        // mango ve ananas
-        disc(b, x + 12, bot - 12, 2, '#f4a43a')
-        disc(b, x + 15, bot - 12, 2, '#e8762a')
-        rect(b, x + 18, bot - 15, 3, 5, '#d8a43a')
-        for (let i = 0; i < 2; i++) rect(b, x + 18 + i, bot - 13 + i, 1, 1, '#8a6a1a')
-        rect(b, x + 18, bot - 18, 1, 3, '#4a8a3a')
-        rect(b, x + 20, bot - 18, 1, 3, '#4a8a3a')
-        rect(b, x - 6, bot - 31, 1, 21, '#6a4a34')
-        rect(b, x + 25, bot - 31, 1, 21, '#6a4a34')
-        for (let i = 0; i < 8; i++) rect(b, x - 7 + i * 4, bot - 32, 4, 3, i % 2 ? '#fbf4ea' : '#f29ab4')
-        rect(b, x - 7, bot - 29, 32, 1, 'rgba(40,30,20,0.3)')
         break
       }
       case 'pekin': {
@@ -7446,32 +7369,6 @@ export class Renderer {
         rect(b, x + 21 + Math.round(Math.sin(k * 5)), bot - 16 - Math.round(k * 8), 1, 2, `rgba(240,236,228,${(0.5 * (1 - k)).toFixed(2)})`)
         break
       }
-      case 'cusco': {
-        // Hatunrumiyoc'un on iki köşeli taşı: harçsız İnka duvarında komşularına kusursuz oturan iri andezit; ayakta bir saksı
-        // kırmızı sardunya
-        rect(b, x - 1, bot - 26, 22, 26, '#4e4a4c')
-        for (const [dx, dy, w, h] of [[0, -26, 7, 6], [8, -26, 12, 5], [0, -19, 4, 9], [17, -20, 4, 10], [0, -9, 9, 9], [10, -9, 11, 9]] as const) {
-          rect(b, x + dx, bot + dy, w, h, '#7a746e')
-          rect(b, x + dx, bot + dy, w, 1, '#9a948c')
-        }
-        // on iki köşe: kademeli kenarlarla çokgen
-        for (const [dx, dy, w] of [[7, -20, 7], [5, -19, 11], [5, -18, 12], [4, -17, 13], [4, -16, 13], [5, -15, 12], [4, -14, 13], [4, -13, 13], [5, -12, 11], [6, -11, 9], [8, -10, 6]] as const)
-          rect(b, x + dx, bot + dy, w, 1, '#8a847a')
-        rect(b, x + 7, bot - 20, 7, 1, '#b4ac9e')
-        rect(b, x + 5, bot - 19, 2, 1, '#b4ac9e')
-        rect(b, x + 4, bot - 17, 1, 3, '#b4ac9e')
-        rect(b, x + 14, bot - 15, 2, 4, '#5e5852')
-        rect(b, x + 8, bot - 11, 6, 1, '#5e5852')
-        rect(b, x + 8, bot - 17, 2, 1, '#a49c90')
-        // sardunya saksısı
-        rect(b, x + 21, bot - 5, 5, 5, '#b8643a')
-        rect(b, x + 21, bot - 5, 5, 1, '#d8885a')
-        rect(b, x + 22, bot - 8, 1, 3, '#3e7a3a')
-        rect(b, x + 24, bot - 9, 1, 4, '#3e7a3a')
-        disc(b, x + 22, bot - 9, 1.4, '#e8323a')
-        disc(b, x + 24.5, bot - 10, 1.4, '#e8323a')
-        break
-      }
       case 'semerkant': {
         // Şah-ı Zinde'den bir türbe kapısı: kobalt ve turkuaz çinili taç kapı, sivri kemerli oyukta oymalı ceviz kapı, tepede
         // küçük turkuaz kubbe; ayakta sırlı bir su testisi
@@ -7508,42 +7405,6 @@ export class Renderer {
         rect(b, x + 22, bot - 9, 3, 2, '#1e94a8')
         rect(b, x + 21, bot - 7, 1, 7, '#5ac4d0')
         rect(b, x + 21, bot - 4, 5, 1, '#f2c232')
-        break
-      }
-      case 'meksiko': {
-        // Ölüler Günü sunağı: mor örtülü basamak, şeker kafatası, turuncu cempasúchil, titreyen mum
-        rect(b, x, bot - 8, 20, 8, '#7a3a8a')
-        rect(b, x, bot - 8, 20, 1, '#e8467a')
-        rect(b, x + 3, bot - 14, 14, 6, '#8a4a9a')
-        rect(b, x + 3, bot - 14, 14, 1, '#f4a43a')
-        disc(b, x + 10, bot - 17, 3, '#f8f4ec')
-        rect(b, x + 8, bot - 18, 1, 1, '#3a3040')
-        rect(b, x + 11, bot - 18, 1, 1, '#3a3040')
-        rect(b, x + 9, bot - 15, 3, 1, '#e8467a')
-        for (const dx of [1, 4, 15, 18]) {
-          disc(b, x + dx, bot - 10, 1.6, '#f49a1a')
-          rect(b, x + dx, bot - 10, 1, 1, '#fcd27a')
-        }
-        for (const dx of [5, 15]) {
-          rect(b, x + dx, bot - 20, 1, 6, '#f8f4ec')
-          const f = Math.sin(this.t * 9 + dx) > 0 ? 1 : 0
-          rect(b, x + dx, bot - 22 - f, 1, 2, '#ffd27a')
-        }
-        break
-      }
-      case 'havana': {
-        // eski Amerikan arabası: pembe yuvarlak gövde, krom tampon, beyaz yanaklı tekerler
-        rect(b, x - 1, bot - 12, 22, 6, '#f29ab4')
-        rect(b, x + 4, bot - 16, 12, 4, '#f29ab4')
-        rect(b, x + 5, bot - 15, 4, 3, '#bcd4e0')
-        rect(b, x + 11, bot - 15, 4, 3, '#bcd4e0')
-        rect(b, x - 1, bot - 12, 22, 1, '#f8c4d4')
-        rect(b, x - 2, bot - 7, 24, 1, '#e4e4ea')
-        rect(b, x + 19, bot - 10, 2, 1, '#fff2c8')
-        for (const dx of [4, 16]) {
-          disc(b, x + dx, bot - 3, 3, '#222226')
-          disc(b, x + dx, bot - 3, 1.4, '#f4f4f0')
-        }
         break
       }
       case 'pekin': {
@@ -10068,6 +9929,14 @@ export class Renderer {
     for (const [idx, dir] of w.belts) {
       const x = (idx % w.cols) * T
       const y = Math.floor(idx / w.cols) * T
+      if (this.city === 'havana') {
+        const run = beltCarRun(w, idx, dir)
+        if (run) {
+          if (run.first !== idx || x + run.n * T < cx - T || x > cx + this.viewW + T || y < cy - 2 * T || y > cy + this.viewH + T) continue
+          drawBeltCar(this.ctx, (x - cx) * this.scale, (y - cy) * this.scale, this.scale, this.t, dir, run.n, BELT.speed, Math.floor(idx % w.cols / 3), run.wet)
+          continue
+        }
+      }
       if (x < cx - T || x > cx + this.viewW || y < cy - T || y > cy + this.viewH) continue
       // üstü kapalı bant (taşın içinde kalan) çizilmez
       if (w.isSolid(idx % w.cols, Math.floor(idx / w.cols) - 1)) continue
@@ -13330,7 +13199,8 @@ export class Renderer {
     const at = !d || waits ? -1 : d.kind === 'npc' ? w.nearNpc : w.nearSign
     const bs = w.boss?.state
     const bossAwake = !!bs && bs !== 'sleep' && bs !== 'down'
-    const turn = w.downHeld && !this.dlgDown && w.player.grounded && Math.abs(w.player.vx) < SIGN_GATE.still
+    const turn = this.dlgTap || (w.downHeld && !this.dlgDown && w.player.grounded && Math.abs(w.player.vx) < SIGN_GATE.still)
+    this.dlgTap = false
     this.dlgDown = w.downHeld
     this.dlgDrop = w.standingOnOneway()
     if (!d) this.dlgWait = 0
@@ -13353,6 +13223,7 @@ export class Renderer {
       if (this.dlgAt !== Infinity) {
         let h = this.dlgHeld
         if (turn && (this.dlgShut || h?.key === key)) {
+          this.dlgTaught = true
           const next = turnPage(h?.page ?? 0, h?.pages.length ?? 1, !!this.dlgShut)
           this.dlgShut = next.shut ? key : ''
           this.talkPage.set(key, next.page)
@@ -13389,10 +13260,24 @@ export class Renderer {
     return null
   }
 
+  /** Sözün "Devam" tuşuna dokunuldu mu (sayfa koordinatı): öyleyse söz ilerler. Parmak payı tuşun çevresinde en az 44 px'lik alan bırakır.
+   *  Yalnız yolcu dururken: telefonda tuş zıplama bölgesine düşebilir, koşanın zıplayışı yutulmaz. */
+  tapDialog(px: number, py: number, p: Player): boolean {
+    const k = this.dlgKeyBox
+    if (!k || !this.dialogUp || !p.grounded || Math.abs(p.vx) >= SIGN_GATE.still) return false
+    const r = this.canvas.getBoundingClientRect()
+    const x = ((px - r.left) / r.width) * this.canvas.width
+    const y = ((py - r.top) / r.height) * this.canvas.height
+    const m = 14 * Math.max(0.75, this.dpr)
+    if (x < k[0] - m || x > k[0] + k[2] + m || y < k[1] - m || y > k[1] + k[3] + m) return false
+    return (this.dlgTap = true)
+  }
+
   /** Konuşma baloncuğu: kişinin (ya da tabelanın) üstünde, kuyruğu ona dönük; yazı daktilo gibi akar. */
   private drawDialog(w: World, cx: number, cy: number) {
     const say = this.pickDialog(w)
     this.dialogUp = !!say
+    this.dlgKeyBox = null
     if (!say) return
     const { d, left } = say
     const sc = this.scale
@@ -13682,17 +13567,40 @@ export class Renderer {
         c.fill()
       }
     }
-    // "aşağı" ilerletir ya da kapatır: sağ alt köşede ağır ağır inip kalkan ok
+    // "aşağı" ilerletir ya da kapatır: alt kenara oturan küçük tuş; ilk kez basılana dek ne yaptığı yanında yazar
+    // (27 Aralık 2026: üç şehirde elle oynayanlar yalnız oku görüp sözün geçilebildiğini anlamadı)
     if (!left && typed >= total && !this.dlgDrop) {
-      const ax1 = bx + bw - (sign ? 20 : 10) * u
-      const ay1 = top + shownH - 6 * u + Math.sin(this.t * 3.5) * u
-      c.lineWidth = 2 * u
-      c.lineCap = 'round'
-      c.strokeStyle = sign ? '#ffd36a' : '#9a3e22'
+      const more = say.page < say.pages.length - 1
+      const label = this.dlgTaught ? '' : this.lang === 'en' ? (more ? 'Next' : 'Close') : more ? 'Devam' : 'Kapat'
+      const kh = 17 * u
+      c.font = `700 ${11 * u}px ${this.textFont()}`
+      const lw = label ? c.measureText(label).width + 5 * u : 0
+      const kw = kh + lw + (label ? 5 * u : 0)
+      const kx = bx + bw - kw - 10 * u
+      const ky = top + shownH - kh * 0.55
+      this.dlgKeyBox = [kx, ky, kw, kh]
+      c.fillStyle = sign ? '#ffd36a' : '#9a3e22'
       c.beginPath()
-      c.moveTo(ax1 - 4 * u, ay1 - 2 * u)
-      c.lineTo(ax1, ay1 + 2 * u)
-      c.lineTo(ax1 + 4 * u, ay1 - 2 * u)
+      c.roundRect(kx, ky, kw, kh, 5 * u)
+      c.fill()
+      c.strokeStyle = c.fillStyle = sign ? '#3a2208' : '#fff6e6'
+      if (label) {
+        const base = c.textBaseline
+        c.textBaseline = 'middle'
+        c.fillText(label, kx + 6 * u, ky + kh / 2 + u * 0.5)
+        c.textBaseline = base
+      }
+      const ax1 = kx + kw - kh / 2
+      const ay1 = ky + kh / 2 + Math.sin(this.t * 3.5) * u
+      c.lineWidth = 1.8 * u
+      c.lineCap = 'round'
+      c.lineJoin = 'round'
+      c.beginPath()
+      c.moveTo(ax1, ay1 - 4 * u)
+      c.lineTo(ax1, ay1 + 4 * u)
+      c.moveTo(ax1 - 3.4 * u, ay1 + 0.8 * u)
+      c.lineTo(ax1, ay1 + 4 * u)
+      c.lineTo(ax1 + 3.4 * u, ay1 + 0.8 * u)
       c.stroke()
     }
     // yazı akarken satır sonunda yanıp sönen imleç (söz bitince kalkar)
@@ -14576,7 +14484,7 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
   Macaristan: (_u, v) => tri('#ce2939', '#f4f5f0', '#477050')(v),
   ABD: (u, v) => (u < 0.42 && v < 7 / 13 ? (Math.floor(u * FLAG_W) % 2 === 0 && Math.floor(v * FLAG_H) % 2 === 0 ? '#d9dbe8' : '#3c3b6e') : Math.floor(v * 13) % 2 ? '#f4f5f0' : '#b22234'),
   Meksika: (u, v) => (dot(u, v, 0.5, 0.5, 1.6) ? '#8a5a2b' : tri('#006847', '#f4f5f0', '#ce1126')(u)),
-  Küba: (u, v) => (dot(u, v, 0.15, 0.5, 1.1) ? '#f4f5f0' : u < 0.45 * (1 - Math.abs(v - 0.5) * 2) ? '#cf142b' : Math.floor(v * 5) % 2 ? '#f4f5f0' : '#002a8f'),
+  Küba: (u, v) => (dot(u, v, 0.15, 0.5, 1.5) ? '#f4f5f0' : u < 0.45 * (1 - Math.abs(v - 0.5) * 2) ? '#cf142b' : Math.floor(v * 5) % 2 ? '#f4f5f0' : '#002a8f'),
   Brezilya: (u, v) => (dot(u, v, 0.5, 0.5, 2.6) ? '#002776' : Math.abs(u - 0.5) * FLAG_W / 7.4 + Math.abs(v - 0.5) * FLAG_H / 4.4 < 1 ? '#ffdf00' : '#009c3b'),
   Arjantin: (u, v) => (dot(u, v, 0.5, 0.5, 1.4) ? '#f6b40e' : tri('#74acdf', '#f4f5f0', '#74acdf')(v)),
   Peru: (u) => tri('#d91023', '#f4f5f0', '#d91023')(u),

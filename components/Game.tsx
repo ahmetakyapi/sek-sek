@@ -386,7 +386,11 @@ export default function Game() {
 
   /** boss girişindeki kartların gerçek alt kenarı (çentik payı, iki satıra kırılan yazı dahil) çizime bildirilir */
   const coachCards = useCallback((el: HTMLOListElement | null) => {
-    if (rendererRef.current) rendererRef.current.coachBottom = el ? el.getBoundingClientRect().bottom / window.innerHeight : 0
+    if (rendererRef.current) {
+      const q = el?.getBoundingClientRect()
+      // altta duran kartlar (yatay telefon) boss'un etiketini itmez
+      rendererRef.current.coachBottom = q && q.top < window.innerHeight / 2 ? q.bottom / window.innerHeight : 0
+    }
   }, [])
   // üç kural okunacak kadar durur: dövüş boyunca kalınca havaya çıkan boss'u örtüyordu (elle oynanan Yogyakarta)
   useEffect(() => {
@@ -1139,7 +1143,7 @@ export default function Game() {
           if (w.started && !w.complete && !renderer.dialogUp && nowMs >= tipUntilRef.current) {
             const first = nextTip(w, { x: renderer.camX, y: renderer.camY, w: renderer.viewW, h: renderer.viewH }, tipSeenRef.current)
             if (first) {
-              const nt = briefTip(first)
+              const nt = briefTip(first, w.level.city)
               const ms = tipMs(nt, langRef.current === 'en')
               tipSeenRef.current.add(nt.id)
               tipUntilRef.current = nowMs + ms + 700
@@ -1430,7 +1434,14 @@ export default function Game() {
   // parmakla oynarken odak çerçevesi çizilmez: ekran açılınca kendiliğinden odaklanan düğme kalın krem çerçeveyle geliyordu
   useEffect(() => {
     const root = document.documentElement
-    const touch = (e: PointerEvent) => root.toggleAttribute('data-parmak', e.pointerType === 'touch')
+    const touch = (e: PointerEvent) => {
+      root.toggleAttribute('data-parmak', e.pointerType === 'touch')
+      // sözün "Devam" tuşu tuvaldedir: dokunuş joystick'e gitmeden söze ulaşır
+      if (screenRef.current === 'play' && worldRef.current && rendererRef.current?.tapDialog(e.clientX, e.clientY, worldRef.current.player)) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
     const key = () => root.removeAttribute('data-parmak')
     window.addEventListener('pointerdown', touch, true)
     window.addEventListener('keydown', key, true)
@@ -3686,8 +3697,9 @@ export default function Game() {
             </div>
           )}
           {coach && !tip && (
-            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+118px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-[calc(var(--safe-top)+44px)]">
-              <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
+            <div className="rise pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+118px)] z-10 flex justify-center px-3 [@media(max-height:500px)]:top-auto [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+10px)] [@media(max-height:500px)]:pr-20">
+              {/* yatay telefonda kartlar iki tuş takımının arasında, zeminin üstündedir: üstte uçan boss'u ve işaretini örtüyordu */}
+              <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 [@media(max-height:500px)]:max-w-[calc(100vw-370px)] [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:justify-center text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (
                   <li key={s} className={`flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] ${i === 2 ? 'text-gold' : ''}`}>
                     <span className={`grid h-5 w-5 shrink-0 place-items-center text-[12px] ${i === 2 ? 'bg-gold text-ink' : 'bg-accent-deep text-white'}`}>{i + 1}</span>

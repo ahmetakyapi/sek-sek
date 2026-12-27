@@ -803,8 +803,8 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
     { mat: 'cyclop', cap: 'dry', pal: { tile: '#a48c64', tileLight: '#dcc894', tileDark: '#40342c', tileTop: '#d4c070' }, bw: 0.9, chip: 1.4, dress: 1.2 },
     { mat: 'marble', cap: 'stone', pal: { tile: '#b84c3c', tileLight: '#f09470', tileDark: '#481c22', tileTop: '#ffe8c4' }, bw: 1.3, chip: 1.2, dress: 0.8 },
   ],
-  // Havana: Habana Vieja's coral stone -> the Prado's rose terrazzo -> the Malecón's wet sea wall -> Callejón de Hamel's painted walls -> El
-  // Morro's brown battlements
+  // Havana: Habana Vieja's coral stone -> the Prado's rose terrazzo -> the Malecón's wet sea wall -> Callejón de Hamel's painted walls -> La
+  // Cabaña's brown ramparts
   havana: [
     null,
     { mat: 'marble', cap: 'calcada', pal: { tile: '#c48084', tileLight: '#fcc4b8', tileDark: '#4c2c3a', tileTop: '#fff0dc' }, bw: 1.2, chip: 0.4, dress: 0.4 },

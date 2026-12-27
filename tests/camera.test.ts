@@ -614,6 +614,38 @@ describe('alttaki yol kadrajda (20 Aralık 2026, kullanıcı: "aşağıda bir ş
     expect(line(true, false)).toBeCloseTo(line(false, false), 2)
     expect(line(false, true)).toBeCloseTo(line(false, false), 2)
   })
+  it('dokunmatikte devriye gezen düşman duran yolcunun kadrajını sallamaz', () => {
+    const rows = ledge(false).map((r, y) => (y >= 22 ? '#'.repeat(120) : r))
+    const floor = Math.round((settle(rows, 468, 216).w.player.y + 14) / 16)
+    const from = Math.floor(new World(lv(rows)).player.x / 16)
+    // düşman kadrajın kenarında, 24 karoluk yolda gider gelir
+    rows[floor - 1] = [...rows[floor - 1]].map((ch, x) => (x === from + 34 ? '#' : x === from + 20 ? 'e' : ch)).join('')
+    const w = new World(lv(rows))
+    const cam: CamState = { x: w.player.x - 235, y: w.player.y - 104, pads: true }
+    let turns = 0
+    let last = NaN
+    let dir = 0
+    let near = 0
+    for (let i = 0; i < 120 * 40; i++) {
+      w.player.inv = false
+      const e = w.enemies[0]
+      if (e.x < w.player.x + 48) e.vx = Math.abs(e.vx)
+      w.step(STEP, emptyInput())
+      observe(w, cam, 468)
+      if (i % 2) stepCamera(w, cam, 1 / 60, 468, 216)
+      if (cam.padNear) near++
+      if (i < 240) last = cam.y
+      else if (Math.abs(cam.y - last) > 4) {
+        const s = Math.sign(cam.y - last)
+        if (s !== dir) turns++
+        dir = s
+        last = cam.y
+      }
+    }
+    expect(w.player.dead).toBe(false)
+    expect(near).toBeGreaterThan(0)
+    expect(turns).toBeLessThanOrEqual(1)
+  })
   it('dikey ekranda çizgi aşağı inmez', () => {
     const s = settle(ledge(true), 208, 336)
     expect(s.feet).toBeLessThan(0.5)

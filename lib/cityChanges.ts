@@ -19,4 +19,7 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   buenosaires: ['Vinç halatlarının hemen önüne yeni bir bayrak geldi.', 'A new flag stands right before the crane ropes.'],
   chongqing: ['Büyük Kazan’da ilk çubuk yaklaştı, buhar sütunu genişledi.', 'At the Great Cauldron the first bar is closer and the steam column is wider.'],
   losangeles: ['İlk çubuğa zıplamak kolaylaştı, sudaki duba iki kat genişledi.', 'The first swing bar is easier to reach, and the float is twice as wide.'],
+  havana: ['Prado’yu eski arabaların üstünden geçiyor, La Cabaña’da dokuz topuyla uçuyorsun.', 'Cross the Prado on old cars and fly from the nine o’clock cannon at La Cabaña.'],
+  cusco: ['Rodadero kayasından kayıp uçuyor, çan halatıyla katedrale çıkıyorsun.', 'Slide down the Rodadero rock and fly, and climb the cathedral by its bell rope.'],
+  meksiko: ['Güneş Piramidi’ne balonla çıkıyor, Ay Piramidi’nin gizli basamaklarını ortaya çıkarıyorsun.', 'Ride a balloon up the Pyramid of the Sun and reveal the hidden steps of the Moon.'],
 }

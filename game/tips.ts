@@ -10,6 +10,7 @@
 import type { BossMove } from './boss'
 import { COACH_IDS } from './coach'
 import type { World } from './sim'
+import type { CityKey } from './types'
 import { TIP_SHORT } from './tipShort'
 
 export interface Tip {
@@ -105,10 +106,10 @@ export const MECH_TIPS: readonly MechTip[] = [
 export const BOSS_TIPS: Readonly<Record<BossMove, Tip>> = {
   charge: { id: 'boss:charge', title: 'Toslama', text: 'Boss başını eğip üstüne koşar: kenara çekil ya da üstünden atla. Yorulunca üstüne bas!', titleEn: 'Charge', textEn: 'The boss lowers its head and charges: step aside or jump over. Stomp it once it tires!' },
   dive: { id: 'boss:dive', title: 'Dalış', text: 'Önce gölgesi yere düşer, sonra dalar: gölgeden çekil, inince çıkan dalgayı atla. Yorulunca üstüne bas!', titleEn: 'Dive', textEn: 'Its shadow lands first, then it dives: leave the shadow and jump the wave as it lands. Stomp it once it tires!' },
-  hop: { id: 'boss:hop', title: 'Sıçrayış', text: 'Üst üste sıçrar, inişte yer sarsılır: inişlerinden uzak dur, dalgayı atla.', titleEn: 'Hops', textEn: 'It hops again and again and the ground shakes where it lands: keep clear and jump the wave.' },
+  hop: { id: 'boss:hop', title: 'Sıçrayış', text: 'Üst üste sıçrar, inişte yer sarsılır: inişlerinden uzak dur. Yerden dalga çıkarsa üstünden atla.', titleEn: 'Hops', textEn: 'It hops again and again and the ground shakes where it lands: keep clear. If a wave runs along the ground, jump it.' },
   burrow: { id: 'boss:burrow', title: 'Toprağa Dalış', text: 'Yere gömülür, toprağın kabardığı yerden çıkar: kabaran yerden uzak dur.', titleEn: 'Burrow', textEn: 'It sinks into the ground and bursts out where the earth swells: stay away from the swelling.' },
   throw: { id: 'boss:throw', title: 'Atış', text: 'Kavisli atış yerde büyüyen gölgeye düşer: gölgeden çekil. Yerden düz gelen topun üstünden atla.', titleEn: 'Throw', textEn: 'Arcing shots fall onto the growing shadow: step off it. Jump over a ball that comes in low and flat.' },
-  sweep: { id: 'boss:sweep', title: 'Yer Dalgası', text: 'Yere vurur, iki yana dalga gider: üstünden atla.', titleEn: 'Ground Wave', textEn: 'It slams the ground and a wave runs out both ways: jump over it.' },
+  sweep: { id: 'boss:sweep', title: 'Yer Dalgası', text: 'Yere art arda vurur, her vuruşta iki yana dalga gider: hepsinin üstünden atla.', titleEn: 'Ground Wave', textEn: 'It slams the ground more than once, and each time a wave runs out both ways: jump them all.' },
   rain: { id: 'boss:rain', title: 'Yağmur', text: 'Yerde parlayan sütunlara gökten düşer: işaretlerin arasına çekil.', titleEn: 'Rain', textEn: 'Things fall from the sky onto the glowing columns: stand between the marks.' },
   volley: { id: 'boss:volley', title: 'Üçlü Atış', text: 'Üç mermi yerdeki halkalara iner: halkaların arasında dur.', titleEn: 'Volley', textEn: 'Three shots land on the rings on the ground: stand between the rings.' },
   shield: { id: 'boss:shield', title: 'Kalkan', text: 'Kalkan açıkken boss’a basılmaz. Uzak uçta yanan plakaya bas: kalkan kırılır, boss yanına düşer, üstüne bas!', titleEn: 'Shield', textEn: 'You cannot stomp it while the shield is up. Step on the plate glowing at the far end: the shield breaks and the boss drops beside you, stomp it!' },
@@ -176,9 +177,16 @@ export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | 
 }
 
 /** oyun sırasında gösterilen kart: kısa söz (`tipShort.ts`); uzun anlatım takılana kalır */
-export function briefTip(t: Tip): Tip {
+export function briefTip(t: Tip, city?: CityKey): Tip {
   const short = TIP_SHORT[t.id]
-  return short ? { ...t, text: short[0], textEn: short[1] } : t
+  const local = city && LOCAL_TITLE[city]?.[t.id]
+  return { ...t, ...(short && { text: short[0], textEn: short[1] }), ...(local && { title: local[0], titleEn: local[1] }) }
+}
+
+/** Mekaniğin o şehirde büründüğü şeyin adı: Havana'da bant araba, Cusco'da ray cilalı kayadır; kart ekranda görüneni söyler. */
+const LOCAL_TITLE: Partial<Record<CityKey, Record<string, readonly [string, string]>>> = {
+  havana: { belt: ['Eski Arabalar', 'Classic Cars'] },
+  cusco: { rail: ['Taş Kaydırak', 'Stone Slide'] },
 }
 
 /** kartın ekranda kalma süresi (ms): okunacak kadar, uzun metin daha uzun */

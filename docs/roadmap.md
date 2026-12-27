@@ -14,7 +14,7 @@ komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülk
 
 ## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
 
-**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 22'si oynandı, Los Angeles ve Chongqing yeniden oynandı; sırada Havana, sonra Meksiko ve Cusco. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 25'i oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; sırada Tiflis ve Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
 

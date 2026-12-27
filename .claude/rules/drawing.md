@@ -178,6 +178,8 @@ paths:
   kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
+- Balonun sağ altındaki "Devam/Kapat" tuşuna telefonda dokunulur, farede tıklanır (`render.ts` `tapDialog`, 27 Aralık 2026). Mekanik kartı ekranda görüneni
+  söyler: karonun çizimi şehirde başka bir şeyse (Havana'da bant araba, Cusco'da ray kaya) adı `tips.ts` `LOCAL_TITLE`'a yazılır.
 - Konuşma balonu ve tabela "aşağı"yla ilerler, son sayfada kapanır, yeniden basınca baştan açılır (`signGate.ts` `turnPage`, 27 Aralık 2026);
   köşedeki küçük ok bunu gösterir. Madalya saati konuşurken durmaz: saat herkes için aynı işler.
 - Teleferikte asılma `heroDraw.ts` `cablePose` (30 Kasım 2026, kullanıcı: eski poz çok kötüydü; kollar boyun 2,6 katına

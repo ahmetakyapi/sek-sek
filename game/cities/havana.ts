@@ -2,15 +2,16 @@ import type { CityRoad } from './types'
 
 /**
  * Havana ana yolu, beş parça (Kolay: yürü ve zıpla yeter; eski arabalar yürüyen bant 7 8, Malecón dalgası gelgit A,
- * salsa ritim blokları { }, düşman e f).
+ * salsa ritim blokları { }, saat dokuz topu č, düşman e f).
  *  1. Habana Vieja: Marakasçı Yoel Usta'nın tezgâhı başta. Balkonlar (ilk marakas en üstte), Caridad Teyze eski evin önünde;
  *     evin basamağından üstüne çıkılır, sağdaki zaguán (%) içinde gizli pul. Küçük dikenli çukur.
- *  2. Paseo del Prado: sokak kayan bir bantla başlar; eski arabaların tavanları (bant) iki yöne kayar, tavandan tavana
- *     zıplanır, altından yürünür de. Kısa karşı bant.
+ *  2. Paseo del Prado: yağmur sokağı basmış, 1950'lerin arabaları patinajda. Bant yolcuyu arabanın burnunun baktığı yöne kaydırır: ilki
+ *     kuru yolda öğretir, dördü suyun içinde bir o yana bir bu yana bakar. Düşen dizine kadar suda yürür, arabaya yeniden çıkar.
  *  3. Malecón: iki dar gelgit havuzu; su çekilince dipten yürünür, dolunca yüzülür. İkinci marakas ilk havuzun üstünde:
  *     alçak suda dipten, yüksek suda yüzeyden sıçrayan alır.
  *  4. Callejón de Hamel: ritim blokları boyalı çatıya çıkar (üçüncü marakas); altı güvenli sokak. Küçük dikenli çukur.
- *  5. El Morro: surun basamakları; meydan kapısı kalenin önünde.
+ *  5. San Carlos de la Cabaña (dokuz topu): ilk top yolcuyu surun üstüne, ikincisi hendeğin karşısındaki burca atar. Iskalayan yeniden
+ *     dener; hendek sığ sudur, karşı kıyısında basamak vardır. Meydan kapısı burcun ardında.
  */
 export const road: CityRoad = {
   chunks: [
@@ -59,9 +60,9 @@ export const road: CityRoad = {
       '                                                                                                ',
       '                                                                                                ',
       '                                                                                                ',
-      '                                    88888     77777     88888                                   ',
-      '   ?   n                        F   #####     #####     #####   F         e                     ',
-      '##############77777777777777####################################################8888############',
+      '              777777                                                                 777777     ',
+      '   ?   n      ######       F      777777   888888   777777  888888    F        e     ######     ',
+      '################################WW######WWW######WWW######WW######W#############################',
       '################################################################################################',
       '################################################################################################',
       '################################################################################################',
@@ -119,30 +120,30 @@ export const road: CityRoad = {
       '##########################################################################################',
     ],
     [
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                                                                                                    ',
-      '                        ################                                                            ',
-      '                        ################                                                            ',
-      '                    ########################                                                        ',
-      '                    ########################                                                        ',
-      '                ################################                                                    ',
-      '   ?   n        ################################      F           e                            E    ',
-      '####################################################################################################',
-      '####################################################################################################',
-      '####################################################################################################',
-      '####################################################################################################',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                                                                                                ',
+      '                            F    ?           č                                                  ',
+      '                       ########################                                                 ',
+      '                       ########################                                                 ',
+      '                       ########################         #############                           ',
+      '                       ########################         ################                        ',
+      '   ?   n       č       ########################       #####################   F    e       E    ',
+      '###############################################WWWWWWW##########################################',
+      '###############################################WWWWWWW##########################################',
+      '################################################################################################',
+      '################################################################################################',
     ],
   ],
 }

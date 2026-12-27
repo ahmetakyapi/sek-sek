@@ -189,6 +189,7 @@ function sides(g: C, open: number, k: number) {
 interface RailArt {
   steel: Path2D
   beam: Path2D
+  body: Path2D
   snow: Path2D
   posts: [number, number, number][]
   arrows: [number, number, number][]
@@ -259,7 +260,7 @@ function railArt(w: World, r: Rail): RailArt {
   const arrows: [number, number, number][] = []
   if (y1 >= y0) arrows.push([b, railY(r, b), Math.atan(railSlope(r, b))])
   if (y0 >= y1) arrows.push([a, railY(r, a), Math.atan(railSlope(r, a)) + Math.PI])
-  return { steel: along(1.1), beam: along(4.2), snow, posts, arrows, top: Math.min(...r.ys) - 12, low: Math.max(...r.ys, ...posts.map((p) => p[2])) + 8 }
+  return { steel: along(1.1), beam: along(4.2), body: along(10), snow, posts, arrows, top: Math.min(...r.ys) - 12, low: Math.max(...r.ys, ...posts.map((p) => p[2])) + 8 }
 }
 
 function artOf(w: World, h: Harika): Art {
@@ -333,19 +334,40 @@ function drawRail(c: C, r: RailArt) {
   run(r.steel, '#c4dcee', 2)
   run(r.snow, 'rgba(110,136,178,0.9)', 3)
   run(r.snow, '#fbfdff', 2.1)
-  for (const [x, y, a] of r.arrows)
-    stamp(c, `ok${a.toFixed(2)}`, x, y, 16, 16, 16, 16, (g) => {
-      g.rotate(a)
-      for (const k of [4, 8.5]) {
-        path(g, k, -3.6, k + 3.6, 0, k, 3.6)
-        stroke(g, '#5a3a10', 3)
-        stroke(g, GOLD, 1.7)
-      }
-    })
+  for (const [x, y, a] of r.arrows) slideArrow(c, x, y, a)
 }
 
-/** kayanın ayağındaki iki kısa kayak ve ardındaki kar tozu */
-function drawSkier(c: C, r: Rail, p: Player, t: number) {
+/** çift ok: kayışın yönü */
+function slideArrow(c: C, x: number, y: number, a: number) {
+  stamp(c, `ok${a.toFixed(2)}`, x, y, 16, 16, 16, 16, (g) => {
+    g.rotate(a)
+    for (const k of [4, 8.5]) {
+      path(g, k, -3.6, k + 3.6, 0, k, 3.6)
+      stroke(g, '#5a3a10', 3)
+      stroke(g, GOLD, 1.7)
+    }
+  })
+}
+
+/** Cusco'nun Rodadero kayası: yüzyıllardır kayanların cilaladığı oluk; taşın içine oyulu, üstü parlak */
+function drawRockSlide(c: C, r: RailArt) {
+  const run = (p: Path2D, col: string, w: number) => {
+    c.strokeStyle = col
+    c.lineWidth = w
+    c.stroke(p)
+  }
+  c.lineCap = 'butt'
+  run(r.body, '#4a4650', 21.4)
+  run(r.body, '#8c8684', 20)
+  run(r.beam, '#a8a29c', 8)
+  run(r.steel, '#57525c', 3.6)
+  run(r.steel, '#e6ddcc', 2.2)
+  c.lineCap = 'round'
+  for (const [x, y, a] of r.arrows) slideArrow(c, x, y, a)
+}
+
+/** kayanın ayağındaki iki kısa kayak ve ardındaki kar tozu; taş kaydırakta yalnız toz */
+function drawSkier(c: C, r: Rail, p: Player, t: number, rock: boolean) {
   const x = p.x + p.w / 2
   const dir = p.rideV < 0 ? -1 : 1
   const fast = clamp((Math.abs(p.rideV) - 90) / 200)
@@ -354,9 +376,11 @@ function drawSkier(c: C, r: Rail, p: Player, t: number) {
     const back = x - dir * (6 + u * (16 + 22 * fast))
     oval(c, back, railY(r, back) - 2 - u * (3 + (i % 3) * 4.4), 1.8 + 3.2 * u)
     c.globalAlpha = (0.8 + 0.2 * fast) * (1 - u * u)
-    fill(c, i % 3 ? '#ffffff' : '#d4e4f8', 'rgba(110,140,190,0.55)', 0.7)
+    if (rock) fill(c, i % 3 ? '#efe2c4' : '#d4c09a', 'rgba(120,92,70,0.5)', 0.7)
+    else fill(c, i % 3 ? '#ffffff' : '#d4e4f8', 'rgba(110,140,190,0.55)', 0.7)
   }
   c.globalAlpha = 1
+  if (rock) return
   c.save()
   c.translate(x, p.y + p.h)
   c.rotate(Math.atan(railSlope(r, x)))
@@ -1433,7 +1457,7 @@ export function drawHarika(c: C, w: World, f: Frame, sc: number) {
   if (h.twins.length) drawTwins(c, w, h, a, f, clock)
   h.rails.forEach((r, i) => {
     const q = a.rails[i]
-    if (r.x + r.w > f.x - 14 && r.x < f.x + f.w + 14 && q.low > f.y && q.top < f.y + f.h) drawRail(c, q)
+    if (r.x + r.w > f.x - 14 && r.x < f.x + f.w + 14 && q.low > f.y && q.top < f.y + f.h) (w.level.city === 'cusco' ? drawRockSlide : drawRail)(c, q)
   })
   for (const q of a.walls) if (inView(f, q.x, q.y, T + 1)) drawPaintWall(c, q, q.n === w.player.paint)
   h.pots.forEach((q, i) => {
@@ -1473,7 +1497,7 @@ export function drawHarikaOver(c: C, w: World, f: Frame) {
     if (p.ride === RIDE.cannon) drawLoaded(c, w, h, p, f, w.clock + f.lag)
     else if (p.ride === RIDE.bubble) drawBubbleRide(c, p, f)
     else if (p.ride === RIDE.hook) drawRope(c, h, p)
-    else if (p.ride === RIDE.rail) drawSkier(c, h.rails[p.rideI], p, f.t)
+    else if (p.ride === RIDE.rail) drawSkier(c, h.rails[p.rideI], p, f.t, w.level.city === 'cusco')
     if (p.flame > 0) drawCarried(c, p, f)
     if (p.paint && p.ride !== RIDE.cannon) badge(c, p.paint, p.x + p.w / 2, p.y - 29 + Math.sin(f.t * 3) * 0.8)
   }

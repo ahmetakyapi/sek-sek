@@ -102,6 +102,8 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   (`fty`) düz kaldı: rampalısı İstanbul telefonda 120 Hz farkını büyütüyor. Dash'in ilk karesinde çeviklik karenin dash payıyla karışır (30 Hz'de
   dash başı kareyi ×3 sayınca 24 px öne gidiyordu); bacada bakış payı söner (`chimK`: duvardan duvara her sekişte yön döndükçe kadraj sağa sola
   savruluyordu). Bacadaki salınımı `tests/camera.test.ts` `shaftSwings` ölçer: her baca girişindeki ilk oturma sayılmaz.
+- **Tuşların altında tehlike kalmaz (27 Aralık 2026, elle oynanan Havana).** Dokunmatikte DASH / ZIPLA'nın arkasına düşen dikenli çukur, düşman, bant, top ve
+  çıkış kadrajı biraz kaldırır (`camera.ts` `padTiles`); yeni zemin mekaniği tuşun altında okunmuyorsa `PAD_CHARS`'a eklenir.
 - **Kamera telefonda sakin.** Bakış payı ekrana orantılı (`frameShape`), dönüşte yumuşakça kayar (`leadSpring`); ölü bölge
   kameraya değil hedefe uygulanır (`anchor`): ufak adımlar ve eşikte titreyen joystick kadrajı oynatmaz. Joystick'in yön eşiği
   pay ile çalışır (basmak 0,28, bırakmak 0,18). Sarsıntı küçük ekranda orana göre küçülür.
