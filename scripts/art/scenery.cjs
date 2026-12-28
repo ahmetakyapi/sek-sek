@@ -24,7 +24,7 @@ const [part, parts] = val('parca', '1/1').split('/').map(Number)
 const cities = args.filter((a) => !a.startsWith('--')).filter((_, i) => i % parts === part - 1)
 
 /** kadraj düzeltmesi: şehir → [uzak, orta, yakın] katmanın yana kayması (dünya pikseli); yazılmayan şehirde kadraj kendiliğinden kurulur */
-const SHIFT = { losangeles: [-68, -68] }
+const SHIFT = { losangeles: [-68, -68], selanik: [0, 0, -324], mostar: [0, -82, 92], mumbai: [0, -20, 8], nara: [0, 0, 163] }
 
 /** sayfada koşar: bir şehrin manzarasını boyar, [boyalı, ham] PNG adresleri döner */
 async function paint({ city, gok, shift }) {

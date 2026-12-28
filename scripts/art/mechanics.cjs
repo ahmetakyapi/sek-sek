@@ -134,6 +134,22 @@ const CELLS = [
   ['ateş, dilek feneri', ['     :', '', '', '', '', '     ŊŊŊ', '', ' ŋ'], {}],
   ['fener (yanık), alev', ['     :', '', '', '', '', '     ŊŊŊ', '', ' ŋ'], { lantern: 3, me: { c: 6, r: 6.5, grounded: true, flame: 6.5 } }],
   ['alev (bitiyor)', ['', '', '', '', ' ŋ'], { me: { c: 5, r: 1, grounded: true, flame: 1 } }],
+  // ikinci on şehrin mekanikleri (marvels.ts). `v`: bütün parçaların hâli (World.marvel)
+  ['şemsiyelik', ['', '', '', '', '  ū'], { me: { c: 6, r: 4, brolly: 7, canopy: true, vy: 44 } }],
+  ['altın, kâse, plaka, kapı', ['         Ņ', '         Ņ', '         Ņ', '         Ņ', ' ġ  Ġ  ņ Ņ']],
+  ['altın yük', ['         Ņ', '         Ņ', '         Ņ', '         Ņ', ' ġ  Ġ  ņ Ņ'], { me: { c: 5.4, r: 1, load: true, grounded: true } }],
+  ['balonlar', ['', '', '', '  ő    Ő', '', '']],
+  ['balonda (alev)', ['', '', '', '', ' ő', ''], { me: { c: 6, r: 3, ride: 6, rideI: 0, rideT: 6, vy: -60, vx: 60 }, v: { balloons: [{ active: false }] } }],
+  ['mochi (tavanda)', ['', '  ńńńńńń', '', '', '', ''], { me: { c: 4, r: 4, ride: 7, rideV: 2, rideT: 2, vy: 0 } }],
+  ['mochi (yan yüzde)', ['', '      ń', '      ń', '      ń', '', ''], { me: { c: 5.1, r: 4, ride: 7, rideV: 1, rideT: 0.6, facing: -1 } }],
+  ['kilit taşı', ['', '', '  ťťťť', '  ťťťť', '', ''], { me: { c: 3.6, r: 6.4, vy: 290, drop: 60 } }],
+  ['dantel (yatay)', ['', '', '', ' ļ     ļ', '', ''], { lace: [0, 1], me: { c: 4, r: 4, grounded: true } }],
+  ['dantel (dikey, sırada)', ['', '   ļ   ļ', '', '', '', '   ļ'], { lace: [0, 1] }],
+  ['taş yılan', ['', '', '', 'Źźźźźźźźźź', '', '']],
+  ['taş yılan (yürüyor)', ['', '', '', 'Źźźźźźźźźź', '', ''], { v: { snakes: [{ head: 7 }] }, me: { c: 6, r: 4, grounded: true } }],
+  ['okçu yayı', ['', '', '', '         #', 'ĵ        #', '         #', ''], { clock: 0.5, me: { c: 4.6, r: 3.6, grounded: true } }],
+  ['vitray', ['Ř        Ř', '', '', '', '', ' řřřřřřřř', ''], { clock: 1, me: { c: 4.6, r: 3, grounded: true } }],
+  ['dublör', ['         Ś', '         Ś', '         Ś', '         Ś', ' Ď  ś  ď Ś'], { me: { c: 2.4, r: 1, grounded: true } }],
   ['nefes bacası', ['   û  Û', '   û  Û', '   û  Û', '   û  Û', '']],
   ['terazi', ['', '  ââ  ââ', '', '', '']],
   ['tramvay', ['', '', ' ///    |', ''], {}],
@@ -223,6 +239,8 @@ const CELLS = [
           for (const [k, list] of Object.entries(o.all || {})) list.forEach((v, i) => Object.assign(w.harika[k][i], v))
           for (const i of o.lit || []) Object.assign(w.harika.twins[0].lotus[i], { lit: true, at: w.clock - 2 })
           if (o.lit && o.lit.length === w.harika.twins[0].lotus.length) w.harika.twins[0].done = true
+          for (const [k, list] of Object.entries(o.v || {})) list.forEach((v, i) => Object.assign(w.marvel[k][i], v))
+          if (o.lace) { w.marvel.lace = o.lace; w.marvel.last = o.lace[1] }
           if (o.lantern) { const q = w.platforms.find((q) => q.axis === 'l'); Object.assign(q, { vs: 1, y: q.y - o.lantern * 16 }) }
           if (o.me) {
             const { c, r, rail, ...rest } = o.me

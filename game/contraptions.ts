@@ -28,8 +28,8 @@ export const BAR = { reach: 20, hands: 8, radius: 18, period: 1.1, launch: 360, 
 export const barGap = (b: { x: number; y: number }, cx: number, cy: number) => Math.hypot(b.x - cx, Math.min(cy - b.y, 0) + Math.max(0, cy - b.y - BAR.hands))
 /** Vana ve havuz: su yüzünün en yavaş (uçlarda) ve en hızlı (ortada) hızı, yavaşlamanın başladığı uzaklık; şamandıranın gövdesi */
 export const POOLS = { slow: 14, fast: 48, ease: T, buoy: 8 } as const
-/** Devrilen sütun: çatırdama, devrilme, yatık bekleme (köprü olmadıysa), doğrulma süreleri; sütunun boyu (karo) */
-export const PILLARS = { crack: 0.25, fall: 0.35, stay: 2, rise: 0.5, min: 2, max: 12 } as const
+/** Devrilen sütun: çatırdama, devrilme, yatık bekleme (köprü olmadıysa), doğrulma ve oturma sekmesi süreleri; ucuna çıkış hızı (px/sn); boyu (karo) */
+export const PILLARS = { crack: 0.25, fall: 0.35, stay: 2, rise: 0.5, settle: 0.4, climb: 220, min: 2, max: 12 } as const
 
 export interface RopeBridge {
   ty: number
@@ -282,7 +282,8 @@ export function buoyBeside(w: World, p: Player) {
 /** sütunun çizim açısı: 0 dik, 1 yatık (`dir` yönüne); çatırdarken hafif titrer */
 export function pillarLean(q: Pillar) {
   if (q.s === 2) return (q.t / PILLARS.fall) ** 2
-  if (q.s === 3) return 1
+  // oturunca kısa, sönen iki sekme: ağırlığı okunur; ucu en çok 2-3 piksel kalkar, üstündekinin bacağına girmez
+  if (q.s === 3) return 1 - Math.min(0.05, 1.6 / (q.n * T)) * Math.abs(Math.sin((Math.PI * q.t) / 0.16)) * Math.max(0, 1 - q.t / PILLARS.settle)
   if (q.s === 4) return 1 - (1 - (1 - q.t / PILLARS.rise) ** 2)
   if (q.s === 5) return 0.14 * Math.sin(Math.PI * Math.min(1, q.t / PILLARS.rise))
   return 0
@@ -305,9 +306,13 @@ function spans(w: World, q: Pillar, dir: 1 | -1) {
 /** şu an devrilse kalıcı köprü olur mu (çizimdeki ipucu) */
 export const landsAt = (w: World, q: Pillar, dir: 1 | -1) => clearSwing(w, q, dir) && spans(w, q, dir)
 
+/**
+ * Sütunun katı karoları. Devrilirken (`s` 2) ayak yeri katı kalır: köprü oturana dek yolcu önündeki boşluğa giremez
+ * (28 Aralık 2026, kullanıcı: "tutarsız, bazen yere düşülüyor").
+ */
 function pillarCells(q: Pillar, cols: number) {
   if (q.s === 3) return Array.from({ length: q.n }, (_, i) => q.ty * cols + q.tx + q.dir * (i + 1))
-  if (q.s === 2 || q.s === 4) return []
+  if (q.s === 4) return []
   return Array.from({ length: q.n }, (_, i) => (q.ty - i) * cols + q.tx)
 }
 
@@ -331,6 +336,32 @@ function inBody(w: World, k: number) {
   return [...bodies, ...w.crates.filter((c) => c.sunk <= 0)].some((b) => b.x < x + T && b.x + b.w > x && b.y < y + T && b.y + b.h > y)
 }
 
+/**
+ * Yatan sütun zeminden bir karo yüksektir: ucuna yürüyen yolcu takılmaz, basamak çıkar gibi üstüne yükselir (`PILLARS.climb` px/sn).
+ * `nx`: bu adımda varılacak yer. Yükselirken true: yatay hız korunur.
+ */
+export function climbPillar(w: World, d: Duzenek, p: Player, nx: number, dir: 1 | -1, dt: number): boolean {
+  const ty = Math.floor((p.y + p.h - 1) / T)
+  const tx = Math.floor((dir > 0 ? nx + p.w - 0.001 : nx) / T)
+  if (p.vy < 0 || !d.pillars.some((q) => q.s === 3 && q.ty === ty && (tx - q.tx) * q.dir >= 1 && (tx - q.tx) * q.dir <= q.n)) return false
+  const top = ty * T - p.h
+  if (w.boxHitsSolid(nx, top, p.w, p.h) || w.boxHitsSolid(p.x, top, p.w, p.h)) return false
+  p.y = Math.max(top, p.y - PILLARS.climb * dt)
+  p.vy = 0
+  return true
+}
+
+/** Oturan köprünün içinde kalan yolcu üstüne çıkarılır; üstü doluysa karolar o çıkana dek boş kalır (`hold`). */
+function liftOnto(w: World, q: Pillar) {
+  const x0 = (q.dir > 0 ? q.tx + 1 : q.tx - q.n) * T
+  const top = q.ty * T
+  for (const p of [w.player, w.partner]) {
+    if (!p || p.dead || p.x + p.w <= x0 || p.x >= x0 + q.n * T || p.y + p.h <= top || p.y >= top + T || w.boxHitsSolid(p.x, top - p.h, p.w, p.h)) continue
+    p.y = top - p.h
+    p.vy = Math.min(p.vy, 0)
+  }
+}
+
 /** Yatay (ya da çapraz) dash'in çarptığı ayakta sütun çatırdamaya başlar. `x`: çarpılan yüzün hemen ötesi. */
 export function strikePillar(w: World, d: Duzenek, p: Player, dir: 1 | -1) {
   const tx = Math.floor((dir > 0 ? p.x + p.w + T / 2 : p.x - T / 2) / T)
@@ -343,7 +374,7 @@ export function strikePillar(w: World, d: Duzenek, p: Player, dir: 1 | -1) {
 function stepPillars(w: World, d: Duzenek, dt: number) {
   let changed = false
   for (const q of d.pillars) {
-    if (q.s === 0 || q.rest !== 0) continue
+    if (q.s === 0 || (q.rest !== 0 && q.t >= PILLARS.settle)) continue
     q.t += dt
     const to = (s: Pillar['s']) => {
       Object.assign(q, { s, t: 0 })
@@ -352,9 +383,10 @@ function stepPillars(w: World, d: Duzenek, dt: number) {
     if (q.s === 1 && q.t >= PILLARS.crack) to(clearSwing(w, q, q.dir) ? 2 : 5)
     else if (q.s === 2 && q.t >= PILLARS.fall) {
       if (spans(w, q, q.dir)) q.rest = q.dir
+      liftOnto(w, q)
       to(3)
       w.events.push({ type: 'pillarFall', x: (q.tx + q.dir * q.n) * T + T / 2, y: (q.ty + 1) * T, rest: q.rest !== 0 })
-    } else if (q.s === 3 && q.t >= PILLARS.stay) {
+    } else if (q.s === 3 && !q.rest && q.t >= PILLARS.stay) {
       to(4)
       w.events.push({ type: 'pillarBack', x: q.tx * T + T / 2, y: q.ty * T })
     } else if ((q.s === 4 || q.s === 5) && q.t >= PILLARS.rise) to(0)
@@ -388,7 +420,7 @@ export function resetDuzenek(w: World, d: Duzenek, fresh: boolean) {
   for (const v of d.valves) v.pressed = false
   for (const q of d.pillars) {
     if (fresh) q.cp = 0
-    Object.assign(q, { s: q.cp ? 3 : 0, dir: q.cp || 1, t: 0, rest: q.cp })
+    Object.assign(q, { s: q.cp ? 3 : 0, dir: q.cp || 1, t: q.cp ? PILLARS.settle : 0, rest: q.cp })
   }
   for (const pl of w.platforms) if (pl.axis === 'w') Object.assign(pl, { y: buoyY(pl, d), dy: 0 })
   resolid(w, d)

@@ -411,6 +411,26 @@ export const SCALES: Record<CityKey, Makam> = {
   harbin: { root: 62, steps: [0, 2, 4, 7, 9, 12, 14, 16] },
   // Chiang Mai: B flat, an open five-note scale, soft gongs under floating lanterns (effects only)
   chiangmai: { root: 58, steps: [0, 2, 5, 7, 9, 12, 14, 17] },
+  // Thessaloniki: D with a lowered second and a raised third, a bouzouki on the sea walk at dusk (effects only)
+  selanik: { root: 50, steps: [0, 1, 4, 5, 7, 8, 12, 13] },
+  // Mostar: B minor with a raised sixth, a sevdah song under the arch (effects only)
+  mostar: { root: 59, steps: [0, 2, 3, 7, 9, 12, 14, 15] },
+  // Bruges: F major in open fifths and sixths, a carillon over still water (effects only)
+  brugge: { root: 53, steps: [0, 4, 7, 9, 12, 14, 16, 19] },
+  // Mérida: E with a raised third over a flat sixth, a trova guitar on the avenue, one drop answering in the well (effects only)
+  merida: { root: 52, steps: [0, 4, 5, 7, 8, 12, 16, 17] },
+  // Bogotá: B minor pentatonic with a ninth, a tiple in thin mountain rain (effects only)
+  bogota: { root: 59, steps: [0, 3, 5, 7, 10, 12, 14, 15] },
+  // Albuquerque: G in open fourths and fifths, a cedar flute under a wide evening sky (effects only)
+  albuquerque: { root: 55, steps: [0, 5, 7, 10, 12, 17, 19, 22] },
+  // Paro: D in a wide five-note mountain mode with a low ninth, a dranyen lute across the terraces (effects only)
+  paro: { root: 62, steps: [0, 2, 5, 7, 9, 14, 17, 19] },
+  // Shiraz: A with a soft second and raised third, a tar answered by a nightingale at the pool (effects only)
+  siraz: { root: 57, steps: [0, 1, 4, 5, 7, 12, 13, 16] },
+  // Mumbai: C with a raised fourth and no fifth below the octave, a harmonium waiting for rain (effects only)
+  mumbai: { root: 60, steps: [0, 2, 4, 6, 9, 11, 14, 16] },
+  // Nara: E in the in-sen mode, a koto under cedars, one wooden thump far off (effects only)
+  nara: { root: 64, steps: [0, 1, 5, 7, 10, 12, 13, 17] },
 }
 
 /** bestenin perdeleri (Re hicaz ve minörü): efektler bu notaların dışına çıkmaz */

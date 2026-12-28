@@ -1,10 +1,11 @@
-import { BLUNT_BUDGET, budgetFor, Coverage, fitSurface, FramePressure, limitedDevice, PIXEL_BUDGET, SlowTwice, type Graphics } from './graphics'
+import { BLUNT_BUDGET, bluntHelps, budgetFor, Coverage, fitSurface, FramePressure, limitedDevice, PHONE_BUDGET, PIXEL_BUDGET, SlowTwice, type Graphics } from './graphics'
 import { drawBalloon } from './balloonDraw'
 import { dropMechCache, drawDancers, drawDeck, drawFrostWater, drawIsland, drawPlates, drawPoisonWater, drawRail, drawSignposts, drawSwitchTiles, drawTalkMark, drawTidePools, drawTray, drawUpdraft, drawWaterfall, paintTideBed, type View } from './mechDraw'
 import { dropSpaCache, SpaRoom } from './spaDraw'
 import { drawBreathFace, drawScale, type BreathLook, type ScaleLook } from './balanceDraw'
 import { townPaint } from './townStreet'
 import { propPicture } from './propPaint'
+import { drawCityAir } from './cityAir'
 import { SCENE_DOWN, SCENE_UP, SCENE_W, scenePaint } from './streetScenes'
 import { IndoorWalls } from './interiors'
 import { drawBeamBend, drawBeamGate, drawBeamLamp, drawBeamMirror, drawBeamRay, drawBeamReceiver, drawSeesaw } from './beamDraw'
@@ -15,6 +16,8 @@ import { drawDuzenek, drawPoolFront, type Frame } from './contraptionDraw'
 import { fillCaustics, warmCaustics } from './waterLight'
 import { BAR, POOL } from './contraptions'
 import { drawSpor, drawSporOver } from './sportDraw'
+import { drawMarvel, drawMarvelOver } from './marvelDraw'
+import { BALLOON, LIFTED } from './marvels'
 import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
 import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
 import type { SporTuru } from './sports'
@@ -24,13 +27,13 @@ import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { PAZ_CABLE, QUITO_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PAZ_CABLE, QUITO_CABLE, SANDIA_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawMillSails, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
-import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
+import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, DANGLE, STUCK, basketInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
 import { baseSkin, CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { drawDisco } from './discoLight'
@@ -1381,6 +1384,9 @@ export class Renderer {
         this.flash = Math.max(this.flash, 0.06)
         this.pop(p.x + p.w / 2, p.y - 14, this.lang === 'en' ? 'The gate is open!' : 'Kapı açıldı!', '#ffd36a', true)
         break
+      case 'marvel':
+        this.marvelFx(e, w)
+        break
       case 'harika':
         this.harikaFx(e, w)
         break
@@ -1519,6 +1525,78 @@ export class Renderer {
         break
       case 'flameOut':
         this.addFx({ kind: 'puff', x: x + w.player.facing * 9, y: y - 4, life: 0.6, dir: w.player.facing, size: 2, color: '206,198,204' })
+        break
+      default:
+        break
+    }
+  }
+
+  private marvelFx(e: Extract<GameEvent, { type: 'marvel' }>, w: World) {
+    const { x, y, n } = e
+    const ring = (size: number, life: number, color: string) => this.addFx({ kind: 'ring', x, y, life, dir: 0, size, color })
+    const puffs = (color: string, size: number, low: number) => {
+      for (const d of [-1, 1]) this.addFx({ kind: 'puff', x: x + d * 4, y: y + low, life: 0.45, dir: d, size, color })
+    }
+    switch (e.kind) {
+      case 'umbrella':
+      case 'bobbin':
+        ring(15, 0.35, '255,238,206')
+        break
+      case 'umbrellaOpen':
+        puffs('255,248,232', 2.4, 2)
+        break
+      case 'gold':
+      case 'offer':
+        ring(19, 0.45, '255,214,110')
+        this.burst(x, y, 12, '#ffd05a', 70, 1)
+        break
+      case 'goldGate':
+        this.burst(x, y, 18, '#ffd98a', 100, 2)
+        this.pop(w.player.x + w.player.w / 2, w.player.y - 14, this.lang === 'en' ? 'The gate is open!' : 'Kapı açıldı!', '#ffd36a', true)
+        break
+      case 'balloon':
+        ring(24, 0.45, '255,224,160')
+        break
+      case 'balloonOff':
+        puffs('255,240,214', 2.6, 6)
+        break
+      case 'cling':
+      case 'peel':
+        puffs('255,240,240', e.kind === 'cling' ? 2.4 : 3, -4)
+        break
+      case 'slam':
+        // kırılan taş: toz iki yana, parçalar yukarı; kısa sarsıntı
+        this.shake = Math.max(this.shake, 3)
+        ring(26, 0.32, '255,240,206')
+        puffs('226,210,180', 5, 4)
+        this.burst(x, y, 20, '#d8c6a0', 130, 3)
+        break
+      case 'lace':
+        ring(20, 0.45, '255,250,240')
+        this.burst(x, y, 10, '#fff6e6', 60, 1)
+        break
+      case 'snake':
+      case 'snakeEnd':
+        this.shake = Math.max(this.shake, 1)
+        puffs('206,212,190', 3.6, 10)
+        break
+      case 'bowHit':
+        this.burst(x, y + 2, 7, '#e8c890', 60, 1)
+        break
+      case 'swap': {
+        // n: takası eş yaptı
+        const who = n && w.partner ? w.partner : w.player
+        ;(who === w.player ? this.dashTrail : this.partnerTrail).clear()
+        // uzak takasta kamera kayarak değil kesilerek yetişir (kapıdaki gibi)
+        if (who === w.player && Math.abs(who.x - x) > 14 * T) this.cutCamera(w, 0.35)
+        // iki uçta aynı halka: nereye gittiği görünür
+        ring(22, 0.4, '255,226,140')
+        this.burst(x, y, 12, '#ffd05a', 90, 1)
+        this.addFx({ kind: 'ring', x: who.x + who.w / 2, y: who.y + who.h / 2, life: 0.5, dir: 0, size: 26, color: '255,226,140' })
+        break
+      }
+      case 'stage':
+        if (n) ring(18, 0.35, '242,206,250')
         break
       default:
         break
@@ -2210,6 +2288,7 @@ export class Renderer {
     if (w.duzenek) this.inWorld(w, hdX, hdY, (g, f) => drawDuzenek(g, w, f, this.city, !this.light))
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSpor(g, w, f, this.city))
     if (w.harika) this.inWorld(w, hdX, hdY, (g, f) => drawHarika(g, w, f, this.scale))
+    if (w.marvel) this.inWorld(w, hdX, hdY, (g, f) => drawMarvel(g, w, f, this.scale))
     if (w.hasHaller) drawHaller(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t, this.city)
     // Kapılar düşmanlardan ve oyunculardan önce çizilir. Geçiş anında da gövde seçilir.
     if (w.hasPortal) this.drawPortalsHD(w, hdX, hdY)
@@ -2236,6 +2315,7 @@ export class Renderer {
     if (w.hasHaller) drawHallerOver(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t)
     if (w.spor) this.inWorld(w, hdX, hdY, (g, f) => drawSporOver(g, w, f, this.city))
     if (w.harika) this.inWorld(w, hdX, hdY, (g, f) => drawHarikaOver(g, w, f))
+    if (w.marvel) this.inWorld(w, hdX, hdY, (g, f) => drawMarvelOver(g, w, f))
     if (this.dashMeter) this.drawDashMeter(w, hdX, hdY)
     this.drawBreath(w, hdX, hdY)
     this.drawSwimHD(w, hdX, hdY)
@@ -2248,9 +2328,9 @@ export class Renderer {
       const shelter = CITY[this.city].weather === 'snow' && this.walls.runsOf(w, this.city).length ? (x: number, y: number) => this.walls.shelter(w, this.city, x, y) : undefined
       this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
     }
-    // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, Gölge Evreni'nde
+    // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, balonda, şemsiyeyle, Gölge Evreni'nde
     const p = w.player
-    const covered = p.swim || p.ride !== 0 || p.flame > 0 || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
+    const covered = p.swim || p.ride !== 0 || p.flame > 0 || p.canopy || p.load || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
     if (this.clearHero && this.atmo && this.tier === 2 && !covered) {
       this.ctx.globalAlpha = HERO_CLEAR
       this.ctx.drawImage(this.clearHero.cv, this.clearHero.x, this.clearHero.y)
@@ -2281,7 +2361,7 @@ export class Renderer {
     if (measure && this.graphics === 'auto' && !Renderer.forced && !this.light && this.t - this.levelAt >= 3 && this.pressure.add(dt, this.beat) && this.slow.hit(this.t)) {
       this.drops++
       // önce çözünürlük (fazla pikseli olan ekranda), sonra ışık, en son hafif çizim
-      if (this.sharp && !this.blunt && this.surface && budgetFor(this.surface[0], this.surface[1], true) > PIXEL_BUDGET) {
+      if (this.sharp && !this.blunt && bluntHelps(this.canvas.width * this.canvas.height * (this.split ? 2 : 1))) {
         this.blunt = true
         this.resizeNextFrame = true
       } else if (this.tier === 2) this.tier = 1
@@ -2429,7 +2509,9 @@ export class Renderer {
       const a = t * .25 + cx * .00055
       this.bird(b, W * .42 + Math.cos(a) * 90, 40 + Math.sin(a * 2) * 10, 9, .3 + Math.sin(t * 2) * .32, '#3a2a24')
     }
+    const ownAir = drawCityAir(b, this.city, { W, H: Hh, cx, t, box: (x, y, bw, bh) => this.back.add(x, y, bw, bh) })
     if (s.weather === 'gulls') {
+      if (ownAir) return
       for (let i = 0; i < 5; i++) {
         const gx = ((i * 137 + t * (12 + i * 3) - cx * .3) % (W + 40) + W + 40) % (W + 40) - 20
         const gy = 30 + ((i * 41) % 60) + Math.sin(t * 1.5 + i) * 4
@@ -8325,7 +8407,18 @@ export class Renderer {
       c.save()
       c.scale(width, depth)
       c.fillStyle = this.pitHaze
-      c.fillRect(0, 0, 1, 1)
+      // A side whose wall is missing or starts well below the haze, with no neighbouring pit, fades out in steps, so the haze never ends in a straight vertical line.
+      const near = (col: number) => this.terrain!.pitRuns.some((q) => q !== p && q.a <= col && q.b >= col)
+      const fade = Math.min(1 / 3, 26 / width)
+      const open = (lip: number) => lip < 0 || lip > p.top + 1
+      const fl = open(p.leftTop) && !near(p.a - 1) ? fade : 0
+      const fr = open(p.rightTop) && !near(p.b + 1) ? fade : 0
+      c.fillRect(fl, 0, 1 - fl - fr, 1)
+      for (let i = 0; i < 8 && fl + fr > 0; i++) {
+        c.globalAlpha = (i + 0.5) / 8
+        if (fl) c.fillRect((fl * i) / 8, 0, fl / 8, 1)
+        if (fr) c.fillRect(1 - (fr * (i + 1)) / 8, 0, fr / 8, 1)
+      }
       c.restore()
       let exposed = false
       for (let edge = 0; edge < 2; edge++) {
@@ -8663,7 +8756,7 @@ export class Renderer {
       drawTalkMark(c, v, n.x + 3, n.y + T - NPC_SIZE - 11 - (near ? 0 : Math.sin(v.t * 3 + i)), near)
     })
     drawSwitchTiles(c, v, w, SWITCH_SKIN[this.city])
-    if (w.hasLift) drawUpdraft(c, v, w, this.tideT)
+    if (w.hasLift) drawUpdraft(c, v, w, this.tideT, this.city === 'bogota')
     drawPoisonWater(c, v, w)
     if (w.hasFalls) drawWaterfall(c, v, w, this.tideT)
     if (w.hasFrost) drawFrostWater(c, v, w)
@@ -9972,7 +10065,7 @@ export class Renderer {
     for (const g of w.gears) {
       const m = g.r + g.w
       if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
-      const paint = this.city === 'kathmandu' ? drawPrayerWheel : this.city === 'chongqing' ? drawStoneWheel : drawGear
+      const paint = this.city === 'kathmandu' ? drawPrayerWheel : this.city === 'chongqing' ? drawStoneWheel : this.city === 'brugge' ? drawMillSails : drawGear
       paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK, station: this.city === 'zurih' })
     }
   }
@@ -10234,7 +10327,7 @@ export class Renderer {
       if (pl.axis !== 'n') continue
       rank++
       // La Paz: the lines change colour in riding order, red then yellow
-      const cable = this.city === 'kito' ? QUITO_CABLE : this.city === 'lapaz' ? PAZ_CABLE[rank % PAZ_CABLE.length] : undefined
+      const cable = this.city === 'kito' ? QUITO_CABLE : this.city === 'albuquerque' ? SANDIA_CABLE : this.city === 'lapaz' ? PAZ_CABLE[rank % PAZ_CABLE.length] : undefined
       const run = pl.run ?? 0
       const x0 = Math.min(pl.home!, pl.home! + pl.dir * run)
       const x1 = Math.max(pl.home!, pl.home! + pl.dir * run) + pl.w
@@ -11405,15 +11498,16 @@ export class Renderer {
   /** drawHero ayarları: kare başına nesne ayrılmaz */
   private heroOpts: NonNullable<Parameters<typeof drawHero>[8]> = {}
 
-  /** yarım çözünürlüklü silüet, halka ve iç ışık tuvalleri */
+  /** silüet, halka ve iç ışık tuvalleri */
   private rimLite: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] | null = null
 
   /**
    * Gövdenin tek ışığı ve çevreden ayrımı (22 Aralık 2026, kullanıcı: "karakter kâğıt gibi hissetmesin"). Parçalar ayrı ayrı boyanır,
    * burada bütün figür tek hacim olarak ışık alır: sağ alt kenar boyunca içeride serin çekirdek gölge, sol üst kenarda
    * içeride ılık kenar ışığı, üstüne baştan ayağa sönen ortak ışık (`formLight`). Dışarıda yalnız ince soluk hat ve yumuşak koyu hale
-   * kalır; kalın dış hat figürü makasla kesilmiş çıkartma gibi gösteriyordu. Silüet yarım çözünürlüktedir: yumuşaklık ve ucuzluk
-   * büyütmeden gelir, `filter` ve gradyan yok. Işık ekran uzayındadır: gövde dönse, takla atsa da sol üstten gelir.
+   * kalır; kalın dış hat figürü makasla kesilmiş çıkartma gibi gösteriyordu. `filter` ve gradyan yok. Silüet zengin kademede tam
+   * çözünürlüktedir (28 Aralık 2026, kullanıcı: "çok daha net olsun, puslu gibi olmasın": yarım silüet büyüyünce karakterin çevresinde
+   * bulanık bir hale kalıyordu), öbür kademelerde ucuz olsun diye yarım. Işık ekran uzayındadır: gövde dönse, takla atsa da sol üstten gelir.
    */
   private paintRimLite(g: CanvasRenderingContext2D, cv: HTMLCanvasElement, W: number, H: number, px: number, oy: number | null, light: string, tight: boolean) {
     // dik duran gövdenin kutusu dardır; yatan ya da dönen gövde (dash, takla, yüzme) geniş kutuyu ister
@@ -11422,9 +11516,10 @@ export class Renderer {
     const y0 = oy === null ? 0 : Math.max(0, Math.floor(oy - px * 1.28))
     const w = Math.min(W, Math.ceil(W / 2 + side)) - x0
     const h = oy === null ? H : Math.min(H, Math.ceil(oy + px * (tight ? 0.12 : 0.3))) - y0
-    const hw = Math.ceil(w / 2)
-    const hh = Math.ceil(h / 2)
-    const r = Math.max(1, (RIM.w * this.scale) / 2)
+    const half = this.tier === 2 ? 1 : 2
+    const hw = Math.ceil(w / half)
+    const hh = Math.ceil(h / half)
+    const r = Math.max(1, (RIM.w * this.scale) / half)
     const pad = Math.ceil(r * 2.5)
     const [sil, ring, form] = (this.rimLite ??= [document.createElement('canvas'), document.createElement('canvas'), document.createElement('canvas')])
     // Tuvaller tam bu boyda olmalı, büyükse küçülür: kaydırılmış kopyalar (`drawImage(sil, dx, dy)`) tuvalin tamamını basar.
@@ -11442,7 +11537,7 @@ export class Renderer {
     a.globalCompositeOperation = 'source-atop'
     /** içerideki hilal: silüetten kaydırılmış kopyası çıkınca ışığa yakın (ya da uzak) kenar kalır */
     const crescent = (q: CanvasRenderingContext2D, wide: number, alpha: number) => {
-      const d = (wide * px) / 200
+      const d = (wide * px) / (100 * half)
       q.globalAlpha = alpha
       q.drawImage(sil, 0, 0)
       q.globalAlpha = 1
@@ -11456,17 +11551,17 @@ export class Renderer {
     b.globalAlpha = RIM.lightA
     b.drawImage(sil, Math.round(-0.8 * r), Math.round(-0.8 * r))
     // küçük çizimde (düşük yoğunluk) hilal piksele yuvarlanınca göreli genişler: saçı ve yüzü soldurmasın diye hafifler
-    crescent(f, 1.7, 0.5 * Math.min(1, px / 190))
+    crescent(f, half === 1 ? 0.9 : 1.7, 0.5 * Math.min(1, px / 190))
     // koyu boya: dışta yumuşak hale, içte serin çekirdek gölge
     a.fillStyle = RIM.dark
     a.fillRect(0, 0, cw, ch)
     a.globalCompositeOperation = 'source-over'
     b.globalCompositeOperation = 'destination-over'
     b.globalAlpha = RIM.darkA
-    for (const [dx, dy] of RIM_DIAG) b.drawImage(sil, Math.round(dx * r * 1.8), Math.round(dy * r * 1.8))
+    for (const [dx, dy] of RIM_DIAG) b.drawImage(sil, Math.round(dx * r * RIM.darkW), Math.round(dy * r * RIM.darkW))
     b.globalAlpha = 1
     b.globalCompositeOperation = 'source-over'
-    const at = [0, 0, cw, ch, x0 - pad * 2, y0 - pad * 2, cw * 2, ch * 2] as const
+    const at = [0, 0, cw, ch, x0 - pad * half, y0 - pad * half, cw * half, ch * half] as const
     g.globalCompositeOperation = 'destination-over'
     g.drawImage(ring, ...at)
     b.clearRect(0, 0, cw, ch)
@@ -11739,6 +11834,7 @@ export class Renderer {
    * gergin uçuş, baloncuğun ortasında bağdaş, kancada ellerinden asılı. Açı taşıyana binince ve yön değişince kısa gecikmeyle oturur.
    */
   private carryPose(p: Player, anim: HeroAnim) {
+    if (p.ride === LIFTED.balloon || p.ride === LIFTED.mochi) return this.liftPose(p, anim)
     const h = this.world!.harika!
     const t = this.still ? 0 : this.t
     const foot = p.y + p.h
@@ -11786,6 +11882,27 @@ export class Renderer {
     const k = p.ride === CARRY.cannon ? 1 : 1 - Math.exp(-Math.min(0.1, this.frameDt) / 0.035)
     anim.carry = from + (gap - Math.round(gap / (Math.PI * 2)) * Math.PI * 2) * k
     return { pose, rot: anim.carry, pivot, dx, dy, moving }
+  }
+
+  /** marvels.ts'in taşıdığı yolcu: sepette ayakta, mochinin altında ellerinden asılı, yan yüzünde sırtı hamurda */
+  private liftPose(p: Player, anim: HeroAnim) {
+    const t = this.still ? 0 : this.t
+    let pose = STUCK
+    let to = 0
+    let pivot = 0
+    let dy = 0
+    if (p.ride === LIFTED.balloon) {
+      pose = basketInto(this.carryBuf, Math.max(0, Math.min(1, -p.vy / BALLOON.rise)), t)
+      to = (p.vx / BALLOON.drift) * 0.1 * p.facing
+    } else if (p.rideV === 2) {
+      pose = DANGLE
+      pivot = DANGLE_REACH
+      dy = DANGLE_REACH - p.h
+      to = 0.07 * Math.sin(t * 2.4)
+    }
+    const from = anim.mode === 'hold' ? anim.carry : 0
+    anim.carry = from + (to - from) * (1 - Math.exp(-Math.min(0.1, this.frameDt) / 0.05))
+    return { pose, rot: anim.carry, pivot, dx: 0, dy, moving: false }
   }
 
   /** co-op eşinin karakteri (öbür kılık) */
@@ -12707,7 +12824,7 @@ export class Renderer {
       if (a.inv === target && out === 0) a.fit = false
     }
     // alçak tavan: çarpışma kutusu 14 px, çizim 31 px. Zıplarken baş taşa girmesin diye gövde toplanır ve payı kadar alçalır (yalnız çizim)
-    const into = !a.fit && !p.grounded && !p.inv && a.inv === 0 && !p.hang && !p.swim ? Math.max(0, this.headFit(p, HERO_SIZE * a.size)) : 0
+    const into = !a.fit && !p.grounded && !p.inv && a.inv === 0 && !p.hang && p.ride !== LIFTED.mochi && !p.swim ? Math.max(0, this.headFit(p, HERO_SIZE * a.size)) : 0
     a.low = this.still ? into : a.low + (into - a.low) * (1 - Math.exp(-dt * (into > a.low ? LOW_IN : LOW_OUT)))
     let shrink = 1
     if (a.low > 0.05) {
@@ -13735,7 +13852,14 @@ export function sizeExact(c: { width: number; height: number }, w: number, h: nu
  * seçilir: ölçek basamağı kayınca Retina dizüstünde ve iPad'de görünen dünya %9-10 daralıp genişliyordu (19 Aralık 2026,
  * inceleme). Görüş alanı = w / base dünya pikseli.
  */
-export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoom = 1, budget: number = PIXEL_BUDGET) {
+export function surfaceLayout(cssW: number, cssH: number, deviceDpr: number, zoom = 1, budget: number = PIXEL_BUDGET): { dpr: number; w: number; h: number; base: number } {
+  // telefonda tuval büyüdü, görünen dünya eski bütçedekinden dar olmaz (28 Aralık 2026: 844×390'da önü %11 daralıyordu)
+  if (budget === PHONE_BUDGET) {
+    const old = surfaceLayout(cssW, cssH, deviceDpr, zoom)
+    const dpr = Math.max(1, Math.min(deviceDpr, Math.sqrt(budget / Math.max(1, cssW * cssH))))
+    const w = Math.round(cssW * dpr)
+    return { dpr, w, h: Math.round(cssH * dpr), base: Math.max(1, Math.floor((w / old.w) * old.base * 1.03)) }
+  }
   const portrait = cssH > cssW
   const layout = (d: number) => {
     const w = Math.round(cssW * d)
@@ -13770,6 +13894,7 @@ const KITE_GRIP: Pose = {
   arms: [[-158, 156], [158, -156]], reach: [1.32, 1.32], legs: [[8, 66], [40, 80]],
   head: -0.12, hair: 0.55, lift: 0.18,
 }
+const DANGLE_REACH = -handPos(DANGLE)[0].y * HERO_SIZE / 100
 const KITE_REACH = -handPos(KITE_GRIP)[0].y * HERO_SIZE / 100
 /** swinging rope: leg targets for the forward half (legs reach out) and the back half (legs tucked behind) of the swing */
 const SWING_REACH: [[number, number], [number, number]] = [[34, 14], [48, 22]]
@@ -13798,9 +13923,9 @@ interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; b
 /** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
 const NPC_REFRESH = { rich: 1 / 15, basic: 1 / 12 }
 const NPC_REPAINTS = 1
-const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.55, dark: '#1a1026', darkA: 0.5, w: 0.26 }
+const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.55, dark: '#1a1026', darkA: 0.62, darkW: 1.3, w: 0.26 }
 /** ışık örtüsünün üstünde yolcunun kendi renginin geri gelme payı: sisli ve gece şehirde de net okunur */
-const HERO_CLEAR = 0.5
+const HERO_CLEAR = 0.85
 /** figürün ortak ışık dokusunun kenarı (px) */
 const FORM = { size: 64 }
 let formCv: HTMLCanvasElement | null = null
@@ -14259,7 +14384,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   oslo: 'VALLETTA',
   valletta: 'BERN',
   bern: 'KARLOVY VARY',
-  karlovyvary: null,
+  karlovyvary: 'SELANİK',
+  selanik: 'MOSTAR',
+  mostar: 'BRUGGE',
+  brugge: null,
   newyork: 'MEKSİKO',
   meksiko: 'HAVANA',
   havana: 'RIO DE JANEIRO',
@@ -14287,7 +14415,10 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   montreal: 'GUANAJUATO',
   guanajuato: 'USHUAIA',
   ushuaia: 'SAN JOSÉ',
-  sanjose: null,
+  sanjose: 'MÉRİDA',
+  merida: 'BOGOTÁ',
+  bogota: 'ALBUQUERQUE',
+  albuquerque: null,
   tokyo: 'KYOTO',
   kyoto: 'SEUL',
   seul: 'PEKİN',
@@ -14319,7 +14450,11 @@ const NEXT_CITY: Record<CityKey, string | null> = {
   kualalumpur: 'AGRA',
   agra: 'HARBİN',
   harbin: 'CHIANG MAI',
-  chiangmai: null,
+  chiangmai: 'PARO',
+  paro: 'ŞİRAZ',
+  siraz: 'MUMBAİ',
+  mumbai: 'NARA',
+  nara: null,
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */
@@ -14435,6 +14570,8 @@ export const COUNTRY_FLAG: Record<string, (u: number, v: number) => string> = {
   Malta: (u, v) => (u < 0.5 ? (dot(u, v, 0.14, 0.24, 1) ? '#b8bcc0' : '#ffffff') : '#cf142b'),
   'Kosta Rika': (_u, v) => (v < 1 / 6 || v > 5 / 6 ? '#002b7f' : v < 1 / 3 || v > 2 / 3 ? '#ffffff' : '#ce1126'),
   İsveç: (u, v) => (Math.abs(u - 0.36) < 0.07 || Math.abs(v - 0.5) < 0.11 ? '#fecc02' : '#006aa7'),
+  'Bosna-Hersek': (u, v) => (u > 0.3 && u < 0.78 && v < (u - 0.3) / 0.48 ? '#fecb00' : u > 0.16 && u < 0.3 && Math.floor(v * 8) % 2 === 0 ? '#ffffff' : '#002395'),
+  Butan: (u, v) => (dot(u, v, 0.4, 0.56, 1.1) || dot(u, v, 0.52, 0.48, 1.1) || dot(u, v, 0.63, 0.4, 1.1) ? '#ffffff' : u + v < 1 ? '#ffd520' : '#ff4e12'),
   Belçika: (u) => tri('#1d1d1d', '#fdda24', '#ef3340')(u),
   İsviçre: (u, v) => {
     const x = Math.abs(u - 0.5) * FLAG_W

@@ -14,7 +14,7 @@
  *   yenilmiş çarpı göz + sallanan beyaz bayrak
  *   uyku     kapalı göz + burun balonu + Zzz
  */
-import { BOSS, type Boss } from './boss'
+import { BOSS, swipeDouble, type Boss } from './boss'
 import type { Facing } from './facing'
 import { INK, blob as inkBlob, setInkWidth, setSoft, stroke } from './heroDraw'
 import type { CityKey } from './types'
@@ -22881,6 +22881,1364 @@ const PAINT: Record<CityKey, Painter> = {
       dab(c, s * (15 + u * 6), -20 - Math.sin(u * 3.14) * 12, 1, 1.5, ['#3c9cb4', '#f8bc44', '#f07c9c'][k % 3])
     }
     if (slam) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) dab(c, s * (15 + k * 5), -1.6 - k * 1.4, 2.4 - k * 0.7, 1.7 - k * 0.5, 'rgba(255,240,210,0.7)')
+  },
+  // The Eight-Armed Captain (Thessaloniki): a teal octopus under a white captain's cap with a gold anchor, epaulettes of rope. One arm lashes out,
+  // one bowls a ball, all of them haul you in; raging it flushes crimson, beaten its arms lie in a knot and the cap slides over one eye
+  selanik: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const cock = on('swipe', 'warn')
+    const lash = on('swipe', 'attack')
+    const both = lash && swipeDouble(b)
+    const bowl = on('rally')
+    const haul = on('pull')
+    const SK = out ? '#7ca0a4' : fury ? '#e0485c' : '#2ca098'
+    const SK_D = out ? '#445868' : fury ? '#701c44' : '#14485c'
+    const SK_L = out ? '#a4bcb8' : fury ? '#ff8c84' : '#74d4bc'
+    const CUP = out ? '#d0c4c0' : '#ffd8c4'
+    const NAVY = out ? '#4c5470' : '#2c3464'
+    const GOLD = out ? '#c4ac7c' : '#f8c44c'
+    const bob = out ? 2.4 : b.state === 'move' ? Math.abs(Math.sin(t * 7)) * 1.4 : Math.sin(t * 2.2) * 0.5
+    const wv = (k: number) => Math.sin(t * (b.state === 'move' ? 9 : 2.6) + k * 1.7)
+    /** one arm: root, elbow, tip and a last curl; suckers sit along the underside */
+    const arm = (K: number[][], r0: number, cups = true) => {
+      const T = tubeOf(K, K.map((_, i) => r0 * (1 - (i / (K.length - 1)) * 0.72)), 6)
+      blob(c, () => tubePath(c, T), SK, shade(SK_D, 0.9, -0.8))
+      if (cups) for (let i = 5; i < T.P.length - 1; i += 3) {
+        const s = T.N[i][1] < 0 ? -1 : 1
+        const q = T.R[i]
+        dab(c, T.P[i][0] + T.N[i][0] * q * 0.45 * s, T.P[i][1] + T.N[i][1] * q * 0.45 * s, q * 0.32, q * 0.28, CUP)
+      }
+    }
+    // far arms, a shade cooler
+    for (const [x, k] of [[-1, 0], [1, 1]] as const) {
+      const d = wv(k + 4)
+      const p = haul ? [x * 6, -12, x * 17, -20 + d, x * 23, -30 + d * 2, x * 18, -36] : [x * 6, -10, x * 13, -7 + d * 0.6, x * 19, -2.6, x * 23 + d, -5.6]
+      hair(c, p, 4.6, SK_D)
+      hair(c, p, 3.2, out ? '#6c8c94' : fury ? '#b83454' : '#207c80')
+    }
+    // ground arms: curling, stepping when it walks; a loose knot once beaten
+    if (out) {
+      arm([[-8, -10], [-15, -5], [-10, -1.8], [2, -3.4], [9, -2]], 3.6)
+      arm([[8, -10], [16, -6], [12, -1.8], [-1, -5], [-8, -2.6], [-13, -4.6]], 3.6)
+      arm([[-6, -8], [-17, -2.4], [-24, -2], [-26, -4.4]], 3)
+      arm([[6, -8], [17, -2.4], [25, -1.8], [27, -4]], 3)
+    } else {
+      for (const s of [-1, 1]) {
+        if (!(s > 0 && (lash || cock || bowl)) && !(s < 0 && both)) {
+          const d = wv(s)
+          if (haul) arm([[s * 8, -12], [s * 17, -11], [s * 24, -15 + d], [s * 27, -23 + d], [s * 21, -26 + d]], 4)
+          else arm([[s * 8, -11], [s * 14, -7 - Math.max(0, d) * 1.6], [s * 19, -2.2 - Math.max(0, d) * 1.6], [s * 24, -2.6], [s * 24.6, -7 + d * 0.6], [s * 21.6, -7.4]], 4)
+        }
+        const e = wv(s + 2.2)
+        arm([[s * 5, -9], [s * 9, -4.4], [s * 12, -1.9 - Math.max(0, e) * 1.4], [s * 16.6, -1.6], [s * 18, -4 + e * 0.4]], 3.6)
+        arm([[s * 1.8, -8], [s * 3, -3.4], [s * 5.4, -1.8], [s * 9, -1.7 - Math.max(0, -e)]], 3.2, false)
+      }
+    }
+    // the working arm: its root stays under the mantle
+    if (cock) {
+      const q = Math.sin(t * 26) * 0.6
+      arm([[6, -11], [17, -12], [24, -22], [21, -34 + q], [12, -40 + q], [5, -38 + q]], 4.8)
+    } else if (lash) {
+      arm([[5, -10], [19, -8], [33, -4.6], [45, -4], [52, -6.6], [50, -9]], 4.8)
+      if (both) arm([[-5, -10], [-19, -8], [-33, -4.6], [-45, -4], [-52, -6.6], [-50, -9]], 4.8)
+      for (const s of both ? [-1, 1] : [1]) for (let k = 0; k < 3; k++) hair(c, [s * (22 + k * 9), -11 - k * 1.4, s * (30 + k * 9), -10 - k], 1, 'rgba(255,255,255,0.7)')
+    } else if (bowl && !out) {
+      const w = b.state === 'warn'
+      arm(w ? [[5, -11], [17, -10], [23, -16], [21, -23]] : [[5, -11], [18, -9], [27, -5], [31, -8]], 4.6)
+      if (w) {
+        ell(c, 22, -27.4, 5, 5, '#fff4dc', '#b08c8c')
+        poly(c, [22, -32.2, 25.6, -30.8, 22.4, -27.4], '#f0645c')
+        poly(c, [17.4, -28.8, 17.6, -25, 22, -27.4], '#4c84c4')
+        poly(c, [23, -22.8, 26.2, -24.8, 22.4, -27.4], '#f8c44c')
+      }
+    }
+    // mantle: a round head that breathes, spotted
+    c.save()
+    c.translate(0, bob)
+    if (out) c.rotate(0.1)
+    const sw = haul ? 1 + Math.sin(t * 12) * 0.03 : 1
+    blob(c, () => {
+      c.moveTo(-9.6 * sw, -9)
+      c.bezierCurveTo(-13, -13, -14.4 * sw, -19, -12.6 * sw, -24)
+      c.bezierCurveTo(-10.4, -32.4, 10.4, -32.4, 12.6 * sw, -24)
+      c.bezierCurveTo(14.4 * sw, -19, 13, -13, 9.6 * sw, -9)
+      c.quadraticCurveTo(0, -4.6, -9.6 * sw, -9)
+    }, SK, shade(SK_D, 2.1, -1.6))
+    for (const [x, y, r] of [[-10.6, -20, 1.4], [-9.4, -15.8, 0.9], [11, -17.6, 1.3], [9.6, -13.6, 0.8]] as const) dab(c, x, y, r, r * 0.8, SK_L)
+    gloss(c, 0, -20, -8.6, -4, 2.8, 0.42)
+    // rope epaulettes
+    for (const s of [-1, 1]) {
+      hair(c, [s * 6.6, -7.6, s * 9.4, -8.6, s * 11.4, -10.6], 2.6, '#8c5c2c')
+      hair(c, [s * 6.6, -7.6, s * 9.4, -8.6, s * 11.4, -10.6], 1.6, GOLD)
+      for (const q of [7.4, 9.4, 11.2]) hair(c, [s * q, -8 - (q - 7) * 0.5, s * (q + 0.4), -5 - (q - 7) * 0.5], 0.8, GOLD)
+    }
+    eye(c, -4, -17.4, 3, mood, t)
+    eye(c, 5, -17.4, 3, mood, t)
+    dab(c, -8, -13, 1.9, 1.1, 'rgba(255,150,130,0.55)')
+    dab(c, 9, -13, 1.9, 1.1, 'rgba(255,150,130,0.55)')
+    if (haul && !out) {
+      // the siphon: a round mouth drinking the air
+      const q = 2.7 + Math.sin(t * 13) * 0.4
+      ell(c, 0.6, -10.8, q + 1.1, q + 0.9, SK_L, SK_D)
+      dab(c, 0.6, -10.8, q, q, '#3c1838')
+      for (let k = 0; k < 6; k++) {
+        const u = 1 - frac(t * 1.5 + k / 6)
+        const s = k % 2 ? 1 : -1
+        hair(c, [s * (8 + u * 24), -10 + (k - 2.5) * u * 3.4, s * (5 + u * 18), -10.6 + (k - 2.5) * u * 2.6], 0.9, `rgba(255,255,255,${(0.75 * (1 - u)).toFixed(2)})`)
+      }
+    } else mouth(c, 0.6, -11.4, 2.9, mood, t)
+    // the cap
+    c.save()
+    c.translate(out ? -3.4 : fury ? 1.4 : 0.4, out ? -23.4 : -26)
+    c.rotate(out ? -0.34 : fury ? 0.16 : -0.05 + Math.sin(t * 2.2) * 0.02)
+    blob(c, () => {
+      c.moveTo(-9.4, 0)
+      c.bezierCurveTo(-15.4, -4.6, -13, -10.4, -5, -10.4)
+      c.quadraticCurveTo(0, -12.6, 5, -10.4)
+      c.bezierCurveTo(13, -10.4, 15.4, -4.6, 9.4, 0)
+      c.quadraticCurveTo(0, 2, -9.4, 0)
+    }, out ? '#d4ccc8' : '#fffaf0', shade('#8c88b0', 1.4, -1.2))
+    blob(c, () => {
+      c.moveTo(-9.8, -2.6)
+      c.quadraticCurveTo(0, 0, 9.8, -2.6)
+      c.lineTo(9.6, 1.4)
+      c.quadraticCurveTo(0, 4, -9.6, 1.4)
+    }, NAVY)
+    hair(c, [-9.2, -0.2, 0, 1.6, 9.2, -0.2], 0.8, GOLD)
+    blob(c, () => {
+      c.moveTo(-8.6, 1.6)
+      c.quadraticCurveTo(0, 4, 9, 1.6)
+      c.quadraticCurveTo(8, 5, 0.6, 5.4)
+      c.quadraticCurveTo(-7, 5, -8.6, 1.6)
+    }, '#242848')
+    hair(c, [-5.4, 3.7, -1, 4.4], 0.7, 'rgba(180,200,255,0.7)')
+    // anchor badge
+    hair(c, [0, -8.4, 0, -3.4], 1.1, GOLD)
+    hair(c, [-1.6, -7, 1.6, -7], 0.8, GOLD)
+    hair(c, [-2.7, -5, -1.7, -3.6, 0, -3, 1.7, -3.6, 2.7, -5], 0.9, GOLD)
+    dab(c, 0, -8.8, 0.9, 0.9, GOLD)
+    c.restore()
+    aura(c, mood, t, -9, -28, 6, -11)
+    c.restore()
+    if (fury && !out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 0.9 + k / 4)
+      dab(c, (k % 2 ? 1 : -1) * (12 + u * 7 + k), -20 - u * 12 + u * u * 16, 1.5 * (1 - u * 0.5), 1.8 * (1 - u * 0.5), '#3c2450')
+    }
+  },
+  // The Arch Warden (Mostar): the body is a bridge arch standing on its two piers, a small slab-roofed tower on each shoulder, the keystone in the
+  // middle of the brow. Raging, light burns through the joints; beaten, the stones shift and the keystone slips out
+  mostar: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const slab = on('crush')
+    const roll = on('rally')
+    const leap = on('lunge')
+    const ST = out ? '#b8ac9c' : fury ? '#c89470' : '#e4c898'
+    const ST_D = out ? '#6c6070' : fury ? '#5c2830' : '#94684c'
+    const ST_L = out ? '#d4c8b4' : fury ? '#f8c08c' : '#fff0c8'
+    const JOINT = out ? '#7c7078' : fury ? '#ff8c30' : '#a07c5c'
+    const KEY = out ? '#a4b0a4' : fury ? '#ff5434' : '#2ca48c'
+    const KEY_D = out ? '#5c645c' : fury ? '#7c1c28' : '#0c5450'
+    const ROOF = out ? '#8c8c94' : fury ? '#6c5c6c' : '#9ca4ac'
+    const step = b.state === 'move' ? Math.sin(t * 7) : 0
+    const cr = leap && b.state === 'warn' ? 4 : 0
+    const y0 = (slab && b.state === 'warn' ? -1.6 : 0) + (out ? 1 : 0) + cr
+    const jig = (k: number) => (out ? Math.sin(k * 5.1) * 0.9 : fury ? Math.sin(t * 18 + k * 2) * 0.24 : 0)
+    // piers: three courses each, the foot lifts as it walks
+    for (const s of [-1, 1]) {
+      const lf = Math.max(0, step * s) * 2.6
+      for (let k = 0; k < 3; k++) {
+        const w = 8.4 - k * 0.5
+        const h = (5 - cr * 0.34)
+        const x = s * (11.4 - k * 0.2) + jig(k + s)
+        const y = -lf - k * h
+        poly(c, [x - w / 2, y, x - w / 2 + 0.3, y - h, x + w / 2 - 0.3, y - h, x + w / 2, y], k % 2 ? ST_L : ST, ST_D)
+      }
+      hair(c, [s * 11.4 - 4, -0.9 - lf, s * 11.4 + 4, -0.9 - lf], 1.2, out ? '#7c8478' : '#6c9c6c')
+    }
+    // far arm of stacked stones
+    const arm = (s: number, x1: number, y1: number, x2: number, y2: number) => {
+      const sx = s * 15.4
+      const sy = -21 + y0
+      for (const [u, q] of [[0.34, 2.8], [0.8, 2.6]] as const) ell(c, sx + (x1 - sx) * u, sy + (y1 - sy) * u, q, q, ST, ST_D)
+      ell(c, x1, y1, 3, 2.8, ST_L, ST_D)
+      ell(c, (x1 + x2) / 2, (y1 + y2) / 2, 2.6, 2.4, ST, ST_D)
+      // block fist
+      poly(c, [x2 - 4, y2 + 3.4, x2 - 4.4, y2 - 2.6, x2 - 2, y2 - 4, x2 + 3, y2 - 3.8, x2 + 4.4, y2 - 1.4, x2 + 3.8, y2 + 3.4], ST_L, ST_D)
+      hair(c, [x2 - 1.2, y2 - 3, x2 - 1.4, y2 + 1], 0.7, JOINT)
+      hair(c, [x2 + 1.6, y2 - 3, x2 + 1.4, y2 + 1], 0.7, JOINT)
+    }
+    const sway = Math.sin(t * 2.1) * 1.1
+    if (out) arm(1, 20, -12, 22, -4)
+    else if (slab && b.state === 'warn') arm(1, 21, -30, 15, -40)
+    else if (slab) arm(1, 21, -10, 23, -3.6)
+    else if (leap) arm(1, 22, -20, 25, -28)
+    else arm(1, 21, -14 + sway * 0.4, 21, -6 + sway)
+    // the arch: spandrels, the opening between the piers, a humped deck line
+    blob(c, () => {
+      c.moveTo(-16.6, -13 + y0)
+      c.lineTo(-17.2, -24 + y0)
+      c.quadraticCurveTo(-10, -30.6 + y0, 0, -33 + y0)
+      c.quadraticCurveTo(10, -30.6 + y0, 17.2, -24 + y0)
+      c.lineTo(16.6, -13 + y0)
+      c.lineTo(7.2, -13 + y0)
+      c.bezierCurveTo(6.4, -16.4 + y0, 3, -17.8 + y0, 0, -18 + y0)
+      c.bezierCurveTo(-3, -17.8 + y0, -6.4, -16.4 + y0, -7.2, -13 + y0)
+    }, ST, shade(ST_D, 2.2, -1.7))
+    // voussoir joints fan out from the opening
+    for (let k = 0; k < 7; k++) {
+      const a = Math.PI + (k / 6) * Math.PI
+      const x = Math.cos(a) * 7
+      const y = -13 + Math.sin(a) * 5 + y0
+      if (k === 3) continue
+      hair(c, [x, y, Math.cos(a) * 9.6, -13 + Math.sin(a) * 7.4 + y0], fury ? 1.1 : 0.7, JOINT)
+    }
+    for (const [x, y, w] of [[-16, -19, 4], [12.4, -18.4, 4], [-15.6, -15.6, 5], [11, -15.4, 5], [-9, -27, 4], [6, -28.4, 4]] as const) hair(c, [x + jig(x), y + y0, x + w + jig(x), y + y0], fury ? 1 : 0.6, JOINT)
+    // the parapet
+    hair(c, [-17, -25 + y0, -9, -31 + y0, 0, -33.6 + y0, 9, -31 + y0, 17, -25 + y0], 3, ST_D)
+    hair(c, [-17, -25.4 + y0, -9, -31.4 + y0, 0, -34 + y0, 9, -31.4 + y0, 17, -25.4 + y0], 1.9, ST_L)
+    // shoulder towers under stone-slab roofs
+    for (const s of [-1, 1]) {
+      const x = s * 14.6 + jig(s * 3)
+      const y = -26 + y0
+      const h = s < 0 ? 8.4 : 6.6
+      poly(c, [x - 3.7, y + 3, x - 3.5, y - h, x + 3.5, y - h, x + 3.7, y + 3], ST, ST_D)
+      dab(c, x, y - h * 0.44, 1, 1.7, fury && !out ? '#ffb440' : '#5c4c58')
+      poly(c, [x - 5.2, y - h + 0.6, x, y - h - 5, x + 5.2, y - h + 0.6], ROOF, '#4c4c60')
+      hair(c, [x - 3, y - h - 1.4, x + 3, y - h - 1.4], 0.6, 'rgba(60,60,84,0.6)')
+    }
+    // green on the stones
+    if (!fury) {
+      hair(c, [-16.6, -22 + y0, -14.4, -18.6 + y0, -15, -14.4 + y0], 1.1, out ? '#7c8c74' : '#5c9c60')
+      for (const [x, y] of [[-15.6, -20.4], [-13.6, -18], [-15.8, -16.4], [-14, -14.4]] as const) dab(c, x, y + y0, 1.4, 1, out ? '#8c9c80' : '#84c070')
+    }
+    // face
+    eye(c, -5, -23 + y0, 3, mood, t)
+    eye(c, 5, -23 + y0, 3, mood, t)
+    if (mood !== 'calm' && mood !== 'sleep') mouth(c, 0, -19.6 + y0, 2.3, mood, t)
+    else hair(c, [-2.2, -19.9 + y0, 0, -19.2 + y0, 2.2, -19.9 + y0], 0.9, INK)
+    // the keystone between the brows
+    const ky = out ? 2.8 : 0
+    const kp = [-3.2, -34.8 + y0 + ky, 3.2, -34.8 + y0 + ky, 2.1, -26.2 + y0 + ky, -2.1, -26.2 + y0 + ky]
+    c.save()
+    if (out) {
+      c.translate(1.6, 0)
+      c.rotate(0.06)
+    }
+    poly(c, kp, KEY, KEY_D)
+    dab(c, -0.5, -32 + y0 + ky, 1.4, 1.2, out ? '#c8d0c0' : fury ? '#ffe08c' : '#a4f0d0')
+    hair(c, [0, -30 + y0 + ky, 0, -27.8 + y0 + ky], 0.9, out ? '#c8d0c0' : fury ? '#ffe08c' : '#a4f0d0')
+    c.restore()
+    gloss(c, 0, -22 + y0, -11, -3, 2.4, 0.4)
+    aura(c, mood, t, -10, -33 + y0, 14, -20 + y0)
+    // near arm; the stone it bowls
+    if (out) arm(-1, -20, -12, -21, -3.8)
+    else if (slab && b.state === 'warn') arm(-1, -21, -30, -15, -41)
+    else if (slab) arm(-1, -21, -10, -23, -3.6)
+    else if (leap) arm(-1, -21, -12, -19, -5)
+    else if (roll) {
+      arm(-1, -20, -16, -20, -9)
+      if (b.state === 'warn') {
+        ell(c, 21, -5.4, 5.4, 5.4, ST_L, ST_D)
+        hair(c, [18, -7, 20.6, -5.4, 20, -2.4], 0.7, JOINT)
+        dab(c, 22.6, -8, 1.3, 0.9, '#7cb070')
+      }
+    } else arm(-1, -21, -14 - sway * 0.4, -20.6, -6 - sway)
+    if ((slab && b.state === 'attack') || out) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const u = frac(t * (out ? 0.7 : 2) + k * 0.5)
+      dab(c, s * (17 + k * 4 + u * 3), -1.4 - (1 - u) * 3, 1.8 * (1 - u) + 0.5, 1.4 * (1 - u) + 0.4, 'rgba(255,240,206,0.7)')
+    }
+  },
+  // The Long-Necked Swan (Bruges): a great white swan with a bobbin-lace collar and a small gilt crown. The neck coils back and sweeps the ground;
+  // raging, the plumage turns black and the bill blazes; beaten, the neck lies along the ground
+  brugge: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const cock = on('swipe', 'warn')
+    const sweep = on('swipe', 'attack')
+    const both = sweep && swipeDouble(b)
+    const fly = on('shadow')
+    const beatUp = on('squeeze')
+    const W = out ? '#d8d4dc' : fury ? '#54506c' : '#fffcf4'
+    const W_D = out ? '#8c88a0' : fury ? '#1c1830' : '#9c98bc'
+    const W_L = out ? '#ece8ec' : fury ? '#8c84a8' : '#ffffff'
+    const EDGE = out ? '#a8a4b8' : fury ? '#9088b4' : '#bcb8d4'
+    const BILL = out ? '#c49470' : fury ? '#ff4430' : '#f4903c'
+    const GOLD = out ? '#c4ac7c' : '#f8c848'
+    const LACE = out ? '#e0d8d0' : fury ? '#f8d8d4' : '#fff4dc'
+    const st = b.state === 'move' ? Math.sin(t * 8) : 0
+    const y0 = out ? 2 : fly ? Math.sin(t * 9) * 1.2 : -Math.abs(st) * 1.2
+    // webbed feet
+    for (const s of [-1, 1]) {
+      const lf = Math.max(0, st * s) * 2.4
+      const x = -2 + s * 5
+      if (fly) {
+        hair(c, [x - 3, -7, x - 8, -4.4], 2, '#4c4454')
+        continue
+      }
+      hair(c, [x, -7, x, -1.6 - lf], 2, '#4c4454')
+      poly(c, [x - 1.6, -2 - lf, x + 4.4, -0.2 - lf, x - 2.4, 0 - lf], '#5c5464')
+    }
+    const wingUp = fly ? Math.sin(t * 9) : beatUp ? 0.8 + Math.sin(t * 11) * 0.2 : 0
+    /** open wing: long outer feathers under a rounded shoulder */
+    const wing = (x: number, y: number, a: number, k: number, far: boolean) => {
+      c.save()
+      c.translate(x, y)
+      c.rotate(a)
+      for (let j = 4; j >= 0; j--) {
+        const u = j / 4
+        const l = (25 - u * 9) * k
+        const th = -0.16 + u * 0.66
+        const dx = -Math.cos(th) * l
+        const dy = -Math.sin(-th) * l
+        poly(c, [0, -2.4, dx * 0.6 - dy * 0.1, dy * 0.6 - 3, dx, dy, dx * 0.6 + dy * 0.05, dy * 0.6 + 3.2, 1, 3], far ? EDGE : j % 2 ? W : W_L, W_D)
+      }
+      ell(c, -5 * k, 0.6, 7.6 * k, 4.4 * k, far ? EDGE : W, W_D, 0.1)
+      c.restore()
+    }
+    if (fly || beatUp) wing(0, -14 + y0, 0.92 + wingUp * 0.42, 0.94, true)
+    // tail
+    poly(c, [-10, -13 + y0, -20.6, -16.4 + y0 + st, -18.6, -12.6 + y0, -21.4, -10 + y0, -11, -7 + y0], W, W_D)
+    // body: a full boat of feathers
+    blob(c, () => {
+      c.moveTo(-17, -12 + y0)
+      c.bezierCurveTo(-15, -19 + y0, -4, -20.4 + y0, 5, -18 + y0)
+      c.bezierCurveTo(12, -17.4 + y0, 15.6, -13 + y0, 14, -8.4 + y0)
+      c.bezierCurveTo(11.6, -3 + y0, -2, -2.4 + y0, -8, -4.6 + y0)
+      c.bezierCurveTo(-13, -6 + y0, -16.4, -8.6 + y0, -17, -12 + y0)
+    }, W, shade(W_D, 2, -1.8))
+    if (fly || beatUp) wing(1, -13 + y0, 0.62 + wingUp * 0.5, 1.06, false)
+    else {
+      // folded wing: three scalloped rows, tips lifted over the back
+      blob(c, () => {
+        c.moveTo(6, -13.4 + y0)
+        c.bezierCurveTo(3, -20.6 + y0, -8, -22 + y0, -17.4, -19.6 + y0)
+        c.quadraticCurveTo(-14.4, -17.4 + y0, -15.6, -15.6 + y0)
+        c.quadraticCurveTo(-12.4, -14 + y0, -13, -11.8 + y0)
+        c.quadraticCurveTo(-9.6, -10.4 + y0, -9, -8.4 + y0)
+        c.bezierCurveTo(-2, -6 + y0, 5.6, -8 + y0, 6, -13.4 + y0)
+      }, W_L, shade(W_D, 1.4, -1.2))
+      for (const [x, y] of [[-10, -16.4], [-5.4, -14.8], [-0.4, -14.2], [-7, -11.8], [-2, -10.8]] as const) hair(c, [x - 2.4, y - 0.8 + y0, x, y + 1.2 + y0, x + 2.4, y - 0.4 + y0], 0.8, EDGE)
+    }
+    // neck: always the same length, only its bend changes
+    const nod = Math.sin(t * 1.9) * 0.8
+    const q = Math.sin(t * 28) * 0.5
+    const N: number[][] = out
+      ? [[9, -12], [15, -20], [22, -19], [25, -11.6], [30, -9.6]]
+      : cock
+        ? [[9, -12], [15, -20], [8, -27 + q], [-3, -25 + q], [-11, -21 + q], [-15, -25.6 + q], [-11, -29 + q]]
+        : sweep
+          ? [[9, -12], [18, -12.4], [28, -8.6], [37, -7.6], [44, -9]]
+          : fly
+            ? [[9, -12], [17, -18], [22, -25], [27, -31]]
+            : [[9, -12], [17.4, -15], [18.4, -21], [15, -26.4], [15.6, -31.4], [21 + nod * 0.4, -33.6 + nod * 0.4]]
+    const T = tubeOf(N.map(([x, y]) => [x, y + y0 * (out ? 0 : 1)]), N.map((_, i) => 4.8 - (i / (N.length - 1)) * 1.9), 7)
+    if (both) {
+      // the other half of the last double sweep: a long low wing the other way
+      poly(c, [-8, -13, -26, -11, -46, -5, -52, -3, -38, -2, -14, -5], W, W_D)
+      for (const x of [-20, -29, -38]) hair(c, [x, -9 - (x + 38) * 0.1, x - 6, -4], 0.9, EDGE)
+    }
+    blob(c, () => tubePath(c, T), W, shade(W_D, 1.2, -1))
+    // lace collar: a scalloped fan with picots and little holes
+    {
+      const [nx, ny] = T.P[4]
+      const [ux, uy] = T.N[4]
+      const a = Math.atan2(uy, ux)
+      c.save()
+      c.translate(nx, ny)
+      c.rotate(a + Math.PI / 2 + (out ? 0.2 : 0))
+      blob(c, () => {
+        c.moveTo(-3, -6.4)
+        c.lineTo(-3, 6.4)
+        for (let k = 0; k < 6; k++) {
+          const u0 = 7.8 - k * 2.6
+          c.quadraticCurveTo(5.4 - Math.abs(k - 2.5) * 0.5, u0 - 0.2, 3 - Math.abs(k - 1.6) * 0.3, u0 - 2.6)
+        }
+      }, LACE, shade('#b094a4', 0.7, -0.6))
+      for (let k = 0; k < 5; k++) {
+        const v = 5.4 - k * 2.7
+        dab(c, 1.5, v, 0.75, 0.75, fury ? '#c44454' : '#c0a4b4')
+        dab(c, -1, v - 1, 0.5, 0.5, fury ? '#c44454' : '#c0a4b4')
+      }
+      hair(c, [-2.6, -6, -2.6, 6], 1, GOLD)
+      c.restore()
+    }
+    // head
+    const [hx, hy] = T.P[T.P.length - 1]
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(out ? 0.34 : sweep ? 0.12 : cock ? -0.12 : fly ? 0.1 : 0.06 + nod * 0.03)
+    const gape = mood === 'angry' || out ? 1.7 : mood === 'warn' ? 0.8 : 0
+    poly(c, [3.6, 0.4, 13, 2.6 + gape, 11.6, 4 + gape, 3, 3.4], BILL, '#8c3c30')
+    if (out) ell(c, 9.6, 5.4, 1.8, 1.4, TONGUE)
+    blob(c, () => {
+      c.moveTo(4, -2.6)
+      c.quadraticCurveTo(9, -1.4, 14.4, 0.8)
+      c.quadraticCurveTo(14.6, 2.6, 12.6, 2.7)
+      c.lineTo(3.4, 2)
+    }, BILL, shade('#8c3c30', 0.8, -0.7))
+    ell(c, 0.4, -0.6, 6, 5.2, W, W_D)
+    poly(c, [2.6, -3.6, 7, -2.4, 5.6, 2.2, 3.4, 1.2], '#3c3448')
+    dab(c, 11, 0.6, 0.8, 0.4, '#7c3428')
+    eye(c, 0.8, -1.6, 2.5, mood, t)
+    dab(c, -1.8, 2, 1.5, 0.9, 'rgba(250,140,130,0.5)')
+    // crown
+    c.save()
+    c.translate(out ? -3 : -1.4, out ? -4.4 : -5.2)
+    c.rotate(out ? -0.5 : -0.16)
+    poly(c, [-3.6, 0.6, -4.4, -4.4, -2, -2.4, 0, -5.8, 2, -2.4, 4.4, -4.4, 3.6, 0.6], GOLD, '#94602c')
+    dab(c, 0, -1.2, 0.9, 0.9, fury ? '#ffffff' : '#d8485c')
+    for (const [x, y] of [[-4.4, -4.6], [0, -6], [4.4, -4.6]] as const) dab(c, x, y, 0.8, 0.8, LACE)
+    c.restore()
+    aura(c, mood, t, -8, 1, 13, 1)
+    c.restore()
+    gloss(c, 0, -14 + y0, -6, -3.4, 3, fury ? 0.2 : 0.5)
+    if (sweep) for (let k = 0; k < 3; k++) hair(c, [20 + k * 9, -14 - k, 29 + k * 9, -13 - k * 0.6], 1, 'rgba(255,255,255,0.75)')
+    if ((fury || fly || beatUp) && !out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 0.6 + k / 4)
+      const x = -14 + k * 9 + Math.sin(t * 2 + k * 2) * 3
+      c.globalAlpha = 1 - u
+      ell(c, x, -24 + u * 20, 2.2, 0.9, W, undefined, Math.sin(t * 3 + k) * 0.8)
+      c.globalAlpha = 1
+    }
+  },
+  // The Sinkhole Crocodile (Mérida): lives in the well under the limestone. Teal hide, back plates cut like small temple steps, a crust of white rock with
+  // hanging roots on its shoulders, cream belly bands. Coils flat before the leap, drags the water in with an open throat when furious, jaw left hanging when spent
+  merida: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const coil = on('lunge', 'warn')
+    const leap = on('lunge', 'attack')
+    const trap = on('snare')
+    const suck = on('pull')
+    const HIDE = out ? '#7ca094' : fury ? '#1c9484' : '#2c9c8c'
+    const HIDE_D = '#0f3c4c'
+    const HIDE_L = out ? '#a8bcb0' : '#74d0b0'
+    const CREAM = out ? '#e4dcc4' : '#fcecb8'
+    const CREAM_D = '#a88c6c'
+    const LIME = out ? '#d8cfc0' : '#f8e8c8'
+    const LIME_D = '#a08478'
+    const PLATE = out ? '#a8ac8c' : fury ? '#ff6a3c' : '#f0b840'
+    const PLATE_D = fury ? '#8c1c2c' : '#8c5c28'
+    const st = b.state === 'move' ? Math.sin(t * 7) : 0
+    const br = Math.sin(t * 2.2) * 0.35
+    const low = out ? 2 : coil ? 2.4 : 0
+    const y = low + (leap ? -1.6 : -Math.abs(st) * 0.5)
+    // tail: thick at the root, whipping up behind
+    const tw = Math.sin(t * (trap ? 9 : 2.6)) * (trap ? 2 : 1.1)
+    blob(c, () => {
+      c.moveTo(-8, -11.6 + y)
+      c.bezierCurveTo(-14, -11 + y, -16, -6.6, -18, -10 + tw - (coil ? 5 : 0))
+      c.quadraticCurveTo(-19.4, -13 + tw - (coil ? 5 : 0), -17.6, -16.4 + tw - (coil ? 5 : 0))
+      c.quadraticCurveTo(-23.6, -11.6 + tw - (coil ? 4 : 0), -20.6, -5.6 + tw * 0.5)
+      c.bezierCurveTo(-18.6, -1.6, -12, -1.2, -6, -2.6 + y)
+    }, HIDE, shade(HIDE_D, 1.2, -1))
+    for (const [x, q] of [[-19.4, -11.4 + tw], [-18.4, -7 + tw * 0.6], [-14.4, -8]] as const) ell(c, x, q - (coil && x < -16 ? 4 : 0), 1.5, 1.7, PLATE, PLATE_D)
+    // far legs
+    for (const [x, s] of [[-4, -st], [7, st]] as const) {
+      hair(c, [x, -5 + y, x + 1 + s * 2, -1.8], 4.4, HIDE_D)
+      ell(c, x + 2 + s * 2, -1.3, 2.8, 1.3, '#1f7468')
+    }
+    // body
+    blob(c, () => {
+      c.moveTo(-13, -4)
+      c.bezierCurveTo(-13, -13 + y - br, -5, -15.4 + y - br, 3, -14.4 + y)
+      c.bezierCurveTo(10, -14 + y, 12, -9 + y, 10, -4)
+      c.quadraticCurveTo(0, -0.6 + low * 0.2, -13, -4)
+    }, HIDE, shade(HIDE_D, 1.7, -1.4))
+    blob(c, () => {
+      c.moveTo(-10, -4)
+      c.quadraticCurveTo(-1, -7.6 + y, 10, -7 + y)
+      c.lineTo(10, -4)
+      c.quadraticCurveTo(0, -0.8, -10, -4)
+    }, CREAM, shade(CREAM_D, 0.8, -0.8))
+    for (const x of [-6, -2.4, 1.2, 4.8]) hair(c, [x, -6 + y * 0.6 + Math.abs(x) * 0.12, x - 0.7, -2.6], 0.6, CREAM_D)
+    for (const [x, q] of [[-9.6, -7.6], [-6.4, -10], [-8, -11.4], [5, -10.4]] as const) dab(c, x, q + y, 1.1, 0.8, HIDE_L)
+    // back plates: little stepped temples
+    for (const [x, q, h] of [[-9.6, -11.6, 0.82], [-5, -13.8, 1], [-0.2, -14.6, 1.08]] as const) {
+      const v = q + y - br + (fury && !out ? Math.sin(t * 20 + x) * 0.25 : 0)
+      poly(c, [x - 2.7 * h, v + 1.6, x - 2.7 * h, v - 0.4, x - 1.6 * h, v - 0.4, x - 1.6 * h, v - 2.2 * h, x - 0.8 * h, v - 2.2 * h, x - 0.8 * h, v - 3.8 * h, x + 0.8 * h, v - 3.8 * h, x + 0.8 * h, v - 2.2 * h, x + 1.6 * h, v - 2.2 * h, x + 1.6 * h, v - 0.4, x + 2.7 * h, v - 0.4, x + 2.7 * h, v + 1.6], PLATE, PLATE_D)
+      hair(c, [x - 0.3 * h, v - 3 * h, x - 0.3 * h, v + 0.6], 0.6, 'rgba(255,250,214,0.7)')
+    }
+    // limestone crust over the shoulder, roots swinging from it
+    for (const [x, n] of [[2.6, 6], [5, 8], [7.4, 5]] as const) hair(c, [x, -13 + y, x + Math.sin(t * 2 + x) * 0.5, -13 + y + n * 0.5, x + Math.sin(t * 2 + x + 0.6) * 0.9, -13 + y + n], 0.8, '#b8805c')
+    blob(c, () => {
+      c.moveTo(0.4, -13.6 + y)
+      c.lineTo(2, -16.8 + y)
+      c.lineTo(6, -17.4 + y)
+      c.lineTo(9.6, -15 + y)
+      c.lineTo(9.4, -11.6 + y)
+      c.quadraticCurveTo(5.4, -13.4 + y, 0.4, -13.6 + y)
+    }, LIME, shade(LIME_D, 1, -0.8))
+    ell(c, 4, -16.6 + y, 2.4, 1.1, out ? '#94a47c' : '#7cb454', '#3c6c34')
+    // head: long snout, throat behind the lower jaw
+    const gape = out ? 5 + Math.sin(t * 3) * 0.4 : suck ? 5.4 + Math.sin(t * 14) * 0.5 : leap ? 4 : mood === 'angry' ? 2.6 : coil ? 0.4 : 0.9
+    const hy = -13 + y + (coil ? 1 : 0)
+    c.save()
+    c.translate(8, hy)
+    c.rotate(suck ? -0.12 : leap ? -0.1 : out ? 0.1 : 0)
+    // lower jaw
+    c.save()
+    c.translate(1, 3.4)
+    c.rotate(gape * 0.075)
+    blob(c, () => {
+      c.moveTo(-3.6, -1.4)
+      c.lineTo(11.6, -0.6)
+      c.quadraticCurveTo(12.8, 1.8, 9.6, 2.4)
+      c.quadraticCurveTo(1, 4.6, -4.2, 2.4)
+    }, CREAM, shade(CREAM_D, 0.8, -0.8))
+    if (gape > 2) {
+      dab(c, 4, -0.6, 6.6, 1.1, GOB)
+      ell(c, 4.4 + (suck ? Math.sin(t * 14) * 0.6 : 0), -0.9, 4, 0.9, TONGUE)
+    }
+    for (const x of [3.6, 6.8, 9.8]) poly(c, [x - 0.9, -0.6, x, -2.6, x + 0.9, -0.6], '#fffaf0')
+    c.restore()
+    // upper jaw and brow
+    if (gape > 2) poly(c, [-2, 1, 11, 1.6, 7, 3.2 + gape * 0.34, -1, 4], GOB)
+    blob(c, () => {
+      c.moveTo(-5, 2.4)
+      c.bezierCurveTo(-6.4, -3.4, -2, -6.2, 1.4, -5.2)
+      c.quadraticCurveTo(4, -2.6, 8.6, -2.8)
+      c.quadraticCurveTo(13, -3.8, 12.8, 0)
+      c.quadraticCurveTo(12.6, 2.4, 9.4, 2.2)
+      c.quadraticCurveTo(2, 2.8, -5, 2.4)
+    }, HIDE, shade(HIDE_D, 1.3, -1.1))
+    for (const x of [2.8, 5.8, 8.6, 11]) poly(c, [x - 0.9, 2, x, 4, x + 0.9, 2], '#fffaf0')
+    dab(c, 11, -2, 0.75, 0.55, HIDE_D)
+    dab(c, 9, -2.1, 0.6, 0.45, HIDE_D)
+    for (const [x, q] of [[4.6, -0.6], [6.8, 0.2], [2.6, 0.6]] as const) dab(c, x, q, 0.8, 0.55, HIDE_L)
+    dab(c, 0.4, 0.8, 1.7, 1, 'rgba(255,150,120,0.5)')
+    ell(c, 0, -4.4, 3.3, 3, HIDE, HIDE_D)
+    eye(c, 0.3, -4.4, 2.35, mood, t)
+    aura(c, mood, t, -4, -6.6, 13.6, -2)
+    c.restore()
+    // near legs
+    for (const [x, s] of [[-8, st], [4, -st]] as const) {
+      hair(c, [x, -5.4 + y, x - (coil ? 2 : 0) + s * 1.4, -3.4, x + 0.8 + s * 2.4, -1.8], 5.2, HIDE_D)
+      hair(c, [x, -5.6 + y, x - (coil ? 2 : 0) + s * 1.4, -3.6, x + 0.8 + s * 2.4, -2], 3.9, HIDE)
+      ell(c, x + 2 + s * 2.4, -1.4, 3.1, 1.4, HIDE_L, '#1f7468')
+      for (const d of [0.6, 2.2, 3.8]) dab(c, x + d + s * 2.4, -0.8, 0.5, 0.45, '#fffaf0')
+    }
+    // water drawn toward the throat; drops off the hide otherwise
+    if (suck) for (let k = 0; k < 7; k++) {
+      const u = frac(t * 1.7 + k / 7)
+      const px = 21 + (1 - u) * 20
+      const py = hy + 3 + Math.sin(k * 2.1 + u * 4) * (1 - u) * 8
+      hair(c, [px, py, px + 3 * (1 - u) + 1, py - Math.sin(k * 2.1) * 0.8], 1.2, `rgba(120,232,224,${(0.3 + u * 0.6).toFixed(2)})`)
+    } else if (!out) for (let k = 0; k < 3; k++) {
+      const u = frac(t * 0.7 + k / 3)
+      dab(c, 3 + k * 3 - 3, -10 + y + u * 9, 0.6, 0.9, `rgba(150,236,232,${(0.8 * (1 - u)).toFixed(2)})`)
+    }
+  },
+  // The Fog-Gathering Flower (Bogotá): a giant frailejón. A trunk coated in its own old leaves with a face in it, a crown of thick silver-green leaves furred with white,
+  // yellow daisies on long stalks that hold drops of mist. Leaves clap shut to set a trap, wring themselves for rain, blush violet in a rage and hang when tired
+  bogota: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const trap = on('snare')
+    const rain = on('rain')
+    const veil = on('shadow')
+    const LEAF = out ? '#a8b094' : fury ? '#b088b8' : '#a8cca0'
+    const LEAF_D = out ? '#5c6858' : fury ? '#54306c' : '#386c64'
+    const LEAF_L = out ? '#ccd0b8' : fury ? '#e8c0e0' : '#dcf0c8'
+    const BARK = out ? '#a89080' : '#b08460'
+    const BARK_D = '#4c2c34'
+    const BARK_L = '#dcb48c'
+    const PETAL = out ? '#d8b868' : fury ? '#ff8a34' : '#fccc3c'
+    const PETAL_D = '#a05c1c'
+    const st = b.state === 'move' ? Math.sin(t * 7) : 0
+    const sway = Math.sin(t * 1.9) * 0.5
+    const y0 = out ? 1.6 : -Math.abs(st) * 0.8
+    // root feet
+    for (const [s, k] of [[-1, st], [1, -st]] as const) {
+      hair(c, [s * 4, -4 + y0, s * 6.4, -2.2 - Math.max(0, k) * 1.6, s * 9.4, -0.9 - Math.max(0, k)], 3.6, BARK_D)
+      hair(c, [s * 4, -4.2 + y0, s * 6.4, -2.4 - Math.max(0, k) * 1.6, s * 9.2, -1.1 - Math.max(0, k)], 2.3, BARK)
+      hair(c, [s * 6, -2.4, s * 7.4, -0.8], 1.6, BARK)
+    }
+    const CY = -22.4 + y0
+    // one furry leaf from the crown's heart: angle from straight up, length, half width
+    const leaf = (a: number, n: number, w: number, far: boolean) => {
+      const wring = rain ? Math.sin(t * 17 + a * 4) * 0.05 : 0
+      const q = a + wring + sway * 0.03 * (a > 0 ? 1 : -1)
+      c.save()
+      c.translate(Math.sin(q) * 2.4, CY)
+      c.rotate(q)
+      const bend = (a > 0 ? 1 : -1) * (out ? 5.4 : fury ? -0.8 : 1.6)
+      const build = () => {
+        c.moveTo(-1.4, 0)
+        c.bezierCurveTo(-w * 1.5, -n * 0.4, -w + bend * 0.5, -n * 0.8, bend, -n)
+        c.bezierCurveTo(w + bend * 0.5, -n * 0.8, w * 1.5, -n * 0.4, 1.4, 0)
+      }
+      if (far) blob(c, build, LEAF_D)
+      else {
+        blob(c, build, LEAF, shade(LEAF_D, 0.9, -0.5))
+        hair(c, [0, -n * 0.12, bend * 0.3, -n * 0.52, bend * 0.82, -n * 0.88], 0.9, LEAF_L)
+      }
+      c.restore()
+    }
+    // stalks of daisies, a bead of mist on each
+    const daisy = (sx: number, tx: number, ty: number, r: number) => {
+      const wx = tx + Math.sin(t * 2.3 + tx) * 0.7
+      hair(c, [sx, CY - 4, (sx + wx) / 2 + sx * 0.2, (CY + ty) / 2, wx, ty], 1.7, LEAF_D)
+      hair(c, [sx, CY - 4, (sx + wx) / 2 + sx * 0.2, (CY + ty) / 2, wx, ty], 0.9, LEAF_L)
+      c.fillStyle = PETAL_D
+      c.beginPath()
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2 + t * (fury ? 1.4 : 0.2)
+        c.moveTo(wx, ty)
+        c.ellipse(wx + Math.cos(a) * r * 0.72, ty + Math.sin(a) * r * 0.72, r * 0.62, r * 0.4, a, 0, Math.PI * 2)
+      }
+      c.fill()
+      c.fillStyle = PETAL
+      c.beginPath()
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2 + t * (fury ? 1.4 : 0.2)
+        c.moveTo(wx, ty)
+        c.ellipse(wx + Math.cos(a) * r * 0.7, ty + Math.sin(a) * r * 0.7, r * 0.5, r * 0.29, a, 0, Math.PI * 2)
+      }
+      c.fill()
+      ell(c, wx, ty, r * 0.4, r * 0.4, '#c4702c', '#6c3018')
+      if (!out && !fury) dab(c, wx + r * 0.7, ty + r * 1.3 + Math.sin(t * 3 + tx) * 0.3, 0.7, 1, 'rgba(206,244,244,0.95)')
+    }
+    const fold = trap && b.state === 'warn' ? 0.62 : trap ? 1.1 : veil ? 1.06 : 1
+    for (const [a, n] of [[-1.9, 12], [1.9, 12], [-1.2, 14], [1.2, 14], [-0.5, 14.4], [0.5, 14.4]] as const) leaf(a * fold * (out ? 1.3 : 1), n, 2.4, true)
+    daisy(-2, out ? -13 : -8.4, out ? CY + 1 : -35.6 + y0, 2.7)
+    daisy(2, out ? 13.4 : 8.8, out ? CY + 2 : -34.6 + y0, 2.5)
+    // trunk: rows of old leaves hanging like shingles
+    blob(c, () => {
+      c.moveTo(-6.4, -21.4 + y0)
+      c.bezierCurveTo(-9.4, -15, -9.2, -7, -7.4, -2.4)
+      c.quadraticCurveTo(0, -0.2, 7.4, -2.4)
+      c.bezierCurveTo(9.2, -7, 9.4, -15, 6.4, -21.4 + y0)
+    }, BARK, shade(BARK_D, 1.8, -1.4))
+    for (let j = 0; j < 3; j++) for (let k = 0; k < 5; k++) {
+      const x = -6.4 + k * 3.2 + (j % 2) * 0.8
+      const y = -8.4 + j * 2.9
+      if (Math.abs(x) > 7.6) continue
+      hair(c, [x, y, x + 0.4, y + 2.4], 2, j % 2 ? '#8c6048' : '#94684c')
+      hair(c, [x - 0.4, y, x - 0.1, y + 1.8], 0.7, BARK_L)
+    }
+    // face in a clearing of pale down
+    ell(c, 0, -14 + y0, 7.4, 5.9, out ? '#d8ccb4' : fury ? '#fcd4b4' : '#f4e0b8', '#b08c70')
+    dab(c, -5, -11.8 + y0, 1.5, 1, 'rgba(240,110,100,0.45)')
+    dab(c, 5.4, -11.8 + y0, 1.4, 1, 'rgba(240,110,100,0.45)')
+    eye(c, -2.8, -15 + y0, 2.4, mood, t)
+    eye(c, 3.2, -15 + y0, 2.35, mood, t)
+    mouth(c, 0.4, -10.7 + y0, 2.2, mood, t)
+    // arms: two long leaves, palms up for rain, clapped for the trap, reaching like a puppeteer for the shadow
+    for (const s of [-1, 1]) {
+      const [ex, ey, hx, hy] = out ? [11, -8, 11.4, -2.4] : rain ? [12, -17, 13.6, -26 + Math.sin(t * 17) * 0.8] : trap && b.state === 'warn' ? [11, -7.4, 5.4, -6.4 + Math.sin(t * 20) * 0.4] : trap ? [12, -9, 15, -4] : veil ? [12, -19, 15.4, -14 + Math.sin(t * 9 + s) * 1.6] : [11.4, -9.4, 14 + sway * 0.4, -14 + st * s]
+      hair(c, [s * 7, -11 + y0, s * ex, ey + y0, s * hx, hy + y0], 4.2, LEAF_D)
+      hair(c, [s * 7, -11.2 + y0, s * ex, ey - 0.2 + y0, s * hx, hy + y0], 2.9, LEAF)
+      hair(c, [s * 7.4, -11.6 + y0, s * ex, ey - 0.8 + y0, s * hx, hy - 0.4 + y0], 0.8, LEAF_L)
+    }
+    // near crown
+    for (const [a, n] of [[-1.62, 11.4], [1.62, 11.4], [-0.98, 13], [0.98, 13], [-0.32, 13.2], [0.34, 13]] as const) leaf(a * fold * (out ? 1.36 : 1), n, 2.7, false)
+    puff(c, 0, CY + 0.4, 4.4, 1.6, 8, 1.5, LEAF_L, LEAF_D)
+    aura(c, mood, t, 7.4, -19 + y0, 7.6, -12 + y0)
+    // mist: soft puffs drawn in; heavy drops when it wrings its leaves
+    if (rain) for (let k = 0; k < 6; k++) {
+      const u = frac(t * 1.5 + k / 6)
+      dab(c, -14 + k * 5.6, CY - 3 + u * 16, 0.8, 1.5, `rgba(178,232,240,${(0.95 * (1 - u)).toFixed(2)})`)
+    } else if (!out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 0.32 + k / 4)
+      const a = k * 1.7 + t * 0.4
+      dab(c, Math.cos(a) * (17 - u * 9), CY - 2 + Math.sin(a) * 4, 3.4 - u * 1.6, 1.3 - u * 0.5, veil ? `rgba(150,110,200,${(0.5 * Math.sin(u * Math.PI)).toFixed(2)})` : `rgba(240,250,248,${(0.5 * Math.sin(u * Math.PI)).toFixed(2)})`)
+    }
+  },
+  // The Wind-Up Roadrunner (Albuquerque): a pressed-tin toy bird. Turquoise and cream halves joined by a riveted seam, a ragged crest, a long blue-black tail with white
+  // stamps, a brass key turning in its back. Legs blur into a wheel when it charges, the tail lashes like a rope, the works glow when furious, a spring hangs out at the end
+  albuquerque: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const scrape = on('charge', 'warn')
+    const dash = on('charge', 'attack')
+    const whip = on('skip')
+    const trap = on('snare')
+    const TIN = out ? '#84a4a4' : fury ? '#e8643c' : '#2ca4a4'
+    const TIN_D = fury && !out ? '#6c1430' : '#143c54'
+    const TIN_L = out ? '#b8c8c0' : fury ? '#ffb478' : '#8ce0cc'
+    const CREAM = out ? '#e0d8c8' : '#fff0cc'
+    const CREAM_D = '#ac8468'
+    const INKY = out ? '#5c6478' : '#30406c'
+    const BRASS = out ? '#bcaa80' : '#f8c444'
+    const BRASS_D = '#8c5420'
+    const CHILE = out ? '#b47468' : '#e0443c'
+    const run = b.state === 'move'
+    const y0 = out ? 2 : scrape ? 1.4 + Math.sin(t * 38) * 0.3 : dash ? -0.6 + Math.sin(t * 40) * 0.4 : run ? -Math.abs(Math.sin(t * 11)) * 1 : Math.sin(t * 2.6) * 0.25
+    const lean = dash ? 0.2 : scrape ? 0.12 : out ? -0.06 : 0
+    // legs: tin rods with toes; a spinning blur at full speed
+    const leg = (x: number, f: number, col: string) => {
+      const s = run ? Math.sin(t * 11 + f) : scrape && f ? Math.sin(t * 24) : 0
+      const fx = x + s * 4.4
+      const fy = -0.8 - (run ? Math.max(0, Math.cos(t * 11 + f)) * 3 : scrape && f ? Math.max(0, s) * 1.6 : 0)
+      hair(c, [x, -8 + y0, x - 1.6 + s * 1.4, -4.4 + y0 * 0.5, fx, fy], 2.2, BRASS_D)
+      hair(c, [x, -8.2 + y0, x - 1.6 + s * 1.4, -4.6 + y0 * 0.5, fx, fy], 1.2, col)
+      hair(c, [fx - 2.4, fy + 0.2, fx + 3.2, fy], 1.3, BRASS_D)
+      hair(c, [fx - 2, fy, fx + 2.8, fy - 0.2], 0.7, col)
+    }
+    if (dash) for (const [x, r] of [[-2.6, 4.6], [3.4, 4.6]] as const) {
+      c.fillStyle = 'rgba(248,196,68,0.3)'
+      c.beginPath()
+      c.ellipse(x, -4.4, r, 4.2, 0, 0, Math.PI * 2)
+      c.fill()
+      for (let k = 0; k < 4; k++) {
+        const a = t * 34 + k * 1.571
+        hair(c, [x, -4.4, x + Math.cos(a) * r, -4.4 + Math.sin(a) * 4], 1.1, k % 2 ? BRASS : BRASS_D)
+      }
+    } else if (out) {
+      hair(c, [-1, -5, -8, -1.4, -11, -2.4], 1.6, BRASS_D)
+      hair(c, [3, -5, 8, -1.2, 11.4, -2.6], 1.6, BRASS_D)
+    } else {
+      leg(-1, 0, BRASS)
+      leg(3, Math.PI, BRASS)
+    }
+    c.save()
+    c.translate(0, -11.4 + y0)
+    c.rotate(lean)
+    // tail: three stamped plates; cocked up at rest, flat behind at speed, sweeping when it whips
+    const ta = out ? 0.5 : dash ? 0.12 : whip ? -0.4 + Math.sin(t * 9) * 0.7 : scrape ? -0.75 : -0.62 + Math.sin(t * 2.2) * 0.07
+    for (const [d, n, col] of [[0.2, 14.4, '#22304c'], [-0.14, 13.6, INKY], [0.03, 15.6, INKY]] as const) {
+      c.save()
+      c.translate(-5.6, -0.6)
+      c.rotate(-ta + d)
+      c.scale(-1, 1)
+      blob(c, () => {
+        c.moveTo(0, -1.8)
+        c.lineTo(n - 2, -2.2)
+        c.quadraticCurveTo(n + 0.8, 0, n - 2, 2.2)
+        c.lineTo(0, 1.8)
+      }, col, d > 0.1 ? undefined : shade('#141c34', 0.7, -0.6))
+      if (d <= 0.1) {
+        for (const x of [6, 9, 12]) dab(c, x, 0.9, 0.9, 0.7, CREAM)
+        hair(c, [1, -1.1, n - 2.6, -1.4], 0.6, TIN_L)
+      }
+      c.restore()
+    }
+    // key in the back: turns steadily, races in a rage, stops when spent
+    c.save()
+    c.translate(-2.4, -6)
+    hair(c, [0, 1.4, 0, -3.4], 2.4, BRASS_D)
+    hair(c, [0, 1.4, 0, -3.4], 1.3, BRASS)
+    c.translate(0, -5.4)
+    c.scale(out ? 0.8 : Math.cos(t * (fury ? 9 : scrape || dash ? 14 : 3)), 1)
+    for (const s of [-1, 1]) {
+      ell(c, s * 2.9, 0, 2.8, 2.3, BRASS, BRASS_D)
+      dab(c, s * 3, 0, 1.2, 0.95, '#5c3824')
+    }
+    ell(c, 0, 0.2, 1.3, 1.7, BRASS, BRASS_D)
+    c.restore()
+    // body: two pressed halves
+    blob(c, () => {
+      c.moveTo(-8.4, -1.4)
+      c.bezierCurveTo(-7, -7.6, 3, -8.4, 7.4, -4.4)
+      c.bezierCurveTo(10, -1.6, 8.4, 4.4, 2.6, 5.4)
+      c.bezierCurveTo(-3.6, 6.2, -7.6, 3.4, -8.4, -1.4)
+    }, TIN, shade(TIN_D, 1.6, -1.3))
+    blob(c, () => {
+      c.moveTo(-6.6, 1.8)
+      c.quadraticCurveTo(1, 3, 8.6, -0.8)
+      c.quadraticCurveTo(7.8, 4.6, 2.6, 5.4)
+      c.quadraticCurveTo(-3.4, 6, -6.6, 1.8)
+    }, CREAM, shade(CREAM_D, 0.9, -0.8))
+    hair(c, [-7.2, 1.4, 1, 2.5, 8.6, -1], 0.7, TIN_D)
+    for (const [x, q] of [[-5.4, 0.9], [-2.4, 1.6], [0.8, 1.7], [4, 1], [6.8, -0.4]] as const) dab(c, x, q, 0.5, 0.5, BRASS)
+    // stamped wing: a zigzag of chile red and cream
+    c.save()
+    c.translate(-0.8, -2.8)
+    c.rotate(dash ? 0.25 : trap ? -0.4 - Math.abs(Math.sin(t * 12)) * 0.5 : out ? 0.5 : 0.1 + Math.sin(t * 2.6) * 0.04)
+    blob(c, () => {
+      c.moveTo(4.4, -1.6)
+      c.quadraticCurveTo(-2, -3.8, -7.6, 0.8)
+      c.quadraticCurveTo(-1.4, 4.4, 3.4, 2.4)
+      c.quadraticCurveTo(5.4, 0.6, 4.4, -1.6)
+    }, TIN_L, shade(TIN_D, 0.8, -0.7))
+    hair(c, [-4.8, 0.8, -3, -0.7, -1.4, 1.2, 0.4, -0.8, 2, 1.2, 3.4, -0.4], 1, CHILE)
+    c.restore()
+    for (const [x, q] of [[3.4, 3.2], [1, 4], [5.4, 2.2]] as const) hair(c, [x, q, x + 0.8, q + 1], 0.7, '#a87454')
+    // neck and head
+    const nx = dash ? 12.4 : scrape ? 10 : out ? 9.6 : 8.4
+    const ny = dash ? -5.6 : scrape ? -6 : out ? -3.4 : -11
+    hair(c, [5, -3.4, (5 + nx) / 2 + 0.8, (ny - 2) / 2 - 0.4, nx - 0.6, ny + 2], 6, TIN_D)
+    hair(c, [5, -3.6, (5 + nx) / 2 + 0.7, (ny - 2) / 2 - 0.6, nx - 0.6, ny + 1.8], 4.7, CREAM)
+    for (const k of [0.3, 0.55, 0.8]) hair(c, [5 + (nx - 5) * k - 1.6, -3.4 + (ny + 5) * k, 5 + (nx - 5) * k + 1.4, -2.8 + (ny + 5) * k], 0.7, '#a87454')
+    c.save()
+    c.translate(nx, ny)
+    c.rotate(-lean + (out ? 0.34 : dash ? 0.06 : 0))
+    // crest of tin blades
+    const up = mad(mood) || fury ? 1 : out ? -0.7 : 0.45 + Math.sin(t * 2.6) * 0.1
+    for (const [x, a, n] of [[-3.2, 0.95, 5.4], [-1.6, 0.6, 6.4], [0.2, 0.26, 5.6]] as const) {
+      const q = a + (1 - up) * 0.55
+      poly(c, [x - 1.3, -2.4, x - Math.sin(q) * n, -2.6 - Math.cos(q) * n, x + 1.3, -3.2], fury && !out ? CHILE : INKY, '#141c34')
+    }
+    // beak: long tin snips with a hook
+    const gape = mood === 'angry' ? 1.8 + Math.sin(t * 30) * 0.4 : out ? 1.6 : 0.2
+    poly(c, [2.6, 1.2, 9.4, 1.6 + gape, 3, 3 + gape * 0.3], '#7c6c74', '#3c3048')
+    blob(c, () => {
+      c.moveTo(2.6, -1.8)
+      c.quadraticCurveTo(8.4, -1.6, 12, 0.6)
+      c.quadraticCurveTo(12.4, 2.4, 11, 2.2)
+      c.quadraticCurveTo(7, 1.3, 2.8, 1.7)
+    }, '#948490', shade('#3c3048', 0.7, -0.6))
+    ell(c, 0, 0, 4.7, 4.3, TIN, TIN_D)
+    // the painted flash behind the eye: blue, white, chile red
+    hair(c, [-1.8, 0.7, -3, 1.3], 2, '#3c78d0')
+    hair(c, [-3.1, 1.4, -4, 2], 2, CREAM)
+    hair(c, [-4.1, 2, -4.8, 2.6], 1.9, CHILE)
+    eye(c, 1.2, -0.7, 2.45, mood, t)
+    aura(c, mood, t, -3.6, -4, 11, -1.6)
+    c.restore()
+    // sprung mainspring
+    if (out) {
+      const p: number[] = []
+      for (let k = 0; k < 26; k++) p.push(-4.6 - k * 0.24 + Math.cos(k * 0.9) * 1.8, 3 + k * 0.16 + Math.sin(k * 0.9) * 1.8 + Math.sin(t * 6 + k * 0.2) * 0.4)
+      hair(c, p, 1.4, BRASS_D)
+      hair(c, p, 0.8, BRASS)
+    }
+    c.restore()
+    // dust and sparks
+    if (dash || scrape) for (let k = 0; k < 5; k++) {
+      const u = frac(t * 2.8 + k / 5)
+      dab(c, -8 - u * 13, -1.4 - u * 4 - (k % 2) * 1.6, 1.4 + u * 1.7, 1 + u * 1.1, `rgba(248,206,150,${(0.7 * (1 - u)).toFixed(2)})`)
+    }
+    if (fury && !out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 1.6 + k * 0.29)
+      spark(c, -2 - u * 7 + k * 2, -21 + y0 - Math.sin(u * 2.8) * 5, 1.5 * (1 - u) + 0.3, t * 5 + k, k % 2 ? '#ffe28a' : '#ff9c4a')
+    }
+  },
+  // Incense Takin (Paro): a barrel of golden wool on short dark legs, broad Roman nose, horns turned out and back, a brass censer smoking on its saddle cloth
+  paro: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const paw = on('charge', 'warn')
+    const dash = on('charge', 'attack')
+    const rear = on('quake', 'warn')
+    const slam = on('quake', 'attack')
+    const twin = on('decoy')
+    const run = b.state === 'move'
+    const WOOL = out ? '#c0ac90' : fury ? '#ec9c48' : '#dcac5c'
+    const WOOL_D = '#8c5038'
+    const WOOL_L = out ? '#dcd0b8' : '#fcdc94'
+    const DARK = out ? '#746470' : '#5c4048'
+    const DARK_D = '#2c1c2c'
+    const BRASS = out ? '#c8b484' : '#fccc54'
+    const BRASS_D = '#94541c'
+    const lift = rear ? 0.24 + Math.sin(t * 20) * 0.015 : 0
+    const y0 = out ? 4.4 : slam ? 1.6 : run ? -Math.abs(Math.sin(t * 8)) * 1.2 : paw ? 1 : Math.sin(t * 2.2) * 0.3
+    // legs: two far, two near; the front pair leaves the ground when it rears
+    const leg = (x: number, ph: number, front: boolean, near: boolean) => {
+      if (out) {
+        hair(c, [x, -4.6, x + (front ? 6 : -5), -1.4], 4.4, DARK_D)
+        hair(c, [x, -4.8, x + (front ? 6 : -5), -1.6], 3.2, DARK)
+        return
+      }
+      const s = run || dash ? Math.sin(t * (dash ? 26 : 8) + ph) : paw && front && near ? Math.sin(t * 16) : 0
+      const up = rear && front ? 9 + (near ? 0 : 2) : 0
+      const fx = x + s * 4 + (rear && front ? 4 : slam && front ? 2.4 : 0)
+      const fy = -1.4 - Math.max(0, run || dash ? Math.cos(t * (dash ? 26 : 8) + ph) * 2.4 : s * 2) - up
+      hair(c, [x, -9 + y0 - up, x + s * 1.4 + (rear && front ? 4 : 0), -5.4 - up * 0.8, fx, fy], 5.6, DARK_D)
+      hair(c, [x, -9 + y0 - up, x + s * 1.4 + (rear && front ? 4 : 0), -5.4 - up * 0.8, fx, fy], 4.3, near ? DARK : '#48323c')
+      dab(c, fx + 0.8, fy + 0.5, 2.6, 1.2, DARK_D)
+    }
+    leg(-6.4, 2.2, false, false)
+    leg(8.4, 0.9, true, false)
+    c.save()
+    c.translate(-9, -8 + y0)
+    c.rotate(-lift + (dash ? 0.08 : slam ? 0.1 : 0))
+    c.translate(9, 8)
+    // tail tuft
+    hair(c, [-14.4, -15, -17.4, -12.6 + Math.sin(t * 4) * 0.8], 3.4, DARK)
+    // barrel of wool: scalloped hem
+    puff(c, -1.4, -14.6, 14.6, 9, 13, 1.1, WOOL, WOOL_D)
+    gloss(c, -1.4, -14.6, -6, -4.6, 3, 0.34)
+    for (const [x, y] of [[-11, -10.4], [-6.4, -7.6], [-1, -7], [4.4, -7.4], [-9.4, -14.4]] as const) hair(c, [x, y - 2, x + 0.7, y - 0.4, x + 0.2, y + 1.2], 0.9, 'rgba(140,80,56,0.55)')
+    // saddle cloth in woven bands
+    blob(c, () => {
+      c.moveTo(-9.4, -22.6)
+      c.quadraticCurveTo(-2, -24.8, 4.4, -23)
+      c.lineTo(5.4, -12.6)
+      c.quadraticCurveTo(-2, -10.8, -10, -12.4)
+    }, out ? '#a87c74' : '#c8403c', shade('#6c1c38', 1, -0.8))
+    for (const [y, k] of [[-20.4, '#fcc84c'], [-17.4, '#3c98a0'], [-14.4, '#fff0cc']] as const) hair(c, [-9.4, y, -2, y - 1.2 + 1.8, 4.7, y], 1.2, k)
+    for (let k = 0; k < 6; k++) hair(c, [-8.8 + k * 2.7, -11.9 + Math.sin(k) * 0.3, -8.8 + k * 2.7 + Math.sin(t * 5 + k) * 0.4, -9.8], 0.9, '#fcc84c')
+    // censer: footed bowl, pierced lid, three plumes
+    const plume = out ? 1 : 3
+    for (let j = 0; j < plume; j++) for (let k = 0; k < 6; k++) {
+      const u = frac(t * (fury ? 0.75 : 0.42) + k / 6 + j * 0.13)
+      const q = (1.1 + u * 3.4) * (out ? 0.7 : twin ? 1.5 : 1)
+      dab(c, -2.6 + (j - 1) * 1.8 + Math.sin(u * 5 + j * 2 + t) * (1 + u * 3), -31.6 - u * 13, q, q * 0.8, `rgba(${fury && !out ? '255,212,168' : '240,240,244'},${(0.52 * (1 - u)).toFixed(2)})`)
+    }
+    poly(c, [-4.8, -22.4, -3.6, -24.4, -1.6, -24.4, -0.4, -22.4], BRASS, BRASS_D)
+    blob(c, () => {
+      c.moveTo(-7, -27.8)
+      c.lineTo(1.8, -27.8)
+      c.quadraticCurveTo(1, -23.6, -2.6, -23.6)
+      c.quadraticCurveTo(-6.2, -23.6, -7, -27.8)
+    }, BRASS, shade(BRASS_D, 1, -0.8))
+    blob(c, () => {
+      c.moveTo(-6.2, -28)
+      c.quadraticCurveTo(-5, -31.8, -2.6, -32.2)
+      c.quadraticCurveTo(-0.2, -31.8, 1, -28)
+    }, BRASS, shade(BRASS_D, 0.8, -0.7))
+    for (const x of [-4.4, -2.6, -0.8]) dab(c, x, -29.4, 0.55, 0.8, out ? '#6c5448' : '#e8542c')
+    // head
+    const hx = dash ? 14.4 : paw ? 13.6 : out ? 13 : 12.6
+    const hy = dash ? -15.6 : paw ? -15 : out ? -14.6 : slam ? -16 : -18.4 + Math.sin(t * 2.2 + 0.6) * 0.3
+    puff(c, 9, (hy - 15) / 2 - 0.6, 6.6, 7, 9, 0.9, WOOL_L, WOOL_D)
+    // prayer-blue collar with a bell
+    hair(c, [6.4, hy + 7.4, 10.4, hy + 9, 14, hy + 8], 1.7, '#3c78b8')
+    ell(c, 10.8, hy + 10.4 + Math.sin(t * 6) * 0.3, 1.9, 2, BRASS, BRASS_D)
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(dash ? 0.42 : paw ? 0.3 : out ? 0.24 : rear ? -0.1 : 0)
+    // horns: out, then swept back
+    for (const s of [-1, 1]) {
+      const x = s * 3.6
+      hair(c, [x, -5, x + s * 4.4, -7.6, x + s * 6.6, -10.6, x + s * 4.8, -13], 4.2, DARK_D)
+      hair(c, [x, -5, x + s * 4.4, -7.6, x + s * 6.6, -10.6], 3, out ? '#94848c' : '#7c6068')
+      hair(c, [x + s * 6.6, -10.6, x + s * 4.8, -13], 1.8, '#f0d8b4')
+      ell(c, s * 7.8, -2.6 + (out ? 1.4 : 0), 2.9, 1.5, WOOL, WOOL_D, s * (out ? 0.7 : 0.24))
+    }
+    // long broad face: pale brow, dark Roman nose
+    blob(c, () => {
+      c.moveTo(-6.2, -4)
+      c.bezierCurveTo(-5.4, -8.6, 5.4, -8.6, 6.2, -4)
+      c.bezierCurveTo(7, 0, 6, 4, 4.8, 6.6)
+      c.quadraticCurveTo(0, 10, -4.8, 6.6)
+      c.bezierCurveTo(-6, 4, -7, 0, -6.2, -4)
+    }, WOOL_L, shade(WOOL_D, 1.4, -1.1))
+    blob(c, () => {
+      c.moveTo(-2.4, -1.4)
+      c.quadraticCurveTo(0, -3, 2.4, -1.4)
+      c.quadraticCurveTo(4.4, 1.6, 5.2, 4.6)
+      c.quadraticCurveTo(4, 9, 0, 9)
+      c.quadraticCurveTo(-4, 9, -5.2, 4.6)
+      c.quadraticCurveTo(-4.4, 1.6, -2.4, -1.4)
+    }, DARK, shade(DARK_D, 1, -0.8))
+    dab(c, -1, 1, 1.5, 1.9, 'rgba(255,220,196,0.3)')
+    for (const s of [-1, 1]) dab(c, s * 2.4, 4.2, 1.1, 0.8, '#1c121c')
+    puff(c, 0, -7, 4.4, 2.2, 7, 0.7, WOOL, WOOL_D)
+    for (const s of [-1, 1]) eye(c, s * 3.5, -2.6, 2.4, mood, t)
+    face(c, 0, 6.6, 1.8, mood, t, -6, -7)
+    // breath of steam when it paws or blows
+    if (paw || dash || (fury && !out)) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const u = frac(t * 2 + k / 3)
+      dab(c, s * (3 + u * 6), 5 + u * 1.6, 1 + u * 1.6, 0.8 + u * 1.1, `rgba(248,244,240,${(0.62 * (1 - u)).toFixed(2)})`)
+    }
+    c.restore()
+    c.restore()
+    leg(-10.4, 0, false, true)
+    leg(4.4, 3.6, true, true)
+    // struck ground
+    if (slam || dash || paw) for (let k = 0; k < 6; k++) {
+      const u = frac(t * 2.4 + k / 6)
+      const s = slam ? (k % 2 ? 1 : -1) : -1
+      dab(c, s * (8 + u * 14), -1 - u * 4 - (k % 3), 1.5 + u * 2, 1.1 + u * 1.3, `rgba(236,212,164,${(0.7 * (1 - u)).toFixed(2)})`)
+    }
+  },
+  // Clockwork Nightingale (Shiraz): a pocket-sized brass singer grown too proud; enamel wings, ruby breast, a fan tail of coloured glass, a key that turns with the song
+  siraz: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const blink = on('teleport')
+    const whirl = on('skip')
+    const sing = on('rain')
+    const BRASS = out ? '#c8b48c' : fury ? '#fca448' : '#ecb44c'
+    const BRASS_L = out ? '#e4d8b8' : '#ffe494'
+    const BRASS_D = '#8c4824'
+    const TEAL = out ? '#84a8a8' : '#2ca8ac'
+    const TEAL_L = out ? '#b0c8c0' : '#84e0cc'
+    const TEAL_D = '#14445c'
+    const RUBY = out ? '#b8787c' : fury ? '#f43c50' : '#d83c5c'
+    const hop = b.state === 'move' ? Math.abs(Math.sin(t * 8)) * 2.4 : 0
+    const y0 = out ? 2.6 : blink ? -2 - Math.sin(t * 9) * 0.8 : -hop + Math.sin(t * 2.6) * 0.3
+    // feet: three brass toes each, on sprung shanks
+    for (const x of [-2.6, 3.4]) {
+      const q = out ? 3 : 0
+      const f = blink ? -2.6 : -0.7 - hop * (x > 0 ? 1 : 0.6)
+      hair(c, [x, -8 + y0, x - 1.4 - q * 0.4, -4.6 + y0 * 0.4, x + q, f], 1.9, BRASS_D)
+      hair(c, [x, -8 + y0, x - 1.4 - q * 0.4, -4.6 + y0 * 0.4, x + q, f], 1.1, BRASS)
+      for (const d of [-2, 1.2, 2.8]) hair(c, [x + q, f, x + q + d, f + 0.4], 1.1, BRASS_D)
+    }
+    c.save()
+    c.translate(0, y0)
+    c.rotate(sing ? -0.12 : whirl ? Math.sin(t * 9) * 0.08 : out ? 0.12 : 0)
+    // tail: five long glass feathers; sweeps wide for the skip
+    const ta = whirl ? Math.sin(t * 9) * 0.75 : out ? -0.6 : 0.1 + Math.sin(t * 2) * 0.06
+    const wide = whirl || sing || fury ? 0.3 : out ? 0.09 : 0.19
+    for (const k of [-2, 2, -1, 1, 0]) {
+      c.save()
+      c.translate(-6, -11)
+      c.rotate(ta + k * wide)
+      blob(c, () => {
+        c.moveTo(0, -1.1)
+        c.quadraticCurveTo(-8, -3.2, -14.6, -1.4)
+        c.quadraticCurveTo(-16.4, 0, -14.6, 1.4)
+        c.quadraticCurveTo(-8, 2.8, 0, 1.1)
+      }, [TEAL, RUBY, '#f8bc3c', '#4c70d0', '#9458b8'][k + 2], shade(TEAL_D, 0.6, -0.5))
+      dab(c, -12.4, -0.1, 1.5, 0.8, 'rgba(255,252,232,0.72)')
+      hair(c, [-1, 0, -10, 0], 0.6, BRASS_L)
+      c.restore()
+    }
+    // the key
+    c.save()
+    c.translate(-4.4, -19)
+    c.rotate(-0.5)
+    hair(c, [0, 2, 0, -3.6], 2.5, BRASS_D)
+    hair(c, [0, 2, 0, -3.6], 1.3, BRASS_L)
+    c.translate(0, -5.8)
+    c.scale(out ? 0.85 : Math.cos(t * (fury ? 9 : sing || whirl ? 12 : 2.6)), 1)
+    for (const s of [-1, 1]) {
+      ell(c, s * 3, 0, 2.9, 2.5, BRASS, BRASS_D)
+      dab(c, s * 3.1, 0, 1.3, 1, '#5c3030')
+    }
+    ell(c, 0, 0.2, 1.3, 1.8, BRASS_L, BRASS_D)
+    c.restore()
+    // body: round brass case, ruby bib, riveted belt
+    ell(c, 0, -13, 9.2, 8.4, BRASS, BRASS_D, 0.12)
+    gloss(c, 0, -13, -4.4, -4.4, 2.3, 0.6)
+    blob(c, () => {
+      c.moveTo(3, -19.6)
+      c.quadraticCurveTo(10, -16.4, 8.6, -10.4)
+      c.quadraticCurveTo(6.6, -6, 1.6, -5.2)
+      c.quadraticCurveTo(5, -11.4, 3, -19.6)
+    }, RUBY, shade('#6c1438', 0.9, -0.8))
+    for (const [x, y] of [[5.4, -16], [6.8, -13], [6.2, -10], [4.2, -7.6]] as const) hair(c, [x - 1.1, y - 0.5, x, y + 0.6, x + 1.1, y - 0.5], 0.6, '#fcb0a8')
+    // small round window on the works
+    ell(c, -1.2, -9.4, 2.7, 2.7, BRASS_L, BRASS_D)
+    dab(c, -1.2, -9.4, 2, 2, '#4c2c3c')
+    for (let k = 0; k < 3; k++) {
+      const a = t * (out ? 0 : fury ? 6 : 2) + k * 1.047
+      hair(c, [-1.2 - Math.cos(a) * 1.5, -9.4 - Math.sin(a) * 1.5, -1.2 + Math.cos(a) * 1.5, -9.4 + Math.sin(a) * 1.5], 0.7, BRASS)
+    }
+    // enamel wing
+    c.save()
+    c.translate(-1, -16.4)
+    c.rotate(out ? 0.85 : blink ? -0.9 - Math.sin(t * 24) * 0.45 : sing ? -0.5 + Math.sin(t * 10) * 0.12 : whirl ? -0.3 : 0.16 + Math.sin(t * 2.6) * 0.04)
+    for (const [d, n, k] of [[0.36, 11.6, '#4c70d0'], [0.16, 12.4, TEAL], [-0.06, 11.4, TEAL_L]] as const) {
+      c.save()
+      c.rotate(-d)
+      blob(c, () => {
+        c.moveTo(1.6, -1.8)
+        c.quadraticCurveTo(-n * 0.6, -3.2, -n, 1.6)
+        c.quadraticCurveTo(-n * 0.5, 4.4, 1.8, 2)
+      }, k, shade(TEAL_D, 0.8, -0.7))
+      c.restore()
+    }
+    for (const x of [-7.4, -4.8, -2.2]) dab(c, x, 0.2, 0.7, 0.7, '#fff0bc')
+    ell(c, 0.6, 0, 1.8, 1.8, BRASS_L, BRASS_D)
+    c.restore()
+    // head
+    const hy = -23.6 + (out ? 4.6 : sing ? -1.4 : Math.sin(t * 2.6 + 0.7) * 0.3)
+    const hx = out ? 7.4 : 5
+    hair(c, [2.4, -18.6, hx - 0.4, hy + 3.4], 6, BRASS_D)
+    for (const k of [0, 0.5, 1]) hair(c, [-0.4 + (hx - 2) * k * 0.6, -19 + (hy + 21) * k * 0.6, 4.4 + (hx - 2) * k * 0.6, -18.2 + (hy + 21) * k * 0.6], 1.1, BRASS_L)
+    c.save()
+    c.translate(hx, hy)
+    c.rotate(sing ? -0.5 : out ? 0.34 : 0)
+    // three wire plumes with glass beads
+    for (const [a, n, k] of [[-0.5, 6.4, RUBY], [-0.9, 5.6, TEAL_L], [-0.1, 5.8, '#f8bc3c']] as const) {
+      const q = a + (out ? -0.7 : 0) + Math.sin(t * 5 + n) * 0.05
+      const x = Math.sin(q) * n
+      const y = -3.6 - Math.cos(q) * n
+      hair(c, [0, -4, x * 0.6, -4 + (y + 4) * 0.7, x, y], 0.9, BRASS_D)
+      ell(c, x, y, 1.3, 1.3, k, TEAL_D)
+    }
+    const gape = sing || mood === 'angry' ? 1.8 + Math.sin(t * 22) * 0.7 : out ? 1.5 : 0.1
+    poly(c, [3.8, 0.8, 9, 1.4 + gape * 1.3, 3.8, 2.8 + gape * 0.3], '#a86430', '#5c2c28')
+    poly(c, [3.6, -1.6, 10.6, 0.6 - gape * 0.4, 3.8, 1.5], '#fcd06c', BRASS_D)
+    ell(c, 0, 0, 5.6, 5, BRASS, BRASS_D)
+    gloss(c, 0, 0, -2.4, -2.7, 1.3, 0.6)
+    dab(c, 1.6, -0.4, 3.2, 3, BRASS_L)
+    dab(c, -1.2, 2.6, 1.5, 1, 'rgba(232,72,92,0.55)')
+    eye(c, 1.9, -0.6, 2.6, mood, t)
+    aura(c, mood, t, -3.6, -4.6, 11, -2)
+    c.restore()
+    // notes it sings, or petals it dissolves into
+    if ((sing || whirl) && !out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 0.9 + k / 4)
+      const x = 12 + u * 7 + Math.sin(u * 6 + k) * 1.6
+      const y = -26 - u * 9
+      const a = Math.min(1, (1 - u) * 1.8)
+      c.globalAlpha = a
+      ell(c, x, y, 1.5, 1.1, k % 2 ? '#fff0a4' : TEAL_L, '#3c3054', -0.3)
+      hair(c, [x + 1.2, y - 0.3, x + 1.3, y - 4.4, x + 3, y - 3.6], 0.8, '#54406c')
+      c.globalAlpha = 1
+    }
+    if (blink) for (let k = 0; k < 9; k++) {
+      const a = t * 4 + k * 0.698
+      dab(c, Math.cos(a) * (13 + (k % 3) * 1.6), -14 + Math.sin(a) * (11 + (k % 2) * 2), 1.5, 0.9, ['#fc9cb4', '#84e8d8', '#ffdc84'][k % 3])
+    }
+    if (out) for (let k = 0; k < 2; k++) {
+      const p: number[] = []
+      for (let q = 0; q < 16; q++) p.push(-7 - q * 0.4 - k, -15 + k * 3 + Math.sin(q * 1.2 + t * 4) * 1.5)
+      hair(c, p, 1.3, BRASS_D)
+      hair(c, p, 0.7, BRASS_L)
+    }
+    c.restore()
+  },
+  // Reel Projector (Mumbai): a cinema machine in plum enamel on three stubby legs, two reels for ears, a lamp-lit lens for a nose, film for a scarf
+  mumbai: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const beamOn = on('squeeze')
+    const toss = on('rally')
+    const shade2 = on('shadow')
+    const BODY = out ? '#8c8494' : fury ? '#c83c54' : '#6c4c84'
+    const BODY_L = out ? '#b4acb8' : fury ? '#fc8470' : '#a47cb8'
+    const BODY_D = '#28143c'
+    const GOLD = out ? '#c4b48c' : '#f8c04c'
+    const GOLD_D = '#8c4c28'
+    const STEEL = out ? '#bcb8c0' : '#d8d0dc'
+    const STEEL_D = '#544864'
+    const walk = b.state === 'move'
+    const y0 = out ? 3 : walk ? -Math.abs(Math.sin(t * 9)) * 1.2 : beamOn && b.state === 'warn' ? 1 : Math.sin(t * 2.4) * 0.3
+    // legs: splayed tripod with rubber shoes
+    for (const [x, ph] of [[-8, 0], [8, Math.PI], [0, 1.6]] as const) {
+      const s = walk ? Math.sin(t * 9 + ph) : 0
+      const fx = x * (out ? 1.5 : 1.14) + s * 2.6
+      const fy = -1.3 - Math.max(0, s) * 2
+      hair(c, [x * 0.7, -8 + y0, fx, fy], 4.2, BODY_D)
+      hair(c, [x * 0.7, -8 + y0, fx, fy], 2.7, GOLD)
+      ell(c, fx + 0.5, fy + 0.1, 2.9, 1.5, '#4c3c54', '#1c1028')
+    }
+    c.save()
+    c.translate(0, y0)
+    c.rotate(out ? -0.1 : toss ? -0.06 : 0)
+    // reels: spokes turn with the clock, one slips when spent
+    const reel = (x: number, y: number, r: number, dir: number) => {
+      ell(c, x, y, r, r, STEEL, STEEL_D)
+      dab(c, x, y, r * 0.8, r * 0.8, '#443450')
+      const a0 = out ? 0.4 : t * (fury ? 7 : beamOn || shade2 ? 6 : 1.8) * dir
+      for (let k = 0; k < 5; k++) {
+        const a = a0 + k * 1.2566
+        hair(c, [x + Math.cos(a) * r * 0.25, y + Math.sin(a) * r * 0.25, x + Math.cos(a) * r * 0.84, y + Math.sin(a) * r * 0.84], r * 0.27, STEEL)
+      }
+      ell(c, x, y, r * 0.3, r * 0.3, GOLD, GOLD_D)
+      gloss(c, x, y, -r * 0.6, -r * 0.62, r * 0.16, 0.6)
+    }
+    hair(c, [-5, -22, -8, -27], 3, BODY_D)
+    hair(c, [4, -22, 6.4, -27], 3, BODY_D)
+    // film running from reel to reel, then round the neck
+    hair(c, [-13.6, -27, -14.4, -18, -9.6, -12], 2.6, '#38283c')
+    for (let k = 0; k < 6; k++) dab(c, -13.8 - Math.sin(k * 0.5) * 0.5 + (k > 3 ? (k - 3) * 1.2 : 0), -25 + k * 2.2, 0.5, 0.5, '#f8e4bc')
+    reel(out ? -12 : -8.4, out ? -26 : -29, 6.2, 1)
+    reel(6, -28.6, 5.4, -1)
+    // case
+    blob(c, () => {
+      c.moveTo(-11, -20)
+      c.quadraticCurveTo(-11, -23.4, -7.6, -23.4)
+      c.lineTo(7, -23.4)
+      c.quadraticCurveTo(10.4, -23.4, 10.4, -20)
+      c.lineTo(10.4, -9)
+      c.quadraticCurveTo(10.4, -6, 7, -6)
+      c.lineTo(-7.6, -6)
+      c.quadraticCurveTo(-11, -6, -11, -9)
+    }, BODY, shade(BODY_D, 1.8, -1.4))
+    hair(c, [-8.6, -21.6, 6, -21.6], 1.4, BODY_L)
+    // marquee trim along the foot: bulbs that chase
+    hair(c, [-9.6, -7.6, 9, -7.6], 2.2, GOLD_D)
+    for (let k = 0; k < 8; k++) dab(c, -8.8 + k * 2.5, -7.6, 0.85, 0.85, out ? '#a49484' : Math.floor(t * 4) % 2 === k % 2 ? '#fff4c0' : GOLD)
+    // lamp chimney
+    poly(c, [-10.6, -17, -14, -18.4, -14, -12, -10.6, -12.4], BODY_L, BODY_D)
+    for (const y of [-16.4, -14.4]) hair(c, [-13.2, y, -11.4, y + 0.3], 0.8, BODY_D)
+    // lens
+    const glow = beamOn || (fury && !out)
+    blob(c, () => {
+      c.moveTo(9.4, -16.4)
+      c.lineTo(14.6, -17.6)
+      c.lineTo(14.6, -9)
+      c.lineTo(9.4, -10.4)
+    }, GOLD, shade(GOLD_D, 1, -0.8))
+    ell(c, 15, -13.3, 2, 4.9, STEEL, STEEL_D)
+    ell(c, 15.3, -13.3, 1.2, 3.6, out ? '#6c647c' : shade2 ? '#5c4c84' : glow ? '#fff8c4' : '#a4e0e8')
+    if (glow) for (const [n, w, a] of [[17, 10, 0.16], [12, 7.4, 0.24]] as const) {
+      c.fillStyle = `rgba(255,240,164,${(a * (0.85 + Math.sin(t * 13) * 0.15)).toFixed(3)})`
+      c.beginPath()
+      c.moveTo(16, -16.4)
+      c.lineTo(16 + n, -13.3 - w)
+      c.lineTo(16 + n, -13.3 + w)
+      c.lineTo(16, -10.2)
+      c.fill()
+    }
+    // face on the case door
+    blob(c, () => {
+      c.moveTo(-7.6, -20)
+      c.lineTo(6.8, -20)
+      c.quadraticCurveTo(8.2, -20, 8.2, -18.4)
+      c.lineTo(8.2, -10.4)
+      c.quadraticCurveTo(8.2, -9.2, 6.8, -9.2)
+      c.lineTo(-7.6, -9.2)
+      c.quadraticCurveTo(-9, -9.2, -9, -10.4)
+      c.lineTo(-9, -18.4)
+      c.quadraticCurveTo(-9, -20, -7.6, -20)
+    }, out ? '#e0d8cc' : '#fff0cc', shade('#b88878', 0.9, -0.8))
+    for (const s of [-1, 1]) {
+      eye(c, 0.2 + s * 3.9, -16, 2.5, mood, t)
+      dab(c, 0.2 + s * 6, -12.6, 1.2, 0.7, 'rgba(240,108,108,0.5)')
+    }
+    face(c, 0.4, -12, 2, mood, t, -9, -23)
+    // arm and film can
+    if (toss) {
+      const k = b.state === 'warn' ? 0 : 1
+      hair(c, [8, -9.4, 13, -8 + k, 15.6, -4.8 + k], 2.8, BODY_D)
+      hair(c, [8, -9.4, 13, -8 + k, 15.6, -4.8 + k], 1.6, GOLD)
+      if (!k) {
+        ell(c, 17.6, -5, 4.6, 4.6, STEEL, STEEL_D)
+        dab(c, 17.6, -5, 3, 3, '#fff0cc')
+        dab(c, 17.6, -5, 1.1, 1.1, '#e0444c')
+      }
+    }
+    // the snapped film: two loose curls that keep sagging
+    if (out) for (const [x, y, q] of [[-14, -19, -1], [9, -22, 1]] as const) {
+      const p: number[] = []
+      for (let k = 0; k < 14; k++) p.push(x + q * (k * 0.7 + Math.sin(k * 0.8 + t * 3) * 1.4), y + k * 1.2)
+      hair(c, p, 2.6, '#38283c')
+      for (let k = 1; k < 13; k += 2) dab(c, p[k * 2], p[k * 2 + 1], 0.5, 0.5, '#f8e4bc')
+    }
+    if (fury && !out) for (let k = 0; k < 4; k++) {
+      const u = frac(t * 1.4 + k * 0.27)
+      spark(c, -8 + k * 5 + Math.sin(u * 4) * 2, -34 - u * 6, 1.6 * (1 - u) + 0.3, t * 4 + k, k % 2 ? '#ffe894' : '#ff9c5c')
+    }
+    c.restore()
+  },
+  // Grumpy Mochi Mortar (Nara): a zelkova tub on a carved foot, warm green rice dough for hair, rope for a belt, and a long mallet it cannot leave alone
+  nara: (c, b, mood, t) => {
+    const out = beat(mood)
+    const on = (m: string, s?: 'warn' | 'attack') => b.move === m && (s ? b.state === s : b.state === 'warn' || b.state === 'attack')
+    const fury = !!b.furious
+    const lift = on('crush', 'warn')
+    const pound = on('crush', 'attack')
+    const spin = on('skip')
+    const crouch = on('lunge', 'warn')
+    const leap = on('lunge', 'attack')
+    const run = b.state === 'move'
+    const WOOD = out ? '#ac9c8c' : fury ? '#d0744c' : '#b07c54'
+    const WOOD_L = out ? '#ccc0ac' : fury ? '#fcb078' : '#e4b480'
+    const WOOD_D = '#54282c'
+    const DOUGH = out ? '#b8c49c' : fury ? '#c0dc64' : '#a4cc74'
+    const DOUGH_L = '#ecf8cc'
+    const DOUGH_D = '#4c7c4c'
+    const y0 = out ? 1.6 : crouch ? 2.6 : leap ? -1.6 : pound ? 1 : run ? -Math.abs(Math.sin(t * 7)) * 1.8 : Math.sin(t * 2.2) * 0.25
+    const sq = crouch ? 0.9 : leap ? 1.06 : 1
+    // two wooden sandals
+    for (const [x, ph] of [[-6.4, 0], [6.4, Math.PI]] as const) {
+      const s = run ? Math.max(0, Math.sin(t * 7 + ph)) : 0
+      const fy = -s * 2.4 - (leap ? -1 : 0)
+      poly(c, [x - 4.6, -3.2 + fy, x + 4.8, -3.2 + fy, x + 4.6, -1.6 + fy, x - 4.4, -1.6 + fy], '#d8a474', WOOD_D)
+      for (const d of [-2.4, 2.4]) rect(c, x + d - 0.9, -1.8 + fy, 1.8, 1.7, '#8c5440')
+      hair(c, [x - 2.6, -3.4 + fy, x, -5 + fy, x + 2.8, -3.4 + fy], 1.2, '#d8443c')
+    }
+    c.save()
+    c.translate(0, -2.6 + y0)
+    c.scale(1 / Math.sqrt(sq), sq)
+    c.rotate(run ? Math.sin(t * 7) * 0.05 : leap ? 0.12 : out ? 0.04 : 0)
+    // mallet: a cross-headed kine. Angle and grip per move
+    const kine = () => {
+      const a = out ? 0.42 : lift ? -0.5 + Math.sin(t * 24) * 0.03 : pound ? 1.7 : spin ? t * 9 : leap ? 0.6 : crouch ? 1.1 : 0.32 + Math.sin(t * 2.2) * 0.05
+      const [gx, gy] = out ? [7, -26] : lift ? [12.4, -21] : pound ? [14, -13] : spin ? [13.4, -15] : [14.4, -13.4]
+      if (spin) for (let k = 1; k < 5; k++) {
+        const q = a - k * 0.26
+        dab(c, gx + Math.sin(q) * 10, gy - Math.cos(q) * 10, 3.4 - k * 0.4, 3 - k * 0.4, `rgba(255,228,176,${(0.34 - k * 0.06).toFixed(2)})`)
+      }
+      c.save()
+      c.translate(gx, gy)
+      c.rotate(a)
+      const grip = pound ? 1.6 : 7
+      hair(c, [0, grip, 0, -9], 3.4, WOOD_D)
+      hair(c, [0, grip, 0, -9], 2, '#f0cc94')
+      blob(c, () => {
+        c.moveTo(-6.4, -13.2)
+        c.quadraticCurveTo(0, -14.6, 6.4, -13.2)
+        c.lineTo(6.8, -8.2)
+        c.quadraticCurveTo(0, -7, -6.8, -8.2)
+      }, '#dcac74', shade(WOOD_D, 1.1, -0.9))
+      for (const s of [-1, 1]) hair(c, [s * 4.8, -13.2, s * 5, -8], 1, '#a46c4c')
+      ell(c, 6.8, -10.7, 1.7, 2.8, DOUGH, DOUGH_D)
+      c.restore()
+      return [gx, gy] as const
+    }
+    // stuck in the dough or whirling: behind the tub, so the face stays clear
+    if (out || spin) kine()
+    // carved foot and tub
+    blob(c, () => {
+      c.moveTo(-9, -0.4)
+      c.quadraticCurveTo(-8, -4.4, -6.4, -6)
+      c.lineTo(6.4, -6)
+      c.quadraticCurveTo(8, -4.4, 9, -0.4)
+      c.quadraticCurveTo(0, 1.2, -9, -0.4)
+    }, WOOD, shade(WOOD_D, 1.2, -1))
+    blob(c, () => {
+      c.moveTo(-14, -21.6)
+      c.quadraticCurveTo(-14.4, -8.6, -7.4, -4.8)
+      c.quadraticCurveTo(0, -3, 7.4, -4.8)
+      c.quadraticCurveTo(14.4, -8.6, 14, -21.6)
+      c.quadraticCurveTo(0, -17.8, -14, -21.6)
+    }, WOOD, shade(WOOD_D, 2, -1.6))
+    // grain, a knot, a chip of light
+    for (const [x, q] of [[-10.6, 1.6], [-7.4, 1], [8, -1], [10.8, -1.6]] as const) hair(c, [x, -17.6, x + q * 0.4, -12, x + q * 1.4, -7.8], 0.8, 'rgba(84,40,44,0.42)')
+    hair(c, [-12, -18.6, -11.6, -13], 1.4, WOOD_L)
+    // plain straw rope with two knotted ends: no shrine paper on a comic boss
+    hair(c, [-12.4, -10.4, -5, -7, 5, -7, 12.4, -10.4], 2.8, '#8c5c3c')
+    hair(c, [-12.4, -10.7, -5, -7.3, 5, -7.3, 12.4, -10.7], 1.7, '#f8d88c')
+    for (const q of [-1, 1]) hair(c, [0, -7.2, q * 1.6, -4.8, q * 2.4, -2.6], 1.3, '#f8d88c')
+    ell(c, 0, -7.2, 1.7, 1.5, '#f8d88c', '#8c5c3c')
+    // rim
+    blob(c, () => c.ellipse(0, -21.4, 14.4, 3.7, 0, 0, Math.PI * 2), WOOD_L, shade(WOOD_D, 0.9, -0.8))
+    ell(c, 0, -21.6, 12, 2.6, '#74443c')
+    // dough: breathes, bulges when it is angry, sticks to the mallet when it tires
+    const puffK = fury && !out ? 1.18 + Math.sin(t * 9) * 0.04 : pound ? 0.76 : 1 + Math.sin(t * 2.2) * 0.03
+    blob(c, () => {
+      c.moveTo(-11.6, -21)
+      c.bezierCurveTo(-12.4, -21 - 6.4 * puffK, -6.4, -21 - 9.4 * puffK, -1.4, -21 - 8.8 * puffK)
+      c.bezierCurveTo(2.4, -21 - 11 * puffK, 11.4, -21 - 8 * puffK, 11.6, -21)
+      c.quadraticCurveTo(12, -17.4, 9.6, -17.6)
+      c.quadraticCurveTo(7.8, -17.8, 7.4, -20)
+      c.quadraticCurveTo(0, -18.4, -7.8, -20)
+      c.quadraticCurveTo(-8.4, -15.6, -10.2, -15.8)
+      c.quadraticCurveTo(-12, -16.2, -11.6, -21)
+    }, DOUGH, shade(DOUGH_D, 1.5, -1.3))
+    dab(c, -5.4, -21 - 5.6 * puffK, 3, 1.5, DOUGH_L)
+    for (const [x, y] of [[2, 5], [6.4, 3.4], [-1, 2.8], [-8, 2.4]] as const) dab(c, x, -21 - y * puffK, 0.6, 0.5, DOUGH_D)
+    if (out) for (const [x, q] of [[1.6, -1], [5, 0.4], [7.6, 1.4]] as const) hair(c, [x + q, -26, x + 1.4 + q * 0.4, -30, x + 3.4, -33 + Math.sin(t * 3 + q) * 0.6], 2, DOUGH)
+    // face: heavy brow line of bark, floury cheeks
+    for (const s of [-1, 1]) {
+      eye(c, s * 4.5, -14.4, 2.6, mood, t)
+      dab(c, s * 8.2, -11.4, 1.7, 1, 'rgba(255,248,232,0.6)')
+    }
+    face(c, 0, -10.6, 2.2, mood, t, -10, -20)
+    // arms
+    if (out) for (const s of [-1, 1]) {
+      hair(c, [s * 12.4, -13, s * 16, -8, s * 15, -3.4], 3.6, WOOD_D)
+      hair(c, [s * 12.4, -13, s * 16, -8, s * 15, -3.4], 2.3, WOOD)
+    } else {
+      const [gx, gy] = spin ? ([13.4, -15] as const) : kine()
+      hair(c, [11.6, -14, (11.6 + gx) / 2 + 2, (gy - 14) / 2 + 2, gx, gy], 3.8, WOOD_D)
+      hair(c, [11.6, -14, (11.6 + gx) / 2 + 2, (gy - 14) / 2 + 2, gx, gy], 2.5, WOOD)
+      ell(c, gx, gy, 2.4, 2.2, WOOD_L, WOOD_D)
+      const p = mad(mood) ? [-12.4, -14, -17, -11, -13.6, -7.8] : [-12.4, -14, -17, -14 + Math.sin(t * 2.2) * 0.4, -15.4, -9.6]
+      hair(c, p, 3.8, WOOD_D)
+      hair(c, p, 2.5, WOOD)
+      ell(c, p[4], p[5], 2.4, 2.1, WOOD_L, WOOD_D)
+    }
+    c.restore()
+    // flour and steam
+    const steam = pound || leap ? 7 : 3
+    if (!out) for (let k = 0; k < steam; k++) {
+      const u = frac(t * (pound || leap ? 1.8 : 0.5) + k / steam)
+      if (pound || leap) dab(c, (k % 2 ? 1 : -1) * (9 + u * 12), -1.4 - u * 5 - (k % 3), 1.4 + u * 2, 1 + u * 1.4, `rgba(252,252,236,${(0.74 * (1 - u)).toFixed(2)})`)
+      else dab(c, -5 + k * 5 + Math.sin(u * 5 + k * 2) * 1.8, -33 - u * 8, 1 + u * 2, 0.9 + u * 1.5, `rgba(252,252,240,${(0.5 * (1 - u)).toFixed(2)})`)
+    }
   },
 }
 

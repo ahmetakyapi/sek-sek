@@ -12,6 +12,7 @@
 import { ALL_LEVELS as LEVELS } from '../game/levels'
 import { BAMBOO, BREATH_L, BREATH_R, CRUMBLE, DOOR, ICE, KITE, ONEWAY, PHYS, SOLID, TURRET, WET, World, BLOCK_A, BLOCK_B, REALM_SUN, REALM_SHADE, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, LEAF, MAGNET_BLUE, MAGNET_RED, MEM_REAL } from '../game/sim'
 import { MAGNET } from '../game/states'
+import { laceFits } from '../game/marvels'
 import { T, emptyInput } from '../game/types'
 
 const UP = 4 * T
@@ -24,6 +25,8 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   const solid = (x: number, y: number) => {
     // boyalı taş: kendi rengindeki yolcu geçer, başkası üstünde durur
     if (w.harika?.walls.has(y * w.cols + x)) return true
+    // yılan yolu ve vitray sırası gelince taşır
+    if (['snake', 'sweep'].includes(w.marvel?.cells.get(y * w.cols + x)?.k ?? '')) return true
     const t = w.tile(x, y)
     return t === SOLID || t === ICE || t === WET || t === TURRET || t === CRUMBLE || t === DOOR || t === BLOCK_A || t === BLOCK_B || t === REALM_SUN || t === REALM_SHADE || t === BREATH_L || t === BREATH_R || t === MAGNET_RED || t === MAGNET_BLUE || t === MEM_REAL
   }
@@ -83,6 +86,18 @@ for (const level of LEVELS.filter((l) => !only || l.id === only)) {
   }
   // tramvay rayı: yolcu telin üstünde kayar
   for (const r of w.harika?.rails ?? []) r.ys.forEach((y, i) => tops.push({ x0: r.x + i * T, x1: r.x + i * T + T, y }))
+  if (w.marvel) {
+    // yayın oku satırı boyunca taşır; dantel ipi iki makaranın arasında gerilir; balon ömrü boyunca her yere sürüklenir
+    for (const b of w.marvel.bows) tops.push({ x0: Math.min(b.x0, b.x1), x1: Math.max(b.x0, b.x1) + 30, y: b.y })
+    const { bobbins } = w.marvel
+    bobbins.forEach((a, i) => bobbins.forEach((b, j) => {
+      if (!laceFits(w, w.marvel!, i, j)) return
+      for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y += T) tops.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x) + T, y })
+    }))
+    for (const b of w.marvel.balloons) for (let y = b.y - 10 * T; y <= b.y + 6 * T; y += 2 * T) tops.push({ x0: b.x - 14 * T, x1: b.x + 14 * T, y })
+    // takas yıldızı yolcuyu dublörün durduğu yere koyar
+    for (const d of w.marvel.stunts) for (const q of d.spots) tops.push({ x0: q.x - T, x1: q.x + 2 * T, y: q.y + 14 })
+  }
   // sandık: itildiği sırada üstüne çıkılır (başladığı satırda birkaç karo öteye gidebilir)
   for (const k of w.crates) tops.push({ x0: k.x - 6 * T, x1: k.x + 7 * T, y: k.y })
 

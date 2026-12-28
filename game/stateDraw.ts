@@ -60,6 +60,10 @@ const SKINS: Partial<Record<CityKey, Skin>> = {
   harbin: { body: '#7cb0d0', dark: '#1c3864', light: '#ecfaff', inlay: '#ffc05c' },
   // red lacquer with gold leaf
   chiangmai: { body: '#a43c38', dark: '#3c101c', light: '#f09468', inlay: '#f8c454' },
+  // slate-blue quay stone with sunset coral; honey tenelija with river emerald; canal brick with belfry gold
+  selanik: { body: '#64809c', dark: '#202c4c', light: '#c4d8e0', inlay: '#f0645c' },
+  mostar: { body: '#b8905c', dark: '#48301c', light: '#f8dca8', inlay: '#1c9c80' },
+  brugge: { body: '#8c4448', dark: '#341824', light: '#e0a090', inlay: '#e0ac44' },
   // white marble with red stone inlay
   agra: { body: '#c8b8bc', dark: '#4c3448', light: '#fff6ea', inlay: '#c8442c' },
   // red cart wood with the painters' teal

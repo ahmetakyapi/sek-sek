@@ -12,15 +12,22 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Kaldığımız yer (26 Aralık 2026; yeni oturum buradan başlar)
+## Kaldığımız yer (28 Aralık 2026; yeni oturum buradan başlar)
 
-**Sıradaki (27 Aralık 2026):** elle oynama turu sürüyor; 95 dünya şehrinin 25'i oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis yeniden oynandı ve düzeltildi; sırada Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Son iş (28 Aralık 2026):** on yeni şehir ve on yeni mekanik eklendi, toplam 186 şehir (aşağıda "0.").
+
+**Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 25'i oynandı (yeni on şehir yalnız otomatik oynatıldı), Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis yeniden oynandı ve düzeltildi; sırada Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
 
 **Kullanıcı kararları (geçerli):** 166 şehrin toplu bölüm testi koşulmaz (`physics-equal`, `test:degisen -- --hepsi` dahil), yalnız haritası değişen şehir
 doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan, iş akışı (Workflow) yok. Önce en son eklenen şehirler, 81 il en sonda.
 İlk sürüm ücretsiz ve reklamsız, bölge kilidi v1.1'in işi. Her iş doğrulanınca sormadan canlıya çıkar.
+
+### Netlik ve devrilen sütun (28 Aralık 2026, kullanıcı)
+
+- **DÜZELT, bitti:** telefonda tam çözünürlük, karakterde keskin kenar · devrilen sütunda düşme yok, ilk engelde vuruş gösterimi.
+- **Cihazda bak:** yatay iPhone Pro Max'te pil ve ısınma (piksel sayısı 1,45 kat arttı); yetişemezse çözünürlük kendiliğinden iner.
 
 ### Görsel tur (27 Aralık 2026, kullanıcı: "net gözüksün, göze hitap etsin, göz yormasın")
 
@@ -44,9 +51,8 @@ konuşmada ve oyun göstergesinde · günlük kartında zorluk · yeni oyuncuya 
 
 - **Ses:** aynı kümedeki şehirler hâlâ aynı doğa sesini paylaşıyor (yalnız çanın tınısı ayrıldı).
 - **Kayıt:** haritası değişen yarım koşuda haber yok; eski yolun hayaleti için söz yok.
-- **His ve ekran:** dokunmatik çemberin açıları eşit değil; döndürünce Mola açılmıyor.
+- **His ve ekran:** dokunmatik çemberin açıları eşit değil.
 - **Performans:** Defter, Modlar ve Skorlar arkada saniyede 15 kez dünyayı çiziyor; uzun oturumda küçük bellek artışı şüphesi.
-- **Doğuş güvenliği:** üç nokta (Valparaíso, Bakü, Bern).
 
 ### Elle oynama turu: kararlar (27 Aralık 2026)
 
@@ -67,7 +73,15 @@ konuşmada ve oyun göstergesinde · günlük kartında zorluk · yeni oyuncuya 
   Kalan: "Ayna Ekran" kuralı (tek satır; çıkarılırsa tarihe bağlı günlük kural sırası kayar). Yeni mod eklemeden önce var olanı çeşit yapmayı dene; Mücadeleler dört başlıkta kalır.
 - **DÜZELT, yapıldı (kullanıcı):** dosya, klasör ve sayfa adları İngilizce. İstisna: şehir ve portre kimlikleri (kayıt anahtarı), yazılan komutlar (`/yayinla`, `/yeni-sehir`). Kod içindeki Türkçe kimlikler dokunulan dosyada çevrilir.
 
-### 1. On yeni şehir: bitti (25 Aralık 2026)
+### 0. On yeni şehir daha (28 Aralık 2026)
+
+Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara. Mekanikleri `game/marvels.ts`, testleri `tests/mechanicsMarvels.test.ts`, her şehrin kendi mücadelesi
+`game/cityCourses.ts`. Kalan küçük işler:
+
+- **Mücadele altını:** Brugge, Paro, Şiraz ve Mumbai'de altın süresi `par`dan türüyor; en hızlı koşu aramasından ölçülmedi.
+- **Çizim önerileri:** Mérida'ya Yedi Bebek tapınağı, Bogotá'ya bisiklet ve sazlık, Mumbai'ye çamaşır teknesi ve peron, Paro'ya boyalı hedef tahtaları.
+
+### 1. Önceki on şehir: bitti (25 Aralık 2026)
 
 Bern, San José, Oslo, Karlovy Vary, Agra, Guanajuato, Valletta, Ushuaia, Harbin, Chiang Mai. Mekanikleri `game/wonders.ts`, testleri `tests/mechanicsWonders.test.ts`.
 
@@ -105,7 +119,7 @@ Honolulu'nun Tiki'si, Bangkok'un Yakşa'sı, Jaipur'un tavusu, Singapur'da Merli
 
 Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli sorun çıkarmazsa ve her alan en az 9,5 alırsa iş biter.
 
-## Avrupa Defteri (35/35 oynanır)
+## Avrupa Defteri (38/38 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -144,8 +158,11 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 33 | Valletta | Çok Zor | nişan alan top (`č` `Č`): Upper Barrakka, St. Elmo; Gözlü Kayık (öfke: kapan) | ✅ 25 Aralık 2026 |
 | 34 | Bern | Çok Zor | izafiyet (`ī`: durunca dünya da durur): Einstein evi, Zytglogge; Çıngıraklı Soytarı (öfke: ışınlanma) | ✅ 25 Aralık 2026 |
 | 35 | Karlovy Vary | Çok Zor | baloncuk (`ē`): Mlýnská kolonadı, kaplıca; Porselen Kupa (öfke: ezme) | ✅ 25 Aralık 2026 |
+| 36 | Selanik | Çok Zor | şemsiye (`ū`) ve rüzgâr gülü: Nea Paralia, Beyaz Kule, Ladadika, Ano Poli; Sekiz Kollu Kaptan (öfke: içine çekme) | ✅ 28 Aralık 2026 |
+| 37 | Mostar | Çok Zor | kilit taşı (`ť`: yalnız yüksekten düşen kırar): Kujundžiluk, Eski Köprü, Buna; Kemer Bekçisi (öfke: hamle) | ✅ 28 Aralık 2026 |
+| 38 | Brugge | Çok Zor | dantel makarası (`ļ`): Rozenhoedkaai, Belfort, Kruisvest, Minnewater; Uzun Boyunlu Kuğu (öfke: alçak dalga) | ✅ 28 Aralık 2026 |
 
-## Amerika Defteri (28/28 oynanır)
+## Amerika Defteri (31/31 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -177,8 +194,11 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 26 | Guanajuato | Çok Zor | boya kapları ve renkli taşlar: Positos, Callejón del Beso; Boyacı Kurbağa (öfke: sahte eş) | ✅ 25 Aralık 2026 |
 | 27 | Ushuaia | Çok Zor | rüzgâr gülü (`ŵ`) ve yelkenli taş (`Ŵ`): Muelle Turístico, Beagle Kanalı, dünyanın sonu treni; Kütük Kunduzu (öfke: yer sarsıntısı) | ✅ 25 Aralık 2026 |
 | 28 | San José | Çok Zor | kanca halkası (`ŝ`): Teatro Nacional; Boyalı Araba Tekeri (öfke: sekme) | ✅ 25 Aralık 2026 |
+| 29 | Mérida | Çok Zor | taş yılan (`Ź` `ź`): Paseo de Montejo, Homún cenotesi, Uxmal; Kuyu Timsahı (öfke: içine çekme) | ✅ 28 Aralık 2026 |
+| 30 | Bogotá | Çok Zor | altın yük (`ġ` `Ġ` `ņ` `Ņ`): La Candelaria, Altın Müzesi, Monserrate, Chingaza; Sis Toplayan Çiçek (öfke: gölge) | ✅ 28 Aralık 2026 |
+| 31 | Albuquerque | Çok Zor | sıcak hava balonu (`ő` `Ő`): Balon Şenliği, Old Town, Sandia, Route 66; Kurmalı Koşarkuş (öfke: kapan) | ✅ 28 Aralık 2026 |
 
-## Asya Defteri (32/32 oynanır)
+## Asya Defteri (36/36 oynanır)
 
 | Sıra | Şehir | Zorluk | Fikir | Durum |
 |---|---|---|---|---|
@@ -214,6 +234,10 @@ Tur 2 ve Tur 3: aynı on alanda sıfırdan tarama; art arda iki tur yeni önemli
 | 30 | Agra | Çok Zor | yansı (`ĭ` `ĩ`: ikiz çizginin öbür yanında yürür): İtimadüddevle, Mehtab Bağı; Kakma Fil (öfke: karşılıklı vuruş) | ✅ 25 Aralık 2026 |
 | 31 | Harbin | Çok Zor | buz bloğu (`Ō` `ō`: dash ile kayar): Songhua, Zhongyang Caddesi; Buz Fenerli Sazan (öfke: ezme) | ✅ 25 Aralık 2026 |
 | 32 | Chiang Mai | Çok Zor | taşınan alev (`ŋ`) ve dilek feneri (`Ŋ`): Tha Phae, Gece Pazarı; Dev Kâğıt Şemsiye (öfke: ezici düşüş) | ✅ 25 Aralık 2026 |
+| 33 | Paro | Çok Zor | okçu yayı (`ĵ` `Ĵ`): okçuluk alanı, Ta Dzong, Chele La; Tütsülü Takin (öfke: sahte eş) | ✅ 28 Aralık 2026 |
+| 34 | Şiraz | Çok Zor | vitray ve gezen ışık (`ř` `Ř`): Narencistan, Vekil Çarşısı, Hâfeziye, Eram; Kurmalı Bülbül (öfke: yağmur) | ✅ 28 Aralık 2026 |
+| 35 | Mumbai | Çok Zor | dublör (`ď` `Ď` `ś` `Ś`): Film City, tren garı, Deniz Köprüsü, Marine Drive; Makaralı Gösterici (öfke: gölge) | ✅ 28 Aralık 2026 |
+| 36 | Nara | Çok Zor | mochi taşı (`ń`): Sanjo-dori, Sarusawa Göleti, Wakakusa Tepesi; Huysuz Mochi Havanı (öfke: hamle) | ✅ 28 Aralık 2026 |
 
 ## Afrika Defteri (ileride; 21 Aralık 2026, kullanıcı kararı)
 

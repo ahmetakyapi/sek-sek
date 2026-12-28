@@ -204,6 +204,14 @@ Paket (Tiflis): check.sh hepsi geçti, üretim derlemesi temiz, beş şehirde du
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
+**On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
+(`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.
+Eski haritalardan yalnız Bakü ile Valparaíso değişti (doğuş yanına basamak), ikisi yeniden doğrulandı, çözücü süreleri aynı.
+**Netlik ve devrilen sütun (aynı gün, kullanıcı).** Telefonda tuval ekranın kendi pikselinde, karakterin çevresindeki bulanık hale kalktı, ışık örtüsü yolcuyu
+soldurmuyor. Devrilen sütunda düşme giderildi, köprünün ucuna yürüyerek çıkılıyor, vuruş ilk engelde hayaletle gösteriliyor; Napoli, Valletta ve Los Angeles yeniden doğrulandı.
+Napoli'nin düşman denetimi önce düştü: oyun değil bot takılıyordu (kısa yoldan sonra izini kaybediyordu), düzeltildi; ikinci sütunda insan payı 0,6 sn.
+İncelemede düzelenler: Co-op'ta kaybolan ok eşi göğe ışınlıyordu, bayrakta altın yük kayboluyordu, şemsiyeli hayalet reddediliyordu, hamurda alev duruyordu, hareketi azalt açıkken uyarı görünmüyordu.
+
 ## 4. iPhone’da Denenecekler (Burada Denenemedi)
 
 1. Kulaklığı çıkar, telefon ya da Siri gelsin, uygulamadan çıkıp dön: müzik ve efektler geri geliyor mu? Sessiz anahtarı açıkken ne oluyor?
@@ -222,6 +230,7 @@ Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan s
 14. On yeni şehrin mekanikleri parmakla: San José'de kancaya dash, Valletta'da topta yön seçme, Harbin'de bloğa dash, Chiang Mai'de alevi yetiştirme rahat mı?
 15. Alt ya da yan kenardan bir kez çekince oyun kapanmamalı, ikinci çekişte kapanmalı (`SceneDelegate.swift`; Xcode'da da derlenmedi).
 16. Uçurum kenarında durunca ekranın altında dip işareti (kırmızı diş: diken, açık çizgi: basılacak yer) okunuyor mu, tuşların altında kalıyor mu?
+17. Son on şehrin mekanikleri parmakla: Selanik'te şemsiyeyi basılı tutmak, Albuquerque'de balonun alevi, Nara'da hamurdan sıçramak, Şiraz'da ışıkla yürümek rahat mı?
 
 ## 5. Kalan Riskler
 
@@ -237,182 +246,192 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 <!-- sehirler:basla -->
 | # | Şehir | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
-| 1 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak, düşmanlar üç tohumda ayrı koştu) · gözle oynandı | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
-| 2 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 9 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
-| 3 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
-| 4 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
-| 5 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak) · gözle oynandı | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
-| 6 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
-| 7 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
-| 8 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 485 sütun · bayrak 14 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
-| 9 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 9 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 59/10 tür · çözücü 121.9 sn · boss 21 sn |
-| 10 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 9 (en uzun ara 73) · düz 16 · düşman 0, ok 3 · zamanlama 106/11 tür · çözücü 86.6 sn · boss 29 sn |
-| 11 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 17 (en uzun ara 66) · düz 16 · düşman 3, ok 3 · zamanlama 79/11 tür · çözücü 124.6 sn · boss 18 sn |
-| 12 | Tiflis (Asya, Çok Zor) `tiflis` | - | gözle oynandı (27 Aralık 2026) | - | 555 sütun · bayrak 16 (en uzun ara 64) · düz 16 · düşman 3, ok 4 · zamanlama 132/14 tür · çözücü 130.5 sn · boss 44 sn |
-| 13 | Yogyakarta (Asya, Çok Zor) `yogyakarta` | - | gözle oynandı (27 Aralık 2026) | - | 489 sütun · bayrak 14 (en uzun ara 57) · düz 16 · düşman 4, ok 1 · zamanlama 144/13 tür · çözücü 115.7 sn · boss 27 sn |
-| 14 | Chongqing (Asya, Çok Zor) `chongqing` | - | gözle oynandı (27 Aralık 2026) | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 78/11 tür · çözücü 121.5 sn · boss 30 sn |
-| 15 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
-| 16 | Panama (Amerika, Çok Zor) `panama` | - | gözle oynandı (27 Aralık 2026) | - | 566 sütun · bayrak 15 (en uzun ara 53) · düz 16 · düşman 7, ok 4 · zamanlama 66/12 tür · çözücü 119 sn · boss 26 sn |
-| 17 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | gözle oynandı (27 Aralık 2026) | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 94/11 tür · çözücü 136.8 sn · boss 25 sn |
-| 18 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 127.7 sn · boss 40 sn |
-| 19 | Dublin (Avrupa, Çok Zor) `dublin` | - | - | - | 487 sütun · bayrak 13 (en uzun ara 53) · düz 15 · düşman 3, ok 5 · zamanlama 83/14 tür · çözücü 121.4 sn · boss 30 sn |
-| 20 | Napoli (Avrupa, Çok Zor) `napoli` | - | - | - | 515 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 2, ok 5 · zamanlama 75/9 tür · çözücü 123.3 sn · boss 35 sn |
-| 21 | Dunhuang (Asya, Çok Zor) `dunhuang` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 71) · düz 15 · düşman 2, ok 2 · zamanlama 226/12 tür · çözücü 130.5 sn · boss 32 sn |
-| 22 | Kanazawa (Asya, Çok Zor) `kanazawa` | - | - | - | 681 sütun · bayrak 23 (en uzun ara 42) · düz 16 · düşman 4, ok 3 · zamanlama 280/11 tür · çözücü 138 sn · boss 24 sn |
-| 23 | Şian (Asya, Çok Zor) `sian` | - | - | - | 556 sütun · bayrak 17 (en uzun ara 57) · düz 16 · düşman 3, ok 3 · zamanlama 256/13 tür · çözücü 124 sn · boss 26 sn |
-| 24 | Bakü (Asya, Çok Zor) `baku` | - | - | - | 503 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 3, ok 3 · zamanlama 139/11 tür · çözücü 135 sn · boss 26 sn |
-| 25 | Nazca (Amerika, Çok Zor) `nazca` | - | - | - | 593 sütun · bayrak 14 (en uzun ara 58) · düz 16 · düşman 2, ok 2 · zamanlama 295/13 tür · çözücü 116 sn · boss 25 sn |
-| 26 | Uyuni (Amerika, Çok Zor) `uyuni` | - | - | - | 548 sütun · bayrak 15 (en uzun ara 52) · düz 16 · düşman 1, ok 2 · zamanlama 234/7 tür · çözücü 122.7 sn · boss 21 sn |
-| 27 | Houston (Amerika, Çok Zor) `houston` | - | - | - | 668 sütun · bayrak 12 (en uzun ara 73) · düz 14 · düşman 4, ok 0 · zamanlama 475/7 tür · çözücü 137.3 sn · boss 24 sn |
-| 28 | Cenevre (Avrupa, Çok Zor) `cenevre` | - | - | - | 544 sütun · bayrak 15 (en uzun ara 55) · düz 16 · düşman 1, ok 1 · zamanlama 263/11 tür · çözücü 130.9 sn · boss 25 sn |
-| 29 | Nürnberg (Avrupa, Çok Zor) `nurnberg` | - | - | - | 481 sütun · bayrak 14 (en uzun ara 49) · düz 16 · düşman 4, ok 1 · zamanlama 157/12 tür · çözücü 135.5 sn · boss 28 sn |
-| 30 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 120.3 sn · boss 25 sn |
-| 31 | Siem Reap (Asya, Çok Zor) `siemreap` | - | - | - | 512 sütun · bayrak 13 (en uzun ara 55) · düz 16 · düşman 4, ok 1 · zamanlama 134/9 tür · çözücü 106 sn · boss 30 sn |
-| 32 | Manila (Asya, Çok Zor) `manila` | - | - | - | 569 sütun · bayrak 16 (en uzun ara 60) · düz 15 · düşman 6, ok 4 · zamanlama 130/13 tür · çözücü 124.4 sn · boss 23 sn |
-| 33 | Ulan Batur (Asya, Çok Zor) `ulanbator` | - | - | - | 552 sütun · bayrak 14 (en uzun ara 61) · düz 14 · düşman 6, ok 2 · zamanlama 53/8 tür · çözücü 132.5 sn · boss 35 sn |
-| 34 | Osaka (Asya, Çok Zor) `osaka` | - | - | - | 686 sütun · bayrak 15 (en uzun ara 70) · düz 16 · düşman 2, ok 1 · zamanlama 312/8 tür · çözücü 119.1 sn · boss 29 sn |
-| 35 | La Paz (Amerika, Çok Zor) `lapaz` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 60) · düz 16 · düşman 3, ok 1 · zamanlama 109/10 tür · çözücü 125.4 sn · boss 26 sn |
-| 36 | Toronto (Amerika, Çok Zor) `toronto` | - | - | - | 553 sütun · bayrak 15 (en uzun ara 72) · düz 16 · düşman 4, ok 6 · zamanlama 292/12 tür · çözücü 130.8 sn · boss 26 sn |
-| 37 | Kito (Amerika, Çok Zor) `kito` | - | - | - | 593 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 4, ok 2 · zamanlama 244/8 tür · çözücü 133.9 sn · boss 29 sn |
-| 38 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 16 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
-| 39 | Brüksel (Avrupa, Çok Zor) `bruksel` | - | - | - | 442 sütun · bayrak 10 (en uzun ara 75) · düz 16 · düşman 4, ok 3 · zamanlama 54/11 tür · çözücü 135.1 sn · boss 39 sn |
-| 40 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 17 (en uzun ara 52) · düz 16 · düşman 4, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
-| 41 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 787 sütun · bayrak 19 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 123.3 sn · boss 19 sn |
-| 42 | Varanasi (Asya, Çok Zor) `varanasi` | - | - | - | 715 sütun · bayrak 21 (en uzun ara 66) · düz 13 · düşman 4, ok 0 · zamanlama 94/7 tür · çözücü 139.6 sn · boss 22 sn |
-| 43 | Şanghay (Asya, Çok Zor) `sanghay` | - | - | - | 675 sütun · bayrak 20 (en uzun ara 66) · düz 15 · düşman 4, ok 0 · zamanlama 119/11 tür · çözücü 122.7 sn · boss 20 sn |
-| 44 | Dubai (Asya, Çok Zor) `dubai` | - | - | - | 672 sütun · bayrak 16 (en uzun ara 75) · düz 12 · düşman 4, ok 8 · zamanlama 136/11 tür · çözücü 112.3 sn · boss 38 sn |
-| 45 | İsfahan (Asya, Çok Zor) `isfahan` | - | - | - | 609 sütun · bayrak 21 (en uzun ara 46) · düz 16 · düşman 7, ok 5 · zamanlama 169/13 tür · çözücü 108.9 sn · boss 30 sn |
-| 46 | Hanoi (Asya, Çok Zor) `hanoi` | - | - | - | 617 sütun · bayrak 23 (en uzun ara 44) · düz 15 · düşman 4, ok 10 · zamanlama 148/12 tür · çözücü 113.1 sn · boss 22 sn |
-| 47 | Petra (Asya, Çok Zor) `petra` | - | - | - | 747 sütun · bayrak 23 (en uzun ara 63) · düz 15 · düşman 6, ok 25 · zamanlama 190/10 tür · çözücü 170.5 sn · boss 37 sn |
-| 48 | Katmandu (Asya, Çok Zor) `kathmandu` | - | - | - | 892 sütun · bayrak 20 (en uzun ara 67) · düz 12 · düşman 4, ok 12 · zamanlama 191/13 tür · çözücü 148.2 sn · boss 32 sn |
-| 49 | Singapur (Asya, Çok Zor) `singapur` | - | - | - | 881 sütun · bayrak 20 (en uzun ara 73) · düz 16 · düşman 2, ok 13 · zamanlama 201/13 tür · çözücü 168.1 sn · boss 28 sn |
-| 50 | Hong Kong (Asya, Zor) `hongkong` | - | - | - | 672 sütun · bayrak 13 (en uzun ara 72) · düz 28 · düşman 4, ok 9 · zamanlama 73/9 tür · çözücü 124 sn · boss 20 sn |
-| 51 | Jaipur (Asya, Orta) `jaipur` | - | - | - | 533 sütun · bayrak 10 (en uzun ara 73) · düz 79 · düşman 5, ok 0 · zamanlama 14/2 tür · çözücü 88.5 sn · boss 27 sn · **düz yol** |
-| 52 | Semerkant (Asya, Zor) `semerkant` | - | - | - | 585 sütun · bayrak 12 (en uzun ara 71) · düz 67 · düşman 5, ok 0 · zamanlama 88/7 tür · çözücü 106.2 sn · boss 34 sn · **düz yol** |
-| 53 | Bangkok (Asya, Orta) `bangkok` | - | - | - | 609 sütun · bayrak 12 (en uzun ara 72) · düz 58 · düşman 7, ok 0 · zamanlama 128/8 tür · çözücü 104.5 sn · boss 23 sn · **düz yol** |
-| 54 | Pekin (Asya, Zor) `pekin` | - | - | - | 683 sütun · bayrak 15 (en uzun ara 65) · düz 62 · düşman 6, ok 0 · zamanlama 74/4 tür · çözücü 124.7 sn · boss 33 sn · **düz yol** |
-| 55 | Seul (Asya, Orta) `seul` | - | - | - | 651 sütun · bayrak 12 (en uzun ara 72) · düz 87 · düşman 10, ok 0 · zamanlama 17/3 tür · çözücü 104.3 sn · boss 19 sn · **düz yol** |
-| 56 | Kyoto (Asya, Kolay) `kyoto` | - | gözle oynandı (27 Aralık 2026) | - | 629 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 109.4 sn · boss 27 sn · **düz yol** |
-| 57 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 665 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 115.7 sn · boss 25 sn · **düz yol** |
-| 58 | Vancouver (Amerika, Çok Zor) `vancouver` | - | - | - | 759 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 130 sn · boss 22 sn |
-| 59 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | - | - | 713 sütun · bayrak 23 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 127 sn · boss 25 sn |
-| 60 | Montevideo (Amerika, Çok Zor) `montevideo` | - | - | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |
-| 61 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | - | - | 572 sütun · bayrak 16 (en uzun ara 63) · düz 16 · düşman 4, ok 7 · zamanlama 109/10 tür · çözücü 111 sn · boss 27 sn |
-| 62 | Cartagena (Amerika, Çok Zor) `cartagena` | - | - | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 14 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 114.1 sn · boss 41 sn |
-| 63 | Québec (Amerika, Çok Zor) `quebec` | - | - | - | 586 sütun · bayrak 17 (en uzun ara 75) · düz 15 · düşman 4, ok 7 · zamanlama 83/11 tür · çözücü 104.6 sn · boss 29 sn |
-| 64 | Honolulu (Amerika, Çok Zor) `honolulu` | - | - | - | 989 sütun · bayrak 22 (en uzun ara 72) · düz 14 · düşman 13, ok 7 · zamanlama 119/12 tür · çözücü 167.6 sn · boss 33 sn |
-| 65 | New Orleans (Amerika, Çok Zor) `neworleans` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 56) · düz 13 · düşman 3, ok 8 · zamanlama 212/12 tür · çözücü 108.5 sn · boss 54 sn · **uzun boss** |
-| 66 | Chicago (Amerika, Zor) `chicago` | - | - | - | 557 sütun · bayrak 13 (en uzun ara 64) · düz 21 · düşman 6, ok 6 · zamanlama 77/6 tür · çözücü 104.8 sn · boss 54 sn · **uzun boss** |
-| 67 | San Francisco (Amerika, Zor) `sanfrancisco` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 11 (en uzun ara 70) · düz 76 · düşman 4, ok 0 · zamanlama 34/3 tür · çözücü 88.4 sn · boss 51 sn · **düz yol, uzun boss** |
-| 68 | Cusco (Amerika, Zor) `cusco` | - | - | - | 521 sütun · bayrak 10 (en uzun ara 75) · düz 58 · düşman 5, ok 0 · zamanlama 70/4 tür · çözücü 85.8 sn · boss 30 sn · **düz yol** |
-| 69 | Buenos Aires (Amerika, Zor) `buenosaires` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 10 (en uzun ara 58) · düz 55 · düşman 6, ok 0 · zamanlama 51/3 tür · çözücü 87 sn · boss 47 sn · **düz yol, uzun boss** |
-| 70 | Rio de Janeiro (Amerika, Orta) `rio` | - | - | - | 621 sütun · bayrak 10 (en uzun ara 74) · düz 43 · düşman 8, ok 0 · zamanlama 26/3 tür · çözücü 100.9 sn · boss 27 sn · **düz yol** |
-| 71 | Havana (Amerika, Kolay) `havana` | - | - | - | 589 sütun · bayrak 11 (en uzun ara 72) · düz 84 · düşman 7, ok 0 · zamanlama 54/5 tür · çözücü 91 sn · boss 16 sn · **düz yol** |
-| 72 | Meksiko (Amerika, Orta) `meksiko` | - | - | - | 603 sütun · bayrak 12 (en uzun ara 68) · düz 83 · düşman 7, ok 0 · zamanlama 6/1 tür · çözücü 99.6 sn · boss 18 sn · **düz yol** |
-| 73 | New York (Amerika, Orta) `newyork` | - | - | - | 599 sütun · bayrak 10 (en uzun ara 72) · düz 38 · düşman 8, ok 0 · zamanlama 48/5 tür · çözücü 102.2 sn · boss 21 sn |
-| 74 | Porto (Avrupa, Çok Zor) `porto` | - | - | - | 605 sütun · bayrak 21 (en uzun ara 57) · düz 15 · düşman 4, ok 0 · zamanlama 115/9 tür · çözücü 120.7 sn · boss 32 sn |
-| 75 | Bergen (Avrupa, Çok Zor) `bergen` | - | - | - | 603 sütun · bayrak 23 (en uzun ara 56) · düz 16 · düşman 4, ok 0 · zamanlama 93/10 tür · çözücü 99.5 sn · boss 21 sn |
-| 76 | Salzburg (Avrupa, Çok Zor) `salzburg` | - | - | - | 715 sütun · bayrak 28 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 110/13 tür · çözücü 123 sn · boss 21 sn |
-| 77 | Floransa (Avrupa, Çok Zor) `floransa` | - | - | - | 721 sütun · bayrak 21 (en uzun ara 48) · düz 16 · düşman 4, ok 0 · zamanlama 83/10 tür · çözücü 120.2 sn · boss 21 sn |
-| 78 | Krakov (Avrupa, Çok Zor) `krakov` | - | - | - | 652 sütun · bayrak 22 (en uzun ara 44) · düz 15 · düşman 4, ok 8 · zamanlama 200/12 tür · çözücü 109.7 sn · boss 30 sn |
-| 79 | Sevilla (Avrupa, Çok Zor) `sevilla` | - | - | - | 633 sütun · bayrak 20 (en uzun ara 61) · düz 16 · düşman 4, ok 14 · zamanlama 159/12 tür · çözücü 114.8 sn · boss 28 sn |
-| 80 | Dubrovnik (Avrupa, Çok Zor) `dubrovnik` | - | - | - | 678 sütun · bayrak 23 (en uzun ara 60) · düz 16 · düşman 27, ok 6 · zamanlama 189/12 tür · çözücü 112.6 sn · boss 28 sn |
-| 81 | Kopenhag (Avrupa, Çok Zor) `kopenhag` | - | - | - | 498 sütun · bayrak 13 (en uzun ara 62) · düz 15 · düşman 3, ok 6 · zamanlama 124/13 tür · çözücü 87.2 sn · boss 28 sn |
-| 82 | Edinburgh (Avrupa, Çok Zor) `edinburgh` | - | - | - | 949 sütun · bayrak 22 (en uzun ara 70) · düz 12 · düşman 4, ok 12 · zamanlama 267/12 tür · çözücü 163.4 sn · boss 43 sn |
-| 83 | Reykjavik (Avrupa, Çok Zor) `reykjavik` | - | - | - | 637 sütun · bayrak 15 (en uzun ara 65) · düz 16 · düşman 2, ok 11 · zamanlama 136/10 tür · çözücü 121.8 sn · boss 27 sn |
-| 84 | Budapeşte (Avrupa, Zor) `budapeste` | - | - | - | 543 sütun · bayrak 12 (en uzun ara 72) · düz 33 · düşman 6, ok 0 · zamanlama 9/3 tür · çözücü 97.9 sn · boss 30 sn |
-| 85 | Venedik (Avrupa, Orta) `venedik` | - | - | - | 531 sütun · bayrak 12 (en uzun ara 60) · düz 51 · düşman 5, ok 0 · zamanlama 22/3 tür · çözücü 86.3 sn · boss 24 sn · **düz yol** |
-| 86 | Berlin (Avrupa, Zor) `berlin` | - | - | - | 571 sütun · bayrak 11 (en uzun ara 64) · düz 86 · düşman 7, ok 0 · zamanlama 25/4 tür · çözücü 119.5 sn · boss 32 sn · **düz yol** |
-| 87 | Londra (Avrupa, Zor) `londra` | - | - | - | 535 sütun · bayrak 9 (en uzun ara 70) · düz 48 · düşman 4, ok 0 · zamanlama 28/4 tür · çözücü 90.3 sn · boss 36 sn · **düz yol** |
-| 88 | Lizbon (Avrupa, Orta) `lizbon` | - | - | - | 491 sütun · bayrak 11 (en uzun ara 63) · düz 45 · düşman 5, ok 0 · zamanlama 32/4 tür · çözücü 87.1 sn · boss 23 sn · **düz yol** |
-| 89 | Barselona (Avrupa, Orta) `barselona` | - | - | - | 537 sütun · bayrak 12 (en uzun ara 63) · düz 44 · düşman 5, ok 0 · zamanlama 88/6 tür · çözücü 100.9 sn · boss 20 sn · **düz yol** |
-| 90 | Viyana (Avrupa, Zor) `viyana` | - | - | - | 439 sütun · bayrak 7 (en uzun ara 68) · düz 38 · düşman 1, ok 0 · zamanlama 99/7 tür · çözücü 79.7 sn · boss 32 sn |
-| 91 | Prag (Avrupa, Zor) `prag` | - | - | - | 483 sütun · bayrak 9 (en uzun ara 72) · düz 68 · düşman 2, ok 0 · zamanlama 28/4 tür · çözücü 90.5 sn · boss 25 sn · **düz yol** |
-| 92 | Amsterdam (Avrupa, Orta) `amsterdam` | - | - | - | 481 sütun · bayrak 9 (en uzun ara 74) · düz 35 · düşman 4, ok 0 · zamanlama 70/2 tür · çözücü 75.6 sn · boss 25 sn |
-| 93 | Paris (Avrupa, Orta) `paris` | - | gözle oynandı (27 Aralık 2026) | - | 545 sütun · bayrak 10 (en uzun ara 75) · düz 77 · düşman 6, ok 0 · zamanlama 37/4 tür · çözücü 92.3 sn · boss 30 sn · **düz yol** |
-| 94 | Roma (Avrupa, Zor) `roma` | - | - | - | 439 sütun · bayrak 9 (en uzun ara 70) · düz 47 · düşman 1, ok 1 · zamanlama 34/4 tür · çözücü 72.6 sn · boss 28 sn · **düz yol** |
-| 95 | Atina (Avrupa, Orta) `atina` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 9 (en uzun ara 72) · düz 46 · düşman 5, ok 0 · zamanlama 111/5 tür · çözücü 85.8 sn · boss 25 sn · **düz yol** |
-| 96 | Şırnak (Türkiye, Çok Zor) `sirnak` | - | - | - | 519 sütun · bayrak 12 (en uzun ara 70) · düz 43 · düşman 5, ok 0 · zamanlama 35/4 tür · çözücü 96.1 sn · boss 33 sn · **düz yol** |
-| 97 | Kırıkkale (Türkiye, Orta) `kirikkale` | - | - | - | 507 sütun · bayrak 10 (en uzun ara 70) · düz 74 · düşman 9, ok 0 · zamanlama 37/4 tür · çözücü 86.8 sn · boss 26 sn · **düz yol** |
-| 98 | Bartın (Türkiye, Kolay) `bartin` | - | - | - | 430 sütun · bayrak 7 (en uzun ara 74) · düz 60 · düşman 7, ok 0 · zamanlama 47/4 tür · çözücü 66.1 sn · boss 14 sn · **düz yol** |
-| 99 | Yalova (Türkiye, Kolay) `yalova` | - | - | - | 399 sütun · bayrak 5 (en uzun ara 74) · düz 42 · düşman 6, ok 0 · zamanlama 6/2 tür · çözücü 67.1 sn · boss 15 sn · **düz yol** |
-| 100 | Kilis (Türkiye, Orta) `kilis` | - | - | - | 463 sütun · bayrak 11 (en uzun ara 63) · düz 37 · düşman 8, ok 0 · zamanlama 32/4 tür · çözücü 85 sn · boss 26 sn |
-| 101 | Muş (Türkiye, Zor) `mus` | - | - | - | 495 sütun · bayrak 9 (en uzun ara 66) · düz 46 · düşman 6, ok 0 · zamanlama 5/2 tür · çözücü 83.5 sn · boss 42 sn · **düz yol** |
-| 102 | Kırşehir (Türkiye, Orta) `kirsehir` | - | - | - | 487 sütun · bayrak 8 (en uzun ara 72) · düz 47 · düşman 7, ok 0 · zamanlama 14/3 tür · çözücü 74.9 sn · boss 22 sn · **düz yol** |
-| 103 | Düzce (Türkiye, Kolay) `duzce` | - | - | - | 451 sütun · bayrak 9 (en uzun ara 66) · düz 34 · düşman 7, ok 0 · zamanlama 14/2 tür · çözücü 69.5 sn · boss 18 sn |
-| 104 | Osmaniye (Türkiye, Orta) `osmaniye` | - | - | - | 569 sütun · bayrak 11 (en uzun ara 68) · düz 73 · düşman 8, ok 0 · zamanlama 18/3 tür · çözücü 101.5 sn · boss 20 sn · **düz yol** |
-| 105 | Iğdır (Türkiye, Zor) `igdir` | - | - | - | 491 sütun · bayrak 11 (en uzun ara 65) · düz 45 · düşman 6, ok 0 · zamanlama 0/0 tür · çözücü 84.3 sn · boss 54 sn · **düz yol, uzun boss** |
-| 106 | Çankırı (Türkiye, Orta) `cankiri` | - | - | - | 477 sütun · bayrak 11 (en uzun ara 60) · düz 50 · düşman 5, ok 0 · zamanlama 62/7 tür · çözücü 76.4 sn · boss 23 sn · **düz yol** |
-| 107 | Bilecik (Türkiye, Kolay) `bilecik` | - | - | - | 443 sütun · bayrak 7 (en uzun ara 74) · düz 64 · düşman 4, ok 0 · zamanlama 44/4 tür · çözücü 70.6 sn · boss 16 sn · **düz yol** |
-| 108 | Batman (Türkiye, Zor) `batman` | - | - | - | 509 sütun · bayrak 9 (en uzun ara 70) · düz 50 · düşman 6, ok 0 · zamanlama 31/4 tür · çözücü 80.1 sn · boss 32 sn · **düz yol** |
-| 109 | Karaman (Türkiye, Orta) `karaman` | - | - | - | 505 sütun · bayrak 10 (en uzun ara 55) · düz 54 · düşman 7, ok 0 · zamanlama 65/5 tür · çözücü 88.1 sn · boss 26 sn · **düz yol** |
-| 110 | Yozgat (Türkiye, Orta) `yozgat` | - | - | - | 543 sütun · bayrak 11 (en uzun ara 64) · düz 80 · düşman 7, ok 0 · zamanlama 162/3 tür · çözücü 94.1 sn · boss 22 sn · **düz yol** |
-| 111 | Kırklareli (Türkiye, Kolay) `kirklareli` | - | - | - | 405 sütun · bayrak 5 (en uzun ara 74) · düz 58 · düşman 5, ok 0 · zamanlama 62/3 tür · çözücü 65.9 sn · boss 16 sn · **düz yol** |
-| 112 | Siirt (Türkiye, Zor) `siirt` | - | - | - | 497 sütun · bayrak 11 (en uzun ara 72) · düz 36 · düşman 8, ok 0 · zamanlama 0/0 tür · çözücü 82.9 sn · boss 31 sn |
-| 113 | Niğde (Türkiye, Zor) `nigde` | - | - | - | 437 sütun · bayrak 9 (en uzun ara 64) · düz 34 · düşman 3, ok 0 · zamanlama 63/5 tür · çözücü 81.3 sn · boss 46 sn · **uzun boss** |
-| 114 | Uşak (Türkiye, Orta) `usak` | - | - | - | 481 sütun · bayrak 9 (en uzun ara 74) · düz 59 · düşman 4, ok 0 · zamanlama 65/4 tür · çözücü 78.8 sn · boss 19 sn · **düz yol** |
-| 115 | Sakarya (Türkiye, Orta) `sakarya` | - | - | - | 429 sütun · bayrak 7 (en uzun ara 72) · düz 55 · düşman 5, ok 0 · zamanlama 18/2 tür · çözücü 72.9 sn · boss 29 sn · **düz yol** |
-| 116 | Hakkâri (Türkiye, Zor) `hakkari` | - | - | - | 439 sütun · bayrak 9 (en uzun ara 70) · düz 31 · düşman 4, ok 0 · zamanlama 3/1 tür · çözücü 80.8 sn · boss 26 sn |
-| 117 | Aksaray (Türkiye, Orta) `aksaray` | - | - | - | 395 sütun · bayrak 5 (en uzun ara 74) · düz 65 · düşman 4, ok 0 · zamanlama 25/4 tür · çözücü 74.2 sn · boss 25 sn · **düz yol** |
-| 118 | Burdur (Türkiye, Kolay) `burdur` | - | - | - | 392 sütun · bayrak 5 (en uzun ara 75) · düz 28 · düşman 4, ok 0 · zamanlama 43/3 tür · çözücü 59.2 sn · boss 15 sn |
-| 119 | Tunceli (Türkiye, Zor) `tunceli` | - | - | - | 385 sütun · bayrak 7 (en uzun ara 72) · düz 56 · düşman 2, ok 0 · zamanlama 17/2 tür · çözücü 74.4 sn · boss 52 sn · **düz yol, uzun boss** |
-| 120 | Gümüşhane (Türkiye, Zor) `gumushane` | - | - | - | 487 sütun · bayrak 8 (en uzun ara 72) · düz 37 · düşman 3, ok 0 · zamanlama 11/1 tür · çözücü 79.4 sn · boss 22 sn |
-| 121 | Tekirdağ (Türkiye, Orta) `tekirdag` | - | - | - | 372 sütun · bayrak 5 (en uzun ara 71) · düz 45 · düşman 3, ok 0 · zamanlama 9/2 tür · çözücü 63.2 sn · boss 22 sn · **düz yol** |
-| 122 | Erzincan (Türkiye, Zor) `erzincan` | - | - | - | 443 sütun · bayrak 6 (en uzun ara 70) · düz 49 · düşman 2, ok 0 · zamanlama 0/0 tür · çözücü 69.7 sn · boss 37 sn · **düz yol** |
-| 123 | Bolu (Türkiye, Zor) `bolu` | - | - | - | 451 sütun · bayrak 8 (en uzun ara 72) · düz 50 · düşman 3, ok 0 · zamanlama 15/3 tür · çözücü 76.9 sn · boss 32 sn · **düz yol** |
-| 124 | Manisa (Türkiye, Orta) `manisa` | - | - | - | 387 sütun · bayrak 6 (en uzun ara 74) · düz 57 · düşman 3, ok 0 · zamanlama 59/4 tür · çözücü 65.5 sn · boss 28 sn · **düz yol** |
-| 125 | Kahramanmaraş (Türkiye, Orta) `kahramanmaras` | - | - | - | 375 sütun · bayrak 6 (en uzun ara 67) · düz 50 · düşman 2, ok 0 · zamanlama 27/3 tür · çözücü 59.1 sn · boss 32 sn · **düz yol** |
-| 126 | Isparta (Türkiye, Orta) `isparta` | - | - | - | 391 sütun · bayrak 5 (en uzun ara 72) · düz 53 · düşman 2, ok 0 · zamanlama 41/3 tür · çözücü 60.6 sn · boss 26 sn · **düz yol** |
-| 127 | Samsun (Türkiye, Zor) `samsun` | - | - | - | 417 sütun · bayrak 9 (en uzun ara 72) · düz 18 · düşman 4, ok 0 · zamanlama 78/5 tür · çözücü 73 sn · boss 33 sn |
-| 128 | Kütahya (Türkiye, Orta) `kutahya` | - | - | - | 347 sütun · bayrak 6 (en uzun ara 68) · düz 40 · düşman 2, ok 0 · zamanlama 26/3 tür · çözücü 58.1 sn · boss 30 sn |
-| 129 | Kastamonu (Türkiye, Zor) `kastamonu` | - | - | - | 425 sütun · bayrak 10 (en uzun ara 64) · düz 38 · düşman 2, ok 0 · zamanlama 18/1 tür · çözücü 65.2 sn · boss 50 sn · **uzun boss** |
-| 130 | Adıyaman (Türkiye, Orta) `adiyaman` | - | - | - | 351 sütun · bayrak 6 (en uzun ara 62) · düz 55 · düşman 2, ok 0 · zamanlama 23/4 tür · çözücü 64.9 sn · boss 21 sn · **düz yol** |
-| 131 | Bingöl (Türkiye, Zor) `bingol` | - | - | - | 359 sütun · bayrak 5 (en uzun ara 68) · düz 40 · düşman 3, ok 0 · zamanlama 46/3 tür · çözücü 53 sn · boss 28 sn |
-| 132 | Afyon (Türkiye, Zor) `afyon` | - | - | - | 381 sütun · bayrak 6 (en uzun ara 63) · düz 28 · düşman 5, ok 0 · zamanlama 39/7 tür · çözücü 65.6 sn · boss 41 sn |
-| 133 | Elazığ (Türkiye, Çok Zor) `elazig` | - | - | - | 329 sütun · bayrak 5 (en uzun ara 66) · düz 35 · düşman 3, ok 0 · zamanlama 21/5 tür · çözücü 64.1 sn · boss 46 sn · **uzun boss** |
-| 134 | Balıkesir (Türkiye, Zor) `balikesir` | - | - | - | 303 sütun · bayrak 5 (en uzun ara 54) · düz 24 · düşman 2, ok 0 · zamanlama 12/4 tür · çözücü 50 sn · boss 51 sn · **uzun boss** |
-| 135 | Aydın (Türkiye, Çok Zor) `aydin` | - | - | - | 376 sütun · bayrak 8 (en uzun ara 64) · düz 42 · düşman 3, ok 0 · zamanlama 66/6 tür · çözücü 62.6 sn · boss 39 sn · **düz yol** |
-| 136 | Karabük (Türkiye, Çok Zor) `karabuk` | - | - | - | 413 sütun · bayrak 9 (en uzun ara 70) · düz 25 · düşman 4, ok 0 · zamanlama 110/8 tür · çözücü 65 sn · boss 25 sn |
-| 137 | Mersin (Türkiye, Orta) `mersin` | - | - | - | 359 sütun · bayrak 5 (en uzun ara 66) · düz 112 · düşman 2, ok 0 · zamanlama 5/2 tür · çözücü 62.7 sn · boss 34 sn · **düz yol** |
-| 138 | Zonguldak (Türkiye, Zor) `zonguldak` | - | - | - | 357 sütun · bayrak 5 (en uzun ara 72) · düz 35 · düşman 6, ok 0 · zamanlama 34/6 tür · çözücü 77.8 sn · boss 33 sn |
-| 139 | Denizli (Türkiye, Çok Zor) `denizli` | - | - | - | 353 sütun · bayrak 7 (en uzun ara 69) · düz 33 · düşman 4, ok 0 · zamanlama 14/5 tür · çözücü 61.7 sn · boss 28 sn |
-| 140 | Tokat (Türkiye, Zor) `tokat` | - | - | - | 369 sütun · bayrak 6 (en uzun ara 73) · düz 43 · düşman 2, ok 0 · zamanlama 61/6 tür · çözücü 69.9 sn · boss 25 sn · **düz yol** |
-| 141 | Giresun (Türkiye, Orta) `giresun` | - | - | - | 381 sütun · bayrak 6 (en uzun ara 71) · düz 49 · düşman 3, ok 0 · zamanlama 36/4 tür · çözücü 66.2 sn · boss 21 sn · **düz yol** |
-| 142 | Ağrı (Türkiye, Çok Zor) `agri` | - | - | - | 359 sütun · bayrak 6 (en uzun ara 67) · düz 26 · düşman 2, ok 0 · zamanlama 38/4 tür · çözücü 72 sn · boss 64 sn · **uzun boss** |
-| 143 | Bitlis (Türkiye, Zor) `bitlis` | - | - | - | 347 sütun · bayrak 6 (en uzun ara 65) · düz 29 · düşman 2, ok 0 · zamanlama 23/4 tür · çözücü 58.7 sn · boss 25 sn |
-| 144 | Kars (Türkiye, Zor) `kars` | - | - | - | 390 sütun · bayrak 7 (en uzun ara 66) · düz 70 · düşman 2, ok 0 · zamanlama 34/4 tür · çözücü 60.1 sn · boss 22 sn · **düz yol** |
-| 145 | Artvin (Türkiye, Zor) `artvin` | - | - | - | 385 sütun · bayrak 6 (en uzun ara 69) · düz 20 · düşman 2, ok 0 · zamanlama 17/3 tür · çözücü 68.5 sn · boss 37 sn |
-| 146 | Rize (Türkiye, Orta) `rize` | - | - | - | 345 sütun · bayrak 5 (en uzun ara 66) · düz 52 · düşman 3, ok 0 · zamanlama 52/3 tür · çözücü 56.7 sn · boss 36 sn · **düz yol** |
-| 147 | Bayburt (Türkiye, Çok Zor) `bayburt` | - | - | - | 369 sütun · bayrak 8 (en uzun ara 68) · düz 19 · düşman 6, ok 3 · zamanlama 60/5 tür · çözücü 81.3 sn · boss 60 sn · **uzun boss** |
-| 148 | Muğla (Türkiye, Çok Zor) `mugla` | - | - | - | 365 sütun · bayrak 10 (en uzun ara 60) · düz 38 · düşman 11, ok 3 · zamanlama 48/6 tür · çözücü 66.5 sn · boss 29 sn |
-| 149 | Amasya (Türkiye, Çok Zor) `amasya` | - | - | - | 397 sütun · bayrak 9 (en uzun ara 68) · düz 36 · düşman 4, ok 0 · zamanlama 96/5 tür · çözücü 93.7 sn · boss 27 sn |
-| 150 | Ardahan (Türkiye, Zor) `ardahan` | - | - | - | 361 sütun · bayrak 6 (en uzun ara 68) · düz 28 · düşman 5, ok 1 · zamanlama 64/3 tür · çözücü 60.7 sn · boss 31 sn |
-| 151 | Erzurum (Türkiye, Zor) `erzurum` | - | - | - | 380 sütun · bayrak 7 (en uzun ara 62) · düz 51 · düşman 4, ok 4 · zamanlama 7/2 tür · çözücü 72.2 sn · boss 27 sn · **düz yol** |
-| 152 | Van (Türkiye, Zor) `van` | - | - | - | 324 sütun · bayrak 7 (en uzun ara 59) · düz 33 · düşman 4, ok 0 · zamanlama 42/4 tür · çözücü 58.3 sn · boss 25 sn |
-| 153 | Sivas (Türkiye, Zor) `sivas` | - | - | - | 355 sütun · bayrak 5 (en uzun ara 74) · düz 21 · düşman 9, ok 1 · zamanlama 76/5 tür · çözücü 65 sn · boss 27 sn |
-| 154 | Trabzon (Türkiye, Zor) `trabzon` | - | - | - | 316 sütun · bayrak 7 (en uzun ara 61) · düz 22 · düşman 4, ok 1 · zamanlama 42/5 tür · çözücü 58.8 sn · boss 47 sn · **uzun boss** |
-| 155 | Ordu (Türkiye, Zor) `ordu` | - | - | - | 353 sütun · bayrak 6 (en uzun ara 71) · düz 20 · düşman 14, ok 0 · zamanlama 37/2 tür · çözücü 63.8 sn · boss 54 sn · **uzun boss** |
-| 156 | Sinop (Türkiye, Zor) `sinop` | - | - | - | 329 sütun · bayrak 8 (en uzun ara 58) · düz 31 · düşman 5, ok 0 · zamanlama 51/5 tür · çözücü 56.4 sn · boss 45 sn |
-| 157 | Çorum (Türkiye, Zor) `corum` | - | - | - | 353 sütun · bayrak 7 (en uzun ara 74) · düz 25 · düşman 2, ok 10 · zamanlama 43/6 tür · çözücü 58.2 sn · boss 38 sn |
-| 158 | Malatya (Türkiye, Orta) `malatya` | - | - | - | 343 sütun · bayrak 6 (en uzun ara 66) · düz 22 · düşman 10, ok 0 · zamanlama 24/3 tür · çözücü 53.1 sn · boss 29 sn |
-| 159 | Mardin (Türkiye, Orta) `mardin` | - | - | - | 359 sütun · bayrak 6 (en uzun ara 63) · düz 45 · düşman 6, ok 0 · zamanlama 40/4 tür · çözücü 67.2 sn · boss 43 sn · **düz yol** |
-| 160 | Diyarbakır (Türkiye, Orta) `diyarbakir` | - | - | - | 313 sütun · bayrak 5 (en uzun ara 65) · düz 38 · düşman 4, ok 2 · zamanlama 27/6 tür · çözücü 52.5 sn · boss 22 sn |
-| 161 | Şanlıurfa (Türkiye, Orta) `sanliurfa` | - | - | - | 308 sütun · bayrak 6 (en uzun ara 57) · düz 68 · düşman 3, ok 0 · zamanlama 13/3 tür · çözücü 48.6 sn · boss 36 sn · **düz yol** |
-| 162 | Gaziantep (Türkiye, Orta) `gaziantep` | - | - | - | 319 sütun · bayrak 7 (en uzun ara 47) · düz 18 · düşman 6, ok 0 · zamanlama 63/4 tür · çözücü 71.6 sn · boss 14 sn |
-| 163 | Hatay (Türkiye, Orta) `hatay` | - | - | - | 341 sütun · bayrak 6 (en uzun ara 65) · düz 54 · düşman 2, ok 0 · zamanlama 105/3 tür · çözücü 56.1 sn · boss 26 sn · **düz yol** |
-| 164 | Adana (Türkiye, Orta) `adana` | - | - | - | 334 sütun · bayrak 5 (en uzun ara 64) · düz 16 · düşman 9, ok 2 · zamanlama 63/6 tür · çözücü 52.6 sn · boss 23 sn |
-| 165 | Kayseri (Türkiye, Orta) `kayseri` | - | - | - | 315 sütun · bayrak 8 (en uzun ara 56) · düz 46 · düşman 2, ok 0 · zamanlama 9/1 tür · çözücü 53.1 sn · boss 23 sn · **düz yol** |
-| 166 | Nevşehir (Türkiye, Orta) `nevsehir` | - | - | - | 317 sütun · bayrak 6 (en uzun ara 62) · düz 29 · düşman 7, ok 0 · zamanlama 17/1 tür · çözücü 95.2 sn · boss 16 sn |
-| 167 | Konya (Türkiye, Orta) `konya` | - | - | - | 316 sütun · bayrak 5 (en uzun ara 65) · düz 37 · düşman 6, ok 0 · zamanlama 0/0 tür · çözücü 74.7 sn · boss 19 sn |
-| 168 | Ankara (Türkiye, Orta) `ankara` | - | - | - | 334 sütun · bayrak 5 (en uzun ara 70) · düz 29 · düşman 11, ok 0 · zamanlama 31/6 tür · çözücü 73.6 sn · boss 19 sn |
-| 169 | Antalya (Türkiye, Orta) `antalya` | - | - | - | 323 sütun · bayrak 7 (en uzun ara 55) · düz 82 · düşman 3, ok 0 · zamanlama 0/0 tür · çözücü 52.7 sn · boss 22 sn · **düz yol** |
-| 170 | İzmir (Türkiye, Kolay) `izmir` | - | - | - | 336 sütun · bayrak 5 (en uzun ara 62) · düz 26 · düşman 6, ok 0 · zamanlama 22/5 tür · çözücü 56.1 sn · boss 19 sn · **tek hamle** |
-| 171 | Çanakkale (Türkiye, Kolay) `canakkale` | - | - | - | 285 sütun · bayrak 5 (en uzun ara 54) · düz 40 · düşman 4, ok 0 · zamanlama 25/5 tür · çözücü 52.6 sn · boss 16 sn |
-| 172 | Eskişehir (Türkiye, Kolay) `eskisehir` | - | - | - | 343 sütun · bayrak 6 (en uzun ara 62) · düz 40 · düşman 3, ok 0 · zamanlama 18/2 tür · çözücü 52.6 sn · boss 14 sn |
-| 173 | Bursa (Türkiye, Kolay) `bursa` | - | - | - | 329 sütun · bayrak 6 (en uzun ara 58) · düz 29 · düşman 4, ok 0 · zamanlama 44/4 tür · çözücü 53.6 sn · boss 17 sn |
-| 174 | Kocaeli (Türkiye, Kolay) `kocaeli` | - | - | - | 303 sütun · bayrak 5 (en uzun ara 62) · düz 29 · düşman 8, ok 0 · zamanlama 25/2 tür · çözücü 51.3 sn · boss 17 sn · **tek hamle** |
-| 175 | Edirne (Türkiye, Kolay) `edirne` | - | - | - | 341 sütun · bayrak 6 (en uzun ara 65) · düz 32 · düşman 3, ok 0 · zamanlama 0/0 tür · çözücü 53 sn · boss 15 sn |
-| 176 | İstanbul (Türkiye, Kolay) `istanbul` | - | - | - | 409 sütun · bayrak 7 (en uzun ara 64) · düz 21 · düşman 7, ok 0 · zamanlama 50/3 tür · çözücü 61.1 sn · boss 17 sn · **tek hamle** |
+| 1 | Nara (Asya, Çok Zor) `nara` | - | - | - | 445 sütun · bayrak 8 (en uzun ara 63) · düz 16 · düşman 3, ok 3 · zamanlama 123/15 tür · çözücü 110.1 sn · boss 22 sn |
+| 2 | Mumbai (Asya, Çok Zor) `mumbai` | - | - | - | 436 sütun · bayrak 9 (en uzun ara 64) · düz 16 · düşman 2, ok 1 · zamanlama 51/7 tür · çözücü 108.2 sn · boss 36 sn |
+| 3 | Şiraz (Asya, Çok Zor) `siraz` | - | - | - | 370 sütun · bayrak 7 (en uzun ara 64) · düz 12 · düşman 2, ok 4 · zamanlama 161/8 tür · çözücü 111.4 sn · boss 24 sn |
+| 4 | Paro (Asya, Çok Zor) `paro` | - | - | - | 386 sütun · bayrak 7 (en uzun ara 67) · düz 14 · düşman 2, ok 4 · zamanlama 48/8 tür · çözücü 105.8 sn · boss 26 sn |
+| 5 | Albuquerque (Amerika, Çok Zor) `albuquerque` | - | - | - | 411 sütun · bayrak 10 (en uzun ara 52) · düz 15 · düşman 0, ok 5 · zamanlama 55/10 tür · çözücü 115.3 sn · boss 28 sn |
+| 6 | Bogotá (Amerika, Çok Zor) `bogota` | - | - | - | 424 sütun · bayrak 8 (en uzun ara 62) · düz 15 · düşman 2, ok 6 · zamanlama 55/9 tür · çözücü 117.8 sn · boss 32 sn |
+| 7 | Mérida (Amerika, Çok Zor) `merida` | - | - | - | 470 sütun · bayrak 7 (en uzun ara 70) · düz 15 · düşman 2, ok 8 · zamanlama 66/8 tür · çözücü 102.3 sn · boss 21 sn |
+| 8 | Brugge (Avrupa, Çok Zor) `brugge` | - | - | - | 337 sütun · bayrak 7 (en uzun ara 52) · düz 14 · düşman 2, ok 3 · zamanlama 48/7 tür · çözücü 90.7 sn · boss 29 sn |
+| 9 | Mostar (Avrupa, Çok Zor) `mostar` | - | - | - | 354 sütun · bayrak 9 (en uzun ara 48) · düz 16 · düşman 2, ok 2 · zamanlama 88/7 tür · çözücü 98.2 sn · boss 22 sn |
+| 10 | Selanik (Avrupa, Çok Zor) `selanik` | - | - | - | 452 sütun · bayrak 12 (en uzun ara 57) · düz 16 · düşman 1, ok 2 · zamanlama 48/7 tür · çözücü 112 sn · boss 28 sn |
+| 11 | Chiang Mai (Asya, Çok Zor) `chiangmai` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak, düşmanlar üç tohumda ayrı koştu) · gözle oynandı | - | 494 sütun · bayrak 10 (en uzun ara 61) · düz 16 · düşman 6, ok 4 · zamanlama 69/7 tür · çözücü 134.6 sn · boss 22 sn |
+| 12 | Harbin (Asya, Çok Zor) `harbin` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 361 sütun · bayrak 9 (en uzun ara 47) · düz 15 · düşman 4, ok 2 · zamanlama 45/7 tür · çözücü 103.1 sn · boss 27 sn |
+| 13 | Agra (Asya, Çok Zor) `agra` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 365 sütun · bayrak 8 (en uzun ara 56) · düz 16 · düşman 4, ok 2 · zamanlama 48/7 tür · çözücü 104.2 sn · boss 28 sn |
+| 14 | San José (Amerika, Çok Zor) `sanjose` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 598 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 177/10 tür · çözücü 102.5 sn · boss 36 sn |
+| 15 | Ushuaia (Amerika, Çok Zor) `ushuaia` | - | altı adım yeni haritayla (27 Aralık 2026; eşyalar bayrak bayrak) · gözle oynandı | - | 453 sütun · bayrak 9 (en uzun ara 68) · düz 16 · düşman 3, ok 4 · zamanlama 59/7 tür · çözücü 107.3 sn · boss 18 sn |
+| 16 | Guanajuato (Amerika, Çok Zor) `guanajuato` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 418 sütun · bayrak 9 (en uzun ara 72) · düz 14 · düşman 0, ok 1 · zamanlama 43/7 tür · çözücü 105.8 sn · boss 30 sn |
+| 17 | Karlovy Vary (Avrupa, Çok Zor) `karlovyvary` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 379 sütun · bayrak 12 (en uzun ara 49) · düz 16 · düşman 4, ok 2 · zamanlama 95/7 tür · çözücü 116.2 sn · boss 30 sn |
+| 18 | Bern (Avrupa, Çok Zor) `bern` | - | altı adım yeni haritayla (27 Aralık 2026) · gözle oynandı | - | 485 sütun · bayrak 14 (en uzun ara 55) · düz 14 · düşman 2, ok 5 · zamanlama 155/11 tür · çözücü 102.4 sn · boss 25 sn |
+| 19 | Valletta (Avrupa, Çok Zor) `valletta` | - | altı adım yeni haritayla (27 Aralık 2026; düşmanlar üç tohumda 0 ölüm) · gözle oynandı | - | 403 sütun · bayrak 9 (en uzun ara 66) · düz 16 · düşman 7, ok 1 · zamanlama 59/10 tür · çözücü 121.9 sn · boss 21 sn |
+| 20 | Oslo (Avrupa, Çok Zor) `oslo` | - | verify-all altı adım (25 Aralık 2026) · gözle oynandı (27 Aralık 2026) | - | 451 sütun · bayrak 9 (en uzun ara 73) · düz 16 · düşman 0, ok 3 · zamanlama 106/11 tür · çözücü 86.6 sn · boss 29 sn |
+| 21 | Kuala Lumpur (Asya, Çok Zor) `kualalumpur` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 17 (en uzun ara 66) · düz 16 · düşman 3, ok 3 · zamanlama 80/11 tür · çözücü 124.6 sn · boss 18 sn |
+| 22 | Tiflis (Asya, Çok Zor) `tiflis` | - | gözle oynandı (27 Aralık 2026) | - | 555 sütun · bayrak 18 (en uzun ara 54) · düz 16 · düşman 2, ok 4 · zamanlama 133/14 tür · çözücü 132.5 sn · boss 44 sn |
+| 23 | Yogyakarta (Asya, Çok Zor) `yogyakarta` | - | gözle oynandı (27 Aralık 2026) | - | 489 sütun · bayrak 15 (en uzun ara 57) · düz 16 · düşman 4, ok 1 · zamanlama 144/13 tür · çözücü 116.3 sn · boss 27 sn |
+| 24 | Chongqing (Asya, Çok Zor) `chongqing` | - | gözle oynandı (27 Aralık 2026) | - | 544 sütun · bayrak 17 (en uzun ara 65) · düz 16 · düşman 4, ok 3 · zamanlama 79/11 tür · çözücü 121.5 sn · boss 30 sn |
+| 25 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
+| 26 | Panama (Amerika, Çok Zor) `panama` | - | gözle oynandı (27 Aralık 2026) | - | 566 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 5, ok 4 · zamanlama 67/12 tür · çözücü 135.1 sn · boss 26 sn |
+| 27 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | gözle oynandı (27 Aralık 2026) | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 96/11 tür · çözücü 136.8 sn · boss 25 sn |
+| 28 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 127.7 sn · boss 40 sn |
+| 29 | Dublin (Avrupa, Çok Zor) `dublin` | - | - | - | 487 sütun · bayrak 13 (en uzun ara 53) · düz 15 · düşman 3, ok 5 · zamanlama 83/14 tür · çözücü 121.4 sn · boss 30 sn |
+| 30 | Napoli (Avrupa, Çok Zor) `napoli` | - | - | - | 515 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 2, ok 5 · zamanlama 75/9 tür · çözücü 123.3 sn · boss 35 sn |
+| 31 | Dunhuang (Asya, Çok Zor) `dunhuang` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 71) · düz 15 · düşman 2, ok 2 · zamanlama 226/12 tür · çözücü 130.5 sn · boss 32 sn |
+| 32 | Kanazawa (Asya, Çok Zor) `kanazawa` | - | - | - | 681 sütun · bayrak 23 (en uzun ara 42) · düz 16 · düşman 4, ok 3 · zamanlama 280/11 tür · çözücü 138 sn · boss 24 sn |
+| 33 | Şian (Asya, Çok Zor) `sian` | - | - | - | 556 sütun · bayrak 17 (en uzun ara 57) · düz 16 · düşman 3, ok 3 · zamanlama 256/13 tür · çözücü 124 sn · boss 26 sn |
+| 34 | Bakü (Asya, Çok Zor) `baku` | - | - | - | 503 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 3, ok 3 · zamanlama 139/11 tür · çözücü 135 sn · boss 26 sn |
+| 35 | Nazca (Amerika, Çok Zor) `nazca` | - | - | - | 593 sütun · bayrak 14 (en uzun ara 58) · düz 16 · düşman 2, ok 2 · zamanlama 295/13 tür · çözücü 116 sn · boss 25 sn |
+| 36 | Uyuni (Amerika, Çok Zor) `uyuni` | - | - | - | 548 sütun · bayrak 15 (en uzun ara 52) · düz 16 · düşman 1, ok 2 · zamanlama 234/7 tür · çözücü 122.7 sn · boss 21 sn |
+| 37 | Houston (Amerika, Çok Zor) `houston` | - | - | - | 668 sütun · bayrak 12 (en uzun ara 73) · düz 14 · düşman 4, ok 0 · zamanlama 475/7 tür · çözücü 137.3 sn · boss 24 sn |
+| 38 | Cenevre (Avrupa, Çok Zor) `cenevre` | - | - | - | 544 sütun · bayrak 15 (en uzun ara 55) · düz 16 · düşman 1, ok 1 · zamanlama 263/11 tür · çözücü 130.9 sn · boss 25 sn |
+| 39 | Nürnberg (Avrupa, Çok Zor) `nurnberg` | - | - | - | 481 sütun · bayrak 14 (en uzun ara 49) · düz 16 · düşman 4, ok 1 · zamanlama 157/12 tür · çözücü 135.5 sn · boss 28 sn |
+| 40 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 120.3 sn · boss 25 sn |
+| 41 | Siem Reap (Asya, Çok Zor) `siemreap` | - | - | - | 512 sütun · bayrak 13 (en uzun ara 55) · düz 16 · düşman 4, ok 1 · zamanlama 134/9 tür · çözücü 106 sn · boss 30 sn |
+| 42 | Manila (Asya, Çok Zor) `manila` | - | - | - | 569 sütun · bayrak 16 (en uzun ara 60) · düz 15 · düşman 6, ok 4 · zamanlama 130/13 tür · çözücü 124.4 sn · boss 23 sn |
+| 43 | Ulan Batur (Asya, Çok Zor) `ulanbator` | - | - | - | 552 sütun · bayrak 14 (en uzun ara 61) · düz 14 · düşman 6, ok 2 · zamanlama 53/8 tür · çözücü 132.5 sn · boss 35 sn |
+| 44 | Osaka (Asya, Çok Zor) `osaka` | - | - | - | 686 sütun · bayrak 15 (en uzun ara 70) · düz 16 · düşman 2, ok 1 · zamanlama 312/8 tür · çözücü 119.1 sn · boss 29 sn |
+| 45 | La Paz (Amerika, Çok Zor) `lapaz` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 60) · düz 16 · düşman 3, ok 1 · zamanlama 109/10 tür · çözücü 125.4 sn · boss 26 sn |
+| 46 | Toronto (Amerika, Çok Zor) `toronto` | - | - | - | 553 sütun · bayrak 15 (en uzun ara 72) · düz 16 · düşman 4, ok 6 · zamanlama 292/12 tür · çözücü 130.8 sn · boss 26 sn |
+| 47 | Kito (Amerika, Çok Zor) `kito` | - | - | - | 593 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 4, ok 2 · zamanlama 244/8 tür · çözücü 133.9 sn · boss 29 sn |
+| 48 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 16 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
+| 49 | Brüksel (Avrupa, Çok Zor) `bruksel` | - | - | - | 442 sütun · bayrak 10 (en uzun ara 75) · düz 16 · düşman 4, ok 3 · zamanlama 54/11 tür · çözücü 135.1 sn · boss 39 sn |
+| 50 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 17 (en uzun ara 52) · düz 16 · düşman 4, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
+| 51 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 787 sütun · bayrak 19 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 123.3 sn · boss 19 sn |
+| 52 | Varanasi (Asya, Çok Zor) `varanasi` | - | - | - | 715 sütun · bayrak 21 (en uzun ara 66) · düz 13 · düşman 4, ok 0 · zamanlama 94/7 tür · çözücü 139.6 sn · boss 22 sn |
+| 53 | Şanghay (Asya, Çok Zor) `sanghay` | - | - | - | 675 sütun · bayrak 20 (en uzun ara 66) · düz 15 · düşman 4, ok 0 · zamanlama 119/11 tür · çözücü 122.7 sn · boss 20 sn |
+| 54 | Dubai (Asya, Çok Zor) `dubai` | - | - | - | 672 sütun · bayrak 16 (en uzun ara 75) · düz 12 · düşman 4, ok 8 · zamanlama 136/11 tür · çözücü 112.3 sn · boss 38 sn |
+| 55 | İsfahan (Asya, Çok Zor) `isfahan` | - | - | - | 609 sütun · bayrak 21 (en uzun ara 46) · düz 16 · düşman 7, ok 5 · zamanlama 169/13 tür · çözücü 108.9 sn · boss 30 sn |
+| 56 | Hanoi (Asya, Çok Zor) `hanoi` | - | - | - | 617 sütun · bayrak 23 (en uzun ara 44) · düz 15 · düşman 4, ok 10 · zamanlama 148/12 tür · çözücü 113.1 sn · boss 22 sn |
+| 57 | Petra (Asya, Çok Zor) `petra` | - | - | - | 747 sütun · bayrak 23 (en uzun ara 63) · düz 15 · düşman 6, ok 25 · zamanlama 190/10 tür · çözücü 170.5 sn · boss 37 sn |
+| 58 | Katmandu (Asya, Çok Zor) `kathmandu` | - | - | - | 892 sütun · bayrak 20 (en uzun ara 67) · düz 12 · düşman 4, ok 12 · zamanlama 191/13 tür · çözücü 148.2 sn · boss 32 sn |
+| 59 | Singapur (Asya, Çok Zor) `singapur` | - | - | - | 881 sütun · bayrak 20 (en uzun ara 73) · düz 16 · düşman 2, ok 13 · zamanlama 201/13 tür · çözücü 168.1 sn · boss 28 sn |
+| 60 | Hong Kong (Asya, Zor) `hongkong` | - | - | - | 672 sütun · bayrak 13 (en uzun ara 72) · düz 28 · düşman 4, ok 9 · zamanlama 73/9 tür · çözücü 124 sn · boss 20 sn |
+| 61 | Jaipur (Asya, Orta) `jaipur` | - | - | - | 533 sütun · bayrak 10 (en uzun ara 73) · düz 79 · düşman 5, ok 0 · zamanlama 14/2 tür · çözücü 88.5 sn · boss 27 sn · **düz yol** |
+| 62 | Semerkant (Asya, Zor) `semerkant` | - | - | - | 585 sütun · bayrak 12 (en uzun ara 71) · düz 67 · düşman 5, ok 0 · zamanlama 88/7 tür · çözücü 106.2 sn · boss 34 sn · **düz yol** |
+| 63 | Bangkok (Asya, Orta) `bangkok` | - | - | - | 609 sütun · bayrak 12 (en uzun ara 72) · düz 58 · düşman 7, ok 0 · zamanlama 128/8 tür · çözücü 104.5 sn · boss 23 sn · **düz yol** |
+| 64 | Pekin (Asya, Zor) `pekin` | - | - | - | 683 sütun · bayrak 15 (en uzun ara 65) · düz 62 · düşman 6, ok 0 · zamanlama 74/4 tür · çözücü 124.7 sn · boss 33 sn · **düz yol** |
+| 65 | Seul (Asya, Orta) `seul` | - | - | - | 651 sütun · bayrak 12 (en uzun ara 72) · düz 87 · düşman 10, ok 0 · zamanlama 17/3 tür · çözücü 104.3 sn · boss 19 sn · **düz yol** |
+| 66 | Kyoto (Asya, Kolay) `kyoto` | - | gözle oynandı (27 Aralık 2026) | - | 629 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 109.4 sn · boss 27 sn · **düz yol** |
+| 67 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 665 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 115.7 sn · boss 25 sn · **düz yol** |
+| 68 | Vancouver (Amerika, Çok Zor) `vancouver` | - | - | - | 759 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 130 sn · boss 22 sn |
+| 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | - | - | 713 sütun · bayrak 23 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 127 sn · boss 25 sn |
+| 70 | Montevideo (Amerika, Çok Zor) `montevideo` | - | - | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |
+| 71 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | - | - | 572 sütun · bayrak 16 (en uzun ara 63) · düz 16 · düşman 4, ok 7 · zamanlama 109/10 tür · çözücü 111 sn · boss 27 sn |
+| 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | - | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 14 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 114.1 sn · boss 41 sn |
+| 73 | Québec (Amerika, Çok Zor) `quebec` | - | - | - | 586 sütun · bayrak 17 (en uzun ara 75) · düz 15 · düşman 4, ok 7 · zamanlama 83/11 tür · çözücü 104.6 sn · boss 29 sn |
+| 74 | Honolulu (Amerika, Çok Zor) `honolulu` | - | - | - | 989 sütun · bayrak 22 (en uzun ara 72) · düz 14 · düşman 13, ok 7 · zamanlama 119/12 tür · çözücü 167.6 sn · boss 33 sn |
+| 75 | New Orleans (Amerika, Çok Zor) `neworleans` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 56) · düz 13 · düşman 3, ok 8 · zamanlama 212/12 tür · çözücü 108.5 sn · boss 54 sn · **uzun boss** |
+| 76 | Chicago (Amerika, Zor) `chicago` | - | - | - | 557 sütun · bayrak 13 (en uzun ara 64) · düz 21 · düşman 6, ok 6 · zamanlama 77/6 tür · çözücü 104.8 sn · boss 54 sn · **uzun boss** |
+| 77 | San Francisco (Amerika, Zor) `sanfrancisco` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 11 (en uzun ara 70) · düz 76 · düşman 4, ok 0 · zamanlama 34/3 tür · çözücü 88.4 sn · boss 51 sn · **düz yol, uzun boss** |
+| 78 | Cusco (Amerika, Zor) `cusco` | - | - | - | 497 sütun · bayrak 10 (en uzun ara 73) · düz 58 · düşman 6, ok 0 · zamanlama 71/4 tür · çözücü 82.7 sn · boss 30 sn · **düz yol** |
+| 79 | Buenos Aires (Amerika, Zor) `buenosaires` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 11 (en uzun ara 57) · düz 55 · düşman 6, ok 0 · zamanlama 51/3 tür · çözücü 87 sn · boss 47 sn · **düz yol, uzun boss** |
+| 80 | Rio de Janeiro (Amerika, Orta) `rio` | - | - | - | 621 sütun · bayrak 10 (en uzun ara 74) · düz 43 · düşman 8, ok 0 · zamanlama 26/3 tür · çözücü 100.9 sn · boss 27 sn · **düz yol** |
+| 81 | Havana (Amerika, Kolay) `havana` | - | - | - | 569 sütun · bayrak 12 (en uzun ara 66) · düz 77 · düşman 7, ok 0 · zamanlama 56/6 tür · çözücü 89.7 sn · boss 16 sn · **düz yol** |
+| 82 | Meksiko (Amerika, Orta) `meksiko` | - | - | - | 613 sütun · bayrak 13 (en uzun ara 68) · düz 104 · düşman 6, ok 0 · zamanlama 6/1 tür · çözücü 104.4 sn · boss 18 sn · **düz yol** |
+| 83 | New York (Amerika, Orta) `newyork` | - | - | - | 599 sütun · bayrak 10 (en uzun ara 72) · düz 38 · düşman 8, ok 0 · zamanlama 48/5 tür · çözücü 102.2 sn · boss 21 sn |
+| 84 | Porto (Avrupa, Çok Zor) `porto` | - | - | - | 605 sütun · bayrak 21 (en uzun ara 57) · düz 15 · düşman 4, ok 0 · zamanlama 115/9 tür · çözücü 120.7 sn · boss 32 sn |
+| 85 | Bergen (Avrupa, Çok Zor) `bergen` | - | - | - | 603 sütun · bayrak 23 (en uzun ara 56) · düz 16 · düşman 4, ok 0 · zamanlama 93/10 tür · çözücü 99.5 sn · boss 21 sn |
+| 86 | Salzburg (Avrupa, Çok Zor) `salzburg` | - | - | - | 715 sütun · bayrak 28 (en uzun ara 53) · düz 16 · düşman 3, ok 2 · zamanlama 110/13 tür · çözücü 123 sn · boss 21 sn |
+| 87 | Floransa (Avrupa, Çok Zor) `floransa` | - | - | - | 721 sütun · bayrak 21 (en uzun ara 48) · düz 16 · düşman 4, ok 0 · zamanlama 83/10 tür · çözücü 120.2 sn · boss 21 sn |
+| 88 | Krakov (Avrupa, Çok Zor) `krakov` | - | - | - | 652 sütun · bayrak 22 (en uzun ara 44) · düz 15 · düşman 4, ok 8 · zamanlama 200/12 tür · çözücü 109.7 sn · boss 30 sn |
+| 89 | Sevilla (Avrupa, Çok Zor) `sevilla` | - | - | - | 633 sütun · bayrak 20 (en uzun ara 61) · düz 16 · düşman 4, ok 14 · zamanlama 159/12 tür · çözücü 114.8 sn · boss 28 sn |
+| 90 | Dubrovnik (Avrupa, Çok Zor) `dubrovnik` | - | - | - | 678 sütun · bayrak 23 (en uzun ara 60) · düz 16 · düşman 27, ok 6 · zamanlama 189/12 tür · çözücü 112.6 sn · boss 28 sn |
+| 91 | Kopenhag (Avrupa, Çok Zor) `kopenhag` | - | - | - | 498 sütun · bayrak 13 (en uzun ara 62) · düz 15 · düşman 3, ok 6 · zamanlama 124/13 tür · çözücü 87.2 sn · boss 28 sn |
+| 92 | Edinburgh (Avrupa, Çok Zor) `edinburgh` | - | - | - | 949 sütun · bayrak 22 (en uzun ara 70) · düz 12 · düşman 4, ok 12 · zamanlama 267/12 tür · çözücü 163.4 sn · boss 43 sn |
+| 93 | Reykjavik (Avrupa, Çok Zor) `reykjavik` | - | - | - | 637 sütun · bayrak 15 (en uzun ara 65) · düz 16 · düşman 2, ok 11 · zamanlama 136/10 tür · çözücü 121.8 sn · boss 27 sn |
+| 94 | Budapeşte (Avrupa, Zor) `budapeste` | - | - | - | 543 sütun · bayrak 12 (en uzun ara 72) · düz 33 · düşman 6, ok 0 · zamanlama 9/3 tür · çözücü 97.9 sn · boss 30 sn |
+| 95 | Venedik (Avrupa, Orta) `venedik` | - | - | - | 531 sütun · bayrak 12 (en uzun ara 60) · düz 51 · düşman 5, ok 0 · zamanlama 22/3 tür · çözücü 86.3 sn · boss 24 sn · **düz yol** |
+| 96 | Berlin (Avrupa, Zor) `berlin` | - | - | - | 571 sütun · bayrak 11 (en uzun ara 64) · düz 86 · düşman 7, ok 0 · zamanlama 25/4 tür · çözücü 119.5 sn · boss 32 sn · **düz yol** |
+| 97 | Londra (Avrupa, Zor) `londra` | - | - | - | 535 sütun · bayrak 9 (en uzun ara 70) · düz 48 · düşman 4, ok 0 · zamanlama 28/4 tür · çözücü 90.3 sn · boss 36 sn · **düz yol** |
+| 98 | Lizbon (Avrupa, Orta) `lizbon` | - | - | - | 491 sütun · bayrak 11 (en uzun ara 63) · düz 45 · düşman 5, ok 0 · zamanlama 32/4 tür · çözücü 87.1 sn · boss 23 sn · **düz yol** |
+| 99 | Barselona (Avrupa, Orta) `barselona` | - | - | - | 537 sütun · bayrak 12 (en uzun ara 63) · düz 44 · düşman 5, ok 0 · zamanlama 88/6 tür · çözücü 100.9 sn · boss 20 sn · **düz yol** |
+| 100 | Viyana (Avrupa, Zor) `viyana` | - | - | - | 439 sütun · bayrak 7 (en uzun ara 68) · düz 38 · düşman 1, ok 0 · zamanlama 99/7 tür · çözücü 79.7 sn · boss 32 sn |
+| 101 | Prag (Avrupa, Zor) `prag` | - | - | - | 483 sütun · bayrak 9 (en uzun ara 72) · düz 68 · düşman 2, ok 0 · zamanlama 28/4 tür · çözücü 90.5 sn · boss 25 sn · **düz yol** |
+| 102 | Amsterdam (Avrupa, Orta) `amsterdam` | - | - | - | 481 sütun · bayrak 9 (en uzun ara 74) · düz 35 · düşman 4, ok 0 · zamanlama 70/2 tür · çözücü 75.6 sn · boss 25 sn |
+| 103 | Paris (Avrupa, Orta) `paris` | - | gözle oynandı (27 Aralık 2026) | - | 545 sütun · bayrak 10 (en uzun ara 75) · düz 77 · düşman 6, ok 0 · zamanlama 37/4 tür · çözücü 92.3 sn · boss 30 sn · **düz yol** |
+| 104 | Roma (Avrupa, Zor) `roma` | - | - | - | 439 sütun · bayrak 9 (en uzun ara 70) · düz 47 · düşman 1, ok 1 · zamanlama 34/4 tür · çözücü 72.6 sn · boss 28 sn · **düz yol** |
+| 105 | Atina (Avrupa, Orta) `atina` | - | gözle oynandı (27 Aralık 2026) | - | 525 sütun · bayrak 9 (en uzun ara 72) · düz 46 · düşman 5, ok 0 · zamanlama 111/5 tür · çözücü 85.8 sn · boss 25 sn · **düz yol** |
+| 106 | Şırnak (Türkiye, Çok Zor) `sirnak` | - | - | - | 519 sütun · bayrak 12 (en uzun ara 70) · düz 43 · düşman 5, ok 0 · zamanlama 35/4 tür · çözücü 96.1 sn · boss 33 sn · **düz yol** |
+| 107 | Kırıkkale (Türkiye, Orta) `kirikkale` | - | - | - | 507 sütun · bayrak 10 (en uzun ara 70) · düz 74 · düşman 9, ok 0 · zamanlama 37/4 tür · çözücü 86.8 sn · boss 26 sn · **düz yol** |
+| 108 | Bartın (Türkiye, Kolay) `bartin` | - | - | - | 430 sütun · bayrak 7 (en uzun ara 74) · düz 60 · düşman 7, ok 0 · zamanlama 47/4 tür · çözücü 66.1 sn · boss 14 sn · **düz yol** |
+| 109 | Yalova (Türkiye, Kolay) `yalova` | - | - | - | 399 sütun · bayrak 5 (en uzun ara 74) · düz 42 · düşman 6, ok 0 · zamanlama 6/2 tür · çözücü 67.1 sn · boss 15 sn · **düz yol** |
+| 110 | Kilis (Türkiye, Orta) `kilis` | - | - | - | 463 sütun · bayrak 11 (en uzun ara 63) · düz 37 · düşman 8, ok 0 · zamanlama 32/4 tür · çözücü 85 sn · boss 26 sn |
+| 111 | Muş (Türkiye, Zor) `mus` | - | - | - | 495 sütun · bayrak 9 (en uzun ara 66) · düz 46 · düşman 6, ok 0 · zamanlama 5/2 tür · çözücü 83.5 sn · boss 42 sn · **düz yol** |
+| 112 | Kırşehir (Türkiye, Orta) `kirsehir` | - | - | - | 487 sütun · bayrak 8 (en uzun ara 72) · düz 47 · düşman 7, ok 0 · zamanlama 14/3 tür · çözücü 74.9 sn · boss 22 sn · **düz yol** |
+| 113 | Düzce (Türkiye, Kolay) `duzce` | - | - | - | 451 sütun · bayrak 9 (en uzun ara 66) · düz 34 · düşman 7, ok 0 · zamanlama 14/2 tür · çözücü 69.5 sn · boss 18 sn |
+| 114 | Osmaniye (Türkiye, Orta) `osmaniye` | - | - | - | 569 sütun · bayrak 11 (en uzun ara 68) · düz 73 · düşman 8, ok 0 · zamanlama 18/3 tür · çözücü 101.5 sn · boss 20 sn · **düz yol** |
+| 115 | Iğdır (Türkiye, Zor) `igdir` | - | - | - | 491 sütun · bayrak 11 (en uzun ara 65) · düz 45 · düşman 6, ok 0 · zamanlama 0/0 tür · çözücü 84.3 sn · boss 54 sn · **düz yol, uzun boss** |
+| 116 | Çankırı (Türkiye, Orta) `cankiri` | - | - | - | 477 sütun · bayrak 11 (en uzun ara 60) · düz 50 · düşman 5, ok 0 · zamanlama 62/7 tür · çözücü 76.4 sn · boss 23 sn · **düz yol** |
+| 117 | Bilecik (Türkiye, Kolay) `bilecik` | - | - | - | 443 sütun · bayrak 7 (en uzun ara 74) · düz 64 · düşman 4, ok 0 · zamanlama 44/4 tür · çözücü 70.6 sn · boss 16 sn · **düz yol** |
+| 118 | Batman (Türkiye, Zor) `batman` | - | - | - | 509 sütun · bayrak 9 (en uzun ara 70) · düz 50 · düşman 6, ok 0 · zamanlama 31/4 tür · çözücü 80.1 sn · boss 32 sn · **düz yol** |
+| 119 | Karaman (Türkiye, Orta) `karaman` | - | - | - | 505 sütun · bayrak 10 (en uzun ara 55) · düz 54 · düşman 7, ok 0 · zamanlama 65/5 tür · çözücü 88.1 sn · boss 26 sn · **düz yol** |
+| 120 | Yozgat (Türkiye, Orta) `yozgat` | - | - | - | 543 sütun · bayrak 11 (en uzun ara 64) · düz 80 · düşman 7, ok 0 · zamanlama 162/3 tür · çözücü 94.1 sn · boss 22 sn · **düz yol** |
+| 121 | Kırklareli (Türkiye, Kolay) `kirklareli` | - | - | - | 405 sütun · bayrak 5 (en uzun ara 74) · düz 58 · düşman 5, ok 0 · zamanlama 62/3 tür · çözücü 65.9 sn · boss 16 sn · **düz yol** |
+| 122 | Siirt (Türkiye, Zor) `siirt` | - | - | - | 497 sütun · bayrak 11 (en uzun ara 72) · düz 36 · düşman 8, ok 0 · zamanlama 0/0 tür · çözücü 82.9 sn · boss 31 sn |
+| 123 | Niğde (Türkiye, Zor) `nigde` | - | - | - | 437 sütun · bayrak 9 (en uzun ara 64) · düz 34 · düşman 3, ok 0 · zamanlama 63/5 tür · çözücü 81.3 sn · boss 46 sn · **uzun boss** |
+| 124 | Uşak (Türkiye, Orta) `usak` | - | - | - | 481 sütun · bayrak 9 (en uzun ara 74) · düz 59 · düşman 4, ok 0 · zamanlama 65/4 tür · çözücü 78.8 sn · boss 19 sn · **düz yol** |
+| 125 | Sakarya (Türkiye, Orta) `sakarya` | - | - | - | 429 sütun · bayrak 7 (en uzun ara 72) · düz 55 · düşman 5, ok 0 · zamanlama 18/2 tür · çözücü 72.9 sn · boss 29 sn · **düz yol** |
+| 126 | Hakkâri (Türkiye, Zor) `hakkari` | - | - | - | 439 sütun · bayrak 9 (en uzun ara 70) · düz 31 · düşman 4, ok 0 · zamanlama 3/1 tür · çözücü 80.8 sn · boss 26 sn |
+| 127 | Aksaray (Türkiye, Orta) `aksaray` | - | - | - | 395 sütun · bayrak 5 (en uzun ara 74) · düz 65 · düşman 4, ok 0 · zamanlama 25/4 tür · çözücü 74.2 sn · boss 25 sn · **düz yol** |
+| 128 | Burdur (Türkiye, Kolay) `burdur` | - | - | - | 392 sütun · bayrak 5 (en uzun ara 75) · düz 28 · düşman 4, ok 0 · zamanlama 43/3 tür · çözücü 59.2 sn · boss 15 sn |
+| 129 | Tunceli (Türkiye, Zor) `tunceli` | - | - | - | 385 sütun · bayrak 7 (en uzun ara 72) · düz 56 · düşman 2, ok 0 · zamanlama 17/2 tür · çözücü 74.4 sn · boss 52 sn · **düz yol, uzun boss** |
+| 130 | Gümüşhane (Türkiye, Zor) `gumushane` | - | - | - | 487 sütun · bayrak 8 (en uzun ara 72) · düz 37 · düşman 3, ok 0 · zamanlama 11/1 tür · çözücü 79.4 sn · boss 22 sn |
+| 131 | Tekirdağ (Türkiye, Orta) `tekirdag` | - | - | - | 372 sütun · bayrak 5 (en uzun ara 71) · düz 45 · düşman 3, ok 0 · zamanlama 9/2 tür · çözücü 63.2 sn · boss 22 sn · **düz yol** |
+| 132 | Erzincan (Türkiye, Zor) `erzincan` | - | - | - | 443 sütun · bayrak 6 (en uzun ara 70) · düz 49 · düşman 2, ok 0 · zamanlama 0/0 tür · çözücü 69.7 sn · boss 37 sn · **düz yol** |
+| 133 | Bolu (Türkiye, Zor) `bolu` | - | - | - | 451 sütun · bayrak 8 (en uzun ara 72) · düz 50 · düşman 3, ok 0 · zamanlama 15/3 tür · çözücü 76.9 sn · boss 32 sn · **düz yol** |
+| 134 | Manisa (Türkiye, Orta) `manisa` | - | - | - | 387 sütun · bayrak 6 (en uzun ara 74) · düz 57 · düşman 3, ok 0 · zamanlama 59/4 tür · çözücü 65.5 sn · boss 28 sn · **düz yol** |
+| 135 | Kahramanmaraş (Türkiye, Orta) `kahramanmaras` | - | - | - | 375 sütun · bayrak 6 (en uzun ara 67) · düz 50 · düşman 2, ok 0 · zamanlama 27/3 tür · çözücü 59.1 sn · boss 32 sn · **düz yol** |
+| 136 | Isparta (Türkiye, Orta) `isparta` | - | - | - | 391 sütun · bayrak 5 (en uzun ara 72) · düz 53 · düşman 2, ok 0 · zamanlama 41/3 tür · çözücü 60.6 sn · boss 26 sn · **düz yol** |
+| 137 | Samsun (Türkiye, Zor) `samsun` | - | - | - | 417 sütun · bayrak 9 (en uzun ara 72) · düz 18 · düşman 4, ok 0 · zamanlama 78/5 tür · çözücü 73 sn · boss 33 sn |
+| 138 | Kütahya (Türkiye, Orta) `kutahya` | - | - | - | 347 sütun · bayrak 6 (en uzun ara 68) · düz 40 · düşman 2, ok 0 · zamanlama 26/3 tür · çözücü 58.1 sn · boss 30 sn |
+| 139 | Kastamonu (Türkiye, Zor) `kastamonu` | - | - | - | 425 sütun · bayrak 10 (en uzun ara 64) · düz 38 · düşman 2, ok 0 · zamanlama 18/1 tür · çözücü 65.2 sn · boss 50 sn · **uzun boss** |
+| 140 | Adıyaman (Türkiye, Orta) `adiyaman` | - | - | - | 351 sütun · bayrak 6 (en uzun ara 62) · düz 55 · düşman 2, ok 0 · zamanlama 23/4 tür · çözücü 64.9 sn · boss 21 sn · **düz yol** |
+| 141 | Bingöl (Türkiye, Zor) `bingol` | - | - | - | 359 sütun · bayrak 5 (en uzun ara 68) · düz 40 · düşman 3, ok 0 · zamanlama 46/3 tür · çözücü 53 sn · boss 28 sn |
+| 142 | Afyon (Türkiye, Zor) `afyon` | - | - | - | 381 sütun · bayrak 6 (en uzun ara 63) · düz 28 · düşman 5, ok 0 · zamanlama 39/7 tür · çözücü 65.6 sn · boss 41 sn |
+| 143 | Elazığ (Türkiye, Çok Zor) `elazig` | - | - | - | 329 sütun · bayrak 5 (en uzun ara 66) · düz 35 · düşman 3, ok 0 · zamanlama 21/5 tür · çözücü 64.1 sn · boss 46 sn · **uzun boss** |
+| 144 | Balıkesir (Türkiye, Zor) `balikesir` | - | - | - | 303 sütun · bayrak 5 (en uzun ara 54) · düz 24 · düşman 2, ok 0 · zamanlama 12/4 tür · çözücü 50 sn · boss 51 sn · **uzun boss** |
+| 145 | Aydın (Türkiye, Çok Zor) `aydin` | - | - | - | 376 sütun · bayrak 8 (en uzun ara 64) · düz 42 · düşman 3, ok 0 · zamanlama 66/6 tür · çözücü 62.6 sn · boss 39 sn · **düz yol** |
+| 146 | Karabük (Türkiye, Çok Zor) `karabuk` | - | - | - | 413 sütun · bayrak 9 (en uzun ara 70) · düz 25 · düşman 4, ok 0 · zamanlama 110/8 tür · çözücü 65 sn · boss 25 sn |
+| 147 | Mersin (Türkiye, Orta) `mersin` | - | - | - | 359 sütun · bayrak 5 (en uzun ara 66) · düz 112 · düşman 2, ok 0 · zamanlama 5/2 tür · çözücü 62.7 sn · boss 34 sn · **düz yol** |
+| 148 | Zonguldak (Türkiye, Zor) `zonguldak` | - | - | - | 357 sütun · bayrak 5 (en uzun ara 72) · düz 35 · düşman 6, ok 0 · zamanlama 34/6 tür · çözücü 77.8 sn · boss 33 sn |
+| 149 | Denizli (Türkiye, Çok Zor) `denizli` | - | - | - | 353 sütun · bayrak 7 (en uzun ara 69) · düz 33 · düşman 4, ok 0 · zamanlama 14/5 tür · çözücü 61.7 sn · boss 28 sn |
+| 150 | Tokat (Türkiye, Zor) `tokat` | - | - | - | 369 sütun · bayrak 6 (en uzun ara 73) · düz 43 · düşman 2, ok 0 · zamanlama 61/6 tür · çözücü 69.9 sn · boss 25 sn · **düz yol** |
+| 151 | Giresun (Türkiye, Orta) `giresun` | - | - | - | 381 sütun · bayrak 6 (en uzun ara 71) · düz 49 · düşman 3, ok 0 · zamanlama 36/4 tür · çözücü 66.2 sn · boss 21 sn · **düz yol** |
+| 152 | Ağrı (Türkiye, Çok Zor) `agri` | - | - | - | 359 sütun · bayrak 6 (en uzun ara 67) · düz 26 · düşman 2, ok 0 · zamanlama 38/4 tür · çözücü 72 sn · boss 64 sn · **uzun boss** |
+| 153 | Bitlis (Türkiye, Zor) `bitlis` | - | - | - | 347 sütun · bayrak 6 (en uzun ara 65) · düz 29 · düşman 2, ok 0 · zamanlama 23/4 tür · çözücü 58.7 sn · boss 25 sn |
+| 154 | Kars (Türkiye, Zor) `kars` | - | - | - | 390 sütun · bayrak 7 (en uzun ara 66) · düz 70 · düşman 2, ok 0 · zamanlama 34/4 tür · çözücü 60.1 sn · boss 22 sn · **düz yol** |
+| 155 | Artvin (Türkiye, Zor) `artvin` | - | - | - | 385 sütun · bayrak 6 (en uzun ara 69) · düz 20 · düşman 2, ok 0 · zamanlama 17/3 tür · çözücü 68.5 sn · boss 37 sn |
+| 156 | Rize (Türkiye, Orta) `rize` | - | - | - | 345 sütun · bayrak 5 (en uzun ara 66) · düz 52 · düşman 3, ok 0 · zamanlama 52/3 tür · çözücü 56.7 sn · boss 36 sn · **düz yol** |
+| 157 | Bayburt (Türkiye, Çok Zor) `bayburt` | - | - | - | 369 sütun · bayrak 8 (en uzun ara 68) · düz 19 · düşman 6, ok 3 · zamanlama 60/5 tür · çözücü 81.3 sn · boss 60 sn · **uzun boss** |
+| 158 | Muğla (Türkiye, Çok Zor) `mugla` | - | - | - | 365 sütun · bayrak 10 (en uzun ara 60) · düz 38 · düşman 11, ok 3 · zamanlama 48/6 tür · çözücü 66.5 sn · boss 29 sn |
+| 159 | Amasya (Türkiye, Çok Zor) `amasya` | - | - | - | 397 sütun · bayrak 9 (en uzun ara 68) · düz 36 · düşman 4, ok 0 · zamanlama 96/5 tür · çözücü 93.7 sn · boss 27 sn |
+| 160 | Ardahan (Türkiye, Zor) `ardahan` | - | - | - | 361 sütun · bayrak 6 (en uzun ara 68) · düz 28 · düşman 5, ok 1 · zamanlama 64/3 tür · çözücü 60.7 sn · boss 31 sn |
+| 161 | Erzurum (Türkiye, Zor) `erzurum` | - | - | - | 380 sütun · bayrak 7 (en uzun ara 62) · düz 51 · düşman 4, ok 4 · zamanlama 7/2 tür · çözücü 72.2 sn · boss 27 sn · **düz yol** |
+| 162 | Van (Türkiye, Zor) `van` | - | - | - | 324 sütun · bayrak 7 (en uzun ara 59) · düz 33 · düşman 4, ok 0 · zamanlama 42/4 tür · çözücü 58.3 sn · boss 25 sn |
+| 163 | Sivas (Türkiye, Zor) `sivas` | - | - | - | 355 sütun · bayrak 5 (en uzun ara 74) · düz 21 · düşman 9, ok 1 · zamanlama 76/5 tür · çözücü 65 sn · boss 27 sn |
+| 164 | Trabzon (Türkiye, Zor) `trabzon` | - | - | - | 316 sütun · bayrak 7 (en uzun ara 61) · düz 22 · düşman 4, ok 1 · zamanlama 42/5 tür · çözücü 58.8 sn · boss 47 sn · **uzun boss** |
+| 165 | Ordu (Türkiye, Zor) `ordu` | - | - | - | 353 sütun · bayrak 6 (en uzun ara 71) · düz 20 · düşman 14, ok 0 · zamanlama 37/2 tür · çözücü 63.8 sn · boss 54 sn · **uzun boss** |
+| 166 | Sinop (Türkiye, Zor) `sinop` | - | - | - | 329 sütun · bayrak 8 (en uzun ara 58) · düz 31 · düşman 5, ok 0 · zamanlama 51/5 tür · çözücü 56.4 sn · boss 45 sn |
+| 167 | Çorum (Türkiye, Zor) `corum` | - | - | - | 353 sütun · bayrak 7 (en uzun ara 74) · düz 25 · düşman 2, ok 10 · zamanlama 43/6 tür · çözücü 58.2 sn · boss 38 sn |
+| 168 | Malatya (Türkiye, Orta) `malatya` | - | - | - | 343 sütun · bayrak 6 (en uzun ara 66) · düz 22 · düşman 10, ok 0 · zamanlama 24/3 tür · çözücü 53.1 sn · boss 29 sn |
+| 169 | Mardin (Türkiye, Orta) `mardin` | - | - | - | 359 sütun · bayrak 6 (en uzun ara 63) · düz 45 · düşman 6, ok 0 · zamanlama 40/4 tür · çözücü 67.2 sn · boss 43 sn · **düz yol** |
+| 170 | Diyarbakır (Türkiye, Orta) `diyarbakir` | - | - | - | 313 sütun · bayrak 5 (en uzun ara 65) · düz 38 · düşman 4, ok 2 · zamanlama 27/6 tür · çözücü 52.5 sn · boss 22 sn |
+| 171 | Şanlıurfa (Türkiye, Orta) `sanliurfa` | - | - | - | 308 sütun · bayrak 6 (en uzun ara 57) · düz 68 · düşman 3, ok 0 · zamanlama 13/3 tür · çözücü 48.6 sn · boss 36 sn · **düz yol** |
+| 172 | Gaziantep (Türkiye, Orta) `gaziantep` | - | - | - | 319 sütun · bayrak 7 (en uzun ara 47) · düz 18 · düşman 6, ok 0 · zamanlama 63/4 tür · çözücü 71.6 sn · boss 14 sn |
+| 173 | Hatay (Türkiye, Orta) `hatay` | - | - | - | 341 sütun · bayrak 6 (en uzun ara 65) · düz 54 · düşman 2, ok 0 · zamanlama 105/3 tür · çözücü 56.1 sn · boss 26 sn · **düz yol** |
+| 174 | Adana (Türkiye, Orta) `adana` | - | - | - | 334 sütun · bayrak 5 (en uzun ara 64) · düz 16 · düşman 9, ok 2 · zamanlama 63/6 tür · çözücü 52.6 sn · boss 23 sn |
+| 175 | Kayseri (Türkiye, Orta) `kayseri` | - | - | - | 315 sütun · bayrak 8 (en uzun ara 56) · düz 46 · düşman 2, ok 0 · zamanlama 9/1 tür · çözücü 53.1 sn · boss 23 sn · **düz yol** |
+| 176 | Nevşehir (Türkiye, Orta) `nevsehir` | - | - | - | 317 sütun · bayrak 6 (en uzun ara 62) · düz 29 · düşman 7, ok 0 · zamanlama 17/1 tür · çözücü 95.2 sn · boss 16 sn |
+| 177 | Konya (Türkiye, Orta) `konya` | - | - | - | 316 sütun · bayrak 5 (en uzun ara 65) · düz 37 · düşman 6, ok 0 · zamanlama 0/0 tür · çözücü 74.7 sn · boss 19 sn |
+| 178 | Ankara (Türkiye, Orta) `ankara` | - | - | - | 334 sütun · bayrak 5 (en uzun ara 70) · düz 29 · düşman 11, ok 0 · zamanlama 31/6 tür · çözücü 73.6 sn · boss 19 sn |
+| 179 | Antalya (Türkiye, Orta) `antalya` | - | - | - | 323 sütun · bayrak 7 (en uzun ara 55) · düz 82 · düşman 3, ok 0 · zamanlama 0/0 tür · çözücü 52.7 sn · boss 22 sn · **düz yol** |
+| 180 | İzmir (Türkiye, Kolay) `izmir` | - | - | - | 336 sütun · bayrak 5 (en uzun ara 62) · düz 26 · düşman 6, ok 0 · zamanlama 22/5 tür · çözücü 56.1 sn · boss 19 sn · **tek hamle** |
+| 181 | Çanakkale (Türkiye, Kolay) `canakkale` | - | - | - | 285 sütun · bayrak 5 (en uzun ara 54) · düz 40 · düşman 4, ok 0 · zamanlama 25/5 tür · çözücü 52.6 sn · boss 16 sn |
+| 182 | Eskişehir (Türkiye, Kolay) `eskisehir` | - | - | - | 343 sütun · bayrak 6 (en uzun ara 62) · düz 40 · düşman 3, ok 0 · zamanlama 18/2 tür · çözücü 52.6 sn · boss 14 sn |
+| 183 | Bursa (Türkiye, Kolay) `bursa` | - | - | - | 329 sütun · bayrak 6 (en uzun ara 58) · düz 29 · düşman 4, ok 0 · zamanlama 44/4 tür · çözücü 53.6 sn · boss 17 sn |
+| 184 | Kocaeli (Türkiye, Kolay) `kocaeli` | - | - | - | 303 sütun · bayrak 5 (en uzun ara 62) · düz 29 · düşman 8, ok 0 · zamanlama 25/2 tür · çözücü 51.3 sn · boss 17 sn · **tek hamle** |
+| 185 | Edirne (Türkiye, Kolay) `edirne` | - | - | - | 341 sütun · bayrak 6 (en uzun ara 65) · düz 32 · düşman 3, ok 0 · zamanlama 0/0 tür · çözücü 53 sn · boss 15 sn |
+| 186 | İstanbul (Türkiye, Kolay) `istanbul` | - | - | - | 409 sütun · bayrak 7 (en uzun ara 64) · düz 21 · düşman 7, ok 0 · zamanlama 50/3 tür · çözücü 61.1 sn · boss 17 sn · **tek hamle** |
 <!-- sehirler:bitti -->
 
 ## 7. Mekanikler
@@ -421,58 +440,58 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | # | Mekanik | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
 | 1 | Kaygan Zemin `ice` | - | - | - | karo I i · 39 şehirde |
-| 2 | Tokmak `hammer` | - | - | - | karo Y · 20 şehirde |
-| 3 | Hareketli Platform `platform` | - | - | - | karo M N · 86 şehirde |
+| 2 | Tokmak `hammer` | - | - | - | karo Y · 21 şehirde |
+| 3 | Hareketli Platform `platform` | - | - | - | karo M N · 92 şehirde |
 | 4 | Sema Halkası `sema` | - | - | - | karo O · 4 şehirde |
-| 5 | Balon `balloon` | - | - | - | karo B · 1 şehirde |
+| 5 | Balon `balloon` | - | - | - | karo B · 2 şehirde |
 | 6 | Horon Halkası `horon` | - | - | - | karo H J · 1 şehirde |
 | 7 | Sandık `crate` | - | - | - | karo p · 11 şehirde |
-| 8 | Yolda Dolaşan Hayvan `foe` | - | - | - | karo e · 165 şehirde |
+| 8 | Yolda Dolaşan Hayvan `foe` | - | - | - | karo e · 171 şehirde |
 | 9 | Dikenli Düşman `spiky` | - | - | - | karo x · 5 şehirde |
-| 10 | Çatlak Taş `crumble` | - | - | - | karo X · 117 şehirde |
-| 11 | Yay `spring` | - | - | - | karo S · 22 şehirde |
-| 12 | Ok Tuzağı `arrow` | - | - | - | karo > < · 67 şehirde |
+| 10 | Çatlak Taş `crumble` | - | - | - | karo X · 127 şehirde |
+| 11 | Yay `spring` | - | - | - | karo S · 23 şehirde |
+| 12 | Ok Tuzağı `arrow` | - | - | - | karo > < · 77 şehirde |
 | 13 | Dash Halkası `dashRing` | - | - | - | karo * · 20 şehirde |
-| 14 | Plaka `switch` | - | - | - | karo _ [ ] · 108 şehirde |
-| 15 | Anahtar ve Kapı `key` | - | - | - | karo K D · 54 şehirde |
-| 16 | Derin Su `swim` | - | - | - | karo W · 101 şehirde |
-| 17 | Halat `rope` | - | - | - | karo L · 35 şehirde |
+| 14 | Plaka `switch` | - | - | - | karo _ [ ] · 110 şehirde |
+| 15 | Anahtar ve Kapı `key` | - | - | - | karo K D · 60 şehirde |
+| 16 | Derin Su `swim` | - | - | - | karo W · 106 şehirde |
+| 17 | Halat `rope` | - | - | - | karo L · 36 şehirde |
 | 18 | Teleferik `cable` | - | - | - | karo R · 18 şehirde |
-| 19 | Ritim Taşları `rhythm` | - | - | - | karo { } · 75 şehirde |
+| 19 | Ritim Taşları `rhythm` | - | - | - | karo { } · 80 şehirde |
 | 20 | Nitro `nitro` | - | - | - | karo T · 4 şehirde |
-| 21 | Gelgit `tide` | - | - | - | karo A · 14 şehirde |
+| 21 | Gelgit `tide` | - | - | - | karo A · 15 şehirde |
 | 22 | Donan Su `frost` | - | - | - | karo Z · 13 şehirde |
-| 23 | Şelale `falls` | - | - | - | karo ; · 17 şehirde |
-| 24 | Yükselen Hava `lift` | - | - | - | karo V · 37 şehirde |
+| 23 | Şelale `falls` | - | - | - | karo ; · 18 şehirde |
+| 24 | Yükselen Hava `lift` | - | - | - | karo V · 40 şehirde |
 | 25 | Yüzen Ada `island` | - | - | - | karo + · 9 şehirde |
 | 26 | Havuz Teyzesi `aunt` | - | - | - | karo " · 3 şehirde |
 | 27 | Işınlanma Kapısı `portal` | - | - | - | karo 1 2 3 · 15 şehirde |
 | 28 | Uçuş Tüyü `flight` | - | - | - | karo 4 · 18 şehirde |
 | 29 | Hazine Sandığı `chest` | - | - | - | karo 5 6 · 4 şehirde |
-| 30 | Yürüyen Bant `belt` | - | - | - | karo 7 8 · 36 şehirde |
+| 30 | Yürüyen Bant `belt` | - | - | - | karo 7 8 · 38 şehirde |
 | 31 | Kanat Halkası `wing` | - | - | - | karo 9 · 23 şehirde |
-| 32 | Evren Kapısı `realm` | - | - | - | karo 0 ( ) · 22 şehirde |
-| 33 | Binilen Araç `vehicle` | - | - | - | karo - / · 61 şehirde |
+| 32 | Evren Kapısı `realm` | - | - | - | karo 0 ( ) · 23 şehirde |
+| 33 | Binilen Araç `vehicle` | - | - | - | karo - / · 66 şehirde |
 | 34 | Açılır Köprü `drawbridge` | - | - | - | karo , · 17 şehirde |
-| 35 | Saat Dişlisi `gear` | - | - | - | karo ç · 16 şehirde |
+| 35 | Saat Dişlisi `gear` | - | - | - | karo ç · 18 şehirde |
 | 36 | Dans Pisti `waltz` | - | - | - | karo ş · 4 şehirde |
 | 37 | Yangın Merdiveni `ladder` | - | - | - | karo ` · 7 şehirde |
-| 38 | Esnek Dal `bamboo` | - | - | - | karo ı ğ · 14 şehirde |
+| 38 | Esnek Dal `bamboo` | - | - | - | karo ı ğ · 15 şehirde |
 | 39 | Uçurtma İpi `kite` | - | - | - | karo ü · 14 şehirde |
-| 40 | Fünikiler `funi` | - | - | - | karo Ç İ · 14 şehirde |
+| 40 | Fünikiler `funi` | - | - | - | karo Ç İ · 16 şehirde |
 | 41 | Sarkaç Halat `swing` | - | - | - | karo ö Ö · 27 şehirde |
-| 42 | Işık Huzmesi `beam` | - | - | - | karo Ş Ğ ñ Ñ Ü Ä · 14 şehirde |
-| 43 | Nöbet Taşı `guard` | - | - | - | karo é É · 15 şehirde |
-| 44 | Çan Sırası `chime` | - | - | - | karo ß Š ø · 9 şehirde |
+| 42 | Işık Huzmesi `beam` | - | - | - | karo Ş Ğ ñ Ñ Ü Ä · 15 şehirde |
+| 43 | Nöbet Taşı `guard` | - | - | - | karo é É · 17 şehirde |
+| 44 | Çan Sırası `chime` | - | - | - | karo ß Š ø · 11 şehirde |
 | 45 | Tahterevalli `seesaw` | - | - | - | karo ï Ï ë · 7 şehirde |
-| 46 | Terazi `scale` | - | - | - | karo â · 9 şehirde |
-| 47 | Nefes Bacası `breath` | - | - | - | karo û Û · 12 şehirde |
+| 46 | Terazi `scale` | - | - | - | karo â · 11 şehirde |
+| 47 | Nefes Bacası `breath` | - | - | - | karo û Û · 13 şehirde |
 | 48 | Ters Yerçekimi `flip` | - | - | - | karo à · 6 şehirde |
-| 49 | Küçülme Kapısı `size` | - | - | - | karo ò ó Ó · 6 şehirde |
+| 49 | Küçülme Kapısı `size` | - | - | - | karo ò ó Ó · 7 şehirde |
 | 50 | Mıknatıs `magnet` | - | - | - | karo í Í ì Ì · 3 şehirde |
 | 51 | Yankı Plakası `echo` | - | - | - | karo á Á · 9 şehirde |
 | 52 | Küçük Kum Saati `hourglass` | - | - | - | karo ô · 4 şehirde |
-| 53 | Hafıza Taşları `memory` | - | - | - | karo ê Ê · 7 şehirde |
+| 53 | Hafıza Taşları `memory` | - | - | - | karo ê Ê · 8 şehirde |
 | 54 | Çözülen Köprü `ropeBridge` | - | - | - | karo õ · 6 şehirde |
 | 55 | Jimnastik Çubuğu `bar` | - | - | - | karo ° · 3 şehirde |
 | 56 | Vana ve Havuz `pool` | - | - | - | karo ù Ù ý Ý ÿ · 6 şehirde |
@@ -482,16 +501,26 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 60 | Hokey `hockey` | - | - | - | karo ħ Ł Ħ · 1 şehirde |
 | 61 | Masa Tenisi `tableTennis` | - | - | - | karo ŧ Ŧ · 1 şehirde |
 | 62 | Sek Sek `hopscotch` | - | - | - | karo œ Œ · 1 şehirde |
-| 63 | Kayak Rayı `rail` | - | - | - | karo ž · 1 şehirde |
-| 64 | Top Namlusu `cannon` | - | - | - | karo č Č · 1 şehirde |
+| 63 | Kayak Rayı `rail` | - | - | - | karo ž · 3 şehirde |
+| 64 | Top Namlusu `cannon` | - | - | - | karo č Č · 2 şehirde |
 | 65 | İzafiyet Bölgesi `relativity` | - | - | - | karo ī · 1 şehirde |
-| 66 | Baloncuk `bubble` | - | - | - | karo ē · 1 şehirde |
+| 66 | Baloncuk `bubble` | - | - | - | karo ē · 2 şehirde |
 | 67 | Boya Kapları `paint` | - | - | - | karo ą ę į ų Ą Ę Į ŏ ĝ ů · 1 şehirde |
-| 68 | Rüzgâr Gülü `vane` | - | - | - | karo ŵ Ŵ · 1 şehirde |
-| 69 | Kanca Halkası `hook` | - | - | - | karo ŝ · 1 şehirde |
-| 70 | İkiz Yansı `twin` | - | - | - | karo ĭ ĩ Ĭ · 1 şehirde |
+| 68 | Rüzgâr Gülü `vane` | - | - | - | karo ŵ Ŵ · 2 şehirde |
+| 69 | Kanca Halkası `hook` | - | - | - | karo ŝ · 3 şehirde |
+| 70 | İkiz Yansı `twin` | - | - | - | karo ĭ ĩ Ĭ · 2 şehirde |
 | 71 | Buz Bloğu `iceBlock` | - | - | - | karo Ō ō · 1 şehirde |
-| 72 | Dilek Feneri `lantern` | - | - | - | karo ŋ Ŋ · 1 şehirde |
+| 72 | Dilek Feneri `lantern` | - | - | - | karo ŋ Ŋ · 2 şehirde |
+| 73 | Şemsiyelik `umbrella` | - | - | - | karo ū · 1 şehirde |
+| 74 | Altın Yük `gold` | - | - | - | karo ġ Ġ ņ Ņ · 1 şehirde |
+| 75 | Sıcak Hava Balonu `hotair` | - | - | - | karo ő Ő · 1 şehirde |
+| 76 | Mochi Taşı `mochi` | - | - | - | karo ń · 1 şehirde |
+| 77 | Kilit Taşı `keystone` | - | - | - | karo ť · 1 şehirde |
+| 78 | Dantel Makarası `lace` | - | - | - | karo ļ · 1 şehirde |
+| 79 | Taş Yılan `serpent` | - | - | - | karo Ź ź · 1 şehirde |
+| 80 | Okçu Yayı `bow` | - | - | - | karo ĵ Ĵ · 1 şehirde |
+| 81 | Vitray Işığı `stained` | - | - | - | karo ř Ř · 1 şehirde |
+| 82 | Dublör `stunt` | - | - | - | karo ď Ď ś Ś · 1 şehirde |
 <!-- mekanikler:bitti -->
 
 ## 8. Düşmanlar, Tuzaklar ve Boss Hamleleri
@@ -499,39 +528,39 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 <!-- dusmanlar:basla -->
 | # | Düşman, tuzak, boss hamlesi | Puan | Kanıt | Zayıf yan ve yapılan | Ölçü |
 |---|---|---|---|---|---|
-| 1 | Yürüyen `ground` | - | - | - | 165 şehirde, 460 tane |
-| 2 | Uçan `fly` | - | - | - | 131 şehirde, 246 tane |
+| 1 | Yürüyen `ground` | - | - | - | 171 şehirde, 467 tane |
+| 2 | Uçan `fly` | - | - | - | 137 şehirde, 255 tane |
 | 3 | Zıplayan `hopper` | - | - | - | 26 şehirde, 38 tane |
-| 4 | Toslayan `charger` | - | - | - | 20 şehirde, 25 tane |
+| 4 | Toslayan `charger` | - | - | - | 19 şehirde, 24 tane |
 | 5 | Yarasa `bat` | - | - | - | 11 şehirde, 11 tane |
 | 6 | Dikenli `spiky` | - | - | - | 5 şehirde, 6 tane |
 | 7 | Saksağan `magpie` | - | - | - | 1 şehirde, 4 tane |
 | 8 | Köpekbalığı `shark` | - | - | - | 2 şehirde, 5 tane |
 | 9 | Piranha `piranha` | - | - | - | 3 şehirde, 5 tane |
 | 10 | Havuz teyzesi `aunt` | - | - | - | 3 şehirde, 10 tane |
-| 11 | Ok tuzağı `ok` | - | - | - | 67 şehirde, 313 tane |
-| 12 | Boss: Toslama `boss:charge` | - | - | - | 74 boss |
+| 11 | Ok tuzağı `ok` | - | - | - | 77 şehirde, 351 tane |
+| 12 | Boss: Toslama `boss:charge` | - | - | - | 76 boss |
 | 13 | Boss: Dalış `boss:dive` | - | - | - | 43 boss |
 | 14 | Boss: Sıçrayış `boss:hop` | - | - | - | 74 boss |
 | 15 | Boss: Toprağa Dalış `boss:burrow` | - | - | - | 24 boss |
 | 16 | Boss: Atış `boss:throw` | - | - | - | 66 boss |
 | 17 | Boss: Yer Dalgası `boss:sweep` | - | - | - | 30 boss |
-| 18 | Boss: Yağmur `boss:rain` | - | - | - | 31 boss |
+| 18 | Boss: Yağmur `boss:rain` | - | - | - | 32 boss |
 | 19 | Boss: Üçlü Atış `boss:volley` | - | - | - | 27 boss |
 | 20 | Boss: Kalkan `boss:shield` | - | - | - | 4 boss |
 | 21 | Boss: Yürüyen Yardımcılar `boss:summon` | - | - | - | 5 boss |
-| 22 | Boss: Çöken Zemin `boss:quake` | - | - | - | 6 boss |
-| 23 | Boss: Işınlanma `boss:teleport` | - | - | - | 5 boss |
-| 24 | Boss: Sıçrama Saldırısı `boss:lunge` | - | - | - | 16 boss |
+| 22 | Boss: Çöken Zemin `boss:quake` | - | - | - | 7 boss |
+| 23 | Boss: Işınlanma `boss:teleport` | - | - | - | 6 boss |
+| 24 | Boss: Sıçrama Saldırısı `boss:lunge` | - | - | - | 17 boss |
 | 25 | Boss: Çekim `boss:pull` | - | - | - | 11 boss |
-| 26 | Boss: Savurma `boss:swipe` | - | - | - | 17 boss |
+| 26 | Boss: Savurma `boss:swipe` | - | - | - | 19 boss |
 | 27 | Boss: İkizler `boss:decoy` | - | - | - | 9 boss |
-| 28 | Boss: Kıskaç `boss:squeeze` | - | - | - | 8 boss |
-| 29 | Boss: Halat `boss:skip` | - | - | - | 2 boss |
-| 30 | Boss: Gölgen `boss:shadow` | - | - | - | 2 boss |
-| 31 | Boss: Kapan `boss:snare` | - | - | - | 3 boss |
-| 32 | Boss: Ralli `boss:rally` | - | - | - | 3 boss |
-| 33 | Boss: Çöküş `boss:crush` | - | - | - | 13 boss |
+| 28 | Boss: Kıskaç `boss:squeeze` | - | - | - | 9 boss |
+| 29 | Boss: Halat `boss:skip` | - | - | - | 5 boss |
+| 30 | Boss: Gölgen `boss:shadow` | - | - | - | 3 boss |
+| 31 | Boss: Kapan `boss:snare` | - | - | - | 5 boss |
+| 32 | Boss: Ralli `boss:rally` | - | - | - | 6 boss |
+| 33 | Boss: Çöküş `boss:crush` | - | - | - | 15 boss |
 <!-- dusmanlar:bitti -->
 
 ## 9. Ekranlar
@@ -589,109 +618,108 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 48 | coop boss `coop-boss` | - | - | - | - |
 | 49 | coop parkur `coop-parkur` | - | - | - | - |
 | 50 | kovalamaca `kovalamaca` | - | - | - | - |
-| 52 | zincir `zincir` | - | - | - | - |
-| 53 | zincir efsane `zincir-efsane` | - | - | - | - |
-| 54 | zincir koptu `zincir-koptu` | - | - | - | - |
-| 55 | sakin gezi `sakin-gezi` | - | - | - | - |
-| 56 | hikaye kur `hikaye-kur` | - | - | - | - |
-| 57 | hikaye konus `hikaye-konus` | - | - | - | - |
-| 58 | hikaye tanisma `hikaye-tanisma` | - | - | - | - |
-| 59 | hikaye defter `hikaye-defter` | - | - | - | - |
-| 60 | hikaye defter bos `hikaye-defter-bos` | - | - | - | - |
-| 61 | sinir bozucu `sinir-bozucu` | - | - | - | - |
-| 62 | cark `cark` | - | - | - | - |
-| 63 | cark sonuc `cark-sonuc` | - | - | - | - |
-| 64 | cark bitis `cark-bitis` | - | - | - | - |
-| 65 | bilmece `bilmece` | - | - | - | - |
-| 66 | bilmece soru `bilmece-soru` | - | - | - | - |
-| 67 | bilmece en `bilmece-en` | - | - | - | - |
-| 68 | ayarlar `ayarlar` | - | - | - | - |
-| 69 | hakkinda `hakkinda` | - | - | - | - |
-| 70 | hakkinda yolcular `hakkinda-yolcular` | - | - | - | - |
-| 71 | hakkinda rota `hakkinda-rota` | - | - | - | - |
-| 72 | hakkinda sozluk `hakkinda-sozluk` | - | - | - | - |
-| 73 | hakkinda kunye `hakkinda-kunye` | - | - | - | - |
-| 74 | ayarlar kolay `ayarlar-kolay` | - | - | - | - |
-| 75 | ayarlar renk korlugu `ayarlar-renk-korlugu` | - | - | - | - |
-| 76 | ayarlar tuslar `ayarlar-tuslar` | - | - | - | - |
-| 77 | foto kipi `foto-kipi` | - | - | - | - |
-| 78 | hesap `hesap` | - | - | - | - |
-| 79 | hesap uyelik `hesap-uyelik` | - | - | - | - |
-| 80 | hesap en `hesap-en` | - | - | - | - |
-| 81 | sehir karti `sehir-karti` | - | - | - | - |
-| 82 | sehir skorlar `sehir-skorlar` | - | - | - | - |
-| 83 | sehir skorlar detay `sehir-skorlar-detay` | - | - | - | - |
-| 84 | mola `mola` | - | - | - | - |
-| 85 | mola onay `mola-onay` | - | - | - | - |
-| 86 | mola sayim `mola-sayim` | - | - | - | - |
-| 87 | mola mod `mola-mod` | - | - | - | - |
-| 88 | mola rahat `mola-rahat` | - | - | - | - |
-| 89 | ayarlar rahat `ayarlar-rahat` | - | - | - | - |
-| 90 | mola tuslar `mola-tuslar` | - | - | - | - |
-| 91 | bolum sonu `bolum-sonu` | - | - | - | - |
-| 92 | bolum sonu giris `bolum-sonu-giris` | - | - | - | - |
-| 93 | bolum sonu paylas `bolum-sonu-paylas` | - | - | - | - |
-| 94 | gunluk sonu `gunluk-sonu` | - | - | - | - |
-| 95 | yetenek parkurlari `yetenek-parkurlari` | - | - | - | - |
-| 96 | mucadeleler kesit `mucadeleler-kesit` | - | - | - | - |
-| 97 | mucadele sonu siradaki `mucadele-sonu-siradaki` | - | - | - | - |
-| 98 | mucadele sonu `mucadele-sonu` | - | - | - | - |
-| 99 | defter basarim `defter-basarim` | - | - | - | - |
-| 100 | defter album `defter-album` | - | - | - | - |
-| 101 | turnuva `turnuva` | - | - | - | - |
-| 102 | cesitler `cesitler` | - | - | - | - |
-| 103 | cesitler en `cesitler-en` | - | - | - | - |
-| 104 | turnuva en `turnuva-en` | - | - | - | - |
-| 105 | cesitler sonu `cesitler-sonu` | - | - | - | - |
-| 106 | cesitler hasat sonu `cesitler-hasat-sonu` | - | - | - | - |
-| 107 | cesitler parkur `cesitler-parkur` | - | - | - | - |
-| 108 | skorlar cesit `skorlar-cesit` | - | - | - | - |
-| 109 | turnuva sonu `turnuva-sonu` | - | - | - | - |
-| 110 | gorevler `gorevler` | - | - | - | - |
-| 111 | gorevler yeni `gorevler-yeni` | - | - | - | - |
-| 112 | gorevler en `gorevler-en` | - | - | - | - |
-| 113 | gorevler haftasehir `gorevler-haftasehir` | - | - | - | - |
-| 114 | etkinlik `etkinlik` | - | - | - | - |
-| 115 | etkinlik sonu `etkinlik-sonu` | - | - | - | - |
-| 116 | dukkan vitrin `dukkan-vitrin` | - | - | - | - |
-| 117 | dukkan atki odul `dukkan-atki-odul` | - | - | - | - |
-| 118 | skorlar sezon `skorlar-sezon` | - | - | - | - |
-| 119 | skorlar etkinlik `skorlar-etkinlik` | - | - | - | - |
-| 120 | skorlar haftasehir `skorlar-haftasehir` | - | - | - | - |
-| 121 | skorlar gezgin `skorlar-gezgin` | - | - | - | - |
-| 122 | kumsaati `kumsaati` | - | - | - | - |
-| 123 | kumsaati en `kumsaati-en` | - | - | - | - |
-| 124 | kumsaati sonu `kumsaati-sonu` | - | - | - | - |
-| 125 | kumsaati sonu en `kumsaati-sonu-en` | - | - | - | - |
-| 126 | skorlar kumsaati `skorlar-kumsaati` | - | - | - | - |
-| 127 | dukkan `dukkan` | - | - | - | - |
-| 128 | dukkan dolap `dukkan-dolap` | - | - | - | - |
-| 129 | dukkan bas `dukkan-bas` | - | - | - | - |
-| 130 | dukkan sac `dukkan-sac` | - | - | - | - |
-| 131 | dukkan ten `dukkan-ten` | - | - | - | - |
-| 132 | dukkan renkler `dukkan-renkler` | - | - | - | - |
-| 133 | dukkan ozel renk `dukkan-ozel-renk` | - | - | - | - |
-| 134 | dukkan hazir kombin `dukkan-hazir-kombin` | - | - | - | - |
-| 135 | dukkan arama `dukkan-arama` | - | - | - | - |
-| 136 | dukkan onsonra `dukkan-onsonra` | - | - | - | - |
-| 137 | dukkan poz dash `dukkan-poz-dash` | - | - | - | - |
-| 138 | dukkan poz duvar `dukkan-poz-duvar` | - | - | - | - |
-| 139 | dukkan poz selam `dukkan-poz-selam` | - | - | - | - |
-| 140 | dukkan sekme menu `dukkan-sekme-menu` | - | - | - | - |
-| 141 | dukkan ifade `dukkan-ifade` | - | - | - | - |
-| 142 | dukkan durus `dukkan-durus` | - | - | - | - |
-| 143 | dukkan dans `dukkan-dans` | - | - | - | - |
-| 144 | dukkan atki `dukkan-atki` | - | - | - | - |
-| 145 | dukkan yilbasi `dukkan-yilbasi` | - | - | - | - |
-| 146 | dukkan yilbasi en `dukkan-yilbasi-en` | - | - | - | - |
-| 147 | dukkan rehber `dukkan-rehber` | - | - | - | - |
-| 148 | dukkan renkler en `dukkan-renkler-en` | - | - | - | - |
-| 150 | mucadeleler `mucadeleler` | - | - | - | - |
-| 151 | ofke parkurlari `ofke-parkurlari` | - | - | - | - |
-| 152 | kacis odalari `kacis-odalari` | - | - | - | - |
-| 153 | topluluk `topluluk` | - | - | - | - |
-| 154 | final `final` | - | - | - | - |
-| 155 | yaris daveti `yaris-daveti` | - | - | - | - |
+| 51 | sakin gezi `sakin-gezi` | - | - | - | - |
+| 52 | hikaye kur `hikaye-kur` | - | - | - | - |
+| 53 | hikaye konus `hikaye-konus` | - | - | - | - |
+| 54 | hikaye tanisma `hikaye-tanisma` | - | - | - | - |
+| 55 | hikaye defter `hikaye-defter` | - | - | - | - |
+| 56 | hikaye defter bos `hikaye-defter-bos` | - | - | - | - |
+| 57 | sinir bozucu `sinir-bozucu` | - | - | - | - |
+| 58 | cark `cark` | - | - | - | - |
+| 59 | cark sonuc `cark-sonuc` | - | - | - | - |
+| 60 | cark bitis `cark-bitis` | - | - | - | - |
+| 61 | bilmece `bilmece` | - | - | - | - |
+| 62 | bilmece soru `bilmece-soru` | - | - | - | - |
+| 63 | bilmece en `bilmece-en` | - | - | - | - |
+| 64 | ayarlar `ayarlar` | - | - | - | - |
+| 65 | hakkinda `hakkinda` | - | - | - | - |
+| 66 | hakkinda yolcular `hakkinda-yolcular` | - | - | - | - |
+| 67 | hakkinda rota `hakkinda-rota` | - | - | - | - |
+| 68 | hakkinda sozluk `hakkinda-sozluk` | - | - | - | - |
+| 69 | hakkinda kunye `hakkinda-kunye` | - | - | - | - |
+| 70 | ayarlar kolay `ayarlar-kolay` | - | - | - | - |
+| 71 | ayarlar renk korlugu `ayarlar-renk-korlugu` | - | - | - | - |
+| 72 | ayarlar tuslar `ayarlar-tuslar` | - | - | - | - |
+| 73 | foto kipi `foto-kipi` | - | - | - | - |
+| 74 | hesap `hesap` | - | - | - | - |
+| 75 | hesap uyelik `hesap-uyelik` | - | - | - | - |
+| 76 | hesap en `hesap-en` | - | - | - | - |
+| 77 | sehir karti `sehir-karti` | - | - | - | - |
+| 78 | sehir skorlar `sehir-skorlar` | - | - | - | - |
+| 79 | sehir skorlar detay `sehir-skorlar-detay` | - | - | - | - |
+| 80 | mola `mola` | - | - | - | - |
+| 81 | mola onay `mola-onay` | - | - | - | - |
+| 82 | mola sayim `mola-sayim` | - | - | - | - |
+| 83 | mola mod `mola-mod` | - | - | - | - |
+| 84 | mola rahat `mola-rahat` | - | - | - | - |
+| 85 | ayarlar rahat `ayarlar-rahat` | - | - | - | - |
+| 86 | mola tuslar `mola-tuslar` | - | - | - | - |
+| 87 | bolum sonu `bolum-sonu` | - | - | - | - |
+| 88 | bolum sonu giris `bolum-sonu-giris` | - | - | - | - |
+| 89 | bolum sonu defter `bolum-sonu-defter` | - | - | - | - |
+| 90 | bolum sonu tam `bolum-sonu-tam` | - | - | - | - |
+| 91 | bolum sonu paylas `bolum-sonu-paylas` | - | - | - | - |
+| 92 | gunluk sonu `gunluk-sonu` | - | - | - | - |
+| 93 | mucadeleler ozel `mucadeleler-ozel` | - | - | - | - |
+| 94 | mucadeleler kesit `mucadeleler-kesit` | - | - | - | - |
+| 95 | mucadele sonu siradaki `mucadele-sonu-siradaki` | - | - | - | - |
+| 96 | mucadele sonu `mucadele-sonu` | - | - | - | - |
+| 97 | defter basarim `defter-basarim` | - | - | - | - |
+| 98 | defter album `defter-album` | - | - | - | - |
+| 99 | turnuva `turnuva` | - | - | - | - |
+| 100 | cesitler `cesitler` | - | - | - | - |
+| 101 | cesitler en `cesitler-en` | - | - | - | - |
+| 102 | turnuva en `turnuva-en` | - | - | - | - |
+| 103 | cesitler sonu `cesitler-sonu` | - | - | - | - |
+| 104 | cesitler hasat sonu `cesitler-hasat-sonu` | - | - | - | - |
+| 105 | cesitler parkur `cesitler-parkur` | - | - | - | - |
+| 106 | skorlar cesit `skorlar-cesit` | - | - | - | - |
+| 107 | turnuva sonu `turnuva-sonu` | - | - | - | - |
+| 108 | gorevler `gorevler` | - | - | - | - |
+| 109 | gorevler yeni `gorevler-yeni` | - | - | - | - |
+| 110 | gorevler en `gorevler-en` | - | - | - | - |
+| 111 | gorevler haftasehir `gorevler-haftasehir` | - | - | - | - |
+| 112 | etkinlik `etkinlik` | - | - | - | - |
+| 113 | etkinlik sonu `etkinlik-sonu` | - | - | - | - |
+| 114 | dukkan vitrin `dukkan-vitrin` | - | - | - | - |
+| 115 | dukkan atki odul `dukkan-atki-odul` | - | - | - | - |
+| 116 | skorlar sezon `skorlar-sezon` | - | - | - | - |
+| 117 | skorlar etkinlik `skorlar-etkinlik` | - | - | - | - |
+| 118 | skorlar haftasehir `skorlar-haftasehir` | - | - | - | - |
+| 119 | skorlar gezgin `skorlar-gezgin` | - | - | - | - |
+| 120 | kumsaati `kumsaati` | - | - | - | - |
+| 121 | kumsaati en `kumsaati-en` | - | - | - | - |
+| 122 | kumsaati sonu `kumsaati-sonu` | - | - | - | - |
+| 123 | kumsaati sonu en `kumsaati-sonu-en` | - | - | - | - |
+| 124 | skorlar kumsaati `skorlar-kumsaati` | - | - | - | - |
+| 125 | dukkan `dukkan` | - | - | - | - |
+| 126 | dukkan dolap `dukkan-dolap` | - | - | - | - |
+| 127 | dukkan bas `dukkan-bas` | - | - | - | - |
+| 128 | dukkan sac `dukkan-sac` | - | - | - | - |
+| 129 | dukkan ten `dukkan-ten` | - | - | - | - |
+| 130 | dukkan renkler `dukkan-renkler` | - | - | - | - |
+| 131 | dukkan ozel renk `dukkan-ozel-renk` | - | - | - | - |
+| 132 | dukkan hazir kombin `dukkan-hazir-kombin` | - | - | - | - |
+| 133 | dukkan arama `dukkan-arama` | - | - | - | - |
+| 134 | dukkan onsonra `dukkan-onsonra` | - | - | - | - |
+| 135 | dukkan poz dash `dukkan-poz-dash` | - | - | - | - |
+| 136 | dukkan poz duvar `dukkan-poz-duvar` | - | - | - | - |
+| 137 | dukkan poz selam `dukkan-poz-selam` | - | - | - | - |
+| 138 | dukkan sekme menu `dukkan-sekme-menu` | - | - | - | - |
+| 139 | dukkan ifade `dukkan-ifade` | - | - | - | - |
+| 140 | dukkan durus `dukkan-durus` | - | - | - | - |
+| 141 | dukkan dans `dukkan-dans` | - | - | - | - |
+| 142 | dukkan atki `dukkan-atki` | - | - | - | - |
+| 143 | dukkan yilbasi `dukkan-yilbasi` | - | - | - | - |
+| 144 | dukkan yilbasi en `dukkan-yilbasi-en` | - | - | - | - |
+| 145 | dukkan rehber `dukkan-rehber` | - | - | - | - |
+| 146 | dukkan renkler en `dukkan-renkler-en` | - | - | - | - |
+| 147 | mucadeleler `mucadeleler` | - | - | - | - |
+| 148 | ofke parkurlari `ofke-parkurlari` | - | - | - | - |
+| 149 | mucadeleler ozel acik `mucadeleler-ozel-acik` | - | - | - | - |
+| 150 | topluluk `topluluk` | - | - | - | - |
+| 151 | final `final` | - | - | - | - |
+| 152 | yaris daveti `yaris-daveti` | - | - | - | - |
 <!-- ekranlar:bitti -->
 
 **Tur 2 düzeltmeleri, ikinci paket (26 Aralık 2026, 9fb7fc6 üstünde).** Ses, titreşim, ödül şeridi, Büyük Yazı, uçurum işareti, yeni oyuncuya imkânsız iki görev, vitrin indiriminin

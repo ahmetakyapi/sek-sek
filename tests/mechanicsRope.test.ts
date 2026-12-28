@@ -106,7 +106,8 @@ describe('funicular (Ç İ; Valparaíso, Québec)', () => {
     const lv = hill('ÇÇ', true, true)
     expect(solve(lv, { exitOnly: true, budget: 6000 }).won).toBe(true)
     expect(solve(hill('ÇÇ', false, true), { exitOnly: true, budget: 3000 }).won).toBe(false)
-  })
+    // boş makinede ~25 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
+  }, 90_000)
   it('snapshot and restore keep the cabin state', () => {
     const w = new World(hill())
     board(w)

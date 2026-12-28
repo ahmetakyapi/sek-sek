@@ -9,7 +9,7 @@ argument-hint: "<şehir> [defter] [zorluk] [yeni mekanik fikri]"
 İstek: $ARGUMENTS
 
 Avrupa Defteri 11 Aralık 2026'da Atina ve Roma ile açıldı (kullanıcı: "Avrupa modülü, altı şehir"; ileride Amerika ve Asya). Yurt dışı
-şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin on iki maddesi,
+şehri Türkiye şehriyle **aynı yoldan** yapılır (`yeni-sehir` yeteneğinin 0-5. adımları, `CLAUDE.md` "Bölüm ölçütleri"nin on üç maddesi,
 `city-check` OK); bu yetenek yalnız farkları ve defter düzenini anlatır. Önce `yeni-sehir`i oku.
 
 Sıradaki şehirler, mekanik ve yolcu adayları: `docs/roadmap.md`.
@@ -63,6 +63,7 @@ Planın sırası `EUROPE_PLAN`'dır: yeni şehri plandaki sırasına göre ekle 
 
 - **En az altı gerçek yer + meydan yolu yeri** (ana yol en az 6 parça, CLAUDE.md 12. madde; ilk defter şehirleri daha kısaydı). Şehrin
   herkesin tanıdığı yerleri: Atina'da Plaka, Agora, Likavitos, Panathinaiko, Akropolis; Roma'da Tiber, Trevi, Forum, Palatino, Kolezyum yeraltı. Bilgi (facts) doğrulanmış olsun; emin değilsen yuvarla.
+- **Kendi mekaniği (zorunlu, kullanıcı söylemese de; CLAUDE.md 13. madde):** her şehir oyunda hiç olmayan bir mekanik getirir ve Çok Zor'dur; önce `yeni-mekanik`.
 - **Hatıra yiyecek ya da el işi** (zeytin, gelato…), **boss şehrin simgesinden** (Atina sikkesinin baykuşu, Kolezyum aslanı) ve
   hareketi fikrine göre (`.claude/rules/boss.md`). Boss adı kişi adı taşımaz (`copy.md`).
 - **Kişiler yerel adlı** (Stavros, Eleni; Marco, Giulia): adları bütün depoda ara, hiçbiri tekrar etmez. Söz Türkçe yazılır, yerel

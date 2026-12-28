@@ -1,3 +1,4 @@
+import { CITY_COURSES } from './cityCourses'
 import { ALL_LEVELS } from './levels'
 import { MASTER_COURSES } from './puzzles'
 import { POWER_COURSES } from './powerCourses'
@@ -73,8 +74,8 @@ const STRIP = /[PEFC$!n?@&QGK]/g
 const NO_ITEMS = /[C$!]/g
 
 /** Bütün mücadeleler: şehirden kesilenler, Usta/Efsane/Kâbus, Öfke Parkurları ve Kaçış Odaları (kimlikle arama, skor ve hile önleme bunu kullanır) */
-export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...MASTER_COURSES, ...RAGE_COURSES, ...ESCAPE_ROOMS, ...POWER_COURSES]
-export { ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, POWER_COURSES }
+export const ALL_CHALLENGES: Challenge[] = [...CHALLENGES, ...CITY_COURSES, ...MASTER_COURSES, ...RAGE_COURSES, ...ESCAPE_ROOMS, ...POWER_COURSES]
+export { CITY_COURSES, ESCAPE_ROOMS, MASTER_COURSES, RAGE_COURSES, POWER_COURSES }
 
 /** altın süre: `gold` (fast-time) varsa o, yoksa çözücünün süresinden (kesit ve Usta Parkuru ×0,85; uzun Öfke Parkuru kendi süresi) */
 export const goldOf = (c: Challenge) => c.gold ?? Math.ceil(c.par * (c.map && !c.id.startsWith('usta-') && !c.tier ? 1 : 0.85))

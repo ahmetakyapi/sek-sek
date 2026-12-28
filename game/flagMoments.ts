@@ -1140,10 +1140,95 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bir kelebek bayrağın gölgesinde dinlendi.', 'A butterfly rested in the shade of the flag.'],
     ['Uzakta küçük bir çan çaldı, kimse acele etmedi.', 'Far away a small bell rang, and nobody hurried.'],
   ],
+  selanik: [
+    ['Şemsiyeler rüzgârda ince ince çınladı.', 'The umbrellas hummed softly in the wind.'],
+    ['Bir bisikletli zil çaldı, martılar yol verdi.', 'A cyclist rang a bell and the gulls made way.'],
+    ['Kulenin tepesinden bütün körfez göründü.', 'From the top of the tower the whole gulf came into view.'],
+    ['Çarşıda biri kekiği avucunda ezdi, hava koktu.', 'Someone crushed thyme in the market and the air turned green.'],
+    ['Eski bir depodan buzuki sesi geldi.', 'A bouzouki played inside an old warehouse.'],
+    ['Karşı kıyıda Olimpos bir an bulutsuz kaldı.', 'Across the water, Olympus stood clear of cloud for a moment.'],
+    ['Bir kedi surun güneşli taşını kaptı.', 'A cat claimed the sunny stone on the wall.'],
+  ],
+  mostar: [
+    ['Bir bakırcı çekicini bıraktı, sokak bir an sessiz kaldı.', 'A coppersmith put down the hammer, and for a moment the street was quiet.'],
+    ['Tezgâhtan bir nar yuvarlandı, kimse peşinden koşmadı.', 'A pomegranate rolled off a stall, and nobody ran after it.'],
+    ['Kulenin gölgesi köprüyü geçti, ayakları ıslanmadı.', 'The shadow of the tower crossed the bridge without getting its feet wet.'],
+    ['Bir dalgıç kollarını açtı, bütün köprü nefesini tuttu.', 'A diver opened both arms, and the whole bridge held its breath.'],
+    ['Cezve köpürdü; kahve, konuşma bitene dek bekler.', 'The coffee pot foamed over; coffee can wait until the talk is done.'],
+    ['Mağaradan serin bir nefes çıktı, Buna konuşuyor.', 'A cool breath came out of the cave: the Buna is talking.'],
+  ],
+  brugge: [
+    ['Bir makara masadan düştü, sokağın sonuna kadar yuvarlandı.', 'A bobbin fell off the table and rolled to the end of the street.'],
+    ['Teknenin dalgası üç köprüyü birer birer selamladı.', 'The wake of a boat greeted three bridges, one by one.'],
+    ['Kulede biri basamakları sayıyordu, 212’de vazgeçti.', 'Someone was counting the steps in the tower and gave up at 212.'],
+    ['Taş sokağın altından ince bir uğultu geçti.', 'A faint hum passed beneath the paving stones.'],
+    ['Değirmenin kanadı bir bulutu ikiye böldü.', 'A sail of the windmill cut a cloud in two.'],
+    ['Bir kuğu boynunu uzattı, bayrağı uzun uzun inceledi.', 'A swan stretched its neck and studied the flag at length.'],
+    ['Çanlar şarkıyı yarıda kesti; son notayı sana bıraktılar.', 'The bells broke off mid-song and left the last note to you.'],
+  ],
+  merida: [
+    ['Gölge basamaktan bir kez daha kaydı.', 'The shadow slid down one more step.'],
+    ['Bir hamak kendi kendine sallandı, içinde kimse yoktu.', 'A hammock swung on its own with nobody in it.'],
+    ['Marquesita demiri cızırdadı; hava peynir ve vanilya koktu.', 'The marquesita iron hissed, and the air smelled of cheese and vanilla.'],
+    ['Kuyudan serin bir nefes geldi, bayrağı kıpırdattı.', 'A cool breath rose from the well and stirred the flag.'],
+    ['Bir motmot kuyruğunu saat sarkacı gibi salladı.', 'A motmot swung its tail like the pendulum of a clock.'],
+    ['Ağustos böcekleri sustu, taş yılan bir an seni dinledi.', 'The cicadas fell silent, and for a moment the stone serpent listened to you.'],
+    ['Uzakta bir trova gitarı aynı şarkıya yeniden başladı.', 'Far off, a trova guitar began the same song again.'],
+  ],
+  bogota: [
+    ['Yağmur çiseledi, kimse şemsiyesini açmadı; geçer.', 'A drizzle began and nobody opened an umbrella. It will pass.'],
+    ['Vitrindeki sal bir an ışığı tuttu, sonra geri verdi.', 'The raft in its case held the light for a moment, then gave it back.'],
+    ['Bir tüccar kâğıdı açtı, sokak yeşil göründü.', 'A dealer unfolded a paper and the street turned green.'],
+    ['Füniküler tıngırdadı, şehir ayaklarının altında küçüldü.', 'The funicular rattled and the city shrank beneath your feet.'],
+    ['Bir frailejón sisi yakaladı, bir damla düşürdü.', 'A frailejón caught the fog and let one drop fall.'],
+    ['Bir bisiklet zili çaldı, bütün cadde cevap verdi.', 'One bicycle bell rang and the whole avenue answered.'],
+    ['Sıcak çikolataya peynir atan teyze göz kırptı.', 'An auntie dropped cheese into her hot chocolate and winked.'],
+  ],
+  albuquerque: [
+    ['Bir alev homurdandı, dev bir balon esneyerek doğruldu.', 'A burner growled, and a giant balloon stretched and stood up.'],
+    ['Kerpiç duvar bütün gün güneş topladı, şimdi geri veriyor.', 'The adobe wall soaked up the sun all day and is giving it back.'],
+    ['Siyah kayanın üstünde bir kertenkele göz kırptı.', 'A lizard blinked on the black rock.'],
+    ['Kabin sallandı, aşağıdaki şehir bir anlığına sustu.', 'The cabin swayed, and the city below went quiet for a moment.'],
+    ['Bir neon tabela cızırdadı, harfleri tek tek uyandı.', 'A neon sign buzzed and its letters woke up one by one.'],
+    ['Kavaktan altın bir yaprak düştü, nehir onu yanına aldı.', 'A golden leaf fell from a cottonwood, and the river took it along.'],
+    ['İki turna uzaktan seslendi, balonlar cevap veremedi.', 'Two cranes called from far off; the balloons had no answer.'],
+  ],
+  paro: [
+    ['Karşı takım bir şarkı tutturdu, kimse yayına dokunmadı.', 'The other team struck up a song, and nobody touched a bow.'],
+    ['Köprünün altından bir yaprak geçti, balıklar yol verdi.', 'A leaf went under the bridge, and the fish made way.'],
+    ['Kulenin penceresinden bir kuş vadiyi saydı, eksik çıkmadı.', 'A bird in the tower window counted the valley. Nothing was missing.'],
+    ['Damda kuruyan biberlerden biri güneşe doğru döndü.', 'One of the chillies drying on the roof turned towards the sun.'],
+    ['Bir yak başını kaldırdı, bulut onun üstünden dolaştı.', 'A yak lifted its head, and the cloud went around it.'],
+    ['Şelalenin sesi, gülümseyen bir rehberin sözünü yarıda kesti.', 'The waterfall cut a smiling guide off in mid-sentence.'],
+  ],
+  siraz: [
+    ['Pencereden düşen kırmızı bir leke halıyı geçti, kimse silmedi.', 'A red patch from the window crossed the carpet, and nobody wiped it up.'],
+    ['Tonozdaki delikten bir ışık indi, baharat torbaları parladı.', 'Light came down through the vault, and the sacks of spice glowed.'],
+    ['Kubbeden bir damla düştü, bütün hamam onu dinledi.', 'A drop fell from the dome, and the whole bathhouse listened.'],
+    ['Kulenin gölgesi avluyu ölçtü, yine aynı çıktı.', 'The shadow of the tower measured the courtyard and got the same answer.'],
+    ['Biri kitabı açtı, bir dize okudu, yanındaki gülümsedi.', 'Someone opened a book and read a line, and the stranger beside them smiled.'],
+    ['Bir turunç çiçeği suya düştü, akıntı onu bahçeye götürdü.', 'An orange blossom fell into the water, and the channel took it to the garden.'],
+  ],
+  mumbai: [
+    ['Bir klaket kapandı, güvercinler sahneden çıktı.', 'A clapperboard snapped shut and the pigeons left the set.'],
+    ['İpteki gömleklerden biri rüzgâra el salladı.', 'One of the shirts on the line waved at the wind.'],
+    ['Tren kapısında biri yer açtı: herkese bir karış var.', 'Someone made room at the train door: there is a hand’s width for everybody.'],
+    ['Yirmi sefer tası bir arada tıngırdadı, öğle yaklaşıyor.', 'Twenty tiffin boxes rattled at once: lunchtime is close.'],
+    ['Köprünün kabloları yağmurda ince bir ses çıkardı.', 'The cables of the bridge hummed a thin note in the rain.'],
+    ['Lambalar birer birer yandı, körfez kolyesini taktı.', 'The lamps came on one by one, and the bay put on its necklace.'],
+  ],
+  nara: [
+    ['Bir geyik başını eğdi; bayrak da rüzgârda karşılık verdi.', 'A deer lowered its head, and the flag bowed back in the wind.'],
+    ['Dar bir evin en dibinden is ve çam kokusu geldi.', 'A smell of soot and pine drifted out from the far end of a narrow house.'],
+    ['Gölette bir halka büyüdü, kaplumbağa hiç kıpırdamadı.', 'A ring widened on the pond, and the turtle did not stir.'],
+    ['Değirmenin kepçesi suyunu boşalttı, bahçe bir an sustu.', 'The mill bucket emptied, and the garden was silent for a moment.'],
+    ['Tepenin otları rüzgârla yattı, şehir aşağıda küçücük kaldı.', 'The grass lay down in the wind, and the city looked tiny below.'],
+    ['Bir uçan sincap dalı ıskaladı, kimse görmedi sandı.', 'A flying squirrel missed its branch and hoped nobody had seen.'],
+  ],
 }
 
 /** parçaları eşit bölünmeyen şehirde cümlelerin bayrakları: yayılınca katranda salonun, gözlemevinde katranın sözü çıkıyordu (Los Angeles, elle oynandı) */
-const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = { losangeles: [0, 1, 2, 3, 4, 6, 8, 11] }
+const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = { losangeles: [0, 1, 2, 3, 4, 6, 8, 11], selanik: [0, 1, 2, 4, 5, 9, 8] }
 
 /**
  * Bayrağın cümlesi: cümleler şehrin parçaları sırasındadır, bayrak ise parça başına birden çoktur. Bu yüzden cümleler bayraklara

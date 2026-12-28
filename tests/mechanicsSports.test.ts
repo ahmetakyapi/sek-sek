@@ -405,7 +405,7 @@ describe('dört sporun ortak kuralları', () => {
     expect(solve(l, { exitOnly: true, budget: 200 }).won).toBe(true)
   })
 
-  it('kapı sınavsız geçilmez', () => {
+  it('çözücü: kapı sınavsız geçilmez', () => {
     // dar oda: çözücü bütün durumları gezer
     const map = GAMES.bowling.map((r) => r.slice(14)).map((r, y) => (y === 13 ? 'P ł   Ð  E' : r.replace(/[^#Ð]/g, y === 9 ? 'Æ' : ' ')))
     expect(solve({ ...LEVELS[0], map, wind: 0 }, { exitOnly: true, budget: 300 }).won).toBe(false)

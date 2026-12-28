@@ -19,6 +19,7 @@ import { drawEchoGate, drawEchoPlate, drawHourglass, drawLeaf, drawMagnet, drawM
 import { drawDuzenekTile } from '@/game/contraptionDraw'
 import { SPOR_CHARS } from '@/game/sports'
 import { drawSporTile } from '@/game/sportDraw'
+import { drawMarvelTile } from '@/game/marvelDraw'
 import { drawHarikaTile } from '@/game/wonderDraw'
 import { World, type EnemyKind } from '@/game/sim'
 import { TerrainHD } from '@/game/terrainDraw'
@@ -1286,6 +1287,32 @@ export function drawTile(c: CanvasRenderingContext2D, ch: string, x: number, y: 
       c.translate(x, y)
       c.scale(u, u)
       drawHarikaTile(c, ch)
+      c.restore()
+      break
+    case 'ū':
+    case 'ġ':
+    case 'Ġ':
+    case 'ņ':
+    case 'Ņ':
+    case 'ő':
+    case 'Ő':
+    case 'ń':
+    case 'ť':
+    case 'ļ':
+    case 'Ź':
+    case 'ź':
+    case 'ĵ':
+    case 'Ĵ':
+    case 'ř':
+    case 'Ř':
+    case 'ď':
+    case 'Ď':
+    case 'ś':
+    case 'Ś':
+      c.save()
+      c.translate(x, y)
+      c.scale(u, u)
+      drawMarvelTile(c, ch)
       c.restore()
       break
     case 'ß':

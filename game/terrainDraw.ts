@@ -16,6 +16,7 @@ import { wallRuns, type WallRun } from './interiors'
 import { BEAM_LAMP, BREATH_L, BREATH_R, BLOCK_A, BLOCK_B, BRIDGE, CHIME_GATE, CRUMBLE, DRAWBRIDGE, ECHO_GATE, LADDER, MEM_FAKE, MOUSE_HOLE, REALM_SHADE, REALM_SUN, EMPTY, FAKE, FROST, ICE, ONEWAY, SOLID, SPIKE_DOWN, SPIKE_UP, SWIM, TURRET, WATER, WATERFALL, WET, type World } from './sim'
 import { SLACK } from './contraptions'
 import { SPORT_GATE } from './sports'
+import { MARVEL } from './marvels'
 import { PAINT_WALL, TWIN_GATE } from './wonders'
 import { T, type CityKey } from './types'
 import { drawAccent, drawProp, drawWall, hash01, kitOf, siteAt, wallAt, type Ink, type PartProps } from './terrainProps'
@@ -450,6 +451,25 @@ const LOOK: Record<CityKey, Look> = {
   harbin: { mat: 'marble', cap: 'snow' },
   // Chiang Mai: the old city wall, thin sun-red brick with dry grass along its crest
   chiangmai: { mat: 'brick', cap: 'dry' },
+  // Thessaloniki: the seafront's pale coursed stone under a warm paved edge
+  selanik: { mat: 'quadratum', cap: 'pflaster' },
+  // Mostar: tenelija, the pale limestone the Old Bridge is cut from, in smooth fitted blocks
+  mostar: { mat: 'quadratum', cap: 'stone' },
+  brugge: { mat: 'brick', cap: 'stone' },
+  // Mérida: the peninsula's pitted white limestone, dry grass on its thin soil
+  merida: { mat: 'karst', cap: 'dry' },
+  // Bogotá: smooth lime-washed masonry of La Candelaria over a glazed tile band
+  bogota: { mat: 'quadratum', cap: 'cini' },
+  // Albuquerque: mesa earth in warm bands, dry autumn grass on the launch field
+  albuquerque: { mat: 'canyon', cap: 'dry' },
+  // Paro: slate-blue Himalayan schist under ripe rice stubble
+  paro: { mat: 'schist', cap: 'dry' },
+  // Rose-red garden brick under a clipped green edge (Shiraz)
+  siraz: { mat: 'brick', cap: 'grass' },
+  // Mumbai: rain-dark basalt with monsoon grass along its crest
+  mumbai: { mat: 'rock', cap: 'grass' },
+  // Nara: moss-brown hill rock under the deer-cropped lawn
+  nara: { mat: 'rock', cap: 'grass' },
 }
 
 /**
@@ -457,6 +477,20 @@ const LOOK: Record<CityKey, Look> = {
  * bütün harita) şehrin başka bir yapısıdır. Fizik değişmez, yalnız malzeme, örtü ve renk.
  */
 const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
+  // Nara Park: pale old terrace stone under a bright lawn the deer keep short
+  nara: { mat: 'granite', cap: 'grass', pal: { tile: '#8c8878', tileLight: '#dcd8bc', tileDark: '#303038', tileTop: '#a4c858' } },
+  // The Gateway of India (Mumbai): honey-yellow basalt blocks under a pale carved kerb
+  mumbai: { mat: 'ashlar', cap: 'stone', pal: { tile: '#c48c54', tileLight: '#ffdc9c', tileDark: '#4c2c38', tileTop: '#fff0cc' } },
+  // The orsi hall (Shiraz): walnut lattice frames with a brass sill
+  siraz: { mat: 'marble', cap: 'brass', sheet: 'lattice', pal: { tile: '#7c4448', tileLight: '#e8a88c', tileDark: '#2c1830', tileTop: '#fcd880' } },
+  // The launch field at dawn (Albuquerque): cool plum earth under frosted green turf
+  albuquerque: { mat: 'earth', cap: 'grass', pal: { tile: '#8c5c64', tileLight: '#e8b4a8', tileDark: '#34203c', tileTop: '#a4c06c' } },
+  // Lake Guatavita (Bogotá): the wet green rim of the round lake, reeds and grass along the edge
+  bogota: { mat: 'cyclop', cap: 'grass', pal: { tile: '#4c7c74', tileLight: '#a8d8bc', tileDark: '#14303c', tileTop: '#8cc060' } },
+  // The harbour pier and the old customs house (Thessaloniki): riveted crane steel, sea-blue under a rust-red rail
+  selanik: { mat: 'marble', cap: 'rivet', sheet: 'truss', pal: { tile: '#3c7088', tileLight: '#b8dce0', tileDark: '#142838', tileTop: '#e08858' } },
+  // Under the arch (Mostar): the diving platform's river stone, green-grey and always damp
+  mostar: { mat: 'mossy', cap: 'stone', pal: { tile: '#5c7c78', tileLight: '#b8dcc8', tileDark: '#142c34', tileTop: '#f0f4dc' } },
   // Galleria Umberto (Naples): rose and cream marble, a brass strip along the edge
   napoli: { mat: 'marble', cap: 'brass', pal: { tile: '#d2a898', tileLight: '#ffecd8', tileDark: '#54343e', tileTop: '#fff6e2' } },
   // The Dubh Linn undercroft (Dublin): black wet rubble of the old tower's foot
@@ -650,6 +684,96 @@ const EAVES = {
 } as const
 type Eave = keyof typeof EAVES
 const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
+  // Mumbai: Film City's half-painted set flats -> the wash pens' wet grey concrete -> CSMT's warm sandstone under an iron platform edge -> the sorting yard's
+  // turquoise plaster -> the Sea Link's blue-grey pylons -> Marine Drive's cream Art Deco terraces
+  mumbai: [
+    { mat: 'marble', cap: 'brass', pal: { tile: '#a86478', tileLight: '#fcbcac', tileDark: '#5c3450', tileTop: '#fcc858' }, chip: 0, dress: 0.2, sheet: 'frame' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#74889c', tileLight: '#c8dce4', tileDark: '#26304c', tileTop: '#e4f0f0' }, bw: 1.6, bh: 1.2, chip: 0.6, dress: 1.2 },
+    { mat: 'ashlar', cap: 'rivet', pal: { tile: '#b87c50', tileLight: '#fccc94', tileDark: '#44283c', tileTop: '#e85c50' }, chip: 0.3, dress: 0.4 },
+    { mat: 'brick', cap: 'pflaster', pal: { tile: '#2c8c8c', tileLight: '#98e0cc', tileDark: '#142c44', tileTop: '#fce0a0' }, bw: 0.9, chip: 0.8, dress: 0.7 },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#6478a4', tileLight: '#bcd0f0', tileDark: '#202448', tileTop: '#fcd47c' }, chip: 0, dress: 0, sheet: 'cast' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d8b494', tileLight: '#fff4d8', tileDark: '#5c3c50', tileTop: '#8cd0bc' }, bw: 2, chip: 0.1, dress: 0.3 },
+  ],
+  // Nara: Sanjo-dori's brown lattice shopfronts -> Naramachi's soot-dark stone under a pale plaster sill -> Sarusawa's damp green bank masonry -> Isuien's
+  // mossy garden stone -> Wakakusa's winter-dry grass over warm earth -> Kasugayama's deep forest rock
+  nara: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#94603c', tileLight: '#ecb880', tileDark: '#3c2420', tileTop: '#fcecc8' }, chip: 0, dress: 0.1, sheet: 'lattice' },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#645864', tileLight: '#b4a4ac', tileDark: '#241c2c', tileTop: '#f4ecd8' }, bw: 1.5, chip: 0.3, dress: 0.3 },
+    { mat: 'cyclop', cap: 'pflaster', pal: { tile: '#5c8478', tileLight: '#b0d4b8', tileDark: '#18303c', tileTop: '#dce8cc' }, chip: 0.8, dress: 1.4 },
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#788868', tileLight: '#c4d09c', tileDark: '#28342c', tileTop: '#84b454' }, bw: 0.9, bh: 0.9, dress: 1.6 },
+    { mat: 'earth', cap: 'dry', pal: { tile: '#a4744c', tileLight: '#ecc48c', tileDark: '#442c2c', tileTop: '#e4bc64' }, chip: 0.9, dress: 1.1 },
+    { mat: 'schist', cap: 'grass', pal: { tile: '#4c6058', tileLight: '#98b894', tileDark: '#14242c', tileTop: '#5c9c58' }, chip: 1.2, dress: 1.6 },
+  ],
+  // Shiraz: Narenjestan's rose brick under a clipped hedge (null) -> Vakil Bazaar's honey vault brick -> the bathhouse's turquoise tile -> the citadel's
+  // patterned dark red brick under battlements -> Hafezieh's pale rose stone -> Eram's damp garden earth
+  siraz: [
+    null,
+    { mat: 'brick', cap: 'stone', pal: { tile: '#bc8450', tileLight: '#fcd094', tileDark: '#482a28', tileTop: '#fce8c0' }, bw: 0.8, bh: 0.8, chip: 0.6, dress: 1.2 },
+    { mat: 'marble', cap: 'cini', pal: { tile: '#3c949c', tileLight: '#b4ece0', tileDark: '#143044', tileTop: '#fcecc8' }, chip: 0, dress: 0, sheet: 'tile' },
+    { mat: 'brick', cap: 'merlon', pal: { tile: '#9c5448', tileLight: '#f0a484', tileDark: '#341828', tileTop: '#f4c8a0' }, bw: 1.3, chip: 1, dress: 0.6 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#d0a8a4', tileLight: '#fff0e4', tileDark: '#583848', tileTop: '#fffaf0' }, bw: 1.4, chip: 0.2, dress: 0.2 },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#7c6858', tileLight: '#ccb490', tileDark: '#2c2430', tileTop: '#74b868' }, chip: 0.8, dress: 1.3 },
+  ],
+  // Paro: slate terrace walls under ripe rice (null) -> Nyamai Zam's laminated timber -> Ta Dzong's limewashed round wall with a dark rust foot ->
+  // the market's painted vermilion fronts -> Chele La's frost-grey scree -> the wet blue-green rock of the waterfall trail
+  paro: [
+    null,
+    { mat: 'marble', cap: 'brass', pal: { tile: '#94583c', tileLight: '#ecb47c', tileDark: '#34202c', tileTop: '#fcd478' }, chip: 0, dress: 0.2, sheet: 'twist' },
+    { mat: 'cyclop', cap: 'stone', pal: { tile: '#b8b0b4', tileLight: '#fffaf0', tileDark: '#50343c', tileTop: '#c8644c' }, bw: 1.2, chip: 0.5, dress: 0.6 },
+    { mat: 'quadratum', cap: 'dancheong', pal: { tile: '#b4503c', tileLight: '#ffb884', tileDark: '#3c1c34', tileTop: '#f4d488' }, bw: 1.5, chip: 0.1, dress: 0.2 },
+    { mat: 'rock', cap: 'snow', pal: { tile: '#7484a4', tileLight: '#ccdcec', tileDark: '#28304c', tileTop: '#f0f8fc' }, chip: 1.3, dress: 0.6, capK: 0.7 },
+    { mat: 'karst', cap: 'grass', pal: { tile: '#4c7474', tileLight: '#a4d4bc', tileDark: '#142c3c', tileTop: '#5c9c58' }, chip: 1.1, dress: 1.5 },
+  ],
+  // Albuquerque: the mesa's own banded earth (null) -> Old Town's smooth hand-plastered adobe -> dark varnished basalt of the petroglyph canyon ->
+  // Sandia's watermelon granite under piñon green -> Route 66's turquoise diner panels -> river sand and fallen cottonwood gold
+  albuquerque: [
+    null,
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d08c5c', tileLight: '#ffd8a0', tileDark: '#643434', tileTop: '#f8c890' }, bw: 2, bh: 1.6, chip: 0.5, dress: 0.3 },
+    { mat: 'cyclop', cap: 'dry', pal: { tile: '#5c4854', tileLight: '#a88890', tileDark: '#20162a', tileTop: '#d8a860' }, bw: 1.5, bh: 1.3, chip: 1.2, dress: 0.7 },
+    { mat: 'granite', cap: 'grass', pal: { tile: '#cc7470', tileLight: '#ffc8b4', tileDark: '#4c2440', tileTop: '#6c9c64' }, chip: 1.1, dress: 1.1 },
+    { mat: 'marble', cap: 'rivet', pal: { tile: '#2c8c90', tileLight: '#a8f0dc', tileDark: '#142c40', tileTop: '#f86c54' }, chip: 0, dress: 0, sheet: 'panel' },
+    { mat: 'sand', cap: 'dry', pal: { tile: '#b88c54', tileLight: '#f8dc98', tileDark: '#443024', tileTop: '#f0b43c' }, chip: 0.6, dress: 1.4 },
+  ],
+  // Bogotá: La Candelaria's yellow plaster and blue tile band -> the Gold Museum's dark hall with a gold strip -> the emerald street's green schist ->
+  // Monserrate's grey-brown mountain under grass -> Chingaza's mossy moor in straw-gold tussock -> the Ciclovía's painted walls
+  bogota: [
+    { mat: 'quadratum', cap: 'cini', pal: { tile: '#d89c48', tileLight: '#ffe4a0', tileDark: '#50303c', tileTop: '#fff4d8' }, bw: 1.4, chip: 0.3, dress: 0.4 },
+    { mat: 'marble', cap: 'brass', pal: { tile: '#5c4c6c', tileLight: '#b09cb8', tileDark: '#201a34', tileTop: '#fcd06c' }, chip: 0, dress: 0.1, sheet: 'relief' },
+    { mat: 'schist', cap: 'jade', pal: { tile: '#3c7c64', tileLight: '#a4e4bc', tileDark: '#122e34', tileTop: '#e8f4d0' }, chip: 0.6, dress: 0.6 },
+    { mat: 'rock', cap: 'grass', pal: { tile: '#8c7868', tileLight: '#d8c4a4', tileDark: '#302834', tileTop: '#5ca054' }, chip: 1.1, dress: 1.2 },
+    { mat: 'mossy', cap: 'dry', pal: { tile: '#6c7c60', tileLight: '#bccc9c', tileDark: '#22303a', tileTop: '#d8bc68' }, chip: 0.9, dress: 1.5 },
+    { mat: 'marble', cap: 'pflaster', pal: { tile: '#c4605c', tileLight: '#ffc09c', tileDark: '#3c1e3c', tileTop: '#f0ece0' }, chip: 0, dress: 0.1, sheet: 'mural' },
+  ],
+  // Mérida: rose stucco mansions of the Paseo -> the market's teal tiles -> the hacienda's oxide-red walls -> the well's wet blue-green rock ->
+  // Uxmal's fine fitted veneer -> the grass-topped white road at Dzibilchaltún
+  merida: [
+    { mat: 'quadratum', cap: 'calcada', pal: { tile: '#d08c80', tileLight: '#ffe0cc', tileDark: '#583040', tileTop: '#fff6e4' }, bw: 1.4, chip: 0.2, dress: 0.4 },
+    { mat: 'marble', cap: 'cini', pal: { tile: '#348c8c', tileLight: '#b0ecd8', tileDark: '#143844', tileTop: '#ffe4a0' }, chip: 0, dress: 0.1, sheet: 'tile' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#a8442c', tileLight: '#f0a06c', tileDark: '#3c1820', tileTop: '#f8d890' }, bw: 1.3, chip: 1.1, dress: 0.9 },
+    { mat: 'strata', cap: 'grass', pal: { tile: '#5c9490', tileLight: '#c0f0dc', tileDark: '#143444', tileTop: '#74b464' }, chip: 1, dress: 1.4 },
+    { mat: 'ashlar', cap: 'stone', pal: { tile: '#c49c64', tileLight: '#ffe8b0', tileDark: '#50342c', tileTop: '#fff0c4' }, bw: 0.8, bh: 0.8, chip: 0.4, dress: 0.5 },
+    { mat: 'cyclop', cap: 'grass', pal: { tile: '#a8a488', tileLight: '#f4f0d0', tileDark: '#3c3c40', tileTop: '#94b450' }, chip: 1.3, dress: 1.2 },
+  ],
+  // Thessaloniki: seafront deck boards, bleached by salt -> the White Tower's lime-washed rough drum -> Aristotelous' rose arcades -> Modiano's glazed
+  // market tile -> Ladadika's oil-dark brick -> Ano Poli's banded wall with grass on its crest
+  selanik: [
+    { mat: 'marble', cap: 'stone', pal: { tile: '#b89470', tileLight: '#f8e0b8', tileDark: '#4c3434', tileTop: '#fff0d4' }, chip: 0, dress: 0.1, sheet: 'boards' },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#c4bca8', tileLight: '#fffaea', tileDark: '#50485c', tileTop: '#fffdf4' }, chip: 0.8, dress: 0.7 },
+    { mat: 'ashlar', cap: 'pflaster', pal: { tile: '#cc8c78', tileLight: '#ffdcc0', tileDark: '#56303c', tileTop: '#fff0dc' }, bw: 1.3, chip: 0.2, dress: 0.3 },
+    { mat: 'marble', cap: 'zsolnay', pal: { tile: '#3f8878', tileLight: '#b4e4cc', tileDark: '#143438', tileTop: '#ffe8b0' }, chip: 0, dress: 0, sheet: 'tile' },
+    { mat: 'brick', cap: 'stone', pal: { tile: '#94603c', tileLight: '#e4b070', tileDark: '#34201c', tileTop: '#e8d090' }, bw: 1.2, chip: 1.2, dress: 1.2 },
+    { mat: 'strata', cap: 'grass', pal: { tile: '#a8705c', tileLight: '#ecc4a0', tileDark: '#402830', tileTop: '#84a858' }, chip: 1.1, dress: 1 },
+  ],
+  // Mostar: beaten copper trays along Kujundžiluk -> worn cobbles of Tepa market -> the towers' dark rough masonry -> the Old Bridge's own pale stone (null) ->
+  // the mossy little bridge over the Radobolja -> the Buna's blue-grey karst
+  mostar: [
+    { mat: 'marble', cap: 'brass', pal: { tile: '#a85c3c', tileLight: '#ffc490', tileDark: '#3c1a1c', tileTop: '#ffdca0' }, chip: 0, dress: 0.1, sheet: 'relief' },
+    { mat: 'ashlar', cap: 'pflaster', pal: { tile: '#a07c5c', tileLight: '#ecd0a0', tileDark: '#3c2824', tileTop: '#f8e8c4' }, bw: 0.75, bh: 0.75, chip: 0.7, dress: 0.8 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#807868', tileLight: '#d0c8ac', tileDark: '#2c2830', tileTop: '#f0e8cc' }, chip: 1.2, dress: 0.9 },
+    null,
+    { mat: 'mossy', cap: 'grass', pal: { tile: '#7c7c5c', tileLight: '#ccc894', tileDark: '#28302a', tileTop: '#6cac50' }, bw: 0.8, bh: 0.8, dress: 1.2 },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#64849c', tileLight: '#c0e0e8', tileDark: '#1c2c48', tileTop: '#e8f4ec' }, chip: 1, dress: 1.1 },
+  ],
   // Athens: Monastiraki's pale marble -> the Agora's toppled ochre blocks in dry grass -> Lycabettus' grey limestone under scrub -> the Panathenaic
   // stadium's white marble -> the rose-gold rock of the Acropolis
   atina: [
@@ -1053,6 +1177,16 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
   ],
   // Harbin: river ice sawn into blocks, bubbles inside -> Central Street's loaf-shaped granite setts in snow -> the cathedral square's dark red brick -> packed snow
   // and lamp-lit ice bricks -> green river ice full of cracks -> neon ice of the snow world
+  // Bruges: whitewashed lace houses of Balstraat -> the mossy quay of Rozenhoedkaai -> the Belfry's honey ashlar with battlements -> the steel pipe under the
+  // streets -> the grassed rampart of Kruisvest -> the lock wall of Minnewater
+  brugge: [
+    { mat: 'brick', cap: 'stone', pal: { tile: '#d4c6b0', tileLight: '#fff6e4', tileDark: '#5c4038', tileTop: '#b8503c' }, chip: 0.3, dress: 0.3 },
+    { mat: 'mossy', cap: 'stone', pal: { tile: '#7c6858', tileLight: '#c0a888', tileDark: '#26302c', tileTop: '#ccc4a8' }, bw: 0.9, chip: 0.8, dress: 1.5 },
+    { mat: 'ashlar', cap: 'merlon', pal: { tile: '#c89c58', tileLight: '#fce0a0', tileDark: '#4c3028', tileTop: '#f4dcac' }, bw: 1.2, bh: 1.1, chip: 0.4, dress: 0.4 },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#4c7c84', tileLight: '#a8d8d4', tileDark: '#16282e', tileTop: '#e8b868' }, chip: 0, dress: 0.2, sheet: 'panel' },
+    { mat: 'earth', cap: 'grass', pal: { tile: '#8c6444', tileLight: '#cca474', tileDark: '#3a2620', tileTop: '#6cac4c' }, dress: 0.8, capK: 1.5 },
+    { mat: 'ashlar', cap: 'pflaster', pal: { tile: '#a05c50', tileLight: '#e4a88c', tileDark: '#381c24', tileTop: '#d4ccbc' }, chip: 0.2, dress: 0.7, sheet: 'lock' },
+  ],
   harbin: [
     { mat: 'marble', cap: 'snow', chip: 0, dress: 0.2, sheet: 'sawn' },
     { mat: 'quadratum', cap: 'snow', pal: { tile: '#7c7484', tileLight: '#c8bcc4', tileDark: '#2a2438', tileTop: '#fcfaff' }, bw: 0.7, bh: 0.7, chip: 0.4, dress: 0.6, capK: 0.7 },
@@ -1848,7 +1982,7 @@ const tileOf = (w: World, tx: number, ty: number) => {
   // halat köprü, havuz, devrilen sütun (contraptionDraw.ts) ve spor kapısı (sportDraw.ts) hâle bağlıdır: her karede çizilir
   if (r >= SLACK && r <= SPORT_GATE) return EMPTY
   // boyalı taş ve yansı kapısı yolcunun rengine ve nilüferlere bağlıdır (wonderDraw.ts)
-  if (r === PAINT_WALL || r === TWIN_GATE) return EMPTY
+  if (r === PAINT_WALL || r === TWIN_GATE || r === MARVEL) return EMPTY
   return r === FROST || r === BRIDGE || r === DRAWBRIDGE || r === LADDER || r === REALM_SUN || r === REALM_SHADE ? EMPTY : w.tile(tx, ty)
 }
 

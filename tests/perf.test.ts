@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PIXEL_BUDGET, backingDpr, surfaceLayout } from '../game/render'
-import { BLUNT_BUDGET, budgetFor, Coverage, fitSurface, FramePace, FramePressure, ScreenBeat, SHARP_BUDGET, SlowTwice } from '../game/graphics'
+import { BLUNT_BUDGET, bluntHelps, budgetFor, Coverage, fitSurface, FramePace, FramePressure, ScreenBeat, SHARP_BUDGET, SlowTwice } from '../game/graphics'
 import { cloudPart, normalizeSave } from '../lib/storage'
 import { driftAt, moodOf, warmTint } from '../game/atmosphere'
 import { CITY } from '../game/art'
@@ -164,8 +164,24 @@ describe('tuval piksel bütçesi', () => {
       expect(blunt.width * blunt.height, `${w}x${h}`).toBeGreaterThan(PIXEL_BUDGET * 0.75)
       expect(Math.abs(blunt.width / blunt.scale - l.w / l.base), `${w}x${h}`).toBeLessThan(1)
     }
-    // telefon zaten yoğun: bütçesi aynı
-    for (const [w, h] of [[390, 664], [844, 390], [956, 440]]) expect(budgetFor(w, h, true)).toBe(PIXEL_BUDGET)
+    // telefon da kendi pikselinde çizer: kesirli büyütme karakteri puslu gösteriyordu
+    for (const [w, h] of [[390, 664], [844, 390], [852, 393], [932, 430], [956, 440]]) {
+      const full = budgetFor(w, h, true)
+      const l = surfaceLayout(w, h, 3, 1, full)
+      const sharp = fitSurface(l.w, l.h, l.base, false, false, full)
+      expect([sharp.width, sharp.height], `${w}x${h}`).toEqual([w * 3, h * 3])
+      expect(budgetFor(w, h, false)).toBe(PIXEL_BUDGET)
+      // önü daralmaz, yolcu da belirgin küçülmez
+      const old = surfaceLayout(w, h, 3)
+      const view = l.w / l.base / (old.w / old.base)
+      expect(view, `${w}x${h} görüş`).toBeGreaterThan(0.97)
+      expect(view, `${w}x${h} görüş`).toBeLessThan(1.09)
+      // çözünürlük basamağı ya gerçekten küçültür ya atlanır; eski netliğin çok altına inmez
+      if (!bluntHelps(l.w * l.h)) continue
+      const blunt = fitSurface(l.w, l.h, l.base, false, false, BLUNT_BUDGET)
+      expect(blunt.width * blunt.height, `${w}x${h} basamak`).toBeLessThan(l.w * l.h * 0.9)
+      expect(blunt.width * blunt.height, `${w}x${h} basamak`).toBeGreaterThan(PIXEL_BUDGET * 0.75)
+    }
   })
 
   it('oyun tuvali boyutunu surfaceLayout ile kurar, ekran yoğunluğunu doğrudan kullanmaz', () => {

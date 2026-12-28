@@ -291,9 +291,8 @@ function tryBoard(w: World, h: Harika, p: Player, dt: number) {
   emit(w, 'rail', cx, feet)
 }
 
-/** Taşınan yolcunun adımı; olağan fizik bu adımda atlanacaksa true. `movePlayer` başında, halattan önce çağrılır. */
-export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: Input, ix: number, iy: number): boolean {
-  p.rideLock = Math.max(0, p.rideLock - dt)
+/** Alevin ve alev korumasının süresi: yolcu balonda ya da hamurda taşınırken de işler, dash orada da söndürür. */
+export function tickFlame(w: World, p: Player, dt: number, input: Input) {
   p.safe = Math.max(0, p.safe - dt)
   if (p.flame > 0) {
     const before = p.flame
@@ -301,6 +300,12 @@ export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: In
     if (p.flame === 0) emit(w, 'flameOut', ...mid(p))
     else if (before > FLAME.warn && p.flame <= FLAME.warn) emit(w, 'flameWarn', ...mid(p))
   }
+}
+
+/** Taşınan yolcunun adımı; olağan fizik bu adımda atlanacaksa true. `movePlayer` başında, halattan önce çağrılır. */
+export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: Input, ix: number, iy: number): boolean {
+  p.rideLock = Math.max(0, p.rideLock - dt)
+  tickFlame(w, p, dt, input)
   if (input.dashPressed && h.hooks.length && p.ride !== RIDE.cannon && p.ride !== RIDE.hook) {
     const i = hookAt(w, h, p, ix, iy)
     if (i >= 0) {

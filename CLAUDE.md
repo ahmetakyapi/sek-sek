@@ -3,7 +3,7 @@
 Türkiye'nin 81 ilinde ve Avrupa, Amerika, Asya defterlerinde geçen platform oyunu (el boyaması görünüm: boyalı arka plan, sıcak sinematik ışık, yumuşak hacimli vektör karakter ve zemin; davulsuz sakin müzik ve doğa sesi). Next.js 16 + React 19.2 + Tailwind v4, kendi canvas motoru,
 Neon/Drizzle skor tablosu, Vercel’de `main`den otomatik yayın: https://sek-sek.vercel.app
 
-**Kaldığımız yer:** önce [yol haritasının](docs/roadmap.md) "Kaldığımız yer" bölümünü oku: on yeni şehir ve Tur 1 düzeltmeleri bitti (26 Aralık 2026, 176 şehir), sırada Tur 2, malzeme [devir klasöründe](docs/handoff/README.md), puanlar [ilerleme dosyasında](docs/progress.md). Bütün şehirlerin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
+**Kaldığımız yer:** önce [yol haritasının](docs/roadmap.md) "Kaldığımız yer" bölümünü oku: on yeni şehir daha eklendi (28 Aralık 2026, 186 şehir), sırada elle oynama turu, malzeme [devir klasöründe](docs/handoff/README.md), puanlar [ilerleme dosyasında](docs/progress.md). Bütün şehirlerin toplu testi koşulmaz (24 Aralık 2026, kullanıcı): yalnız haritası değişen şehir doğrulanır (`cityVersion` aynıysa harita değişmemiştir), `PHYS` sabitlerine dokunulmaz.
 Önce bu rehberi ve göreve ilişkin `.claude/rules/` dosyalarını oku. Ayrıntılar [proje haritasında](.claude/project-map.md).
 Kullanıcı kalıcı tarayıcı izni verdi. Yerel Mac'te masaüstü Chrome çökebildiği için izole, geçici profilde başsız Playwright Chromium tercih et. Node ölçümlerini, gerçek ekran bulgularını ve cihazda açık kalanları ayrı bildir.
 
@@ -152,6 +152,13 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    farklı kaplama öğeleri olsun." Bu tarihten sonra eklenen şehirde ana yol en az 6 parçadır ve her parça kendi kaplama varyantını (`PART_LOOKS`),
    kendi süs/sahne öğesini ve kendi mekanik birleşimini taşır; şehir en az bir yeni ya da o defterde ilk kez görülen mekanik getirir. Uzunluk
    yoğunluğu sulandırmaz (11. madde geçerli): `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 215 sn altı).
+13. **Söylenmeden de böyle (27 Aralık 2026, kullanıcı; zorunlu).** "Her seferinde yeni bölümler çok zor, kendine has mekanikler olsun dememe gerek
+   olmasın." Yalnız "yeni şehir ekle" denmesi yeter: her yeni şehir Çok Zor'dur ve oyunda hiç olmayan **kendi mekaniğini** getirir (şehrin bir
+   gerçeğinden doğar, `yeni-mekanik` ile haritadan önce biter, ana yolun en az üç parçasını ve meydan yolunu taşır). Var olan mekaniğin
+   yeni adı ya da kaplaması sayılmaz. Kullanıcıya zorluk ya da mekanik sorulmaz.
+   Aynı gün eklendi: "Her yeni eklenen bölüm farklı mekanikler, farklı detaylar, yeni özellikler, challenge'lar, şehir hakkında yenilikler de
+   sağlasın." Her yeni şehir şu beşini birden taşır: **(a)** kendi mekaniği, **(b)** yalnız orada görülen süs, canlı ve hava ayrıntısı, **(c)** o şehre
+   özgü bir özellik (`game/features.ts`), **(d)** mekaniğini sınayan kendi mücadelesi, **(e)** az bilinen, doğrulanmış şehir bilgileri.
 
 ## Harita için en kritik kurallar (tamamı ve mekanik lejantı: `.claude/rules/levels.md` "Tasarım tuzakları")
 

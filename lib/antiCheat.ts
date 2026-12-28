@@ -9,7 +9,8 @@
  * Kuralsız tam şehirde ölçülmüş çözücü süresinin yarısı daha sıkı bir sınırdır (`cityFloorMs`).
  */
 import { GHOST_HZ } from '@/game/ghost'
-import { CANNON, HOOK, RAIL } from '@/game/wonders'
+import { UMBRELLA } from '@/game/marvels'
+import { CANNON, HOOK, RAIL, VANE } from '@/game/wonders'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { gunlukParkur } from '@/game/dailyCourses'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
@@ -56,7 +57,12 @@ function geo(level: LevelDef): Geo {
   const spawns = [start, ...w.checkpoints.map((c) => ({ x: c.x + (T - p.w) / 2, y: c.y + T * 2 - p.h })), ...(w.arrival ? [w.arrival] : [])]
   const inGate = (q: { x: number; y: number }) => ({ x: q.x + (T - p.w) / 2, y: q.y + (T - p.h) / 2 })
   const portals = w.portals.filter((q) => q.to >= 0).map((q) => ({ from: inGate(q), to: inGate(w.portals[q.to]) }))
-  const vmax = Math.max(VMAX_X, w.harika?.cannons.length ? CANNON.speed : 0, w.harika?.hooks.length ? HOOK.speed : 0, w.harika?.rails.length ? RAIL.max : 0)
+  // takas yıldızı da ışınlar: yıldızdan dublörün durabileceği her yere
+  for (const d of w.marvel?.stunts ?? []) for (const i of d.stars) for (const to of d.spots) portals.push({ from: inGate({ x: w.marvel!.stars[i].x - T / 2, y: w.marvel!.stars[i].y - T / 2 }), to })
+  // açık şemsiyeyi rüzgâr beş kat iter: koşu hızının üstüne biner
+  const gale = Math.max(Math.abs(level.wind ?? 0), w.harika?.vanes.length ? VANE.push : 0)
+  const glide = w.marvel?.umbrellas.length ? PHYS.run + gale * PHYS.windAir * UMBRELLA.wind : 0
+  const vmax = Math.max(VMAX_X, glide, w.harika?.cannons.length ? CANNON.speed : 0, w.harika?.hooks.length ? HOOK.speed : 0, w.harika?.rails.length ? RAIL.max : 0)
   const g = { start, spawns, portals, exit: { ...w.exit }, dist, vmax, warp: !!(w.warp && w.arrival) }
   geoCache.set(level.id, g)
   return g

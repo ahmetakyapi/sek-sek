@@ -6,16 +6,25 @@ const LIGHT_BUDGET = 1_250_000
 /**
  * Bilgisayar ve tablette ekranın kendi pikseli (27 Aralık 2026, kullanıcı: "karakter hareket ederken de dururken de HD durmuyor").
  * 2,6 milyonluk bütçe 1512×860 Retina'da piksellerin yarısını çiziyor, tarayıcı onu kesirli büyütüyordu. 16 inçlik MacBook'un
- * ekranı tam sığar. Zorlanan cihaz ilk ölçümde eski bütçeye iner; telefon zaten yoğun, orada bütçe aynı kalır.
+ * ekranı tam sığar. Zorlanan cihaz ilk ölçümde `BLUNT_BUDGET`e iner.
  */
 export const SHARP_BUDGET = 7_800_000
 const PHONE_AREA = 480_000
+/**
+ * Telefonda da ekranın kendi pikseli (28 Aralık 2026, kullanıcı: "karakter çok daha net olsun, puslu gibi olmasın"). 2,6 milyonluk bütçe
+ * yatay iPhone'u ekranın 0,93'ünde, Pro Max'i 0,83'ünde çiziyor, tarayıcı kesirli büyütürken bütün kenarlar yumuşuyordu. En büyük
+ * telefon (956×440, 3 kat) sığar; yetişemeyen telefonda belirgin fazlası varsa önce çözünürlük (`bluntHelps`), yoksa doğrudan ışık düşer.
+ */
+export const PHONE_BUDGET = 3_900_000
 /** Tam çözünürlüğe yetişemeyen cihazın indiği basamak: `PIXEL_BUDGET`te tam sayı ölçek bir basamak fazla düşüyor, 1512×860'ta
  * tuval 2,6 yerine 2,0 milyon piksele iniyordu */
 export const BLUNT_BUDGET = 3_000_000
 
+/** Çözünürlük basamağı bu tuvalde işe yarar mı: bütçeyi kıl payı aşanda tam sayı ölçek tuvali üçte bir küçültür, altındakinde hiçbir şey değişmez */
+export const bluntHelps = (pixels: number) => pixels > BLUNT_BUDGET * 1.1
+
 /** Bu ekranın bütçesi: `sharp` ekran kartı olan ve zorlanmayan cihaz */
-export const budgetFor = (cssW: number, cssH: number, sharp: boolean) => (sharp && cssW * cssH > PHONE_AREA ? SHARP_BUDGET : PIXEL_BUDGET)
+export const budgetFor = (cssW: number, cssH: number, sharp: boolean) => (!sharp ? PIXEL_BUDGET : cssW * cssH > PHONE_AREA ? SHARP_BUDGET : PHONE_BUDGET)
 
 /** Bütçeyi uygularken tam sayı ölçeğini ve görünen dünya genişliğini birlikte koru.
  * DPR 1 bile 4K'da sekiz milyon piksel eder. Ekranı bölüşen iki tuval bütçeyi de paylaşır. */

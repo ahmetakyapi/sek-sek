@@ -12,17 +12,17 @@ import { T } from './types'
 
 type C = CanvasRenderingContext2D
 
-const TAU = Math.PI * 2
-const CREAM = '#fff4dc'
-const GOLD = '#ffd05a'
-const BRASS = { base: '#d49a3c', light: '#ffe39a', deep: '#6a4014' }
-const STONE = { base: '#b9aea2', light: '#e6dccb', deep: '#5e5260' }
-const WOOD = { base: '#a5744a', light: '#dcae78', deep: '#573722' }
+export const TAU = Math.PI * 2
+export const CREAM = '#fff4dc'
+export const GOLD = '#ffd05a'
+export const BRASS = { base: '#d49a3c', light: '#ffe39a', deep: '#6a4014' }
+export const STONE = { base: '#b9aea2', light: '#e6dccb', deep: '#5e5260' }
+export const WOOD = { base: '#a5744a', light: '#dcae78', deep: '#573722' }
 
-const clamp = (v: number) => Math.max(0, Math.min(1, v))
-const smooth = (v: number) => v * v * (3 - 2 * v)
+export const clamp = (v: number) => Math.max(0, Math.min(1, v))
+export const smooth = (v: number) => v * v * (3 - 2 * v)
 /** konumdan türeyen sabit zar (0..1) */
-const dice = (n: number) => {
+export const dice = (n: number) => {
   const s = Math.sin(n * 127.1 + 3.7) * 43758.5453
   return s - Math.floor(s)
 }
@@ -30,26 +30,26 @@ const wrap = (v: number, n: number) => ((v % n) + n) % n
 
 /* ── Fırçalar ────────────────────────────────────────────── */
 
-function path(c: C, ...p: number[]) {
+export function path(c: C, ...p: number[]) {
   c.beginPath()
   c.moveTo(p[0], p[1])
   for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1])
 }
-function stroke(c: C, col: string, w: number) {
+export function stroke(c: C, col: string, w: number) {
   c.strokeStyle = col
   c.lineWidth = w
   c.stroke()
 }
-function fill(c: C, col: string, edge?: string, w = 0.8) {
+export function fill(c: C, col: string, edge?: string, w = 0.8) {
   c.fillStyle = col
   c.fill()
   if (edge) stroke(c, edge, w)
 }
-function rr(c: C, x: number, y: number, w: number, h: number, r: number) {
+export function rr(c: C, x: number, y: number, w: number, h: number, r: number) {
   c.beginPath()
   c.roundRect(x, y, w, h, r)
 }
-function oval(c: C, x: number, y: number, rx: number, ry = rx) {
+export function oval(c: C, x: number, y: number, rx: number, ry = rx) {
   c.beginPath()
   c.ellipse(x, y, rx, ry, 0, 0, TAU)
 }
@@ -59,11 +59,13 @@ const cache = new Map<string, HTMLCanvasElement>()
 export const dropHarikaCache = () => cache.clear()
 /** çizilen karenin ölçeği (0: düzenleyici, parçalar doğrudan çizilir), hazır parçaların ölçeği ve renk körü kipi */
 let S = 0
+/** çizilecek karenin ölçeğini seçer (marvelDraw.ts aynı fırça ve hazır parça deposunu kullanır) */
+export const brushAt = (sc: number) => (S = sc)
 let stampS = 0
 let stampCb: CbMode = 'yok'
 
 /** hiç değişmeyen parça: ölçek başına bir kez çizilir; (x, y) parçanın 0,0'ı, tuval sola `l`, yukarı `u`, sağa `r`, aşağı `d` */
-function stamp(c: C, key: string, x: number, y: number, l: number, u: number, r: number, d: number, paint: (g: C) => void) {
+export function stamp(c: C, key: string, x: number, y: number, l: number, u: number, r: number, d: number, paint: (g: C) => void) {
   if (!S) {
     c.save()
     c.translate(x, y)
@@ -1432,7 +1434,7 @@ function drawLantern(c: C, pl: Platform, t: number) {
 
 /* ── Geçişler ────────────────────────────────────────────── */
 
-const inView = (f: Frame, x: number, y: number, r: number) => x > f.x - r && x < f.x + f.w + r && y > f.y - r && y < f.y + f.h + r
+export const inView = (f: Frame, x: number, y: number, r: number) => x > f.x - r && x < f.x + f.w + r && y > f.y - r && y < f.y + f.h + r
 
 /** Yolculardan önce: `sc` ekran ölçeği (hazır parçalar o yoğunlukta saklanır) */
 export function drawHarika(c: C, w: World, f: Frame, sc: number) {

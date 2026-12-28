@@ -28,3 +28,9 @@ it('bozuk kod oyunu düşürmez, kılık bir kez üretilir', () => {
   expect(folkSkin('kx9').skin).toBeTruthy()
   expect(baseSkin('ko1erT')).toBe(baseSkin('ko1erT'))
 })
+
+it('aynı görünüşü en çok üç kişi paylaşır (iskeletin taslak kişileri yenilenmeden kalmasın)', () => {
+  const uses = new Map<string, string[]>()
+  for (const p of people) uses.set(p.look, [...(uses.get(p.look) ?? []), `${p.city}: ${p.name}`])
+  expect([...uses].filter(([code, who]) => isFolkCode(code) && who.length > 3)).toEqual([])
+})

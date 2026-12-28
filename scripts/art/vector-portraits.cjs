@@ -179,6 +179,47 @@ const SCENE = {
       c.fillStyle = '#7c8c6c'; c.fillRect(0, 204, 256, 52); c.fillStyle = '#d8c07c'; c.fillRect(0, 204, 256, 3)
     }`,
   },
+  selanik: {
+    fit: [126, 0.84],
+    sky: ['#8c9cd0', '#f0acb8', '#ffdcb0'],
+    light: 'rgba(255,226,206,0.5)',
+    back: `(c) => {
+      // the White Tower over the gulf, the snow of Olympus, steel umbrellas
+      c.fillStyle = '#a890bc'; c.beginPath(); c.moveTo(80, 200); c.quadraticCurveTo(150, 170, 176, 128); c.lineTo(192, 136); c.lineTo(210, 120); c.lineTo(228, 134); c.quadraticCurveTo(250, 160, 280, 200); c.fill(); c.fillStyle = '#fbe4e4'; c.beginPath(); c.moveTo(170, 138); c.lineTo(176, 128); c.lineTo(192, 136); c.lineTo(210, 120); c.lineTo(228, 134); c.lineTo(234, 146); c.lineTo(212, 134); c.lineTo(194, 148); c.fill()
+      c.fillStyle = '#8c84b0'; c.fillRect(0, 192, 256, 64); c.fillStyle = '#ffe4c0'; for (let k = 0; k < 16; k++) c.fillRect(90 + (k * 53) % 150, 198 + (k * 7) % 40, 26, 2)
+      const D = (x, y, w, h) => { c.fillStyle = '#ecd0c0'; c.fillRect(x, y, w, h); c.fillStyle = '#fff2dc'; c.fillRect(x, y, w * 0.32, h); c.fillStyle = '#c49ca8'; c.fillRect(x + w * 0.8, y, w * 0.2, h) }
+      D(14, 74, 70, 134); D(8, 66, 82, 12); for (let k = 0; k < 6; k++) D(9 + k * 14, 56, 8, 12); D(27, 28, 44, 40); for (let k = 0; k < 4; k++) D(26 + k * 13, 18, 8, 12); c.fillStyle = '#84648c'; for (const [x, y] of [[36, 96], [60, 116], [42, 142], [62, 168]]) c.fillRect(x, y, 6, 13); c.fillStyle = 'rgba(150,104,124,0.4)'; for (let y = 104; y < 200; y += 24) c.fillRect(14, y, 70, 3)
+      for (const [x, y, k] of [[206, 60, 1], [240, 30, 0.8], [166, 30, 0.8]]) { c.strokeStyle = '#9c90b4'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (210 - x) * 0.4, 206); c.stroke(); c.fillStyle = '#fff4ec'; c.beginPath(); c.moveTo(x - 26 * k, y); c.bezierCurveTo(x - 22 * k, y - 30 * k, x + 22 * k, y - 30 * k, x + 26 * k, y); c.quadraticCurveTo(x + 18 * k, y - 7, x + 9 * k, y); c.quadraticCurveTo(x, y - 7, x - 9 * k, y); c.quadraticCurveTo(x - 18 * k, y - 7, x - 26 * k, y); c.fill() }
+      c.fillStyle = '#94809c'; c.fillRect(0, 206, 256, 50); c.fillStyle = '#fcdcc8'; c.fillRect(0, 206, 256, 3)
+    }`,
+  },
+  mostar: {
+    fit: [124, 0.84],
+    sky: ['#4494c8', '#a4d8dc', '#fdf0cc'],
+    light: 'rgba(255,248,214,0.5)',
+    back: `(c) => {
+      // the high arch between its towers, pale mountains, the green river
+      c.fillStyle = '#b4c4cc'; c.beginPath(); c.moveTo(0, 120); c.lineTo(40, 74); c.lineTo(70, 82); c.lineTo(112, 46); c.lineTo(150, 50); c.lineTo(190, 84); c.lineTo(256, 104); c.lineTo(256, 256); c.lineTo(0, 256); c.fill(); c.fillStyle = '#f4f0e0'; for (let k = 0; k < 9; k++) { const x = 42 + k * 19; c.beginPath(); c.moveTo(x, 96 - Math.sin(k * 0.8 + 0.6) * 24); c.lineTo(x + 8, 104); c.lineTo(x + 4, 146); c.fill() }
+      c.fillStyle = '#a0bc9c'; c.beginPath(); c.moveTo(0, 170); c.quadraticCurveTo(128, 130, 256, 168); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      c.fillStyle = '#2ca488'; c.fillRect(0, 194, 256, 62); c.fillStyle = '#b4f0d4'; for (let k = 0; k < 18; k++) c.fillRect((k * 47) % 240, 200 + (k * 11) % 50, 24, 2)
+      c.fillStyle = '#ecd8ac'; c.beginPath(); c.moveTo(18, 206); c.lineTo(18, 122); c.quadraticCurveTo(128, 74, 238, 122); c.lineTo(238, 206); c.lineTo(214, 206); c.bezierCurveTo(212, 140, 160, 104, 128, 102); c.bezierCurveTo(96, 104, 44, 140, 42, 206); c.fill(); c.strokeStyle = '#fffae4'; c.lineWidth = 6; c.beginPath(); c.moveTo(18, 121); c.quadraticCurveTo(128, 73, 238, 121); c.stroke()
+      for (const [x, y] of [[0, 78], [220, 92]]) { c.fillStyle = '#d8c094'; c.fillRect(x, y, 36, 130); c.fillStyle = '#fbeac0'; c.fillRect(x, y, 12, 130); c.fillStyle = '#9ca4a8'; c.beginPath(); c.moveTo(x - 5, y + 2); c.lineTo(x + 18, y - 30); c.lineTo(x + 41, y + 2); c.fill(); c.fillStyle = '#7c6458'; c.fillRect(x + 15, y + 22, 7, 14) }
+      c.fillStyle = '#c0ac84'; c.fillRect(0, 210, 256, 46); c.fillStyle = '#fcecc0'; c.fillRect(0, 210, 256, 3)
+    }`,
+  },
+  brugge: {
+    fit: [103, 0.78],
+    sky: ['#94acb4', '#e8d4b0', '#ffecc0'],
+    light: 'rgba(255,244,212,0.5)',
+    back: `(c) => {
+      // stepped gables on the canal, the belfry in honey mist, a willow
+      c.fillStyle = '#d4b090'; c.fillRect(150, 96, 40, 110); c.fillRect(154, 50, 32, 50); c.fillRect(159, 12, 22, 40); c.fillStyle = '#f4d8b0'; c.fillRect(150, 96, 13, 110); c.fillRect(154, 50, 10, 50); c.fillRect(159, 12, 7, 40); c.fillStyle = '#a48478'; for (const [x, y, w, h] of [[161, 62, 6, 24], [173, 62, 6, 24], [163, 20, 4, 26], [172, 20, 4, 26]]) c.fillRect(x, y, w, h); c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(170, 106, 9, 0, 7); c.fill(); for (let k = 0; k < 4; k++) c.fillRect(158 + k * 7, 6, 4, 8)
+      const G = (x, w, h, a, b) => { c.fillStyle = a; c.fillRect(x, 206 - h, w, h); for (let k = 0; k < 5; k++) { const q = w - k * w * 0.19; c.fillStyle = a; c.fillRect(x + (w - q) / 2, 206 - h - (k + 1) * 9, q, 10); c.fillStyle = '#fbecd0'; c.fillRect(x + (w - q) / 2 - 1, 206 - h - (k + 1) * 9, w * 0.1, 2.4); c.fillRect(x + (w + q) / 2 - w * 0.1 + 1, 206 - h - (k + 1) * 9, w * 0.1, 2.4) } c.fillStyle = b; c.fillRect(x, 206 - h, w * 0.14, h); for (let y = 206 - h; y < 186; y += 26) for (const u of [0.24, 0.6]) { c.fillStyle = '#f4e4c4'; c.fillRect(x + w * u - 2, y - 2, 15, 20); c.fillStyle = '#7c8488'; c.fillRect(x + w * u, y, 11, 16) } }
+      G(-6, 58, 92, '#b87468', '#e0a08c'); G(54, 50, 70, '#ecdcc0', '#fffae4'); G(106, 42, 84, '#c08c6c', '#e8b890'); G(196, 64, 66, '#a86860', '#d09484')
+      c.fillStyle = '#6c8c80'; c.fillRect(0, 206, 256, 50); c.fillStyle = 'rgba(250,236,200,0.4)'; for (let k = 0; k < 22; k++) c.fillRect((k * 43) % 246, 210 + (k * 9) % 42, 26, 2)
+      c.lineWidth = 4; for (let k = 0; k < 16; k++) { c.strokeStyle = ['#94a470', '#b4b87c', '#7c9468'][k % 3]; c.beginPath(); c.moveTo(262 - k * 3, -4); c.quadraticCurveTo(252 - k * 4, 40, 254 - k * 4.6, 84 + (k * 37) % 60); c.stroke() }
+    }`,
+  },
   agra: {
     fit: [120, 0.86],
     sky: ['#7898cc', '#d0c4d8', '#ffdcc0'],
@@ -188,6 +229,98 @@ const SCENE = {
       const T = (up) => { c.fillStyle = up ? '#fbf0e8' : '#dccedc'; const y = 176, s = up ? -1 : 1; c.fillRect(84, up ? y - 62 : y, 88, 62); c.beginPath(); c.moveTo(98, y + s * 60); c.bezierCurveTo(78, y + s * 100, 108, y + s * 112, 128, y + s * 138); c.bezierCurveTo(148, y + s * 112, 178, y + s * 100, 158, y + s * 60); c.fill(); for (const x of [34, 58, 194, 218]) c.fillRect(x, up ? y - 104 : y, 7, 104); for (const x of [96, 160]) { c.beginPath(); c.arc(x, y + s * 66, 10, 0, 7); c.fill() } c.fillStyle = up ? '#b8a0b8' : '#c4b4c8'; c.fillRect(114, up ? y - 44 : y, 28, 44) }
       c.fillStyle = '#c4b4cc'; c.fillRect(0, 176, 256, 80); T(true); c.globalAlpha = 0.6; T(false); c.globalAlpha = 1
       c.fillStyle = '#d49c90'; c.fillRect(0, 168, 256, 9)
+    }`,
+  },
+  paro: {
+    fit: [120, 0.86],
+    sky: ['#4c84c0', '#b4d8e4', '#ffe8b8'],
+    light: 'rgba(255,246,212,0.5)',
+    back: `(c) => {
+      // the monastery on its cliff ledge, a snow peak, prayer flags across the frame
+      c.fillStyle = '#e4ecf4'; c.beginPath(); c.moveTo(-6, 170); c.lineTo(34, 92); c.lineTo(58, 74); c.lineTo(84, 104); c.lineTo(120, 150); c.lineTo(120, 210); c.lineTo(0, 210); c.fill()
+      c.fillStyle = '#b48c80'; c.beginPath(); c.moveTo(150, 216); c.lineTo(166, 120); c.lineTo(172, 40); c.lineTo(192, 16); c.lineTo(262, 10); c.lineTo(262, 216); c.fill(); c.fillStyle = '#dcb898'; c.beginPath(); c.moveTo(150, 216); c.lineTo(166, 120); c.lineTo(172, 40); c.lineTo(186, 24); c.lineTo(184, 120); c.lineTo(174, 216); c.fill()
+      for (const [x, y, w, h] of [[178, 84, 24, 26], [200, 70, 26, 40], [226, 82, 26, 28]]) { c.fillStyle = '#fff8e8'; c.fillRect(x, y, w, h); c.fillStyle = '#b84c3c'; c.fillRect(x, y, w, 5); c.fillStyle = '#fcc858'; c.beginPath(); c.moveTo(x - 5, y + 1); c.lineTo(x + 4, y - 9); c.lineTo(x + w - 4, y - 9); c.lineTo(x + w + 5, y + 1); c.fill() }
+      c.fillStyle = '#7ca48c'; c.beginPath(); c.moveTo(0, 180); c.quadraticCurveTo(128, 150, 256, 178); c.lineTo(256, 256); c.lineTo(0, 256); c.fill(); c.fillStyle = '#e4bc5c'; c.fillRect(0, 206, 256, 50); c.fillStyle = '#fce09c'; c.fillRect(0, 206, 256, 5)
+      for (let k = 0; k < 13; k++) { const x = 4 + k * 20, y = 20 + Math.sin(k / 12 * Math.PI) * 26; c.fillStyle = ['#3c7cc8', '#fff8e8', '#e8483c', '#4ca464', '#fcc83c'][k % 5]; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 14, y + 1); c.lineTo(x + 16, y + 20); c.lineTo(x + 2, y + 18); c.fill() }
+    }`,
+  },
+  siraz: {
+    fit: [130, 0.94],
+    sky: ['#3c98a8', '#f0c8b0', '#ffe4b0'],
+    light: 'rgba(255,240,204,0.5)',
+    back: `(c) => {
+      // garden mansion between cypresses, roses along the pool
+      c.fillStyle = '#ecb494'; c.fillRect(70, 98, 116, 108); c.fillStyle = '#fff4dc'; c.fillRect(64, 92, 128, 8); c.fillStyle = '#2ca0ac'; c.beginPath(); c.arc(128, 93, 44, Math.PI, 0); c.fill(); c.fillStyle = '#fff0cc'; c.beginPath(); c.arc(128, 93, 32, Math.PI, 0); c.fill(); c.fillStyle = '#f0889c'; c.beginPath(); c.arc(128, 93, 21, Math.PI, 0); c.fill()
+      for (const x of [78, 154]) for (const y of [112, 154]) { c.fillStyle = '#fff4dc'; c.fillRect(x - 3, y - 3, 28, 32); c.fillStyle = '#6c84a0'; c.fillRect(x, y, 22, 28) }
+      for (const [x, h, w] of [[18, 176, 19], [48, 142, 15], [208, 150, 15], [238, 184, 20]]) { c.fillStyle = '#44806c'; c.beginPath(); c.moveTo(x - w * 0.4, 210); c.bezierCurveTo(x - w * 1.4, 210 - h * 0.3, x - w, 210 - h * 0.7, x, 210 - h); c.bezierCurveTo(x + w, 210 - h * 0.7, x + w * 1.4, 210 - h * 0.3, x + w * 0.4, 210); c.fill(); c.fillStyle = '#84b890'; c.beginPath(); c.ellipse(x - w * 0.4, 210 - h * 0.42, w * 0.3, h * 0.28, 0, 0, 7); c.fill() }
+      c.fillStyle = '#7cac84'; c.fillRect(0, 194, 256, 62); for (let k = 0; k < 40; k++) { c.fillStyle = k % 3 ? '#fc94ac' : '#fff0dc'; c.beginPath(); c.arc((k * 61) % 256, 196 + (k * 7) % 14, 5, 0, 7); c.fill() } c.fillStyle = '#38a8b0'; c.fillRect(0, 214, 256, 42); c.fillStyle = '#fff0d4'; c.fillRect(0, 212, 256, 5)
+    }`,
+  },
+  mumbai: {
+    fit: [122, 0.88],
+    sky: ['#64789c', '#d0a8bc', '#ffcc9c'],
+    light: 'rgba(255,230,190,0.5)',
+    back: `(c) => {
+      // the arch under a monsoon cloud, deco flats round the bay, an arc lamp
+      for (const [q, dy, col] of [[1, 0, '#fcd8c0'], [0.94, 6, '#c4a4bc'], [0.84, 16, '#9484ac']]) { c.fillStyle = col; for (const [x, y, r] of [[30, 40, 34], [74, 26, 40], [122, 34, 36], [170, 20, 42], [224, 36, 42]]) { c.beginPath(); c.arc(x, y + dy, r * q, 0, 7); c.fill() } }
+      for (const [x, w, h, a] of [[-6, 38, 100, '#a8dccc'], [32, 32, 78, '#fcd8a8'], [206, 30, 84, '#f8b4a4'], [232, 34, 108, '#c8b8dc']]) { c.fillStyle = a; c.fillRect(x, 206 - h, w, h); c.fillRect(x + w * 0.3, 196 - h, w * 0.4, 12); c.fillStyle = '#fff4e0'; for (let y = 212 - h; y < 196; y += 16) c.fillRect(x, y, w, 3); c.fillStyle = '#64849c'; for (let y = 217 - h; y < 196; y += 16) { c.fillRect(x + 3, y, w * 0.32, 8); c.fillRect(x + w * 0.6, y, w * 0.32, 8) } }
+      c.fillStyle = '#e4a464'; c.fillRect(76, 122, 104, 84); c.fillRect(96, 84, 64, 122); for (const x of [92, 114, 134, 156]) { c.fillRect(x - 1, 62, 10, 34); c.beginPath(); c.arc(x + 4, 62, 6.4, Math.PI, 0); c.fill() } c.fillStyle = '#fcd49c'; c.fillRect(92, 84, 72, 5); c.fillRect(96, 84, 9, 122); c.fillStyle = '#fcc0a4'; c.beginPath(); c.moveTo(108, 206); c.lineTo(108, 144); c.quadraticCurveTo(110, 118, 128, 108); c.quadraticCurveTo(146, 118, 148, 144); c.lineTo(148, 206); c.fill()
+      c.fillStyle = '#5c98a0'; c.fillRect(0, 204, 256, 52); c.fillStyle = 'rgba(255,220,176,0.55)'; for (let k = 0; k < 24; k++) c.fillRect((k * 47) % 240, 209 + (k * 11) % 44, 26, 2)
+    }`,
+  },
+  nara: {
+    fit: [120, 0.86],
+    sky: ['#7cb4b0', '#dce8c4', '#fff0bc'],
+    light: 'rgba(255,252,220,0.5)',
+    back: `(c) => {
+      // the great hall in morning mist, wisteria overhead, a stone lantern on each side
+      c.fillStyle = '#8cb0a0'; c.beginPath(); c.moveTo(0, 150); c.quadraticCurveTo(50, 84, 110, 120); c.quadraticCurveTo(190, 70, 256, 130); c.lineTo(256, 210); c.lineTo(0, 210); c.fill()
+      c.fillStyle = '#fff4dc'; c.fillRect(56, 164, 144, 42); c.fillRect(80, 118, 96, 20); c.fillStyle = '#946c54'; for (let k = 0; k < 9; k++) c.fillRect(56 + k * 17.5, 164, 4, 42); for (let k = 0; k < 7; k++) c.fillRect(80 + k * 15.4, 118, 4, 20)
+      const R = (y, w, t, h) => { c.fillStyle = '#6c7884'; c.beginPath(); c.moveTo(128 - w, y - 5); c.quadraticCurveTo(128 - w * 0.7, y - h * 0.4, 128 - t, y - h); c.lineTo(128 + t, y - h); c.quadraticCurveTo(128 + w * 0.7, y - h * 0.4, 128 + w, y - 5); c.quadraticCurveTo(128, y + 5, 128 - w, y - 5); c.fill(); c.fillStyle = '#a4b4b4'; c.beginPath(); c.moveTo(128 - w, y - 5); c.quadraticCurveTo(128 - w * 0.7, y - h * 0.4, 128 - t, y - h); c.lineTo(128 - t * 0.4, y - h); c.lineTo(128 - w * 0.4, y); c.fill() }
+      R(168, 100, 62, 32); R(122, 82, 44, 46); c.fillStyle = '#fcd064'; for (const x of [84, 166]) c.fillRect(x, 66, 7, 13)
+      c.fillStyle = '#a4c070'; c.fillRect(0, 204, 256, 52); c.fillStyle = '#d8e49c'; c.fillRect(0, 204, 256, 4)
+      for (const x of [26, 230]) { c.fillStyle = '#c0bcb0'; c.fillRect(x - 6, 160, 12, 50); c.fillRect(x - 15, 152, 30, 9); c.fillRect(x - 11, 130, 22, 24); c.fillStyle = '#ffe498'; c.fillRect(x - 6, 135, 12, 14); c.fillStyle = '#8cac60'; c.beginPath(); c.moveTo(x - 24, 132); c.lineTo(x - 7, 114); c.lineTo(x + 7, 114); c.lineTo(x + 24, 132); c.fill() }
+      for (let k = 0; k < 26; k++) { const x = (k * 0.618 % 1) * 256, n = 6 + (k * 5) % 6; for (let j = 0; j < n; j++) { c.fillStyle = ['#a47cd0', '#d0b0f0', '#8c64b8'][(j + k) % 3]; c.beginPath(); c.ellipse(x + (j % 2 ? 3 : -3), j * 7, 6.4 * (1 - j / (n + 2)), 5, 0, 0, 7); c.fill() } }
+    }`,
+  },
+  merida: {
+    fit: [126, 0.94],
+    sky: ['#2c5c78', '#3c9cac', '#b0ecdc'],
+    light: 'rgba(214,255,238,0.5)',
+    back: `(c) => {
+      // inside the well: pale rock vault, a hole of daylight, roots, blue water
+      c.fillStyle = '#48687c'; c.fillRect(0, 0, 256, 200)
+      c.fillStyle = '#e4d0b0'; c.beginPath(); c.moveTo(0, 0); c.lineTo(256, 0); c.lineTo(256, 190); c.quadraticCurveTo(226, 150, 232, 96); c.quadraticCurveTo(180, 40, 128, 44); c.quadraticCurveTo(70, 40, 26, 100); c.quadraticCurveTo(30, 150, 0, 186); c.fill()
+      c.fillStyle = '#fff4cc'; c.beginPath(); c.ellipse(128, 26, 46, 17, 0, 0, 7); c.fill()
+      for (const [w, a] of [[1, 0.16], [0.7, 0.16], [0.4, 0.2]]) { c.fillStyle = 'rgba(255,248,206,' + a + ')'; c.beginPath(); c.moveTo(128 - 44 * w, 28); c.lineTo(128 + 44 * w, 28); c.lineTo(128 + 92 * w, 220); c.lineTo(128 - 92 * w, 220); c.fill() }
+      c.lineCap = 'round'; c.strokeStyle = '#a87858'; for (const [x, n, w] of [[52, 70, 3], [66, 104, 4], [78, 60, 2.4], [178, 88, 4], [194, 118, 3], [208, 62, 2.6]]) { c.lineWidth = w; c.beginPath(); c.moveTo(x, 40); c.quadraticCurveTo(x + 7, 40 + n * 0.5, x - 3, 44 + n); c.stroke() }
+      c.fillStyle = '#28a0b0'; c.fillRect(0, 182, 256, 74); c.fillStyle = '#6cdcd0'; c.beginPath(); c.ellipse(128, 204, 104, 17, 0, 0, 7); c.fill(); c.fillStyle = '#e4d0b0'; c.beginPath(); c.ellipse(128, 244, 130, 26, 0, 0, 7); c.fill()
+    }`,
+  },
+  bogota: {
+    fit: [124, 0.9],
+    sky: ['#7c9c98', '#b4ccc0', '#eef0dc'],
+    light: 'rgba(250,255,240,0.5)',
+    back: `(c) => {
+      // the hill with its white church in cloud, silver rosettes on the moor
+      c.fillStyle = '#6c9c94'; c.beginPath(); c.moveTo(-10, 210); c.quadraticCurveTo(24, 116, 52, 84); c.lineTo(92, 84); c.quadraticCurveTo(140, 140, 180, 120); c.quadraticCurveTo(226, 104, 266, 160); c.lineTo(266, 220); c.fill()
+      c.fillStyle = '#fff8ea'; c.fillRect(54, 60, 30, 26); c.fillRect(78, 38, 12, 48); c.fillStyle = '#d87858'; c.beginPath(); c.moveTo(50, 61); c.lineTo(69, 48); c.lineTo(80, 61); c.fill(); c.beginPath(); c.moveTo(75, 39); c.lineTo(84, 22); c.lineTo(93, 39); c.fill()
+      for (const [x, y, w] of [[60, 128, 90], [200, 140, 96], [120, 158, 120]]) for (const q of [1, 0.75, 0.5]) { c.fillStyle = 'rgba(244,250,246,0.26)'; c.beginPath(); c.ellipse(x, y, w * q, 17 * q, 0, 0, 7); c.fill() }
+      c.fillStyle = '#7ca080'; c.beginPath(); c.moveTo(0, 196); c.quadraticCurveTo(128, 172, 256, 196); c.lineTo(256, 256); c.lineTo(0, 256); c.fill()
+      for (const [x, y, k] of [[26, 176, 1], [232, 170, 1.15]]) { c.fillStyle = '#9c7c64'; c.fillRect(x - 7 * k, y, 14 * k, 44); for (let i = 0; i < 9; i++) { const a = -1.7 + i * 0.425; c.fillStyle = i % 2 ? '#c8dcbc' : '#a0c0a8'; c.beginPath(); c.ellipse(x + Math.sin(a) * 15 * k, y - Math.cos(a) * 15 * k, 5 * k, 17 * k, a, 0, 7); c.fill() } }
+    }`,
+  },
+  albuquerque: {
+    fit: [120, 0.92],
+    sky: ['#6c78c0', '#f0a0a4', '#ffdca4'],
+    light: 'rgba(255,232,190,0.5)',
+    back: `(c) => {
+      // the melon-pink range, three balloons, adobe walls hung with chiles
+      c.fillStyle = '#f0889c'; c.beginPath(); c.moveTo(-6, 190); c.lineTo(20, 122); c.lineTo(58, 96); c.lineTo(92, 104); c.lineTo(120, 88); c.lineTo(158, 102); c.lineTo(196, 94); c.lineTo(262, 128); c.lineTo(262, 200); c.lineTo(0, 200); c.fill()
+      c.fillStyle = 'rgba(176,92,140,0.4)'; for (const [x, y, w] of [[44, 116, 14], [86, 120, 12], [130, 108, 16], [172, 116, 13], [214, 118, 15]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, 196); c.lineTo(x - 4, 196); c.fill() }
+      for (const [x, y, k, a, b] of [[48, 48, 1.1, '#e8604c', '#ffe4a8'], [206, 40, 1.35, '#38a0a8', '#fff0cc'], [150, 66, 0.6, '#9464b0', '#fcc454']]) for (const [w, col] of [[1, a], [0.64, b], [0.28, a]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 4 * k * w, y + 27 * k); c.bezierCurveTo(x - 30 * k * w, y + 8 * k, x - 26 * k * w, y - 24 * k, x, y - 24 * k); c.bezierCurveTo(x + 26 * k * w, y - 24 * k, x + 30 * k * w, y + 8 * k, x + 4 * k * w, y + 27 * k); c.fill(); c.fillStyle = '#7c5054'; c.fillRect(x - 3 * k, y + 31 * k, 6 * k, 5 * k) }
+      for (const [x, y, w] of [[-10, 142, 58], [208, 150, 60]]) { c.fillStyle = '#dc9c6c'; c.beginPath(); c.roundRect(x, y, w, 90, 8); c.fill(); c.fillStyle = '#ffd0a0'; c.fillRect(x + 5, y, w - 10, 4); c.fillStyle = '#d83c3c'; for (let k = 0; k < 5; k++) { c.beginPath(); c.ellipse(x + w * 0.55, y + 20 + k * 9, 7 - k * 0.7, 6, 0, 0, 7); c.fill() } }
+      c.fillStyle = '#c88460'; c.fillRect(0, 206, 256, 50); c.fillStyle = '#f0b484'; c.fillRect(0, 206, 256, 5)
     }`,
   },
   sanjose: {

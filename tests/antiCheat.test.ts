@@ -187,6 +187,9 @@ describe('hile önleme: hayalet, bütün şehirler', () => {
     expect(run('valletta', 370)).toBeNull()
     expect(run('sanjose', 390)).toBeNull()
     expect(run('oslo', 340)).toBeNull()
+    // açık şemsiyeyi rüzgâr gülü iter
+    expect(run('selanik', 335)).toBeNull()
+    expect(run('selanik', 420)).toMatch(/hızlı/)
     expect(run('guanajuato', 370)).toMatch(/hızlı/)
     expect(run('valletta', 520)).toMatch(/hızlı/)
   })
@@ -210,6 +213,20 @@ describe('hile önleme: hayalet, bütün şehirler', () => {
       expect(ghostProblem(level, path([start, a], [b, a], [b, w.warp!], end), 0), `${id} iki kez`).toBeNull()
       expect(ghostProblem(level, path([start, a], [{ x: b.x + 200, y: b.y }, w.warp!], end), 0), `${id} başka yere`).toMatch(/hızlı|düşüş/)
     }
+  })
+
+  it('takas yıldızı: dublörün yerine geçiş serbest, başka yere sıçrama değil', () => {
+    const level = lv('mumbai')
+    const w = new World(level)
+    const line = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const n = Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 10)
+      return Array.from({ length: n + 1 }, (_, k) => [Math.round(a.x + ((b.x - a.x) * k) / n), Math.round(a.y + ((b.y - a.y) * k) / n), 1]).flat()
+    }
+    const pairs = w.marvel!.stunts.flatMap((d) => d.stars.flatMap((k) => d.spots.map((to) => ({ star: w.marvel!.stars[k], far: to }))))
+    const { star, far } = pairs.find((q) => Math.hypot(q.far.x - q.star.x, q.far.y - q.star.y) > 6 * T)!
+    const run = (to: { x: number; y: number }) => ghostProblem(level, [...line(w.player, star), ...line(to, w.warp!), ...line(w.arrival!, w.exit)], 0)
+    expect(run(far)).toBeNull()
+    expect(run({ x: far.x + 200, y: far.y })).toMatch(/hızlı|düşüş/)
   })
 })
 

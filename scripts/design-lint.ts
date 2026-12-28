@@ -28,6 +28,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chimeProblem } from '../game/chimes'
+import { MARVEL_CHARS, marvelProblem } from '../game/marvels'
 import { HARIKA_CHARS, harikaProblem } from '../game/wonders'
 import { SPOR_CHARS, sporProblem } from '../game/sports'
 import { ALL_LEVELS, chunk } from '../game/levels'
@@ -100,6 +101,12 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
     const at = (r: string) => [...r].findIndex((c) => HARIKA_CHARS.includes(c))
     const y = map.findIndex((r) => at(r) >= 0)
     add('hata', 'harika', at(map[y]), y, harika)
+  }
+  const marvel = marvelProblem(map)
+  if (marvel) {
+    const at = (r: string) => [...r].findIndex((c) => MARVEL_CHARS.includes(c))
+    const y = map.findIndex((r) => at(r) >= 0)
+    add('hata', 'marvel', at(map[y]), y, marvel)
   }
 
   // flags

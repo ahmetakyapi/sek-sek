@@ -148,6 +148,16 @@ export const SOLVER_TIME: Record<string, number> = {
   agra: 104.2, // solver-time.ts agra (path total incl. the square road)
   harbin: 103.1, // node scripts/run.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
   chiangmai: 134.6, // solver-time.ts chiangmai, shortest of three runs per part (road 111.6 + square road 23.0)
+  selanik: 112.0, // node scripts/run.mjs scripts/solver-time.ts selanik (road 85.2 + square road 26.9)
+  mostar: 98.2, // node scripts/run.mjs scripts/solver-time.ts mostar (road 78.1 + square road 20.1)
+  brugge: 90.7, // node scripts/run.mjs scripts/solver-time.ts brugge (road 69.8 + square road 20.9)
+  merida: 102.3, // node scripts/run.mjs scripts/solver-time.ts merida (road 81.4 + square road 21.0)
+  bogota: 117.8, // node scripts/run.mjs scripts/solver-time.ts bogota (road 95.0 + square road 22.8)
+  albuquerque: 115.3, // node scripts/run.mjs scripts/solver-time.ts albuquerque (road 95.5 + square road 19.8)
+  paro: 105.8, // node scripts/run.mjs scripts/solver-time.ts paro (road 81.4 + square road 24.5)
+  siraz: 111.4, // node scripts/run.mjs scripts/solver-time.ts siraz (road 84.5 + square road 26.9)
+  mumbai: 108.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 85.1 + square road 23.1)
+  nara: 110.1, // node scripts/run.mjs scripts/solver-time.ts nara (road 96.0 + square road 14.1)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
@@ -297,6 +307,16 @@ export const BOSS_TIME: Record<string, number> = {
   agra: 28, // node scripts/run.mjs scripts/bossbot.ts agra ("insan paylı")
   harbin: 27, // node scripts/run.mjs scripts/bossbot.ts harbin ("insan paylı")
   chiangmai: 22, // node scripts/run.mjs scripts/bossbot.ts chiangmai ("insan paylı")
+  selanik: 28, // node scripts/run.mjs scripts/bossbot.ts selanik ("insan paylı")
+  mostar: 22, // node scripts/run.mjs scripts/bossbot.ts mostar ("insan paylı")
+  brugge: 29, // node scripts/run.mjs scripts/bossbot.ts brugge ("insan paylı")
+  merida: 21, // node scripts/run.mjs scripts/bossbot.ts merida ("insan paylı")
+  bogota: 32, // node scripts/run.mjs scripts/bossbot.ts bogota ("insan paylı": 26 and 37 in two runs)
+  albuquerque: 28, // node scripts/run.mjs scripts/bossbot.ts albuquerque ("insan paylı")
+  paro: 26, // node scripts/run.mjs scripts/bossbot.ts paro ("insan paylı")
+  siraz: 24, // node scripts/run.mjs scripts/bossbot.ts siraz ("insan paylı")
+  mumbai: 36, // node scripts/run.mjs scripts/bossbot.ts mumbai ("insan paylı")
+  nara: 22, // node scripts/run.mjs scripts/bossbot.ts nara ("insan paylı")
 }
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5

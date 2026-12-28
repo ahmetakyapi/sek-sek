@@ -202,7 +202,9 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   Otomatik seçim sınırlı cihazda hafif başlar. `FramePressure` ilk yükleme sonrası iki saniyelik aralıklarda yinelenen gecikmeyi izler.
   `Renderer` gerekirse önce çözünürlüğü, sonra ayrıntıyı düşürür. Akıcı hafif çizimi, Ayrıntılı zengin çizimi seçer.
 - **Piksel bütçesi.** Bilgisayar ve tablette tuval ekranın kendi pikselidir (`SHARP_BUDGET` 7,8 milyon; 27 Aralık 2026, kullanıcı: "karakter HD durmuyor").
-  Telefonda ve ekran kartı olmayan makinede 2,6 milyon, hafif çizimde 1,25 milyon. Yetişemeyen cihaz önce `BLUNT_BUDGET`e iner, sonra ışığı, en son
+  Telefon da kendi pikselindedir (`PHONE_BUDGET` 3,9 milyon; 28 Aralık 2026, kullanıcı: "puslu gibi olmasın": 2,6 milyonda iPhone ekranın 0,93'ünde,
+  Pro Max 0,83'ünde çizilip kesirli büyütülüyordu). Ekran kartı olmayan makinede 2,6 milyon, hafif çizimde 1,25 milyon. Telefonda görünen dünya eski bütçedekinden dar olmaz (`surfaceLayout`). Yetişemeyen cihaz,
+  tuvali belirgin büyükse (`bluntHelps`) önce `BLUNT_BUDGET`e iner, sonra ışığı, en son
   hafif çizimi bırakır; görüş alanı düşüşte değişmez. İki ekran bütçeyi paylaşır.
   Ölçerken ekran kartını aç: yazılımla çizen başsız tarayıcı tam çözünürlükte zemini 28 ms gösteriyor, M4'te aynı kare 1,8 ms
   (`chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })`).

@@ -118,6 +118,8 @@ export function sfxName(e: GameEvent): string {
       return `stateGate:${e.kind}`
     case 'harika':
       return `harika:${e.kind}`
+    case 'marvel':
+      return `marvel:${e.kind === 'stage' && !e.n ? 'stageOff' : e.kind}`
     case 'memory':
       return e.real ? 'memory' : 'memoryFalse'
     default:
@@ -1001,6 +1003,66 @@ export class Sound {
       case 'harika:lantern':
         this.chime(this.scaleNote(2, 1), 0.034, now, 0.6)
         return this.chime(this.scaleNote(6, 1), 0.034, now + 0.14, 0.9)
+      case 'marvel:umbrella':
+        this.noise(0.12, 0.022, 1500 * vary, now, 0.7, 'bandpass')
+        return this.chime(this.scaleNote(4, 1), 0.026, now + 0.05, 0.4)
+      case 'marvel:umbrellaOpen':
+        // kumaş havayla dolar
+        return this.noise(0.2, 0.04, 620 * vary, now, 0.6, 'lowpass')
+      case 'marvel:umbrellaWarn':
+        return this.chime(this.scaleNote(6, 1), 0.022, now, 0.25)
+      case 'marvel:umbrellaOff':
+        return this.noise(0.16, 0.024, 420 * vary, now, 0.6, 'lowpass')
+      case 'marvel:gold':
+        this.body(0.012, now)
+        this.chime(this.scaleNote(2, 1), 0.034, now, 0.6)
+        return this.chime(this.scaleNote(6, 1), 0.026, now + 0.09, 0.7)
+      case 'marvel:offer':
+        this.chime(this.scaleNote(6, 1), 0.028, now, 0.5)
+        return this.chime(this.scaleNote(2, 1), 0.032, now + 0.12, 0.8)
+      case 'marvel:goldGate':
+        ;[0, 2, 4, 7].forEach((d, i) => this.chime(this.scaleNote(d, 1), 0.042, now + 0.12 + i * 0.12, i === 3 ? 1.1 : 0.5))
+        return this.noise(0.4, 0.02, 420, now, 0.5, 'lowpass')
+      case 'marvel:balloon':
+        // brülörün yumuşak soluğu
+        this.noise(0.45, 0.036, 520 * vary, now, 0.5, 'lowpass')
+        return this.chime(this.scaleNote(3, 1), 0.022, now + 0.08, 0.5)
+      case 'marvel:balloonOff':
+        return this.noise(0.18, 0.022, 900 * vary, now, 0.6, 'bandpass')
+      case 'marvel:cling':
+        // yumuşak hamura gömülme
+        return this.tone(210 * vary, 0.12, 'sine', 0.05, -70, now)
+      case 'marvel:peel':
+        return this.tone(240 * vary, 0.1, 'sine', 0.04, 180, now)
+      case 'marvel:slam':
+        this.body(0.02, now)
+        this.tone(120 * vary, 0.16, 'sine', 0.06, -45, now)
+        return this.noise(0.24, 0.036, 560 * vary, now, 0.6, 'lowpass')
+      case 'marvel:bobbin':
+        return this.tone(480 * vary, 0.05, 'triangle', 0.028, -60, now)
+      case 'marvel:lace':
+        this.noise(0.16, 0.02, 2200 * vary, now, 0.8, 'bandpass')
+        this.chime(this.scaleNote(4, 1), 0.03, now, 0.45)
+        return this.chime(this.scaleNote(7, 1), 0.03, now + 0.1, 0.7)
+      case 'marvel:snake':
+        // taş pullar uyanır
+        this.noise(0.4, 0.03, 700 * vary, now, 0.6, 'bandpass')
+        return this.tone(130 * vary, 0.2, 'sine', 0.045, 40, now)
+      case 'marvel:snakeEnd':
+        return this.noise(0.3, 0.022, 500 * vary, now, 0.6, 'lowpass')
+      case 'marvel:bow':
+        this.tone(330 * vary, 0.07, 'triangle', 0.026, -90, now)
+        return this.noise(0.14, 0.018, 1700 * vary, now + 0.02, 0.7, 'bandpass')
+      case 'marvel:bowHit':
+        return this.tone(190 * vary, 0.07, 'sine', 0.04, -50, now)
+      case 'marvel:swap':
+        this.chime(this.scaleNote(3, 1), 0.03, now, 0.35)
+        return this.chime(this.scaleNote(7, 1), 0.032, now + 0.07, 0.6)
+      case 'marvel:stage':
+        this.noise(0.24, 0.024, 480 * vary, now, 0.6, 'lowpass')
+        return this.chime(this.scaleNote(4, 1), 0.026, now + 0.05, 0.5)
+      case 'marvel:stageOff':
+        return this.noise(0.2, 0.022, 360 * vary, now, 0.6, 'lowpass')
       case 'beamTurn':
         // light-beam mirror turned: a soft glassy tick and one high chime
         this.noise(0.04, 0.02, 3800 * vary, now, 1.4, 'bandpass')

@@ -141,6 +141,9 @@ Harita, madalya ve çözücü kontrolleri [parkur rehberinde](../skills/yeni-par
 Kilitleri, madalya eşiklerini ve puanlamayı parkur verisinden al. `MapThumb` önizlemesinin sonuna sürükleyerek
 ve klavyeyle erişilebilmeli. Günün Mücadelesi yurt dışındaki bir şehirde de olabilir.
 
+**Şehir Mücadeleleri (28 Aralık 2026).** Yeni şehrin mekaniğini sınayan kesiti `game/cityCourses.ts` `CITY_COURSES`'a yazılır, `CHALLENGES`'a değil: o havuz büyürse geçmiş günlerin ve haftaların
+mücadelesi değişir. İngilizce adı `lib/ui.en.ts`'te. `gold` yalnız `fast-time.ts` ölçtüyse yazılır.
+
 **Mücadele haritaları.** `game/challenges.ts` CHALLENGES: şehir + bayrak aralığı (`from`, `to`) + `par` (çözücünün süresi).
 Harita şehirden kesildiği için şehir haritası değişince kesit de değişir: Zor şehre dokununca `node scripts/run.mjs scripts/verify-challenges.ts`
 koş, süre çok oynadıysa `par`ı güncelle. **Madalya** (26 Kasım 2026, elden geçti): `par` çözücünün *ilk bulduğu* yolun süresidir, en hızlısı değil (parkurdan parkura

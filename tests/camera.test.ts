@@ -1024,7 +1024,8 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
         expect(hzGap(f, ref), `${name} ${hz} Hz`).toBeLessThan(hz === 30 ? 16 : hz === 60 ? 8 : 4.5)
       }
     }
-  })
+    // boş makinede ~25 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
+  }, 90_000)
 
   it('çözücü: Malatya yaylarında gevşek üst bant her Hz’de aynı, dikey salınım az', async () => {
     const malatya = await SCENARIOS['yay-malatya']()

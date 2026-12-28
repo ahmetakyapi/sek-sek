@@ -478,6 +478,22 @@ export function skiInto(out: Pose, down: number, t: number): Pose {
   return out
 }
 
+/** Balon sepetindeki yolcu: bir eli sepetin kenarında, öteki alevin ipinde; alev yanarken (`burn` 0..1) ipi çeker */
+export function basketInto(out: Pose, burn: number, t: number): Pose {
+  copyPose(out, BASKET)
+  const w = Math.sin(t * 1.9)
+  out.arms[1][0] += 3 * w - 16 * burn
+  out.arms[1][1] += 3 * w - 22 * burn
+  out.arms[0][0] += 4 * w
+  out.head = -0.1 - 0.12 * burn
+  return out
+}
+const BASKET: Pose = { legs: [[-4, 4], [6, 10]], arms: [[-34, 38], [152, 172]], tilt: 0.02, head: -0.1, hair: 0.3, feet: [4, 4] }
+/** Mochinin altında: iki eli başının üstünde hamura gömülü, bacaklar sarkar */
+export const DANGLE: Pose = { legs: [[-6, 26], [16, 44]], arms: [[164, 174], [-166, -174]], reach: [1.15, 1.15], tilt: 0.02, head: -0.16, hair: 0.3, feet: [44, 36], palm: 1 }
+/** Mochinin yan yüzünde: sırtı hamurda, dizler toplu, kollar geride; sıçramaya hazır */
+export const STUCK: Pose = { legs: [[38, 74], [58, 92]], arms: [[-58, -36], [-34, -14]], tilt: 0.1, head: 0.02, hair: 0.4, feet: [30, 26], palm: 1 }
+
 /** Baloncuktaki yolcu: bağdaş kurar, elleri dizlerinde açık, ağır ağır salınır; dönmek isteyince (`steer` -1..1) o yana uzanır */
 export function bubbleInto(out: Pose, steer: number, t: number): Pose {
   copyPose(out, LOTUS_SIT)

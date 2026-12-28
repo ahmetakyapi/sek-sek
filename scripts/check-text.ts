@@ -10,6 +10,7 @@
  *
  *   npx tsx scripts/check-text.ts adiyaman kastamonu     (argümansız: bütün şehirler) · --kati: uyarı varsa çıkış kodu 1
  */
+import { MARVEL_CHARS } from '../game/marvels'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -54,7 +55,7 @@ export const MECHS: Mech[] = [
   { name: 'kanat halkası', re: /kanat halka|havada (bir kez )?zıpla/, chars: '9' },
   { name: 'evren kapısı', re: /evren kapı|gölge evren|gün evren|güneş taş|gölge taş/, chars: '0()' },
   { name: 'yürüyen bant', re: /yürüyen bant|bant(ın|lar)? (seni )?taşı/, chars: '78' },
-  { name: 'plaka', re: /plaka|düğme/, chars: '_á' },
+  { name: 'plaka', re: /plaka|düğme/, chars: '_áņ' },
   { name: 'ok tuzağı', re: /ok tuza|oklar(ı)? (at|uç)/, chars: '<>' },
   { name: 'tokmak', re: /tokma(k|ğ)/, chars: 'Y' },
   { name: 'çatlak taş', re: /çatlak (taş|cam|zemin)|çöken (taş|zemin)/, chars: 'X' },
@@ -62,7 +63,7 @@ export const MECHS: Mech[] = [
   { name: 'dash halkası', re: /dash halka|kristal/, chars: '*' },
   { name: 'raylı taş', re: /raylı|gidip gelen (taş|tahta|platform)|asansör/, chars: 'MNOBHJ' },
   // "bambu yayı" yay (S) değil, bambu yayıdır (ığ)
-  { name: 'yay', re: w('(?<!bambu )(?:yay|yaya|yayı|yayın|yayıyla|yaylar)'), chars: 'S' },
+  { name: 'yay', re: w('(?<!bambu )(?:yay|yaya|yayı|yayın|yayıyla|yaylar)'), chars: 'SĵĴ' },
   { name: 'şelale', re: /şelalenin içinde|şelaleye girme|su seni aşağı/, chars: ';' },
   { name: 'açılır köprü', re: /açılır köprü|köprü (kalk|açıl)|kalkan köprü/, chars: ',' },
   { name: 'kanal teknesi', re: /tekneye bin|kanal tekne|tekne(si)? (kalk|seni)/, chars: '-' },
@@ -104,12 +105,22 @@ export const MECHS: Mech[] = [
   { name: 'yansı', re: /yansı(n|man) |nilüfer(i|leri)? (yak|uyan)/, chars: 'ĭ' },
   { name: 'buz bloğu', re: /buz blo/, chars: 'Ō' },
   { name: 'dilek feneri', re: /dilek fener|ateşi (al|taşı)|feneri yak/, chars: 'Ŋŋ' },
+  { name: 'şemsiye', re: /şemsiye(yi|ni) (al|aç)|şemsiyeyle süzül/, chars: 'ū' },
+  { name: 'altın yük', re: /altını? (al|taşı|bırak)|ağır plaka|adak kâse/, chars: 'ġ' },
+  { name: 'balon', re: /balon(a|la|u|dan) (bin|atla|yüksel|in\b)/, chars: 'őŐ' },
+  { name: 'mochi', re: /mochi(ye|nin|de|den)/, chars: 'ń' },
+  { name: 'kilit taşı', re: /kilit taş(ı|ını|ına)/, chars: 'ť' },
+  { name: 'dantel makarası', re: /makara/, chars: 'ļ' },
+  { name: 'taş yılan', re: /yılan(ın|ı)? (baş|sırt|gövde|yol)/, chars: 'Ź' },
+  { name: 'okçu yayı', re: /ok(un|ların) (üst|sırt)|saplı ok|saplanan ok/, chars: 'ĵĴ' },
+  { name: 'vitray', re: /vitray (karo|yol|cam)|ışıkla (birlikte )?yürü/, chars: 'ř' },
+  { name: 'dublör', re: /dublör|takas yıldız|sahne işaret/, chars: 'ď' },
   { name: 'nefes bacası', re: /nefes baca|nefes al(an|ıp veren) (duvar|baca|taş)|duvarlar nefes/, chars: 'ûÛ' },
 ]
 
 const sim = readFileSync(join(import.meta.dirname, '../game/sim.ts'), 'utf8')
 /** kural yalnız oyunda var olan mekanikte: bayrak kuralıysa ya da karolarından biri sim.ts'te `case`liyse */
-export const live = (m: Mech) => !!m.flag || [...(m.chars ?? '')].some((c) => sim.includes(`case '${c}'`))
+export const live = (m: Mech) => !!m.flag || [...(m.chars ?? '')].some((c) => MARVEL_CHARS.includes(c) || sim.includes(`case '${c}'`))
 
 const low = (s: string) => s.toLocaleLowerCase('tr')
 

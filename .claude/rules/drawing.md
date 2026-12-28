@@ -170,11 +170,12 @@ paths:
   2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katmana yalnız hafif, eşit bir pus (`softenLayer`; renkli evleri sık dizilen Porto, Valparaíso gibi katman `busyness` ölçüsüyle biraz daha); katman başına bir kez, kare maliyeti sıfır).
 - Oyuncu ve Co-op ortağı çevreden ince açık kenar hattı + dışında yumuşak koyu gölgeyle ayrılır (`render.ts` `RIM`, `paintRimLite`;
   30 Kasım 2026, kullanıcı: karakter çevreden belirgin olsun). Şehir insanında hat yoktur: kim oynanıyor tek bakışta okunur.
-  İki kademede de yarım çözünürlükte kurulup tek basımda büyütülen yumuşak hat (`paintRimLite`; keskin `paintRim` 22 Aralık 2026'da kalktı). Kaydırma tam piksele
+  Zengin kademede tam çözünürlükte (28 Aralık 2026, kullanıcı: "çok daha net olsun"; yarım silüet büyüyünce çevrede bulanık hale kalıyordu), öbürlerinde
+  yarım çözünürlükte kurulan hat (`paintRimLite`; keskin `paintRim` 22 Aralık 2026'da kalktı). Kaydırma tam piksele
   yuvarlanır. Ölçüm (DPR 2, yazılımla boyama, `profile-render --kapat=paintRimLite`
   ile arka arkaya açık/kapalı): yumuşak hat kare başına ~0,7-1,6 ms, temel kademe p95 8-10 ms (hedef 20). Bedel alandan değil, karakter tuvalinin okunmasından ve
   tuvalden tuvale kopya sayısından gelir: yarım çözünürlük bedeli yarıya indirmedi. Hattı ucuzlatmak için kopya sayısını azalt.
-  **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat ince ve yalnız sol üstte, koyu ayrım her yönde eşit ve soluk (`RIM_DIAG` dört çapraz, `darkA` 0,44): dört yöne eşit açık hat karakteri
+  **Hat tek yanlı kenar ışığıdır (14 Aralık 2026, kullanıcı: "karakter kâğıt gibi durmasın").** Açık hat ince ve yalnız sol üstte, koyu ayrım her yönde eşit ve ince (`RIM_DIAG` dört çapraz, `darkA`, `darkW`): dört yöne eşit açık hat karakteri
   kâğıttan kesilmiş çıkartma gibi, tek yöne kayan koyu gölge karton kalınlığı gibi gösteriyordu.
   Oyuncu 31, şehir insanı 27 dünya pikselidir. Ayak tabanı ve 12×14 çarpışma alanı sabit kalır. Koşu adımı, tutunma, konuşma balonu ve enerji yayı aynı boy sabitine bağlıdır.
   Birinci oyuncunun çevresi altın, ortağınki açık turkuazdır. Düşük grafik ayarında ortak zemin gölgesi okunurluğu korur.
@@ -478,4 +479,4 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portraits/large/<yolcu>
 - Kişinin `look` alanı bir görünüş kodudur (`game/folk.ts`): cins `k|e`, yaş `g|o|y`, ten `1-6`, iş harfi, saç, giysi rengi, ekler. Eski sekiz kalıp
   (`amca`, `teyze`…) yalnız düzenleyicide yapılan haritalarındır.
 - Ad, iş ve ülke çizimle uyuşur. Beyaz külah yalnız mutfakta çalışana; ulusal kostüm yalnız işinde ya da gündelik hayatta gerçekten giyene.
-- Yan yana iki kişinin giysi rengi ayrı olur. Bakış: `node scripts/art/folk.cjs <çıktı.png> <şehir…>`; test `tests/folk.test.ts`.
+- Yan yana iki kişinin giysi rengi ayrı olur. Bakış: `node scripts/art/folk.cjs <çıktı.png> <şehir…>`; test `tests/folk.test.ts`. İskeletin taslak kişileri her şehirde aynıdır: harita bitince hepsinin kodunu yenile (test en çok üç ortak kişiye izin verir).

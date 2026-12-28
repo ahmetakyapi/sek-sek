@@ -1228,6 +1228,12 @@ export default function Game() {
     window.addEventListener('popstate', onBack)
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('blur', away)
+    // telefon döndürülünce kadraj ve düğmeler yer değiştirir: oyun Mola'da bekler. Pencere boyutu değil yön dinlenir (tarayıcı çubuğu yönü değiştirmez)
+    const turned = window.matchMedia('(orientation: portrait)')
+    const onTurn = () => {
+      if (touchOnRef.current) away()
+    }
+    turned.addEventListener('change', onTurn)
     const gidiyor = () => void yarimYazRef.current()
     window.addEventListener('pagehide', gidiyor)
     // tarayıcı sesi ilk dokunuşa dek kilitli tutar: ilk tık ya da tuşta açılır, bekleyen jenerik başlar
@@ -1253,6 +1259,7 @@ export default function Game() {
       window.removeEventListener('popstate', onBack)
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('blur', away)
+      turned.removeEventListener('change', onTurn)
       window.removeEventListener('pagehide', gidiyor)
       for (const k of TOUCHES) window.removeEventListener(k, touch)
       window.removeEventListener('click', tap)

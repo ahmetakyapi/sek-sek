@@ -73,7 +73,7 @@ function record() {
       holdPlates(w)
       const deaths = w.deaths
       runMacro(w, m, () => {
-        for (const e of w.events) if (e.type === 'harika') moments.push(`${(inputs.length / 120).toFixed(1)} ${e.kind}`)
+        for (const e of w.events) if (e.type === 'harika' || e.type === 'marvel') moments.push(`${(inputs.length / 120).toFixed(1)} ${e.kind}`)
         w.events.length = 0
       })
       if (w.deaths > deaths) break

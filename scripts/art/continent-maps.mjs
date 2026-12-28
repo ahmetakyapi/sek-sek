@@ -735,6 +735,9 @@ const AMERICA = {
     guanajuato: [-101.26, 21.02, 'MX', 'left'],
     ushuaia: [-68.3, -54.8, 'AR', 'right'],
     sanjose: [-84.08, 9.93, 'CR', 'left'],
+    merida: [-89.62, 20.97, 'MX', 'up'],
+    bogota: [-74.07, 4.71, 'CO', 'right'],
+    albuquerque: [-106.65, 35.08, 'US', 'left'],
   },
   // İstanbul doğuda: Atlas'ın öbür yakasından gelen ok
   origin: ['e', 41],
@@ -1136,6 +1139,7 @@ const ASIA = {
     IN: { parts: [{ c: ['IN-BD', 'IN-PK'] }, { b: 'IN' }] },
     // Nepal: Çin ve Hindistan sınır zincirleri arasında kalan şerit
     NP: { ring: [[[80.2, 30.6], [81.1, 30.2], [83.0, 29.4], [85.0, 28.6], [86.9, 27.98], [88.1, 27.9], [88.1, 26.5], [86.0, 26.6], [84.6, 27.2], [83.3, 27.4], [81.2, 28.4], [80.1, 28.8]]] },
+    BT: { ring: [[[88.9, 27.3], [89.5, 28.1], [90.3, 28.3], [91.3, 28.05], [91.7, 27.75], [92.1, 27.3], [92.0, 26.85], [91.0, 26.8], [90.0, 26.75], [89.1, 26.8]]] },
     JO: { ring: [JORDAN] },
     IR: { ring: [GULF_IRAN] },
     AE: { ring: [GULF_UAE] },
@@ -1215,6 +1219,10 @@ const ASIA = {
     agra: [78.04, 27.17, 'IN', 'left'],
     harbin: [126.63, 45.75, 'CN', 'right'],
     chiangmai: [98.98, 18.79, 'TH', 'left'],
+    paro: [89.42, 27.43, 'BT', 'up'],
+    siraz: [...gf([52.58, 29.59]), 'IR', 'left'],
+    mumbai: [72.88, 19.08, 'IN', 'left'],
+    nara: [135.8, 34.69, 'JP', 'down'],
   },
   // İstanbul batıda: İpek Yolu'nun başından gelen ok
   origin: ['w', 44],

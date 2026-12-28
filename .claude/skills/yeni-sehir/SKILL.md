@@ -10,7 +10,7 @@ Yeni şehir: $ARGUMENTS
 
 Bu yol Balıkesir ve Elazığ (24 Kasım 2026), Adıyaman ile Kastamonu (26 Kasım 2026) eklenirken yürünüp sabitlendi; Manisa, Bolu ve Erzincan
 (3 Aralık 2026) üç şehri tek sürümde, altı paralel ajanla ekledi; Tekirdağ, Gümüşhane ve Tunceli (3 Aralık 2026, akşam) aynı yolla, yanında içerik ajanıyla. Şehir,
-`CLAUDE.md` "Bölüm ölçütleri"ndeki on iki maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
+`CLAUDE.md` "Bölüm ölçütleri"ndeki on üç maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
 Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eksik kaldığını `city-check` söyler.
 
 ## 0. Karar (sormadan ver, raporda gerekçele)
@@ -21,9 +21,11 @@ Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eks
 - **Şehir:** oyunda olmayan bir il seç (`LEVELS` id listesi: `npx tsx -e "import {LEVELS} from './game/levels'; console.log(LEVELS.map(l=>l.id).join(' '))"`).
   Şehri kendine has kılan en az altı gerçek yer seç (ana yol en az 6 parça, CLAUDE.md 12. madde; her parçanın kendi kaplaması `PART_LOOKS`) ve meydan yolu için bir yer daha.
 - **Zorluk:** her yeni şehir Çok Zor, boss kademesi 3 (`new-city.ts` başka zorluk kabul etmez; CLAUDE.md 10-12. maddeler).
-- **Mekanik:** şehir yeni bir şey getirsin. Var olanlar: halat, teleferik, derin su, gelgit, ritim, nitro, sandık, rüzgâr, yükselen hava,
+- **Mekanik (zorunlu, kullanıcı söylemese de; CLAUDE.md 13. madde):** her şehir oyunda hiç olmayan kendi mekaniğini getirir. Var olanlar (tamamı `levels.md` lejantında): halat, teleferik, derin su, gelgit, ritim, nitro, sandık, rüzgâr, yükselen hava,
   donan su, havuz teyzesi (görüş + havlu), yüzen ada, iç mekân (`LevelDef.indoor`). **Yeni mekanik varsa önce `yeni-mekanik`**:
   sim, çözücü, test ve tasarım kuralı bitmeden şehrin haritası çizilmez (yarım mekanikle çizilen harita mekanik değişince baştan kurulur).
+- **Şehrin beş yeniliği (zorunlu; CLAUDE.md 13. madde):** kendi mekaniği, kendi süs ve canlı ayrıntısı, kendi özelliği (`game/features.ts`), mekaniğini sınayan
+  kendi mücadelesi, az bilinen doğrulanmış bilgileri. Karar aşamasında beşini de bir satırda yaz; biri boşsa şehir başlamaz.
 - **Hatıra, boss, insanlar:** hatıra şehrin bir yiyeceği ya da el işidir. Boss şehrin bir ayrıntısından doğar, dost hayvanla aynı tür olmaz.
   Dört şehir insanından ilki esnaftır ve şehrin ustasıdır; yanına tezgâh `s` konur. Kişi adları oyun genelinde tekrar etmez:
   `grep -rn "<Ad>" game/levels.ts game/finales game/signatures.ts game/extensions.ts game/cities game/stories` boş dönmeli.
@@ -108,7 +110,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
   `node scripts/preview.cjs <id> start|arrival|boss|x,y out.png` ile ilgili konumu incele. Saate bağlı mekaniği iki ayrı anda karşılaştır.
 - **Boyalı görünüm** (`.claude/rules/drawing.md` "Atmosfer"): gök çok soluk ya da her şey gri kaldıysa `sky` paletini doygunlaştır (ufuk beyaza
   değil ılık renge insin); arka plan katmanını düz tek renk bloklarla değil, açık-koyu iki üç tonla çiz.
-- `node scripts/art/banners.cjs <id>` (şehir kartı ve kartpostal görseli). Çıkan `public/cities/<id>.webp`'yi aç, gerçekten o şehir mi bak.
+- `node scripts/art/banners.cjs <id>` (şehir kartı ve kartpostal görseli). Çıkan `public/cities/<id>.webp`'yi aç, gerçekten o şehir mi bak. Kadrajı duvar kaplıyorsa `--yer=x,y` ile yolcuyu başka karoya koy (tabela, yıldız ve saklı boncuk görünmesin).
   Betik `assets/cities/<id>.png` kartpostalını da yazar: depoda izlenir, commit'e girer. Kartı harita, zemin ve boss bittikten **sonra**
   yeniden üret: çizer ajan TASLAK haritayla çektiyse kartta boş yol görünür.
 - Paylaşım görselinde şehir sayısı değiştiyse `node scripts/art/icons.cjs --og` çıktısını incele. İlgisiz dosyaları koru.

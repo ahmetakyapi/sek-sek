@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '../game/levels'
 import { BAR, PILLARS, POOLS, ROPE_BRIDGE, bridgeEnd } from '../game/contraptions'
-import { EMPTY, ONEWAY, SWIM, World, restore, snapshot } from '../game/sim'
+import { EMPTY, ONEWAY, PHYS, SWIM, World, restore, snapshot } from '../game/sim'
 import { emptyInput, type Input } from '../game/types'
 import { solve } from '../scripts/solver'
 import { mk, step } from './helpers/world'
@@ -237,6 +237,48 @@ describe('devrilen sütun', () => {
     expect([w.isSolid(12, 11), w.isSolid(21, 11), w.isSolid(11, 8)]).toEqual([true, true, false])
     step(w, 5)
     expect(w.isSolid(16, 11)).toBe(true)
+  })
+
+  it('devrilirken koşan yolcu boşluğa düşmez, köprü otururken içinde kalmaz', () => {
+    // vuruşun her ânından sonra: hep sağa koşan, zıplayan ve üst üste dash atan yolcu karşıya sağ çıkar
+    for (const every of [0, 14, 37, 70])
+      for (const jump of [false, true]) {
+        const w = mk(PILLAR_MAP(10, 9))
+        dashInto(w)
+        for (let i = 0; i < 480 && !w.player.dead; i++)
+          w.step(1 / 120, { ...emptyInput(), right: true, jump: jump && i % 60 > 39, jumpPressed: jump && i % 60 === 40, dashPressed: every > 0 && i % every === 0 })
+        expect([w.player.dead, w.player.x > 21 * T], `${every} ${jump}`).toEqual([false, true])
+      }
+    // köprü tam üstüne inen yolcu üstüne çıkar
+    const w = mk(PILLAR_MAP(10, 9))
+    dashInto(w)
+    step(w, PILLARS.crack + PILLARS.fall - 0.02)
+    Object.assign(w.player, { x: 15 * T, y: 11 * T + 1, vy: 60 })
+    step(w, 0.1)
+    expect(w.player.y + w.player.h).toBeCloseTo(11 * T, 1)
+  })
+
+  it('dash değmeden az önce bitse de vuruş sayılır, duvar sekmesinin hızı sayılmaz', () => {
+    let late = 0
+    for (let from = 5; from < 9.5; from += 0.25) {
+      const w = mk(PILLAR_MAP(10, 9))
+      w.player.x = from * T
+      step(w, 0.05, { right: true })
+      w.step(1 / 120, { ...emptyInput(), right: true, dashPressed: true })
+      let fast = false
+      for (let i = 0; i < 60 && !w.duzenek!.pillars[0].s; i++) {
+        fast = w.player.dashTime > 0 || Math.abs(w.player.vx) > PHYS.run * 1.15
+        w.step(1 / 120, { ...emptyInput(), right: true })
+      }
+      if (!fast) continue
+      if (w.player.dashTime <= 0) late++
+      expect(w.duzenek!.pillars[0].s, String(from)).toBeGreaterThan(0)
+    }
+    expect(late).toBeGreaterThan(0)
+    const w = mk(PILLAR_MAP(10, 9))
+    Object.assign(w.player, { x: 9.8 * T, y: 9 * T, vx: 150 })
+    step(w, 0.1, { right: true })
+    expect(w.duzenek!.pillars[0].s).toBe(0)
   })
 
   it('cilalı yüzünde duvar gibi kayılmaz, ters yerçekiminde de', () => {

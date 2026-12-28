@@ -53,8 +53,21 @@ const SHOT: Partial<Record<CityKey, [string, string]>> = {
   harbin: ['#dcf2fc', '#ffb450'],
   // Giant Paper Umbrella: a drop of red paint with a gold sheen
   chiangmai: ['#e0503c', '#ffd070'],
+  // Eight-Armed Captain: a beach ball in coral and cream; Arch Warden: a round tenelija stone, moss on it; Long-Necked Swan: a lace bobbin's thread ball
+  selanik: ['#f0645c', '#fff4dc'],
+  mostar: ['#e0c494', '#6cac74'],
+  brugge: ['#f8ecd8', '#d8a43c'],
   // Marble Inlay Elephant: a marble ball with a red stone flower
   agra: ['#f0e4d4', '#d04c34'],
+  // Sinkhole Crocodile: well water; Fog-Gathering Flower: a heavy drop of mist; Wind-Up Roadrunner: a brass cog
+  merida: ['#3cbcc0', '#d8fff0'],
+  bogota: ['#a8d4d8', '#f4fcf0'],
+  albuquerque: ['#e8b040', '#fff0b4'],
+  // Incense Takin: a chip of slate with gold; Clockwork Nightingale: falling ruby glass; Reel Projector: a film can; Mochi Mortar: a floury green lump
+  paro: ['#7c8898', '#f8cc6c'],
+  siraz: ['#e0486c', '#a4f0e4'],
+  mumbai: ['#a898b0', '#ffe49c'],
+  nara: ['#a4cc78', '#fcfce8'],
   // Painted Oxcart Wheel: a burlap coffee sack
   sanjose: ['#c89058', '#fff0c8'],
   // Empty Spacesuit: glowing meteorite; Rusty Locomotive: salt lump with rust; Line Hummingbird: pebble and pale soil

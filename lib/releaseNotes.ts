@@ -102,6 +102,18 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
     ['Daha Hızlı Oyun', 'Oyun daha çabuk açılır, kareler daha hafif çizilir; dolu sahnelerde daha az takılır.'],
   ],
+  selanik: [
+    ['Sahildeki Şemsiye', 'Düşerken zıplamayı basılı tut, rüzgârla uzağa süzül.', 'selanik', 'sehir:selanik'],
+    ['Kilit Taşı', 'Yeterince yüksekten düş, taş altında kırılsın.', 'mostar', 'sehir:mostar'],
+    ['Dantel İpi', 'İki makaraya değ, arasına kendi köprünü ger.', 'brugge', 'sehir:brugge'],
+    ['Taş Yılan', 'Başına bas, yola çıkan gövdesinin üstünde yürü.', 'merida', 'sehir:merida'],
+    ['Altın Yük', 'Altın seni ağırlaştırır; ağır kapıyı da yalnız o açar.', 'bogota', 'sehir:bogota'],
+    ['Sıcak Hava Balonu', 'Yönü yüksekliğin seçer: alevle yüksel, bırak alçal.', 'albuquerque', 'sehir:albuquerque'],
+    ['Okçu Yayı', 'Uçan okun üstüne bin, saplandığı yerden sıçra.', 'paro', 'sehir:paro'],
+    ['Vitray Işığı', 'Cam yalnız ışık altında taşır; ışıkla birlikte yürü.', 'siraz', 'sehir:siraz'],
+    ['Dublör', 'Yıldıza değ, dublörünle yer değiştir, kapıyı ona tuttur.', 'mumbai', 'sehir:mumbai'],
+    ['Mochi Taşı', 'Tavana yapış, hamur gevşemeden sıçra.', 'nara', 'sehir:nara'],
+  ],
   oslo: [
     ['Kayak Rayı', 'Rayın başına atla, hız kesmeden boşluğun üstünden kay.', 'oslo', 'sehir:oslo'],
     ['Top Atışı', 'Namluya gir, nişan dönerken doğru anda atıl.', 'valletta', 'sehir:valletta'],

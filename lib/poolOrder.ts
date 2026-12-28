@@ -9,7 +9,7 @@ import type { LevelDef } from '@/game/types'
  */
 const JOINS: [string, string[]][] = [
   ['2026-12-28', ['stokholm', 'bruksel', 'zurih', 'kito', 'toronto', 'lapaz', 'osaka', 'ulanbator', 'manila', 'siemreap', 'pisa', 'nurnberg', 'cenevre', 'houston', 'uyuni', 'nazca', 'baku', 'sian', 'kanazawa', 'dunhuang', 'napoli', 'dublin', 'valensiya', 'losangeles', 'panama', 'montreal', 'chongqing', 'yogyakarta', 'tiflis', 'kualalumpur']],
-  ['2027-01-04', ['oslo', 'valletta', 'bern', 'karlovyvary', 'guanajuato', 'ushuaia', 'sanjose', 'agra', 'harbin', 'chiangmai']],
+  ['2027-01-04', ['oslo', 'valletta', 'bern', 'karlovyvary', 'guanajuato', 'ushuaia', 'sanjose', 'agra', 'harbin', 'chiangmai', 'selanik', 'mostar', 'brugge', 'merida', 'bogota', 'albuquerque', 'paro', 'siraz', 'mumbai', 'nara']],
 ]
 /** tablodan önceki şehir sayısı (Türkiye 81 + defterler 55) */
 const BASE = 136

@@ -156,7 +156,8 @@ describe('light beam (Ş Ğ lamp, ñ Ñ mirror, Ü receiver, Ä gate)', () => {
   it('the solver needs the mirror: with it the level is won, with a plain block instead it is not', () => {
     expect(solve(map(), { exitOnly: true, budget: 20000 }).won).toBe(true)
     expect(solve(map('#'), { exitOnly: true, budget: 3000 }).won).toBe(false)
-  })
+    // boş makinede ~25 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
+  }, 90_000)
 })
 
 describe('seesaw (ï Ï pivot, ë plank)', () => {

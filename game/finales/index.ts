@@ -181,9 +181,19 @@ import { prelude as sanjose } from './sanjose'
 import { prelude as agra } from './agra'
 import { prelude as harbin } from './harbin'
 import { prelude as chiangmai } from './chiangmai'
+import { prelude as selanik } from './selanik'
+import { prelude as mostar } from './mostar'
+import { prelude as brugge } from './brugge'
+import { prelude as merida } from './merida'
+import { prelude as bogota } from './bogota'
+import { prelude as albuquerque } from './albuquerque'
+import { prelude as paro } from './paro'
+import { prelude as siraz } from './siraz'
+import { prelude as mumbai } from './mumbai'
+import { prelude as nara } from './nara'
 import type { Prelude } from './types'
 
-export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco, tokyo, kyoto, seul, pekin, bangkok, semerkant, sanfrancisco, jaipur, hongkong, chicago, reykjavik, neworleans, singapur, edinburgh, honolulu, kathmandu, petra, kopenhag, dubrovnik, sevilla, krakov, quebec, cartagena, valparaiso, hanoi, isfahan, dubai, floransa, salzburg, bergen, porto, montevideo, oaxaca, vancouver, sanghay, varanasi, taipei, stokholm, bruksel, zurih, kito, toronto, lapaz, osaka, ulanbator, manila, siemreap, pisa, nurnberg, cenevre, houston, uyuni, nazca, baku, sian, kanazawa, dunhuang, napoli, dublin, valensiya, losangeles, panama, montreal, chongqing, yogyakarta, tiflis, kualalumpur, oslo, valletta, bern, karlovyvary, guanajuato, ushuaia, sanjose, agra, harbin, chiangmai }
+export const PRELUDES: Record<CityKey, Prelude> = { istanbul, kocaeli, canakkale, izmir, ankara, konya, nevsehir, adana, gaziantep, diyarbakir, mardin, malatya, corum, sinop, ordu, trabzon, sivas, ardahan, bayburt, kayseri, hatay, eskisehir, edirne, bursa, antalya, sanliurfa, van, erzurum, amasya, mugla, rize, artvin, kars, bitlis, agri, giresun, tokat, denizli, zonguldak, mersin, karabuk, aydin, balikesir, elazig, afyon, bingol, adiyaman, kastamonu, kutahya, samsun, isparta, kahramanmaras, manisa, bolu, erzincan, tekirdag, gumushane, tunceli, burdur, aksaray, hakkari, sakarya, usak, nigde, siirt, kirklareli, yozgat, karaman, batman, bilecik, cankiri, igdir, osmaniye, duzce, kirsehir, mus, kilis, yalova, bartin, kirikkale, sirnak, atina, roma, paris, amsterdam, prag, viyana, barselona, lizbon, londra, berlin, venedik, budapeste, newyork, meksiko, havana, rio, buenosaires, cusco, tokyo, kyoto, seul, pekin, bangkok, semerkant, sanfrancisco, jaipur, hongkong, chicago, reykjavik, neworleans, singapur, edinburgh, honolulu, kathmandu, petra, kopenhag, dubrovnik, sevilla, krakov, quebec, cartagena, valparaiso, hanoi, isfahan, dubai, floransa, salzburg, bergen, porto, montevideo, oaxaca, vancouver, sanghay, varanasi, taipei, stokholm, bruksel, zurih, kito, toronto, lapaz, osaka, ulanbator, manila, siemreap, pisa, nurnberg, cenevre, houston, uyuni, nazca, baku, sian, kanazawa, dunhuang, napoli, dublin, valensiya, losangeles, panama, montreal, chongqing, yogyakarta, tiflis, kualalumpur, oslo, valletta, bern, karlovyvary, guanajuato, ushuaia, sanjose, agra, harbin, chiangmai, selanik, mostar, brugge, merida, bogota, albuquerque, paro, siraz, mumbai, nara }
 
 const H = 24
 const ICE: CityKey[] = ['sivas', 'ardahan', 'erzurum']

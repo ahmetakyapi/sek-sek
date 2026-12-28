@@ -7,6 +7,7 @@ import type { LevelDef } from '../game/types'
 import { BEAM_GATE, BREATH, CHIME_GATE, DOOR, DRAW_CYCLE, FROST, FROST_CYCLE, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, TIDE_CYCLE, WALTZ, World, drawPhase, gearPhase, tidePhase, snapshot, restore, type Snapshot } from '../game/sim'
 import { bridgeEnd, poolMoving } from '../game/contraptions'
 import { CANNON, PAINT_WALL, RIDE, RIDE_TURNS, TWIN_GATE } from '../game/wonders'
+import { ARROW, LIFTED, MARVEL_TURNS, STAINED, arrowAt, packMarvel } from '../game/marvels'
 import { TENIS, sekOrder, tableEnd, type Ray, type Sinav } from '../game/sports'
 import { T, emptyInput, type Input } from '../game/types'
 
@@ -55,6 +56,18 @@ export function macros(set: MoveSet): Macro[] {
   return out
 }
 
+/**
+ * Balonda ve açık şemsiyede işe yarayan makrolar: balonda alev (basılı) ya da alçalış ve dash; şemsiyede üç yönde süzülüş, kapatış ve dash.
+ * Kısa kısa dallanan yavaş uçuşta yüz makronun hepsini denemek aramayı on kat yavaşlatır.
+ */
+const slowFits = (m: Macro, p: { ride: number; canopy: boolean }): boolean => {
+  if (p.ride !== LIFTED.balloon && !p.canopy) return true
+  if (m.repeat || m.jump2 || m.dashAgain || m.flipAt !== undefined) return false
+  if (m.dashAt > 0) return m.dashAt === 0.12 && m.jump === 0.4
+  if (p.canopy) return m.wait === 0 && (m.dir === 0 || m.hold === 2.5) && (m.jump === 0.4 || m.jump === 0)
+  return m.dir === 0 && (m.jump === 0.4 || m.wait === 0.5)
+}
+
 function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): Input {
   const i = emptyInput()
   if (m.wait > 0) return i
@@ -85,8 +98,8 @@ function inputAt(m: Macro, t: number, prev: { jump: boolean; dash: boolean }): I
  * Çözücünün dal açtığı (karar verilebilir) durum: yerde (bambu salında da), halatta/teleferikte/uçurtmada, suda, termalde, uçuşta (tüy) ya da
  * ışınlanma kapısından yeni çıkmış ya da evren kapısından yeni geçmiş ya da kanat halkasından havada zıplama hakkı almış (her makro onu zıplamayla harcayabilir). verify-enemies de aynı durumlarda karar verir.
  */
-export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number; gateLock: number; mag: number; ride: number; rideLock: number }) =>
-  p.grounded || (p.ride !== RIDE.none ? p.ride !== RIDE.shot && p.ride !== RIDE.hook : p.rideLock > 0) || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0 || p.gateLock >= 0 || p.mag > 0
+export const canBranch = (p: { grounded: boolean; hang: number; swim: boolean; lift: boolean; fly: number; warpLock: number; wing: boolean; realmLock: number; gateLock: number; mag: number; ride: number; rideLock: number; canopy: boolean }) =>
+  p.grounded || (p.ride !== RIDE.none ? p.ride !== RIDE.shot && p.ride !== RIDE.hook : p.rideLock > 0) || p.hang !== 0 || p.swim || p.lift || p.fly > 0 || p.warpLock >= 0 || p.wing || p.realmLock >= 0 || p.gateLock >= 0 || p.mag > 0 || p.canopy
 
 /**
  * Akış Parkurları (`mucadele-akis-*`) için ek makrolar: zincirleme hamleler tek makroda (duvar tırmanışı sonra dash, dash sonra
@@ -123,7 +136,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     // ışınlanma kapısından geçti: varılan kapının başından yeni dallar açılır (havadaysa da)
     // kanat halkasından geçti (havada): havadaki zıplamanın anı buradan dallanır
     // evren kapısından geçti: dünya değişti, yeni dallar buradan
-    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'stateGate' && !e.blocked) || (e.type === 'wing' && !w.player.grounded) || (e.type === 'harika' && RIDE_TURNS.has(e.kind)))
+    const warped = w.events.some((e) => e.type === 'portal' || e.type === 'realm' || (e.type === 'stateGate' && !e.blocked) || (e.type === 'wing' && !w.player.grounded) || (e.type === 'harika' && RIDE_TURNS.has(e.kind)) || (e.type === 'marvel' && MARVEL_TURNS.has(e.kind)))
     if (m.wait > 0 && !flung && w.events.some((e) => e.type === 'bambooFling')) {
       flung = true
       limit = t + 2.6
@@ -138,6 +151,9 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     hang = p.hang
     // rayda bırakma anı, topta namlunun adımı, baloncukta yön: kısa kısa dallanır
     if ((p.ride === RIDE.rail && t >= 0.12) || (p.ride === RIDE.cannon && t >= CANNON.tick / 2 && m.wait === 0) || (p.ride === RIDE.bubble && t >= 0.35)) break
+    // balonda alev, mochide yürüyüş, açık şemsiyede süzülüş de öyle
+    if ((p.ride === LIFTED.balloon || p.ride === LIFTED.mochi) && t >= 0.3) break
+    if (p.canopy && t >= 0.35) break
     // suda yere basılmaz: makro kısa tutulur ki kulaç kulaç dallansın
     if (p.swim && t >= 0.5) break
     // yükselen havada da: termalin içinden yana yana dallanılır
@@ -156,7 +172,7 @@ export function runMacro(w: World, m: Macro, each: () => void) {
     }
   }
   // göğe açık bacayı tırmanan makro haritanın üstünde, havada biter; bacada olan (çiçek, fener) inişle birlikte dala girsin
-  for (let left = 2.5; left > 0 && m.repeat && w.harika && !canBranch(w.player) && w.deaths === deaths && !w.complete; left -= DT) {
+  for (let left = 2.5; left > 0 && m.repeat && (w.harika || w.marvel) && !canBranch(w.player) && w.deaths === deaths && !w.complete; left -= DT) {
     w.step(DT, emptyInput())
     each()
   }
@@ -453,10 +469,39 @@ function harikaKey(s: Snapshot, w: World): string {
   return `|K${ride}/${p.paint}/${Math.ceil(p.flame)}/${s.harika.vane}/${s.harika.lit.map((l) => l.map(Number).join('')).join('.')}/${gone}/${lamps}/${tick}`
 }
 
+/**
+ * İkinci on şehrin mekanikleri (marvels.ts): balonda kalan süre ve hız, mochide yüz ve kalan süre, şemsiye (saniye), yük, düşüş yolu; yakındaki kırık taş,
+ * yürüyen yılan, uçan ok ve ışığın evresi; gerili ip, son makara, dublörlerin yeri. Haritada yokken boş.
+ */
+function marvelKey(s: Snapshot, w: World): string {
+  if (!w.marvel || !s.marvel) return ''
+  const [p, m, d] = [s.player, w.marvel, s.marvel]
+  const near = (x: number, cols: number) => Math.abs(x - p.x) < cols * T
+  const ride = p.ride === LIFTED.balloon ? `a${p.rideI}.${Math.ceil(p.rideT * 1.5)}.${Math.round(p.vy / 40)}` : p.ride === LIFTED.mochi ? `m${p.rideV}.${Math.ceil(p.rideT * 2)}` : p.rideLock > 0 ? `x${p.rideWas}.${Math.round(p.vy / 60)}` : ''
+  const stones = d.stones.flatMap((broken, i) => (broken && near((m.stones[i].cells[0] % w.cols) * T, 24) ? [i] : [])).join('.')
+  const balloons = d.balloons.flatMap(([active], i) => (!active && near(m.balloons[i].x, 16) ? [i] : [])).join('.')
+  const snakes = m.snakes.flatMap((q, i) => (q.cells.some((c) => near(c.tx * T, 12)) ? [d.snakes[i][0] < 0 ? 'z' : `${Math.round(d.snakes[i][0])}${d.snakes[i][1] < 1 ? 'e' : ''}`] : [])).join('.')
+  const arrows = m.bows.flatMap((b) => {
+    if (p.x < Math.min(b.x0, b.x1) - 5 * T || p.x > Math.max(b.x0, b.x1) + 5 * T || Math.abs(b.y - p.y) > 7 * T) return []
+    const at = arrowAt(b, s.clock)
+    return [at.s === 1 ? `u${Math.round(at.x / 24)}` : `${at.s}.${Math.ceil((at.left / ARROW.stay) * 3)}`]
+  }).join(',')
+  const light = m.sweeps.flatMap((q) => {
+    if (p.x < q.x0 - 5 * T || p.x > q.x1 + 5 * T || Math.abs(q.y - p.y) > 9 * T) return []
+    return [Math.floor(((s.clock * STAINED.speed) % (2 * (q.x1 - q.x0))) / 28)]
+  }).join(',')
+  return `|M${ride}/${Math.ceil(p.brolly)}${p.canopy ? 'o' + Math.round(p.vy / 60) : ''}/${+p.load}/${p.starOn}/${d.gold.map(Number).join('')}/${stones}/${balloons}/${snakes}/${arrows}/${light}/${d.last}.${d.lace ?? ''}/${d.stunts.map(([at]) => at).join('')}`
+}
+
+/** bulmacanın hâli: yük, açılan altın kapı, gerili ip, dublörlerin yeri, kırık taşlar */
+const marvelMark = (s: Pick<Snapshot, 'marvel'> & { player: { load: boolean } }) =>
+  s.marvel ? `/${+s.player.load}.${s.marvel.gold.map(Number).join('')}.${s.marvel.lace ?? ''}.${s.marvel.stunts.map(([at]) => at).join('')}.${s.marvel.stones.map(Number).join('')}` : ''
+
 /** bayrağa varışları ayıran kalıcı dünya hâli: havuzların hedefi, köprü olmuş sütunlar, vurulmuş hedefler (hiçbiri yoksa boş) */
 export const worldMark = (w: World) =>
   (w.duzenek ? w.duzenek.pools.map((q) => +q.full).join('') + '/' + w.duzenek.pillars.map((q) => q.rest).join('') : '') + (w.spor ? '/' + w.spor.sinavlar.map((q) => q.hedefler.map((h) => +h.hit).join('')).join('.') : '') +
-  (w.harika ? `/${w.player.paint}.${w.harika.vane}.${w.harika.twins.map((t) => t.lotus.map((l) => +l.lit).join('')).join('.')}` : '')
+  (w.harika ? `/${w.player.paint}.${w.harika.vane}.${w.harika.twins.map((t) => t.lotus.map((l) => +l.lit).join('')).join('.')}` : '') +
+  (w.marvel ? marvelMark({ marvel: packMarvel(w.marvel), player: w.player }) : '')
 
 /** verify-enemies'in izi eşlediği hâl: `worldMark`, elde tutulan top ve sek sek turunda basılan kare (hiçbiri yoksa boş) */
 export const liveMark = (w: World) => worldMark(w) + (w.spor ? '/' + w.spor.toplar.map((b) => +(b.s === 1)).join('') + '/' + w.spor.sinavlar.map((q) => q.sek?.step ?? '').join('.') : '')
@@ -509,7 +554,8 @@ export function key(s: Snapshot, w: World) {
   const nearTide = w.hasTide && tideNear(w, p.x, p.y)
   const tp = nearTide ? tidePhase(s.clock) : null
   const tide = tp ? `t${tp.phase[0]}${tp.next > (tp.phase === 'high' || tp.phase === 'low' ? TIDE_CYCLE.hold : TIDE_CYCLE.move) / 2 ? 0 : 1}` : ''
-  const coarse = p.swim && (nearTide || !!w.duzenek?.pools.length)
+  // açık şemsiye ve balon da yavaş süzülür: yer kaba tutulur
+  const coarse = (p.swim && (nearTide || !!w.duzenek?.pools.length)) || p.canopy || p.ride === LIFTED.balloon
   // çubukta yer açıdan çıkar: çubuk, 16 dilimlik açı ve dönüş yönü
   const pos = p.hang === 5 ? [`B${p.bar}`, Math.floor((p.barAng / (Math.PI * 2) + 1) * 16) % 16, p.barSpin] : coarse ? [Math.round(p.x / 12), Math.round(p.y / 8), Math.round(p.vx / 60)] : [Math.round(p.x / 6), Math.round(p.y / 4), Math.round(p.vx / 40)]
   const swim = coarse ? `s${Math.round(p.vy / 120)}` : held
@@ -521,7 +567,7 @@ export function key(s: Snapshot, w: World) {
   // evren (Gün / Gölge) ve geçilen kapı (çıkana dek) durumun parçası
   const power = w.level.power ? `|p${+p.powerReady}${+p.canDash}` : ''
   const realm = w.hasRealm ? `|r${s.realm}${p.realmLock >= 0 ? 'k' + p.realmLock : ''}` : ''
-  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + harikaKey(s, w) + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y) + duzenekKey(s, w, p.x)
+  return [...pos, plats.join(','), phase, s.hasKey ? 1 : 0, s.switchOn ? 1 : 0, crates, swim, boost, beat, tide, frost].join('|') + chest + warp + (wing ? '|' + wing : '') + realm + power + harikaKey(s, w) + marvelKey(s, w) + stateKey(s, w) + guardChimeKey(s, w, p.x, p.y) + drawKey(s, w, p.x, p.y) + clockKey(s, w, p.x, p.y) + ladderKey(s, w, p.x, p.y) + kiteKey(s, w, p.x) + swingKey(s, w, p.x) + beamKey(s, w, p.x, p.y) + seeKey(s, w, p.x) + balanceKey(s, w, p.x, p.y) + duzenekKey(s, w, p.x)
 }
 
 export interface SolveResult {
@@ -631,8 +677,9 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     if (!f) {
       f = new Int16Array(w.cols * w.rows).fill(-1)
       const rings: number[][] = [[at]]
-      // bulmacayla açılan kapı, boyalı taş ve donan su yoldur
-      const solid = (c: number) => w.isSolid(c % w.cols, Math.floor(c / w.cols)) && ![BEAM_GATE, CHIME_GATE, TWIN_GATE, PAINT_WALL, DOOR, FROST].includes(w.raw(c % w.cols, Math.floor(c / w.cols)))
+      // bulmacayla açılan kapı, boyalı taş ve donan su yoldur; kırılan kilit taşı, altın kapı ve dekor kapısı da
+      const opens = (c: number) => ['stone', 'gold', 'stage'].includes(w.marvel?.cells.get(c)?.k ?? '')
+      const solid = (c: number) => w.isSolid(c % w.cols, Math.floor(c / w.cols)) && ![BEAM_GATE, CHIME_GATE, TWIN_GATE, PAINT_WALL, DOOR, FROST].includes(w.raw(c % w.cols, Math.floor(c / w.cols))) && !opens(c)
       for (let d = 0; d < rings.length; d++) for (const c of rings[d] ?? []) {
         if (f[c] >= 0) continue
         f[c] = d
@@ -658,6 +705,8 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   const fiery = !!w.harika?.fires.length && !byTime
   // buz bloğu ve yelkenli taş: yol çoğu kez geriden dolanır (bacanın üstünden, bloğun ardından)
   const roam = !!w.harika && !byTime && (w.crates.some((c) => c.ice) || w.harika.vanes.length > 0)
+  // ikinci on şehrin bulmacaları da geriden dolanır (altını getirmek, ipi germek, dublörü yerleştirmek)
+  const bent = !!w.marvel && !byTime
   const lamps = w.platforms.flatMap((f, i) => (f.axis === 'l' ? [i] : []))
   /** 2 yanan fenerin üstünde, 1 yanan fenerin yakınında */
   const lampUp = (q: Snapshot) => Math.max(0, ...lamps.map((i) => {
@@ -666,7 +715,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     return !f.vs || Math.abs(dx) > 10 * T ? 0 : dx > -12 && dx < w.platforms[i].w && Math.abs(q.player.y + w.player.h - f.y) < 3 ? 2 : 1
   }))
   /** oyalanma sayacının yeri; bloğun yeri, aynalar değişince sayaç baştan başlar: bulmacanın yeni hâli yeniden denenir */
-  const hearth = (q: Snapshot) => `${Math.floor(q.player.x / (6 * T))}.${Math.floor(q.player.y / (3 * T))}.${+(q.player.flame > 0)}.${lampUp(q)}` +
+  const hearth = (q: Snapshot) => `${Math.floor(q.player.x / (6 * T))}.${Math.floor(q.player.y / (3 * T))}.${+(q.player.flame > 0)}.${lampUp(q)}${marvelMark(q)}` +
     (roam ? `.${q.player.onPlatform >= 0 ? q.harika!.vane : ''}.${q.mirrors.map(Number).join('')}.${q.crates.flatMap(([x, y], i) => (w.crates[i].ice && Math.abs(x - q.player.x) < 30 * T ? [`${Math.round(x / T)},${Math.round(y / T)}`] : [])).join('.')}` : '')
   /** sıradaki bayrak (araya meydan kapısı giriyorsa kapı, bayrak kalmadıysa çıkış) */
   const nextStop = (q: Snapshot) => {
@@ -681,6 +730,13 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     const bell = w.chimeBells[g.bells[g.order[n]]]
     return Math.abs(q.player.x - bell.tx * T) > 40 * T ? sum : sum + n * 50 * T + Math.max(0, 30 * T - wayTo(bell.tx * T, bell.ty * T, q, 3) / 2)
   }, 0)
+  /** altın: açılan kapı kalıcı kazançtır; kapalıyken yolcu önce altına, altınlıyken plakaya çekilir (px) */
+  const treasure = (q: Snapshot) => (w.marvel?.goldGates ?? []).reduce((sum, g, i) => {
+    if (q.marvel!.gold[i]) return sum + 200 * T
+    if (!g.cells.length || Math.abs(q.player.x - g.plate.x) > 45 * T) return sum
+    const pull = (x: number, y: number) => Math.max(0, 30 * T - wayTo(x, y, q, 3) / 2)
+    return sum + (q.player.load ? 50 * T + pull(g.plate.x + 4, g.plate.y) : Math.max(0, ...w.marvel!.golds.map((c) => pull(c.x, c.y))))
+  }, 0)
   // bayrağa gerçek yol uzaklığı; alevli yolcu yanmamış fenere, yanan fenerin yanındaki onun üstüne çekilir; oyalanılan yer payını yitirir
   const journey = (q: Snapshot) => {
     const stop = nextStop(q)
@@ -688,7 +744,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     const lamp = q.player.flame > 0 ? Math.min(...wicks.map((f) => (q.platforms[f.i].vs ? Infinity : wayTo(f.x, f.y, q)))) : Infinity
     // yelkenli taşın üstünde: rüzgâr bayrağa doğru esiyorsa taş taşır
     const sail = q.player.onPlatform >= 0 && w.platforms[q.player.onPlatform].axis === 's' && q.harika!.vane === Math.sign(stop.x - q.player.x) ? 25 * T : 0
-    return sail + (q.checkpointIndex + 1) * 600 * T - wayTo(stop.x + 4, stop.y + T, q, 8) + peal(q) + ((up ? 20 + up * 5 : lamp < 40 * T ? 30 - (lamp / T) * 0.7 : 0) - Math.min(spent.get(hearth(q)) ?? 0, 400) / 2) * T
+    return sail + (q.checkpointIndex + 1) * 600 * T - wayTo(stop.x + 4, stop.y + T, q, 8) + peal(q) + treasure(q) + ((up ? 20 + up * 5 : lamp < 40 * T ? 30 - (lamp / T) * 0.7 : 0) - Math.min(spent.get(hearth(q)) ?? 0, 400) / 2) * T
   }
   // ikiz (`ĭ`): çiçeği (`ĩ`) yansı yakar, durulacak yer çoğu kez geride kalan aynasıdır. Kapısı kapalı takımın yanında öncelik sağa koşmak
   // değil çiçek yakmak ve sıradaki çiçeğin aynasına yaklaşmaktır; aynı hâlde uzun süren arama bu payı yitirir
@@ -731,9 +787,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   }
   /** boyalı taşın ardındaki hedef: hedefe en yakın taşın rengine giren her doğru boya kazanç, yanlışı kayıptır (px) */
   const dye = (q: Snapshot) => {
+    if (!w.harika) return 0
     let near = 10
     let want = 0
-    for (const [c, colour] of w.harika!.walls) {
+    for (const [c, colour] of w.harika.walls) {
       const d = Math.hypot((c % w.cols) - target!.x / T, Math.floor(c / w.cols) - target!.y / T)
       if (d < near) [near, want] = [d, colour]
     }
@@ -741,8 +798,8 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
   }
   /** hedefli aşamada aynı yerde (8 × 4 karo, aynı boya ve bayrak) açılan durum sayısı: hedefe kuş uçuşu yakın ama kapalı yer bütçeyi yemez */
   const crowd = new Map<string, number>()
-  const spot = (q: Snapshot) => `${Math.floor(q.player.x / (8 * T))}.${Math.floor(q.player.y / (4 * T))}.${q.player.paint}.${q.checkpointIndex}`
-  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika ? dye(q) - wayTo(target.x, target.y, q) - (crowd.get(spot(q)) ?? 0) * 0.5 * T : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : q.player.x - q.player.y * 0.3 + ((q.player.x * 7 + q.player.y * 13) % 40)))
+  const spot = (q: Snapshot) => `${Math.floor(q.player.x / (8 * T))}.${Math.floor(q.player.y / (4 * T))}.${q.player.paint}.${q.checkpointIndex}${marvelMark(q)}`
+  const pri = (q: Snapshot) => (byTime ? -(q.time + toExit(q)) : tilt(q) + gatesOpen(q) + ((fiery || roam || bent) && !target ? journey(q) : w.spor ? sport(q) : !target && !Number.isNaN(mirrorPull(q)) ? mirrorPull(q) : target ? (w.harika || w.marvel ? dye(q) - wayTo(target.x, target.y, q) - (crowd.get(spot(q)) ?? 0) * 0.5 * T : -Math.hypot(q.player.x - target.x, q.player.y - target.y)) : q.player.x - q.player.y * 0.3 + ((q.player.x * 7 + q.player.y * 13) % 40)))
   const push = (q: Snapshot & { pr?: number }, keep = true) => {
     if (keep) pool.push(q)
     q.pr = pri(q)
@@ -811,7 +868,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
         if (s.time + toExit(s) >= best) break
         if (revisit === 1 && s.k !== undefined && earliest.get(s.k)![0] < s.time) continue
       }
-      if ((w.hasScale || fiery || roam || twinning || (target && w.harika)) && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
+      if ((w.hasScale || fiery || roam || bent || twinning || (target && (w.harika || w.marvel))) && !byTime && pri(s) < (s as { pr?: number }).pr! - 32) {
         push(s, false)
         continue
       }
@@ -824,9 +881,10 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
       if (w.hasScale) spent.set(puzzle(s), (spent.get(puzzle(s)) ?? 0) + 1)
       const nearPond = twinning ? pondOf(s) : -1
       if (nearPond >= 0) spent.set(pond(s, nearPond), (spent.get(pond(s, nearPond)) ?? 0) + 1)
-      if (target && w.harika) crowd.set(spot(s), (crowd.get(spot(s)) ?? 0) + 1)
-      if (fiery || roam) spent.set(hearth(s), (spent.get(hearth(s)) ?? 0) + 1)
+      if (target && (w.harika || w.marvel)) crowd.set(spot(s), (crowd.get(spot(s)) ?? 0) + 1)
+      if (fiery || roam || bent) spent.set(hearth(s), (spent.get(hearth(s)) ?? 0) + 1)
       for (const m of ms) {
+        if (!slowFits(m, s.player)) continue
         restore(w, s)
         if (opts.trace) holdPlates(w)
         const deaths = w.deaths
@@ -906,7 +964,7 @@ export function solve(level: LevelDef, opts: { moves?: MoveSet; exitOnly?: boole
     for (const q of [start, ...pool]) if (!opened.has(q)) push(q, false)
   }
   // `harika` haritasında kısa hedefli arama (verify-enemies) bulamazsa çıkışa 6000 açılım daha harcamaz
-  const brief = !!opts.goal && !!w.harika
+  const brief = !!opts.goal && !!(w.harika || w.marvel)
   for (const g of byTime || opts.segment || brief ? [] : goals()) {
     if (!goals().includes(g)) continue // önceki hedefin yolunda alındı
     target = { x: g.x, y: g.y }

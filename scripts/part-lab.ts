@@ -55,7 +55,7 @@ const has = (k: string) => args.includes(`--${k}`)
 const col = (px: number) => (px / T).toFixed(1)
 
 /** dünyanın olayları tek satırda: kare kare tekrarlanan sesler dışarıda */
-const names = (w: World) => (w.events as Array<{ type: string; kind?: string }>).map((e) => (e.type === 'harika' ? e.kind! : e.type)).filter((n) => !['gearTick', 'step', 'land', 'jump', 'dust'].includes(n))
+const names = (w: World) => (w.events as Array<{ type: string; kind?: string }>).map((e) => (e.type === 'harika' || e.type === 'marvel' ? e.kind! : e.type)).filter((n) => !['gearTick', 'step', 'land', 'jump', 'dust'].includes(n))
 
 function show(m: Macro) {
   if (m.wait) return `bekle ${m.wait}`

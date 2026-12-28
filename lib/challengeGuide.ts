@@ -1,4 +1,4 @@
-import { CHALLENGES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
+import { CHALLENGES, CITY_COURSES, ESCAPE_ROOMS, MASTER_COURSES, POWER_COURSES, RAGE_COURSES, challengeMedals, courseOpen, courseScore, type Challenge } from '@/game/challenges'
 import { formatGap } from '@/lib/storage'
 
 export const tierOrder = ['kesit', 'usta', 'akis', 'efsane', 'evren', 'kabus', 'yetenek', 'oda'] as const
@@ -20,9 +20,11 @@ export type ChallengeTab = (typeof CHALLENGE_TABS)[number]['id']
 export const tabOf = (c: Challenge): ChallengeTab => CHALLENGE_TABS.find((x) => (x.kinds as readonly ChallengeTier[]).includes(kindOf(c)))!.id
 
 /** Sabit parkur haritaları için zorluğu ilk kullanımda bir kere hesapla. Yıldızlar, liste, devam ve bitiş aynı sırayı paylaşır. */
+/** şehirden kesilenler: eski havuz ve yeni şehirlerin kendi mücadelesi */
+const CUTS = [...CHALLENGES, ...CITY_COURSES]
 const groups = new Map<ChallengeTier, Challenge[]>()
 export function coursesIn(tier: ChallengeTier): Challenge[] {
-  if (tier === 'kesit') return CHALLENGES
+  if (tier === 'kesit') return CUTS
   if (tier === 'yetenek') return POWER_COURSES
   if (tier === 'oda') return ESCAPE_ROOMS
   const hit = groups.get(tier)

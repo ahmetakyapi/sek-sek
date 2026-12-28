@@ -283,7 +283,8 @@ describe('açılır köprü (,; Amsterdam, Prag)', () => {
     expect(r2.won).toBe(true)
     // en hızlı yol da köprünün inmesini bekler
     expect(r2.best).toBeGreaterThan(DRAW_CYCLE.up - 0.2)
-  })
+    // boş makinede de ~26 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
+  }, 90_000)
   it('haritalarda: köprünün altı su ya da sığ çukur (en çok bir boş satır, sonra zemin); öldüren su, diken, dipsiz boşluk yok', () => {
     for (const l of ALL_LEVELS) {
       const w = new World(l)

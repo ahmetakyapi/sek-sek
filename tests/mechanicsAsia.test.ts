@@ -88,7 +88,8 @@ describe('yangın merdiveni (`; New York)', () => {
   it('çözücü merdiveni indirip tırmanarak sahanlıktaki çıkışa varır', () => {
     const r = solve({ ...LEVELS[0], map: street(), wind: 0 }, { exitOnly: true, budget: 20000 })
     expect(r.won).toBe(true)
-  })
+    // boş makinede ~25 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
+  }, 90_000)
   it('haritalarda: inik merdivenin dibi yürüme satırının en çok 2 karo, toplanık hâlinin dibi en az 4 karo üstünde; sütunu boş', () => {
     for (const l of ALL_LEVELS) {
       if (!l.map.some((r) => r.includes('`'))) continue

@@ -2,7 +2,7 @@
 
 # Sek-Sek · Şehir Şehir Anadolu
 
-**176 şehir · 528 hatıra · 7 yolcu**
+**186 şehir · 558 hatıra · 7 yolcu**
 
 [**Sek-Sek’i Oyna**](https://sek-sek.vercel.app/) · [Harita Çiz](https://sek-sek.vercel.app/editor) · [Topluluk Haritaları](https://sek-sek.vercel.app/maps) · [Sıralama](https://sek-sek.vercel.app/leaderboard)
 

@@ -459,9 +459,9 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   const y = (q.ty + 1) * T
   if (!seen(f, x - reach, y - reach, reach * 2 + T, reach + 2 * T)) return
   const s = hallerSkin(city)
-  const at = q.s === 3 && q.rest ? q : { ...q, t: Math.max(0, q.t + f.lag) }
+  const at = q.rest && q.t >= PILLARS.settle ? q : { ...q, t: Math.max(0, q.t + f.lag) }
   const lean = pillarLean(at)
-  const jit = q.s === 1 ? Math.sin(at.t * 90) * 0.7 : q.s === 3 && !q.rest ? Math.sin(at.t * 40) * 0.35 * Math.min(1, at.t / PILLARS.stay) : 0
+  const jit = q.s === 1 ? Math.sin(at.t * 90) * 0.7 : q.s === 3 && !q.rest ? Math.sin(at.t * 40) * (at.t > PILLARS.stay - 0.7 ? 1.3 : 0.25) : 0
   c.save()
   // devrilme yönündeki alt köşe menteşedir
   const hx = x + (q.dir > 0 ? T : 0)
@@ -496,6 +496,46 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   c.lineWidth = ok ? 1.6 : 1.1
   c.stroke()
   c.setLineDash([])
+  if (ok && w.duzenek!.pillars.every((o) => o.s === 0)) drawStrikeHint(c, q, f, city, dir, y)
+}
+
+/**
+ * Henüz hiç sütun devrilmemişken vuruşu gösteren döngü (28 Aralık 2026, kullanıcı: "vurularak düştüğü ilk engelde anlatılmalı"):
+ * çift ok sütuna atılır, değdiği yerde yıldız çakar, sütunun soluk eşi devrilip köprü olur. Saat duruyorsa (hareketi azalt)
+ * çarpma ânı ile yarı yatmış eş birlikte sabit durur.
+ */
+function drawStrikeHint(c: C, q: Pillar, f: Frame, city: CityKey, dir: 1 | -1, y: number) {
+  const k = f.t === 0 ? 0.5 : (f.t % 2.4) / 2.4
+  const hitX = q.tx * T + (dir > 0 ? 0 : T)
+  // yolcunun başının üstünde: ok gövdenin arkasında kaybolmaz
+  const hitY = y - Math.min(q.n * T - 6, 37)
+  const run = Math.min(1, k / 0.3)
+  if (k < 0.34 || f.t === 0) {
+    const x = hitX - dir * (6 + 34 * (1 - run * run))
+    for (const back of [0, 7, 14]) {
+      const a = 1 - back / 20
+      const tip = x - dir * back
+      line(c, `rgba(40,26,20,${0.7 * a})`, 4.6, tip - dir * 5, hitY - 5, tip, hitY, tip - dir * 5, hitY + 5)
+      line(c, `rgba(110,240,214,${a})`, 2.6, tip - dir * 5, hitY - 5, tip, hitY, tip - dir * 5, hitY + 5)
+    }
+  }
+  const flash = f.t === 0 ? 1 : k > 0.3 && k < 0.44 ? 1 - (k - 0.3) / 0.14 : 0
+  if (flash > 0)
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3
+      line(c, `rgba(255,226,130,${flash})`, 1.8, hitX + Math.cos(a) * 4, hitY + Math.sin(a) * 4, hitX + Math.cos(a) * 9, hitY + Math.sin(a) * 9)
+    }
+  if (k < 0.34) return
+  const lean = Math.min(1, ((k - 0.34) / 0.3) ** 2)
+  const hx = q.tx * T + (dir > 0 ? T : 0)
+  c.save()
+  c.globalAlpha *= 0.42 * Math.min(1, (1 - k) / 0.12)
+  c.translate(hx, y)
+  c.rotate((dir * lean * Math.PI) / 2)
+  c.translate(q.tx * T - hx, 0)
+  if (city === 'losangeles') deadTree(c, q.n, 0)
+  else column(c, q.n, hallerSkin(city), 0)
+  c.restore()
 }
 
 /* ── Hepsi ───────────────────────────────────────────────────── */

@@ -533,7 +533,10 @@ function thinAir(c: Ctx, x0: number, x1: number, y: number, t: number, holds: bo
  * Updraft: a warm amber column with soft edges, curling air ribbons, arrows that climb, dust and a feather now and then. It is
  * born from a glowing slot and melts away in puffs at the top. Warm against the cool waterfall: up and down never look alike.
  */
-export function drawUpdraft(c: Ctx, v: View, w: World, clock: number) {
+export function drawUpdraft(c: Ctx, v: View, w: World, clock: number, mist = false) {
+  // cloud-forest mist (Bogotá): milky green-white body and rolling puffs, the same arrows
+  const body = mist ? '214,240,222' : '255,184,92'
+  const rim = mist ? '246,255,248' : '255,224,156'
   const t = v.still ? 0 : clock
   const lift = (tx: number, ty: number) => w.isLift(tx, ty)
   c.lineCap = 'round'
@@ -555,13 +558,13 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number) {
     const y1 = (b + 1) * T
     const L = !w.isLift(tx - 1, b)
     const R = !w.isLift(tx + 1, b)
-    for (let i = 0; i < 4; i++) fill(c, v, x, y0 + i * 4, T, 4, `rgba(255,184,92,${(0.07 * (i + 1)).toFixed(3)})`)
-    fill(c, v, x, y0 + T, T, y1 - y0 - T, 'rgba(255,184,92,0.31)')
+    for (let i = 0; i < 4; i++) fill(c, v, x, y0 + i * 4, T, 4, `rgba(${body},${(0.07 * (i + 1)).toFixed(3)})`)
+    fill(c, v, x, y0 + T, T, y1 - y0 - T, `rgba(${body},0.31)`)
     // soft rims instead of a hard line
     for (const [on, s] of [[L, 1], [R, -1]] as const) {
       if (!on) continue
       const ex = s > 0 ? x : x + T
-      for (const [wd, al] of [[4.4, 0.13], [2.2, 0.2], [0.8, 0.42]]) fill(c, v, s > 0 ? ex : ex - wd, y0 + 6, wd, y1 - y0 - 6, `rgba(255,224,156,${al})`)
+      for (const [wd, al] of [[4.4, 0.13], [2.2, 0.2], [0.8, 0.42]]) fill(c, v, s > 0 ? ex : ex - wd, y0 + 6, wd, y1 - y0 - 6, `rgba(${rim},${al})`)
     }
     // curling ribbons: a soft wide stroke and a bright thin one
     const wave = (yy: number, k: number) => x + 8 + (k ? 3.2 : -3.2) + Math.sin(yy * 0.09 - t * 3 + k * 2.4 + tx) * 3.4
@@ -578,9 +581,16 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number) {
         line(c, pts.slice(0, Math.max(4, Math.floor(pts.length * 0.38) * 2)), 0.9, 'rgba(255,250,230,0.6)')
       }
     }
+    // slow rolls of cloud climbing inside the mist
+    if (mist)
+      for (let k = 0; k < 3; k++) {
+        const m = (t * 0.13 + k / 3 + ((tx * 7) % 10) * 0.1) % 1
+        const py = y1 - m * (y1 - y0)
+        oval(c, x + 8 + Math.sin(t * 0.8 + k * 2 + tx) * 4, py, 9, 5.4, `rgba(255,255,255,${(0.24 * Math.min(1, m * 5, (1 - m) * 5)).toFixed(3)})`)
+      }
     // drifting feather, one per column in turn
     const f = (t * 0.32 + ((tx * 13) % 11) * 0.09) % 1
-    if (tx % 2 === 0 && !v.still) {
+    if (tx % 2 === 0 && !v.still && !mist) {
       const fy = y1 - f * (y1 - y0)
       c.globalAlpha = Math.min(1, f * 6, (1 - f) * 6) * 0.9
       c.beginPath()
@@ -593,12 +603,13 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number) {
     // the top melts away: warm puffs
     for (let k = 0; k < 3; k++) {
       const m = (t * 0.45 + k / 3 + tx * 0.17) % 1
-      oval(c, x + 3 + k * 5 + Math.sin(t * 1.6 + k + tx) * 1.6, y0 + 4 - m * 12, 3.6 + m * 2, 2 + m, `rgba(255,240,210,${(0.42 * (1 - m)).toFixed(3)})`)
+      oval(c, x + 3 + k * 5 + Math.sin(t * 1.6 + k + tx) * 1.6, y0 + 4 - m * 12, 3.6 + m * 2, 2 + m, `rgba(${mist ? '248,255,250' : '255,240,210'},${(0.42 * (1 - m)).toFixed(3)})`)
     }
     if (!w.isSolid(tx, b + 1)) return
     // the slot it comes from
-    stamp(c, v, 'ls', x, y1 - 7, T, 7, 1, (g) => {
-      oval(g, 8, 6.2, 8.6, 4.2, 'rgba(255,214,140,0.22)')
+    stamp(c, v, mist ? 'lm' : 'ls', x, y1 - 7, T, 7, 1, (g) => {
+      oval(g, 8, 6.2, 8.6, 4.2, mist ? 'rgba(236,255,242,0.4)' : 'rgba(255,214,140,0.22)')
+      if (mist) return
       g.fillStyle = 'rgba(98,52,36,0.7)'
       g.fillRect(0, 4.6, T, 2.4)
       for (let i = 0; i < 4; i++) box(g, 0.9 + i * 4, 5, 2.4, 1.6, 0.8, '#ffe2a6')
