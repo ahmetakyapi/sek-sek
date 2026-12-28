@@ -26,7 +26,7 @@ doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan
 
 ### Yenilik filmleri (28 Aralık 2026, kullanıcı)
 
-- **DÜZELT, bitti:** "Yolda Neler Değişti" filmleri baştan çekildi (yirmi şehir): net, yavaş, sakin kamera (`scripts/film.ts`).
+- **DÜZELT, bitti:** "Yolda Neler Değişti" filmleri baştan çekildi (yirmi şehir): net, sakin kamera, hepsi aynı hızda (`scripts/film.ts`).
 
 ### Netlik ve devrilen sütun (28 Aralık 2026, kullanıcı)
 

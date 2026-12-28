@@ -14,6 +14,8 @@ import styles from './NewsSheet.module.css'
 
 /** Filmi olmayan yenilik kendiliğinden ne kadar durur (ms); filmli yenilik bir kez oynar, sonra sıradakine geçilir */
 const STAY = 7000
+/** Çekim numarası: filmler ya da kapaklar aynı adla yenilenince artırılır, yoksa tarayıcı bir gün eskisini gösterir */
+const TAKE = 3
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const cityOf = (go?: NoteGo) => (go?.startsWith('sehir:') ? go.slice(6) : null)
@@ -41,8 +43,8 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
   const i = Math.min(at, notes.length - 1)
   const [title, body, art, go] = notes[i]
   const city = cityOf(go)
-  const still = (k: number) => (notes[k][2] ? `/images/news/${notes[k][2]}.webp` : cityThumb(fallback[k]))
-  const clip = (k: number) => (cityOf(notes[k][3]) ? `/images/news/${notes[k][2]}-clip.mp4` : null)
+  const still = (k: number) => (notes[k][2] ? `/images/news/${notes[k][2]}.webp?v=${TAKE}` : cityThumb(fallback[k]))
+  const clip = (k: number) => (cityOf(notes[k][3]) ? `/images/news/${notes[k][2]}-clip.mp4?v=${TAKE}` : null)
   const go2 = (k: number) => {
     setHold(true)
     setAt((k + notes.length) % notes.length)

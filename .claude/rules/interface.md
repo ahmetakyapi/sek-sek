@@ -115,8 +115,9 @@ görünür kaydırma çubuğu geri gelmez. Notlar `lib/releaseNotes.ts` RELEASE_
 (`sehir:<id>` yeri). Film (28 Aralık 2026, kullanıcı: "görüntü kalitesi çok kötü, çok hızlı, kamera
 zayıf; net, daha yavaş, kamera tutarlı"): `scripts/film.ts` içindeki `SCENES`e şehrin sahnesi yazılır, `node scripts/run.mjs scripts/film.ts <şehir> <dizin>
 --foy` ile bakılır, `--foy`suz koşu `<şehir>-clip.mp4` (1600×748, 60 kare/sn, H.264, ~1 MB) ve `<şehir>.webp` yazar; ikisi `public/images/news/`e konur.
-Sahne elle yazılır (`start` + `keys`): yolcu mekaniği sakin ve açık gösterir; çözücünün yolu çoğu kez mekaniğin üstünden uçar. Tuval büyütülmez, oynatma 0,6
-hızdadır, kamera önceden çizilir. Yolcu kadrajdan çıkmaz, film 4-9 sn sürer. Kayıttan sapan film hata verir (yolcu görünmeyen okun üstünde duruyordu).
+Sahne elle yazılır (`start` + `keys`): yolcu mekaniği sakin ve açık gösterir; çözücünün yolu çoğu kez mekaniğin üstünden uçar. Tuval büyütülmez, kamera önceden çizilir.
+Hız ve en kısa süre bütün filmlerde aynıdır (`SPEED` 0,8, `SHORTEST` 5 sn; 1,0 "çok hızlı", 0,6 "fazla yavaş" bulundu); sahneye özel hız yoktur, sayı değişirse
+yirmi film birlikte çekilir. Yolcu kadrajdan çıkmaz. Aynı adla yenilenen film `NewsStage` `TAKE` artırılarak yayınlanır (tarayıcı belleği). Kayıttan sapan film hata verir (yolcu görünmeyen okun üstünde duruyordu).
 Hareketli WebP geri gelmez. `sw.js` mp4'e karışmaz: iPhone filmi parça parça ister. Başlık ve cümlenin İngilizcesi `lib/ui.en.ts`'e yazılır.
 
 **Ayarlar ve erişilebilirlik.** Efekt ve müzik ses düzeyi (`sfxVol`, `musicVol`), Ekran Sarsıntısı (`shake`; tanımsızsa

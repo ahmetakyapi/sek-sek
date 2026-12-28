@@ -2,10 +2,10 @@
  * Yenilik filmi ("Yolda Neler Değişti", `public/images/news/<şehir>-clip.mp4` ve `<şehir>.webp`).
  * 28 Aralık 2026, kullanıcı: "görüntü kalitesi çok kötü, çok hızlı, kamera çok zayıf; net olsun, daha yavaş olsun, kamera daha tutarlı olsun".
  *
- *   node scripts/run.mjs scripts/film.ts <şehir> <çıktı dizini> [--sn=4.2-8.6] [--hiz=0.6] [--olcek=5] [--foy] [--port=3101]
+ *   node scripts/run.mjs scripts/film.ts <şehir> <çıktı dizini> [--sn=4.2-8.6] [--olcek=5] [--foy] [--port=3101]
  *
  * - Net: tuval filmin kendi boyundadır (1600×748), dünya pikseli tam sayı katıdır; hiçbir kare büyütülmez.
- * - Yavaş ve akıcı: oyunun saatini betik yürütür. Her kare arasında dünya tam `hiz / 60` sn ilerler, ara değer oyundaki gibi hesaplanır.
+ * - Yavaş ve akıcı: oyunun saatini betik yürütür. Her kare arasında dünya tam `SPEED / 60` sn ilerler, ara değer oyundaki gibi hesaplanır.
  * - Kamera: yolun tamamı baştan bilindiği için kadraj önceden çizilir (`cameraPath`): eylem kadraja sığıyorsa hiç kıpırdamaz, sığmıyorsa
  *   tek yumuşak kayışla izler.
  * --foy: film yerine 16 karelik föy (`<şehir>-foy.jpg`), aralık seçerken hızlı bakış.
@@ -28,27 +28,33 @@ const SHEET = args.includes('--foy')
 export const W = 1600
 export const H = 748
 const FPS = 60
+/**
+ * Bütün filmlerin tek hızı (oyunun gerçek hızına oranı) ve en kısa süresi (sn). Sahneye özel hız yoktur.
+ * 28 Aralık 2026, kullanıcı: 0,6 "fazla yavaş … bir tık daha hızlı olmalı, bunları standart hale getir".
+ */
+const SPEED = 0.8
+const SHORTEST = 5
 /** baştaki ve sondaki kareler birbirine erir: döngüde sıçrama yok (sn) */
 const MELT = 0.5
 
-type Scene = ({ from: number; to: number } | { start: [number, number]; keys: string }) & { speed?: number; scale?: number }
+type Scene = ({ from: number; to: number } | { start: [number, number]; keys: string }) & { scale?: number }
 /**
  * Mekaniği en açık gösteren sahne. `start` + `keys`: elle yazılmış oyun (`act`), acelesiz ve gösterişsiz; önce bunu dene.
- * `from`-`to`: çözücünün yolundan aralık (oyun saniyesi, `autoplay.ts --anlar`). `speed` oynatma hızı, `scale` dünya pikselinin katı.
+ * `from`-`to`: çözücünün yolundan aralık (oyun saniyesi, `autoplay.ts --anlar`). `scale` dünya pikselinin katı.
  */
 const SCENES: Record<string, Scene> = {
   selanik: { start: [25, 13], keys: '.0.4 R0.72 RJ0.35 R0.05 RJ1.75 R0.1 .0.6' },
   mostar: { start: [14, 2], keys: '.0.7 R0.7 .1.1 R0.5 .0.5', scale: 4 },
   brugge: { start: [22, 18], keys: '.0.4 R0.55 RJ0.25 RX0.15 .0.6 L0.6 .0.6' },
   merida: { start: [29, 7], keys: '.0.4 R1.5 .0.2 RJ0.3 R0.5 .0.4 RJ0.35 R1.05 .0.5' },
-  bogota: { from: 4.6, to: 8 },
+  bogota: { from: 5, to: 9.45 },
   albuquerque: { from: 4.5, to: 9.6 },
   paro: { start: [25, 17], keys: '.0.55 RJ0.2 R0.42 .1.6 RJ0.3 R0.3 .0.4' },
-  siraz: { start: [9, 19], keys: '.0.3 R1.9 .0.6' },
+  siraz: { start: [9, 19], keys: '.0.3 R1.9 .0.5 L0.1 .0.4' },
   mumbai: { start: [3, 19], keys: '.0.4 R0.6 RJ0.4 R0.2 .0.6 R1.3 .0.4' },
   nara: { from: 5.3, to: 10 },
-  oslo: { from: 30.6, to: 33.7 },
-  valletta: { from: 34.2, to: 37.4 },
+  oslo: { from: 30.6, to: 35.1 },
+  valletta: { from: 34.2, to: 38.7 },
   bern: { from: 0.5, to: 5 },
   karlovyvary: { start: [12, 19], keys: '.0.4 R0.3 .0.2 J0.3 .0.4 R1.2 RJ0.3 R0.3 .0.5' },
   guanajuato: { start: [6, 19], keys: '.0.4 R1.6 .0.3 R0.55 .0.8' },
@@ -87,15 +93,19 @@ async function main() {
   const cut = val('sn')?.split('-').map(Number)
   const scene: Scene | undefined = cut ? { from: cut[0], to: cut[1] } : SCENES[id]
   if (!scene) throw new Error(`${id}: SCENES'te sahnesi yok; --sn=<baş>-<son> ver ya da sahne yaz`)
-  const speed = Number(val('hiz') ?? scene.speed ?? 0.6)
   const scale = Number(val('olcek') ?? scene.scale ?? 5)
-  const { inputs, at, start } = 'keys' in scene ? act(id, scene.start, scene.keys) : { ...record(id), start: null }
+  const least = (SHORTEST + MELT) * SPEED
+  // kısa kalan sahnenin sonunda yolcu durup bekler
+  const played = 'keys' in scene ? [...scene.keys.matchAll(/(\d*\.?\d+)(?=\s|$)/g)].reduce((a, m) => a + Number(m[1]), 0) : 0
+  const rest = Math.max(0, least - played) + 0.02
+  const { inputs, at, start } = 'keys' in scene ? act(id, scene.start, `${scene.keys} .${rest.toFixed(2)}`) : { ...record(id), start: null }
   const [from, to] = 'keys' in scene ? [0, inputs.length / 120] : [scene.from, scene.to]
   const level = ALL_LEVELS.find((l) => l.id === id)!
+  if (to - from < least) throw new Error(`${id}: sahne kısa, en az ${least.toFixed(1)} oyun saniyesi gerekir`)
   const first = Math.round(from * 120)
-  const count = Math.floor(((to - from) / speed) * FPS)
+  const count = Math.floor(((to - from) / SPEED) * FPS)
   const spot = (n: number, axis: 0 | 1) => {
-    const f = first + (n * speed * 120) / FPS
+    const f = first + (n * SPEED * 120) / FPS
     const i = Math.min(at.length - 2, Math.floor(f))
     return at[i][axis] + (at[i + 1][axis] - at[i][axis]) * (f - i) + 6
   }
@@ -192,13 +202,13 @@ async function main() {
     const n: number = await page.evaluate(() => (window as any).__sapma)
     if (n) throw new Error(`${id}: ${n} adımda kayıttan sapıldı`)
   }
-  const shoot = async (n: number) => Buffer.from(((await page.evaluate(([dt, x, y]: number[]) => (window as any).__kare(dt, x, y), [speed / FPS, cx[n], cy[n]])) as string).split(',')[1], 'base64')
+  const shoot = async (n: number) => Buffer.from(((await page.evaluate(([dt, x, y]: number[]) => (window as any).__kare(dt, x, y), [SPEED / FPS, cx[n], cy[n]])) as string).split(',')[1], 'base64')
 
   if (SHEET) {
     const pick = new Set(Array.from({ length: 16 }, (_, k) => Math.round((k / 15) * (count - 1))))
     const tiles: Buffer[] = []
     for (let n = 0; n < count; n++) {
-      const [dt, x, y] = [speed / FPS, cx[n], cy[n]]
+      const [dt, x, y] = [SPEED / FPS, cx[n], cy[n]]
       if (pick.has(n)) tiles.push(await sharp(await shoot(n)).resize(480).toBuffer())
       else await page.evaluate(([dt, x, y]: number[]) => {
         const c = HTMLCanvasElement.prototype as any
