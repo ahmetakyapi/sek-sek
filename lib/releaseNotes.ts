@@ -3,8 +3,8 @@ import type { BookId } from '@/game/types'
 /** Basınca gidilen yer: ekran, defter ya da doğrudan şehir */
 export type NoteGo = 'modes' | 'shop' | BookId | `sehir:${string}`
 /**
- * `art`: `public/images/news/<ad>.webp`, oyunun içinden kare. `sehir:` notlarında ayrıca `<ad>-clip.webp` vardır: mekaniğin
- * üç saniyelik hareketli görüntüsü (`npx tsx scripts/autoplay.ts <şehir> <dizin> --anlar`, sonra `--klip=<sn>-<sn>`).
+ * `art`: `public/images/news/<ad>.webp`, oyunun içinden kare. `sehir:` notlarında ayrıca `<ad>-clip.mp4` vardır: mekaniğin
+ * kısa filmi (`node scripts/run.mjs scripts/film.ts <şehir> <dizin>`; sahnesi o dosyadaki `SCENES`).
  */
 export type ReleaseNote = [title: string, body: string, art?: string, go?: NoteGo]
 

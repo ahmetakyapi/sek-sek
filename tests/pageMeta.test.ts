@@ -68,7 +68,13 @@ it('eski Türkçe adresler kalıcı olarak yenisine gider ve hedefleri gerçekte
     ...names('resimler/esya', 'atki kese kupa nazar pusula sandik'),
     ...names('resimler/yenilik', 'dans gunluk hareket kamera manzara mekanik spor oslo oslo-klip chiangmai-klip'),
     ...names('atlas', 'amerika anadolu asya avrupa'),
-    '/sehirler/oslo.webp', '/portreler/lina-cini.png', '/portreler/buyuk/lina.png',
+    '/images/news/oslo-clip.webp', '/sehirler/oslo.webp', '/portreler/lina-cini.png', '/portreler/buyuk/lina.png',
   ]
   for (const u of old) expect(existsSync(`public${to(u)}`), `${u} → ${to(u)}`).toBe(true)
+})
+
+it('her şehir yeniliğinin filmi ve kapak resmi var', async () => {
+  const { RELEASE_NOTES } = await import('../lib/releaseNotes')
+  const lost = Object.values(RELEASE_NOTES).flat().filter(([, , , go]) => go?.startsWith('sehir:')).flatMap(([, , art]) => [`${art}-clip.mp4`, `${art}.webp`]).filter((f) => !existsSync(`public/images/news/${f}`))
+  expect(lost).toEqual([])
 })

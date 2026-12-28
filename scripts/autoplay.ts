@@ -5,18 +5,16 @@
  *
  *   node scripts/run.mjs scripts/autoplay.ts <şehir> <çıktı dizini> [--ara=3] [--port=3101] [--masaustu | --dikey]
  *   … <şehir> <çıktı dizini> --anlar                 (tarayıcı açmaz: yolda hangi mekanik kaçıncı saniyede çalışıyor)
- *   … <şehir> <çıktı dizini> --klip=<sn>-<sn> [--yakin=1.4]   (o aralığın hareketli resmi: "Yolda Neler Değişti" klibi)
+ *   "Yolda Neler Değişti" filmi: scripts/film.ts
  *
  * --ara: iki kare arası oyun süresi (sn). Yolcu ölmez (düşman ve ok görünür ama vurmaz); yoldan sapan yolcu kayıttaki yerine çekilir.
  */
 import { createRequire } from 'node:module'
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_LEVELS, WORLD_BOOKS } from '../game/levels'
-import { World, restore, snapshot } from '../game/sim'
 import { T, type Input } from '../game/types'
-import { holdPlates, runMacro, solve, type Macro } from './solver'
+import { record } from './play-path'
 
 const require = createRequire(join(process.cwd(), 'scripts/'))
 const args = process.argv.slice(2)
@@ -25,66 +23,12 @@ const [id, out] = args.filter((a) => !a.startsWith('--'))
 const EVERY = Number(val('ara', '3'))
 const desk = args.includes('--masaustu')
 const tall = args.includes('--dikey')
-/** hareketli resmin aralığı (sn), saniyedeki karesi ve yolcuya yakınlaşması */
-const KLIP = args.includes('--anlar') ? null : val('klip', '').split('-').map(Number)
-const FPS = 12
-const NEAR = Number(val('yakin', '1.4'))
-
 /** föyde bir satırdaki kare sayısı ve kare genişliği */
 const COLS = tall ? 6 : 3
 const WIDE = tall ? 330 : desk ? 640 : 700
 
-/** her adımın girişi ve sonundaki yer: tarayıcıdaki dünya bununla sürülür */
-function record() {
-  const level = ALL_LEVELS.find((l) => l.id === id)
-  if (!level) throw new Error(`şehir yok: ${id}`)
-  const dir = join(tmpdir(), 'seksek-yol')
-  mkdirSync(dir, { recursive: true })
-  const cached = readdirSync(dir).filter((n) => n.startsWith(`${id}-full-`) && n.endsWith('.json')).map((f) => () => {
-    // yarım yazılmış yol dosyası: yok sayılır, sıradaki yola ya da çözücüye geçilir
-    try { return JSON.parse(readFileSync(join(dir, f), 'utf8')) as Macro[] | null } catch { return null }
-  })
-  const fresh = () => {
-    const r = solve(level, { exitOnly: true, budget: 12000, trace: true })
-    if (!r.won) throw new Error(`${id}: çözücü bu haritada çıkışa yol bulamadı`)
-    const file = join(dir, `${id}-full-oyna.json`)
-    writeFileSync(`${file}.${process.pid}`, JSON.stringify(r.path))
-    renameSync(`${file}.${process.pid}`, file)
-    return r.path
-  }
-  for (const read of [...cached, fresh]) {
-    const path = read()
-    if (!path) continue
-    const w = new World(level)
-    w.enemies.length = 0
-    w.turrets.length = 0
-    w.boss = null
-    const inputs: Input[] = []
-    const at: number[][] = []
-    const moments: string[] = []
-    const step = w.step.bind(w)
-    w.step = (dt, input) => {
-      step(dt, input)
-      inputs.push({ ...input })
-      at.push([w.player.x, w.player.y, w.player.vx, w.player.vy].map((v) => +v.toFixed(2)))
-    }
-    for (const m of path) {
-      restore(w, snapshot(w))
-      holdPlates(w)
-      const deaths = w.deaths
-      runMacro(w, m, () => {
-        for (const e of w.events) if (e.type === 'harika' || e.type === 'marvel') moments.push(`${(inputs.length / 120).toFixed(1)} ${e.kind}`)
-        w.events.length = 0
-      })
-      if (w.deaths > deaths) break
-    }
-    if (w.complete) return { inputs, at, moments }
-  }
-  throw new Error(`${id}: bulunan yol yeniden oynatılınca çıkışa varmadı`)
-}
-
 async function main() {
-  const { inputs, at, moments } = record()
+  const { inputs, at, moments } = record(id)
   if (args.includes('--anlar')) return console.log(`${id} (${(inputs.length / 120).toFixed(0)} sn): ${moments.join(' · ')}`)
   mkdirSync(out, { recursive: true })
   const { chromium, devices } = require('playwright')
@@ -131,23 +75,6 @@ async function main() {
       }
     }
   }, [inputs, at])
-  if (KLIP?.length === 2) {
-    const frames: Buffer[] = []
-    for (let i = Math.round(KLIP[0] * 120); i < Math.min(inputs.length, KLIP[1] * 120); i += 120 / FPS) {
-      await page.evaluate((n: number) => ((window as any).__until = n), i)
-      await page.waitForFunction(() => (window as any).__i >= (window as any).__until, null, { timeout: 60000, polling: 16 })
-      const url: string = await page.evaluate(() => document.querySelector('canvas')!.toDataURL('image/png'))
-      const raw = Buffer.from(url.split(',')[1], 'base64')
-      const { width, height } = await sharp(raw).metadata()
-      const w = Math.round(Math.min(width, (height * 32) / 15) / NEAR)
-      const h = Math.round((w * 15) / 32)
-      frames.push(await sharp(raw).extract({ left: Math.round((width - w) / 2), top: Math.min(height - h, Math.round((height - h) * 0.6)), width: w, height: h }).resize(800, 374).png().toBuffer())
-    }
-    await browser.close()
-    await sharp(frames, { join: { animated: true } }).webp({ quality: 50, effort: 6, loop: 0, delay: frames.map(() => Math.round(1000 / FPS)) }).toFile(join(out, `${id}-klip.webp`))
-    await sharp(frames[Math.floor(frames.length / 2)]).webp({ quality: 78 }).toFile(join(out, `${id}.webp`))
-    return console.log(`OK   ${id} · ${frames.length} karelik klip`)
-  }
   const shots: Buffer[] = []
   for (let i = 60; i < inputs.length; i += Math.round(EVERY * 120)) {
     await page.evaluate((n: number) => ((window as any).__until = n), i)

@@ -110,10 +110,14 @@ hatırlar (`rememberMode`).
 
 **Sürüm notu.** "Yolda Neler Değişti" `components/NewsSheet.tsx`: sekmeli (Yenilikler, defter defter yeni şehirler, Yenilenen), şehirler resimli kart ve
 karttan doğrudan oynanır. Yenilikler sekmesi vitrindir (`components/NewsStage.tsx`, 26 Aralık 2026, kullanıcı: "hiç görsel değil … düz metin yerine
-görseller katmalıyız"): büyük sahnede oyundan çekilmiş hareketli klip, bir cümle, oraya götüren düğme, altta küçük resim şeridi. Düz metin listesi ve
+görseller katmalıyız"): büyük sahnede oyundan çekilmiş film (bir kez oynar, sonra sıradaki; oyuncu durursa döner), bir cümle, oraya götüren düğme, altta küçük resim şeridi. Düz metin listesi ve
 görünür kaydırma çubuğu geri gelmez. Notlar `lib/releaseNotes.ts` RELEASE_NOTES[şehir]: `[başlık, tek cümle, resim, yer]`; her yeni mekanik ayrı nottur
-(`sehir:<id>` yeri). Klip: `npx tsx scripts/autoplay.ts <şehir> <dizin> --anlar` ile an bulunur, `--klip=<sn>-<sn>` `<şehir>.webp` ile `<şehir>-klip.webp`
-yazar (≤ 500 KB), ikisi `public/images/news/`e konur. Başlık ve cümlenin İngilizcesi `lib/ui.en.ts`'e yazılır.
+(`sehir:<id>` yeri). Film (28 Aralık 2026, kullanıcı: "görüntü kalitesi çok kötü, çok hızlı, kamera
+zayıf; net, daha yavaş, kamera tutarlı"): `scripts/film.ts` içindeki `SCENES`e şehrin sahnesi yazılır, `node scripts/run.mjs scripts/film.ts <şehir> <dizin>
+--foy` ile bakılır, `--foy`suz koşu `<şehir>-clip.mp4` (1600×748, 60 kare/sn, H.264, ~1 MB) ve `<şehir>.webp` yazar; ikisi `public/images/news/`e konur.
+Sahne elle yazılır (`start` + `keys`): yolcu mekaniği sakin ve açık gösterir; çözücünün yolu çoğu kez mekaniğin üstünden uçar. Tuval büyütülmez, oynatma 0,6
+hızdadır, kamera önceden çizilir. Yolcu kadrajdan çıkmaz, film 4-9 sn sürer. Kayıttan sapan film hata verir (yolcu görünmeyen okun üstünde duruyordu).
+Hareketli WebP geri gelmez. `sw.js` mp4'e karışmaz: iPhone filmi parça parça ister. Başlık ve cümlenin İngilizcesi `lib/ui.en.ts`'e yazılır.
 
 **Ayarlar ve erişilebilirlik.** Efekt ve müzik ses düzeyi (`sfxVol`, `musicVol`), Ekran Sarsıntısı (`shake`; tanımsızsa
 kapalı: 25 Kasım 2026 kullanıcı kararı, göz yormasın; çizimde `renderer.shakeScale`), Ara Süreler (`splits`; rekor koşunun bayrak

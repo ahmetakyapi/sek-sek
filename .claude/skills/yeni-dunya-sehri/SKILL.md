@@ -176,5 +176,6 @@ kırıldığı ya da sessizce yanlış göründüğü için listede):
 - Kıta haritası iğnesi yazıldı ve `node scripts/art/continent-maps.mjs` koştu; defter ekranı önizlemede haritalı açıldı.
 - Şehrin kimliği `lib/storage.ts` `WORLD_NEWS`'e yazıldı (yeni dalgada liste yenilenir); sürüm notu `lib/releaseNotes.ts` `RELEASE_NOTES`'ta listedeki bir şehre
   bağlı. Listede olmayan defter şehrinin notu oyuncuya hiç görünmez (22 Aralık 2026'ya dek böyleydi).
+- Her yeni mekaniğin notuna film çekilir: `scripts/film.ts` `SCENES` (kural `.claude/rules/interface.md` "Sürüm notu"); filmi eksik not `tests/pageMeta.test.ts`te düşer.
 - `scripts/preview.cjs` ve `scripts/art/banners.cjs` BOOKS listelerinde şehir var; şehir kartı açılıp bakıldı.
 - Şehir `LEVELS`'a değil kendi defterinin dizisine girdi (`new-city.ts` `--defter` ile koştu).

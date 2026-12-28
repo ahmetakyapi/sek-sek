@@ -24,6 +24,10 @@ Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, y
 doğrulanır; `PHYS` sabitlerine dokunulmaz. Orta düzey çalışılır: az ajan, iş akışı (Workflow) yok. Önce en son eklenen şehirler, 81 il en sonda.
 İlk sürüm ücretsiz ve reklamsız, bölge kilidi v1.1'in işi. Her iş doğrulanınca sormadan canlıya çıkar.
 
+### Yenilik filmleri (28 Aralık 2026, kullanıcı)
+
+- **DÜZELT, bitti:** "Yolda Neler Değişti" filmleri baştan çekildi (yirmi şehir): net, yavaş, sakin kamera (`scripts/film.ts`).
+
 ### Netlik ve devrilen sütun (28 Aralık 2026, kullanıcı)
 
 - **DÜZELT, bitti:** telefonda tam çözünürlük, karakterde keskin kenar · devrilen sütunda düşme yok, ilk engelde vuruş gösterimi.

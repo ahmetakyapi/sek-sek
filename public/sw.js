@@ -120,7 +120,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
-  if (!sameOrigin(url) || url.pathname.startsWith('/api/')) return
+  // film parça parça istenir (Range): önbellekten tam yanıt iPhone'da oynamaz, tarayıcının kendisine bırakılır
+  if (!sameOrigin(url) || url.pathname.startsWith('/api/') || url.pathname.endsWith('.mp4')) return
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstPage(event))
     return

@@ -12,14 +12,15 @@ import type { NoteGo, ReleaseNote } from '@/lib/releaseNotes'
 import { kitOf, scarfIdOf, type Save } from '@/lib/storage'
 import styles from './NewsSheet.module.css'
 
-/** Bir yenilik kendiliğinden ne kadar durur (ms): klip iki kez döner */
-const STAY = 6000
+/** Filmi olmayan yenilik kendiliğinden ne kadar durur (ms); filmli yenilik bir kez oynar, sonra sıradakine geçilir */
+const STAY = 7000
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const cityOf = (go?: NoteGo) => (go?.startsWith('sehir:') ? go.slice(6) : null)
 
 /**
  * Yenilikler vitrini (26 Aralık 2026, kullanıcı: "hiç görsel değil … bu kadar düz metin yerine görseller katmalıyız"): büyük sahnede
- * yeniliğin oyundan çekilmiş hareketli görüntüsü, yanında bir cümle ve oraya götüren düğme; altta küçük resim şeridi. Şerit
+ * yeniliğin oyundan çekilmiş filmi (`scripts/film.ts`), yanında bir cümle ve oraya götüren düğme; altta küçük resim şeridi. Şerit
  * kendiliğinden ilerler; oyuncu seçince, üstüne gelince ya da kaydırınca durur. Hareketi azaltan cihazda resim durağandır ve ilerlemez.
  */
 export default function NewsStage({ notes, fallback, save, hero, onGo }: {
@@ -41,23 +42,28 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
   const [title, body, art, go] = notes[i]
   const city = cityOf(go)
   const still = (k: number) => (notes[k][2] ? `/images/news/${notes[k][2]}.webp` : cityThumb(fallback[k]))
-  const clip = (k: number) => (cityOf(notes[k][3]) ? `/images/news/${notes[k][2]}-clip.webp` : null)
+  const clip = (k: number) => (cityOf(notes[k][3]) ? `/images/news/${notes[k][2]}-clip.mp4` : null)
   const go2 = (k: number) => {
     setHold(true)
     setAt((k + notes.length) % notes.length)
   }
   const auto = !hold && !over && notes.length > 1
+  const moving = clip(i)
+  /** filmin adresi ve süresi (sn): süre okununca altındaki çizgi filmle birlikte dolar; açılmayan film resim olarak kalır */
+  const [film, setFilm] = useState<{ src: string; sec: number } | null>(null)
+  const sec = moving && film?.src === moving ? film.sec : null
+  const timed = !moving || sec === 0
 
   useEffect(() => {
-    if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!auto || !timed || calm()) return
     const id = setTimeout(() => setAt((i + 1) % notes.length), STAY)
     return () => clearTimeout(id)
-  }, [auto, i, notes.length])
+  }, [auto, timed, i, notes.length])
   // seçilen küçük resim şeritte görünür kalır (yalnız şerit kayar, sayfa değil)
   useEffect(() => {
     const box = strip.current
     const el = box?.children[i] as HTMLElement | undefined
-    if (box && el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (box && el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' })
   }, [i])
 
   const place = city ? bookPlace(city) : null
@@ -65,7 +71,6 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
   const cityName = city ? (spot ? (en ? spot.nameEn : spot.name) : ALL_LEVELS.find((l) => l.id === city)?.name) : null
   const open = !!city && (place ? bookOpen(city, save.best) : true)
   const scarf = scarfFor(scarfIdOf(save, hero))
-  const moving = clip(i)
 
   return (
     <div className={styles.show} onPointerEnter={(e) => setOver(e.pointerType === 'mouse')} onPointerLeave={() => setOver(false)}>
@@ -80,11 +85,33 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
             if (Math.abs(d) > 40) go2(i + (d < 0 ? 1 : -1))
           }}
         >
-          <picture key={i}>
-            {moving && <source srcSet={still(i)} media="(prefers-reduced-motion: reduce)" />}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={moving ?? still(i)} alt="" draggable={false} decoding="async" />
-          </picture>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {!moving && <img key={i} src={still(i)} alt="" draggable={false} decoding="async" />}
+          {moving && (
+            <video
+              key={i}
+              ref={(v) => {
+                // `muted` özelliği React'te HTML'e yazılmaz; sessiz sayılmayan film iPhone'da kendiliğinden başlamaz
+                if (!v || calm()) return
+                v.muted = true
+                v.play().catch(() => {})
+              }}
+              src={moving}
+              poster={still(i)}
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              aria-hidden="true"
+              onLoadedMetadata={(e) => setFilm({ src: moving, sec: e.currentTarget.duration })}
+              onError={() => setFilm({ src: moving, sec: 0 })}
+              onEnded={(e) => {
+                if (auto) return setAt((i + 1) % notes.length)
+                e.currentTarget.currentTime = 0
+                e.currentTarget.play().catch(() => {})
+              }}
+            />
+          )}
           {art === 'dans' && <HeroMini id={hero} dancing scarf={scarf.id === 'al' ? null : scarf} kit={kitOf(save, hero)} className={styles.dancer} />}
           {cityName && (
             <span className={styles.where}>
@@ -121,7 +148,7 @@ export default function NewsStage({ notes, fallback, save, hero, onGo }: {
             }}
           >
             {notes.map(([name], k) => (
-              <button key={k} type="button" aria-label={t(name)} aria-pressed={k === i} tabIndex={k === i ? 0 : -1} data-auto={(k === i && auto) || undefined} onClick={() => go2(k)}>
+              <button key={k} type="button" aria-label={t(name)} aria-pressed={k === i} tabIndex={k === i ? 0 : -1} data-auto={(k === i && auto && (timed || sec)) || undefined} style={k === i && sec ? { ['--stay' as string]: `${sec}s` } : undefined} onClick={() => go2(k)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={still(k)} alt="" loading="lazy" decoding="async" draggable={false} />
                 <span>{t(name)}</span>
