@@ -461,37 +461,74 @@ export function drawPlates(c: Ctx, v: View, w: World) {
 
 // ── moving air and falling water ────────────────────────────────────────────
 
-/** the flow arrow: two stacked rounded chevrons, bright over dark */
-function chevron(c: Ctx, v: View, x: number, y: number, up: boolean, a: number) {
+/** flow streak: a hair-thin line of light with a long tapering tail, its bright end leads */
+function streak(c: Ctx, v: View, x: number, y: number, up: boolean, a: number) {
   if (a <= 0.04) return
-  const dark = up ? '#8a4a30' : '#1f5d7c'
-  const bright = up ? '#fff3cc' : '#f4ffff'
+  const L = 26
   c.globalAlpha = a
-  stamp(c, v, `ch${up}`, x - 8, y - 8, 16, 16, 1, (g) => {
-    if (!up) {
-      g.translate(0, 16)
+  stamp(c, v, `fs${up}`, x - 2, up ? y - 2 : y - L, 4, L + 2, 1, (g) => {
+    if (up) {
+      g.translate(0, L + 2)
       g.scale(1, -1)
     }
-    for (const [oy, k] of [[0, 1], [6, 0.72]] as const) {
-      g.globalAlpha = k
-      const arm = [2, 9 + oy, 8, 3 + oy, 14, 9 + oy]
-      line(g, arm.map((n, i) => (i % 2 ? n + (up ? 0.9 : -0.9) : n)), 3.1, dark)
-      line(g, arm, 2.2, bright)
+    for (const [r, rgb, k] of [[1.6, up ? '176,96,40' : '20,92,130', 0.32], [0.95, up ? '255,246,214' : '250,255,255', 1]] as const) {
+      const q = g.createLinearGradient(0, 0, 0, L)
+      q.addColorStop(0, `rgba(${rgb},0)`)
+      q.addColorStop(1, `rgba(${rgb},${k})`)
+      g.beginPath()
+      g.moveTo(2, 0)
+      g.lineTo(2 + r, L - r)
+      g.arc(2, L - r, r, 0, Math.PI)
+      g.closePath()
+      g.fillStyle = q
+      g.fill()
     }
   })
   c.globalAlpha = 1
 }
 
-/** arrows of one column run: every four tiles, each column in its own phase, fading in and out at the ends */
+/** ripple of the flow: three nested arcs bowed the way it goes, the leading one bright, the ones behind fading away */
+function ripple(c: Ctx, v: View, x: number, y: number, up: boolean, a: number) {
+  if (a <= 0.04) return
+  c.globalAlpha = a
+  stamp(c, v, `fr${up}`, x - 8, y - 8, 16, 16, 1, (g) => {
+    if (!up) {
+      g.translate(0, 16)
+      g.scale(1, -1)
+    }
+    for (let i = 2; i >= 0; i--) {
+      const w = 5.4 - i * 1.1
+      const oy = 5 + i * 3.4
+      for (const [lw, col] of [[2.3, up ? 'rgba(150,78,34,0.4)' : 'rgba(18,84,120,0.4)'], [1.25, up ? '#fff6d6' : '#fbffff']] as const) {
+        g.globalAlpha = [1, 0.5, 0.22][i]
+        g.beginPath()
+        g.moveTo(8 - w, oy + 2.6)
+        g.quadraticCurveTo(8, oy - 3.6, 8 + w, oy + 2.6)
+        g.lineWidth = lw
+        g.strokeStyle = col
+        g.stroke()
+      }
+    }
+  })
+  c.globalAlpha = 1
+}
+
+/**
+ * Which way a column flows: thin streaks in every column and, in every other one, a small ripple bowed that way. Both fade at the ends.
+ * They replaced big stacked arrows (29 Dec 2026, the user: "the arrows are far too big, show it a bit nicer").
+ */
 function flow(c: Ctx, v: View, tx: number, y0: number, y1: number, up: boolean, clock: number) {
-  const P = 4 * T
-  const pos = (clock * (up ? 38 : 64) + tx * 29) % P
-  const s = up ? -pos : pos
-  for (let n = Math.floor((y0 - s) / P); n * P + s < y1 + T; n++) {
-    const y = n * P + s
-    if (y < y0 || y > y1 || y < v.y - T || y > v.y + v.h + T) continue
-    chevron(c, v, tx * T + 8, y, up, 0.95 * Math.min(1, (y - y0) / T, (y1 - y) / T))
+  const each = (P: number, speed: number, off: number, draw: (y: number, a: number) => void) => {
+    const pos = (clock * speed + off) % P
+    const s = up ? -pos : pos
+    for (let n = Math.floor((y0 - s) / P); n * P + s < y1 + T; n++) {
+      const y = n * P + s
+      if (y >= y0 && y <= y1 && y > v.y - 2 * T && y < v.y + v.h + 2 * T) draw(y, Math.min(1, (y - y0) / T, (y1 - y) / T))
+    }
   }
+  const h = hash(tx, 8)
+  each(3 * T, up ? 52 : 96, h % (3 * T), (y, a) => streak(c, v, tx * T + 3 + (h % 11) + (up ? Math.sin(y * 0.07 + tx) * 1.4 : 0), y, up, 0.85 * a))
+  if (tx % 2 === 0) each(5 * T, up ? 36 : 62, (tx * 37) % (5 * T), (y, a) => ripple(c, v, tx * T + 8, y, up, 0.95 * a))
 }
 
 /** vertical runs of a column flag on screen: calls run(tx, top row, last row) */
@@ -557,11 +594,11 @@ function thinAir(c: Ctx, x0: number, x1: number, y: number, t: number, holds: bo
 }
 
 /**
- * Updraft: a warm amber column with soft edges, curling air ribbons, arrows that climb, dust and a feather now and then. It is
+ * Updraft: a warm amber column with soft edges, curling air ribbons, streaks that climb, dust and a feather now and then. It is
  * born from a glowing slot and melts away in puffs at the top. Warm against the cool waterfall: up and down never look alike.
  */
 export function drawUpdraft(c: Ctx, v: View, w: World, clock: number, mist = false) {
-  // cloud-forest mist (Bogotá): milky green-white body and rolling puffs, the same arrows
+  // cloud-forest mist (Bogotá): milky green-white body and rolling puffs, the same streaks
   const body = mist ? '214,240,222' : '255,184,92'
   const rim = mist ? '246,255,248' : '255,224,156'
   const t = v.still ? 0 : clock
@@ -645,7 +682,7 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number, mist = fal
 }
 
 /**
- * Waterfall: a cool translucent curtain with falling threads, arrows that point down, drops that gather speed, a bright lip at
+ * Waterfall: a cool translucent curtain with falling threads, streaks that dive, drops that gather speed, a bright lip at
  * the top, foam and mist where it lands (on ground or in water; none when it pours into a void).
  */
 export function drawWaterfall(c: Ctx, v: View, w: World, clock: number) {

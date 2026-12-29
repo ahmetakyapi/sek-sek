@@ -1352,15 +1352,22 @@ function drawFire(c: C, x: number, low: number, i: number, t: number) {
   })
 }
 
-/** yolcunun taşıdığı ateş: önünde, kalan süreyle küçülür; sonunda titrer */
-function drawCarried(c: C, p: Player, f: Frame) {
+/** elde meşale: (x, y) avuç; alev kalan süreyle küçülür, sonunda titrer */
+export function drawTorch(c: C, p: Player, f: Frame, x: number, y: number, dir: number) {
   const left = clamp((p.flame + f.lag) / FLAME.time)
   const warn = p.flame <= FLAME.warn
-  const x = p.x + p.w / 2 + p.facing * 11 + (warn ? Math.sin(f.t * 38) * 0.8 : 0)
-  const y = p.y + 4
-  oval(c, x, y - 4, 6 + 8 * left)
+  const tx = x + dir * 3.4 + (warn ? Math.sin(f.t * 38) * 0.6 : 0)
+  const ty = y - 8
+  c.lineCap = 'round'
+  path(c, x - dir * 1.7, y + 4, tx, ty)
+  stroke(c, WOOD.deep, 3)
+  stroke(c, WOOD.light, 1.5)
+  oval(c, tx, ty - 3, 6 + 6 * left)
   fill(c, 'rgba(255,186,90,0.24)')
-  flame(c, x, y, (6 + 8 * left) * (warn ? 0.88 + 0.12 * Math.sin(f.t * 23) : 1), f.t, 1)
+  flame(c, tx, ty + 1, (6 + 7 * left) * (warn ? 0.88 + 0.12 * Math.sin(f.t * 23) : 1), f.t, 1)
+  path(c, tx - 2, ty + 0.6, tx + 2, ty + 1.4)
+  stroke(c, BRASS.deep, 2.6)
+  stroke(c, BRASS.light, 1.2)
 }
 
 /** dilek feneri: bambu döşemenin altında karo başına bir pirinç kâğıdı fener (omuzlu, aşağı daralan, altı açık) */
@@ -1496,7 +1503,7 @@ export function drawHarika(c: C, w: World, f: Frame, sc: number) {
   drawBubbles(c, h, f)
 }
 
-/** Yolcuların önünde: dolu namlu ve nişan, saran baloncuk, ip, kayak, taşınan ateş ve boya */
+/** Yolcuların önünde: dolu namlu ve nişan, saran baloncuk, ip, kayak ve boya */
 export function drawHarikaOver(c: C, w: World, f: Frame) {
   const h = w.harika!
   c.lineCap = 'round'
@@ -1506,7 +1513,6 @@ export function drawHarikaOver(c: C, w: World, f: Frame) {
     else if (p.ride === RIDE.bubble) drawBubbleRide(c, p, f)
     else if (p.ride === RIDE.hook) drawRope(c, h, p)
     else if (p.ride === RIDE.rail) drawSkier(c, h.rails[p.rideI], p, f.t, w.level.city === 'cusco')
-    if (p.flame > 0) drawCarried(c, p, f)
     if (p.paint && p.ride !== RIDE.cannon) badge(c, p.paint, p.x + p.w / 2, p.y - 29 + Math.sin(f.t * 3) * 0.8)
   }
 }

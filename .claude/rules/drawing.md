@@ -486,3 +486,11 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portraits/large/<yolcu>
   (`amca`, `teyze`…) yalnız düzenleyicide yapılan haritalarındır.
 - Ad, iş ve ülke çizimle uyuşur. Beyaz külah yalnız mutfakta çalışana; ulusal kostüm yalnız işinde ya da gündelik hayatta gerçekten giyene.
 - Yan yana iki kişinin giysi rengi ayrı olur. Bakış: `node scripts/art/folk.cjs <çıktı.png> <şehir…>`; test `tests/folk.test.ts`. İskeletin taslak kişileri her şehirde aynıdır: harita bitince hepsinin kodunu yenile (test en çok üç ortak kişiye izin verir).
+
+## Elde Taşınan ve Akan (29 Aralık 2026, kullanıcı)
+
+- **Taşınan eşya elin çizildiği yere oturur** ("şemsiye tam elde durmuyor"). Gövdeye göre sabit yere çizme: kolu `heroDraw.ts` `heldInto` uzatır,
+  elin dünyadaki yerini `render.ts` `gripAt` verir, eşya `drawHeld` içinde yolcudan önce basılır ki parmaklar sapın üstünde kalsın
+  (şemsiye, meşale, altın). Yeni taşınan eşya aynı yoldan geçer; `tests/heroMoves.test.ts` "elde taşınan eşya".
+- **Akışın yönünü kocaman ok değil akışın kendisi söyler** ("oklar çok kocaman"): ince ışık çizgileri ve gidiş yönüne kavisli küçük dalga yayları
+  (`mechDraw.ts` `flow`: şelale, hava akımı). Yön duran karede de okunur.

@@ -65,6 +65,15 @@ function umbrella(c: C, x: number, y: number, k: number, len: number) {
   fill(c, GOLD, INK, 0.7)
 }
 
+/** elde şemsiye: (x, y) avuç. `k` 0 kapalı ve öne eğik, 1 açık ve başın üstünde; `wind` (-1..1) açık kubbeyi gidişe yatırır */
+export function drawHeldUmbrella(c: C, x: number, y: number, dir: number, k: number, wind: number) {
+  c.save()
+  c.translate(x, y)
+  c.rotate(dir * 0.42 * (1 - k) + 0.16 * k * Math.max(-1, Math.min(1, wind)))
+  umbrella(c, 0, -15.5, smooth(k), 19)
+  c.restore()
+}
+
 function drawStand(c: C, x: number, low: number, t: number) {
   stamp(c, 'semsiyelik', x, low, 12, 26, 12, 3, (g) => {
     for (const [dx, a] of [[-3, -0.22], [3.4, 0.24]] as const) {
@@ -113,6 +122,9 @@ function goldRaft(c: C, x: number, y: number) {
   path(c, x - 5, y + 0.6, x + 2, y + 1.4)
   stroke(c, '#fff3c0', 1)
 }
+
+/** iki avucun ortası (x, y): altın avuçların üstünde durur */
+export const drawHeldGold = (c: C, x: number, y: number) => drawGold(c, x, y - 3.4)
 
 const drawGold = (c: C, x: number, y: number) => stamp(c, 'altin', x, y, 12, 14, 12, 9, (g) => goldRaft(g, 0, 0))
 
@@ -747,7 +759,7 @@ export function drawMarvel(c: C, w: World, f: Frame, sc: number) {
   for (const p of crew) if (p.ride === LIFTED.balloon) drawLayer(c, m, p, f.t)
 }
 
-/** Yolcuların önünde: binilen balon, açık şemsiye, taşınan altın, tutan hamur, kırıcı düşüşün izi */
+/** Yolcuların önünde: binilen balon, şemsiyenin kalan süresi, tutan hamur, kırıcı düşüşün izi */
 export function drawMarvelOver(c: C, w: World, f: Frame) {
   const m = w.marvel!
   c.lineCap = 'round'
@@ -771,7 +783,6 @@ export function drawMarvelOver(c: C, w: World, f: Frame) {
       else c.ellipse(hx + warn, hy, sag, 7, 0, side > 0 ? Math.PI / 2 : -Math.PI / 2, side > 0 ? Math.PI * 1.5 : Math.PI / 2)
       fill(c, RICE.base, RICE.deep, 1)
     }
-    if (p.canopy) umbrella(c, x + p.facing * 3, p.y - 25, 1, 23)
     if (p.brolly > 0 && !(p.brolly < UMBRELLA.warn && f.t % 0.3 > 0.18)) {
       // kalan süre: yolcunun yanında incelen yay
       c.beginPath()
@@ -779,7 +790,6 @@ export function drawMarvelOver(c: C, w: World, f: Frame) {
       stroke(c, INK, 3)
       stroke(c, p.brolly < UMBRELLA.warn ? cbc('#ff9a4a') : CREAM, 1.7)
     }
-    if (p.load) drawGold(c, x, p.y - 21 + Math.sin(f.t * 3) * 0.6)
     if (p.drop > 0 && m.stones.length) drawPlunge(c, p, clamp(p.drop / KEYSTONE.need))
   }
 }

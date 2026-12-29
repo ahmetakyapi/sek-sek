@@ -614,6 +614,31 @@ export function cablePose(k: number, sway: number, rot = 0, slope = 0, curve = 0
   return out
 }
 
+/** elde taşınanların kolları: `up` baş üstünde (açık şemsiye yakın kolda, altın iki kolda), `fore` önde (ateş, kapalı şemsiye) */
+const HELD_UP = newPose()
+grip(HELD_UP, 0, -15, -96, 1)
+grip(HELD_UP, 1, 15, -98, -1)
+const HELD_FORE = newPose()
+grip(HELD_FORE, 1, 29, -60, -1)
+
+/** Taşınan eşyanın kolu poza `k` kadar karışır; bacaklar ve öbür kol hareketini sürdürür. */
+export function heldInto(out: Pose, fore: number, near: number, far: number) {
+  const mix = (arm: 0 | 1, from: Pose, k: number) => {
+    if (k <= 0) return
+    const r = out.reach ?? (out.reach = [1, 1])
+    for (const j of [0, 1] as const) out.arms[arm][j] += (from.arms[arm][j] - out.arms[arm][j]) * k
+    r[arm] += (from.reach![arm] - r[arm]) * k
+  }
+  mix(1, HELD_FORE, fore)
+  mix(1, HELD_UP, near)
+  mix(0, HELD_UP, far)
+  const k = Math.max(fore, near, far)
+  if (k > 0.3) out.hands = undefined
+  // eşya elde dururken gövde az yatar: el eşyadan ayrılmaz
+  out.bend = (out.bend ?? 0) * (1 - k)
+  out.twist = (out.twist ?? 0) * (1 - k)
+}
+
 const armReach = (pose: Pose, i: number) => pose.reach?.[i] ?? 1
 
 /** Her tampon kendi dizisini tutar. Anahtar pozlar ve dash izleri bir sonraki kulaçtan etkilenmez. */

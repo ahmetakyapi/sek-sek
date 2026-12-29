@@ -16,9 +16,9 @@ import { drawDuzenek, drawPoolFront, type Frame } from './contraptionDraw'
 import { fillCaustics, warmCaustics } from './waterLight'
 import { BAR, POOL } from './contraptions'
 import { drawSpor, drawSporOver } from './sportDraw'
-import { drawMarvel, drawMarvelOver } from './marvelDraw'
+import { drawHeldGold, drawHeldUmbrella, drawMarvel, drawMarvelOver } from './marvelDraw'
 import { BALLOON, LIFTED } from './marvels'
-import { BOARD_T, HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
+import { BOARD_T, HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, drawTorch, dropHarikaCache, paintOf } from './wonderDraw'
 import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
 import type { SporTuru } from './sports'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
@@ -35,7 +35,7 @@ import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, DANGLE, STUCK, basketInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
 import { TURN_A, TURN_F, TURN_B, T_AF, T_ALL, newChain, stepChain, type TurnChain } from './turnChain'
-import { baseSkin, CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
+import { baseSkin, CABLE_Y, INK, LOOKS, POSES, ROPE_HIGH, ROPE_X, setPainted, airPoseInto, dashPoseInto, soarInto, wingBeatInto, cablePose, climbPose, copyPose, drawHero, gaitInto, handPos, heldInto, lerpPoseInto, newPose, shiftSole, soleGap, soleX, strideLength, swimStrokeInto, swimTreadInto, type Look, type Pose } from './heroDraw'
 import { drawDisco } from './discoLight'
 import { BPM, danceInto, danceYaw, isDance, mixFront, newFront, nextDance, syncBeat, type DanceId } from './dances'
 import { axisDef } from './looks'
@@ -2318,6 +2318,7 @@ export class Renderer {
       if (w.partner) this.drawPower(w.partner, w.level.power, hdX, hdY)
     }
     for (const p of [w.player, w.partner]) if (p?.small && !p.dead) drawSmallLight(this.ctx, (p.x + p.w / 2 - hdX) * this.scale, (p.y + p.h / 2 - hdY) * this.scale, this.scale)
+    this.drawHeld(w, hdX, hdY)
     this.drawHeroes(hdX, hdY)
     this.drawDiscoHD(hdX, hdY, true)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
@@ -2337,9 +2338,9 @@ export class Renderer {
       const shelter = CITY[this.city].weather === 'snow' && this.walls.runsOf(w, this.city).length ? (x: number, y: number) => this.walls.shelter(w, this.city, x, y) : undefined
       this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
     }
-    // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, balonda, şemsiyeyle, Gölge Evreni'nde
+    // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, balonda, Gölge Evreni'nde
     const p = w.player
-    const covered = p.swim || p.ride !== 0 || p.flame > 0 || p.canopy || p.load || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
+    const covered = p.swim || p.ride !== 0 || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
     if (this.clearHero && this.atmo && this.tier === 2 && !covered) {
       this.ctx.globalAlpha = HERO_CLEAR
       this.ctx.drawImage(this.clearHero.cv, this.clearHero.x, this.clearHero.y)
@@ -11380,6 +11381,54 @@ export class Renderer {
   }
 
   /** Karakterler büyütülmüş ana tuvalde, ekran çözünürlüğünde: oyun dünyası piksel, karakter elle çizilmiş */
+  /**
+   * Elde taşınan şemsiye, ateş ve altın: yolcudan önce, elin çizildiği noktaya basılır; parmaklar sapın üstünde kalır (29 Aralık 2026,
+   * kullanıcı: "şemsiye tam elde durmuyor"). Kolu `heldInto` uzatır.
+   */
+  private drawHeld(w: World, cx: number, cy: number) {
+    for (const p of [w.player, w.partner]) {
+      if (!p || p.dead || (p.flame <= 0 && p.brolly <= 0 && !p.load)) continue
+      const h = this.heroes.find((q) => (p === w.player ? q.self : q.rim === 'partner'))
+      const a = this.anims.get(p)
+      if (!h || !a) continue
+      const dir = h.flip ? -1 : 1
+      const far = this.gripAt(h, 0)
+      const near = this.gripAt(h, 1)
+      this.inWorld(w, cx, cy, (c, f) => {
+        if (p.load) {
+          // tutunurken ya da suda eller serbest kalır, altın başın üstünde durur
+          const k = Math.min(a.upK, a.farK)
+          const at = (i: 0 | 1, rest: number) => rest + ((near[i] + far[i]) / 2 - rest) * k
+          drawHeldGold(c, at(0, h.x), at(1, h.y - (h.size ?? HERO_SIZE)))
+        }
+        if (p.brolly > 0 && !p.ride) drawHeldUmbrella(c, near[0], near[1], dir, a.upK, this.still ? 0 : p.vx / PHYS.run)
+        if (p.flame > 0) drawTorch(c, p, f, near[0], near[1], dir)
+      })
+    }
+  }
+
+  /** `i` elinin (0 uzak, 1 yakın) dünyadaki yeri: poz, gövde eğimi, ölçek ve dönüşlerle */
+  private gripAt(h: HeroDraw, i: 0 | 1): [number, number] {
+    const q = handPos(h.pose)[i]
+    const u = (h.size ?? HERO_SIZE) / 100
+    const tilt = h.pose.tilt ?? 0
+    // gövde kalçadan eğilir (çizim biriminde -44)
+    const up = q.y + 44
+    const lx = q.x * Math.cos(tilt) - up * Math.sin(tilt)
+    const ly = -44 + up * Math.cos(tilt) + q.x * Math.sin(tilt)
+    let x = lx * u * h.sx * (1 - (h.yaw ?? 0)) * (h.flip ? -1 : 1)
+    let y = ly * u * h.sy
+    const spin = (r: number, pivot: number) => {
+      const s = Math.sin(r)
+      const k = Math.cos(r)
+      const dy = y + pivot
+      ;[x, y] = [x * k - dy * s, x * s + dy * k - pivot]
+    }
+    if (h.rot) spin(h.flip ? -h.rot : h.rot, h.pivot ?? 0)
+    if (h.turn) spin(h.turn, h.axis ?? 0)
+    return [h.x + x, h.y + y]
+  }
+
   private drawHeroes(cx: number, cy: number) {
     // Duran şehir insanlarından bu karede yalnız en bayatı yeniden boyanır (`NPC_REPAINTS`); öbürleri hazır görüntüden basılır
     this.npcFresh.length = 0
@@ -11986,7 +12035,7 @@ export class Renderer {
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, brakeT: 9, wig: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
-        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, climb: 0, hopDx: 0, fxPose: newPose(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, foreK: 0, upK: 0, farK: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -12706,7 +12755,8 @@ export class Renderer {
     // beklerken gövde bize doğru üç çeyreğe yarı döner (yalnız yan görünüş kâğıt gibi duruyordu); yürüyünce yana döner
     // imza hareketi çalarken gövde yana döner: üç çeyrekte omuz kayıp el eşyadan (yay, makine, tabak) ayrılıyordu
     // koşarken göğüs adımla birlikte hafifçe açılıp kapanır, zıplamanın tepesinde bize döner (yan görünüş düz kalmasın)
-    const restT = hold || this.still || dashing || pose.play ? 0
+    const held = p.flame > 0 || p.brolly > 0 || p.load
+    const restT = hold || held || this.still || dashing || pose.play ? 0
       : mode === 'idle' ? (a.idleT > 0.35 ? REST_YAW : 0)
       : mode === 'run' ? RUN_YAW * (1 + 0.5 * Math.sin(Math.PI * 2 * a.ph))
       : mode === 'air' && a.hopT >= BACA_T ? RUN_YAW + AIR_YAW * Math.max(0, 1 - Math.abs(vy) / 200) : 0
@@ -12833,6 +12883,12 @@ export class Renderer {
       a.front.w = k
       if (u < 1) mixFront(a.front, a.frontP, u)
     }
+    const free = !hold && !dashing && !p.swim && mode !== 'wall'
+    const armTo = (k: number, on: boolean) => (this.still ? +(on && free) : k + (+(on && free) - k) * ease(on && free ? 0.05 : 0.07))
+    a.foreK = armTo(a.foreK, held && !p.load && !p.canopy)
+    a.upK = armTo(a.upK, p.canopy || p.load)
+    a.farK = armTo(a.farK, p.load)
+    heldInto(a.out, a.foreK, a.upK, a.farK)
     this.plantFeet(p, a, flip, kx, yaw, dx, dt)
     // Çok erken kesilen hamle de ekranda görülen son pozdan açılır.
     if (dashing) copyPose(a.recPose, a.out)
@@ -14209,6 +14265,10 @@ interface HeroAnim {
   dashDx: number
   /** weights (0..1) of the vault / kong, the wall-run hint, the ledge teeter, the wall push and the funicular ride, plus the wall-run step phase and which side hangs over the ledge */
   vault: number
+  /** elde taşınanın kolları (`heldInto`): önde, yakın kol yukarıda, uzak kol yukarıda (0..1) */
+  foreK: number
+  upK: number
+  farK: number
   wr: number
   wrPh: number
   edge: number

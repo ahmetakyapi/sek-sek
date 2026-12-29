@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BACA_PLANT, FLIP_ROOM, FLIP_T, TRICK_T, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, newTrick, trickInto, wantsFlip } from '@/game/heroMoves'
 import { CHARACTER_IDS } from '@/game/characters'
-import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
+import { CABLE_Y, POSES, ROPE_HIGH, ROPE_X, airPoseInto, cablePose, climbPose, dashPoseInto, handPos, soarInto, wingBeatInto, copyPose, footOf, gaitInto, groundBob, heldInto, lerpPoseInto, newPose, strideLength, swimStrokeInto } from '@/game/heroDraw'
 import { demoPose, newDemo } from '@/game/stance'
 import { LEVELS } from '@/game/levels'
 import { World } from '@/game/sim'
@@ -30,6 +30,26 @@ it('aynı anda tüy ve halka alan yolcuların çırpışları kendi oyuncuların
 })
 
 /** Yolcuya özgü hareket üslubu (game/heroMoves.ts): yalnız çizim, saate bağlı ve sınırlı. */
+describe('elde taşınan eşya', () => {
+  it('şemsiyede yakın el, altında iki el başın üstünde; ateşte el önde; her pozda aynı yerde (şemsiye elde durmuyordu)', () => {
+    for (const base of [POSES.idle, POSES.fall, POSES.launch, POSES.kick]) {
+      const held = (fore: number, near: number, far: number) => {
+        const p = copyPose(newPose(), base)
+        p.lean = p.twist = p.bob = 0
+        heldInto(p, fore, near, far)
+        return handPos(p)
+      }
+      const [, up] = held(0, 1, 0)
+      expect(Math.hypot(up.x - 15, up.y + 98)).toBeLessThan(1)
+      const [far, near] = held(0, 1, 1)
+      expect(Math.abs(far.y - near.y)).toBeLessThan(3)
+      expect(far.x + near.x).toBeCloseTo(0, 0)
+      const [, fore] = held(1, 0, 0)
+      expect(Math.hypot(fore.x - 29, fore.y + 60)).toBeLessThan(1)
+    }
+  })
+})
+
 describe('hareket üslubu', () => {
   it('iki avuç sarkaç dönüşünde telin eğrisini izler, tırmanırken halattan ayrılmaz', () => {
     const cable = newPose()
