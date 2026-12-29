@@ -1,6 +1,11 @@
+import type { LevelDef } from './types'
+
+type Difficulty = LevelDef['difficulty']
+
 /**
  * Madalyalar (altın, gümüş, bronz; sn): her şehrin kusursuz koşusundan hesaplanır, elle yazılmaz.
  *   altın = çözücü süresi × 1,2 + insan paylı boss botunun süresi × 1,0 · gümüş = altın × 1,3 · bronz = altın × 1,75
+ * dünya defterlerinde (Avrupa, Amerika, Asya) çarpanlar zorluğa göre daha bol: `WORLD_PAY`.
  * hepsi 5 saniyeye yuvarlanır ve levels.ts'teki eski süreden uzun olmaz (16 Kasım 2026: madalyalar kısaltıldı; 1 Aralık 2026,
  * kullanıcı: altın daha zor alınsın, 1,4 / 1,1 çarpanları 1,2 / 1,0 oldu).
  * Çözücü süresi `npx tsx scripts/solver-time.ts <şehir>`, boss süresi `npx tsx scripts/bossbot.ts <şehir>` ("insan paylı").
@@ -321,11 +326,22 @@ export const BOSS_TIME: Record<string, number> = {
 
 const up5 = (s: number) => Math.ceil(s / 5) * 5
 
-/** şehrin madalyaları: ölçüm varsa formülden (eskisinden uzun olmaz), yoksa eskisi */
-export function medalsFor(id: string, old: [number, number, number]): [number, number, number] {
+/**
+ * Dünya defterlerinde insan payı zorluğa göre açılır [çözücü çarpanı, boss çarpanı] (29 Aralık 2026, kullanıcı: "Valencia zordu,
+ * altın baya zor"): çözücü bulmacayı bilerek ve hiç beklemeden geçer, zor şehirde bu payın karşılığı daha uzundur.
+ */
+const WORLD_PAY: Record<Difficulty, [number, number]> = { Kolay: [1.25, 1], Orta: [1.25, 1], Zor: [1.3, 1.1], 'Çok Zor': [1.35, 1.15] }
+
+/** şehrin madalyaları: ölçüm varsa formülden, yoksa eskisi. `world`: dünya şehrinin zorluğu; Türkiye'de süre eskisinden uzun olmaz */
+export function medalsFor(id: string, old: [number, number, number], world?: Difficulty): [number, number, number] {
   const s = SOLVER_TIME[id]
   const b = BOSS_TIME[id]
   if (s === undefined || b === undefined) return old
+  if (world) {
+    const [ps, pb] = WORLD_PAY[world]
+    const gold = up5(s * ps + b * pb)
+    return [gold, up5(gold * 1.3), up5(gold * 1.75)]
+  }
   const gold = Math.min(old[0], up5(s * 1.2 + b))
   const silver = Math.max(gold + 10, Math.min(old[1], up5(gold * 1.3)))
   const bronze = Math.max(silver + 10, Math.min(old[2], up5(gold * 1.75)))

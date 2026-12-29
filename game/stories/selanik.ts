@@ -5,7 +5,7 @@ export const STORY_SELANIK: Record<string, Talk> = {
   'Bougatsacı Stelios': talk(
     ['Kalimera {rol}! Ben Stelios. Hamuru öyle ince açarım ki arkasından denizi görürsün.', 'Kalimera, {rol}! I’m Stelios. I stretch the dough so thin that you can see the sea through it.'],
     [
-      [['Kremalı mı, peynirli mi?', 'Custard or cheese?'], ['Selanik’te bu soru aileleri böler. Bizim evde babam peynirli yerdi, annem kremalı. Ben ikisini de satarım, barış öyle sağlandı.', 'In this city that question splits families. My father ate cheese, my mother custard. I sell both; that is how we made peace.']],
+      [['Kremalı mı, peynirli mi?', 'Custard or cheese?'], ['Thessaloniki’de bu soru aileleri böler. Bizim evde babam peynirli yerdi, annem kremalı. Ben ikisini de satarım, barış öyle sağlandı.', 'In this city that question splits families. My father ate cheese, my mother custard. I sell both; that is how we made peace.']],
       [['Rüzgârda hamur açılır mı?', 'Can you stretch dough in the wind?'], ['Bir kez denedim. Hamur karşı kaldırıma kondu, bir amca onu çarşaf sanıp katladı.', 'I tried it once. The dough landed on the pavement opposite, and an old man folded it up like a bedsheet.']],
       [['Kaçta kalkıyorsunuz?', 'What time do you get up?'], ['Üçte. Fırın yanarken sokakta kimse olmaz, bir de temizlikçi Anna. İlk tepsinin ilk dilimi otuz yıldır onundur.', 'At three. When the oven is lit there is nobody in the street but Anna, who sweeps it. The first slice of the first tray has been hers for thirty years.']],
     ],

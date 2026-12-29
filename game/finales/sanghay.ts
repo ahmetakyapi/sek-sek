@@ -7,7 +7,7 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Şanghay metrosunun aktarma durağı: kapıya yaklaş, ışınlan. Birinci hat ortadaki adaya, ikinci hat karşı perona, üçüncü hat yüksekteki durağa gider.'],
+  hints: ['Shanghai metrosunun aktarma durağı: kapıya yaklaş, ışınlan. Birinci hat ortadaki adaya, ikinci hat karşı perona, üçüncü hat yüksekteki durağa gider.'],
   hintsEn: ['The Shanghai metro interchange: step into a gate to ride. Line one goes to the middle island, line two to the far platform, line three to the stop up high.'],
   npcs: [{ name: 'Peron Görevlisi Mingyu', look: 'eg2csA', text: 'Hatlar renkli: turkuaz adaya, mercan karşı perona, altın yüksekteki küçük durağa gider. Adada iki diken var ve kapıdan koşarak çıkarsın: hemen zıpla.' }],
   npcsEn: [{ name: 'Platform Guard Mingyu', text: 'The lines are colour-coded: turquoise to the island, coral to the far platform, gold to the little stop up high. There are two spikes on the island and you come out running, so hop them.' }],

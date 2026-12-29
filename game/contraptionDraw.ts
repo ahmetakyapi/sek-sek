@@ -479,10 +479,13 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   }
   const p = w.player
   const dx = x + T / 2 - (p.x + p.w / 2)
-  if (q.s !== 0 || p.dead || Math.abs(dx) > 5 * T || p.y > y || p.y < y - (q.n + 1) * T) return
-  // yaklaşınca: dash'in devireceği yay ve yatacağı yer. Köprü olacaksa dolu altın, olmayacaksa kesik soluk çizgi
-  const dir = dx > 0 ? 1 : -1
-  const ok = landsAt(w, q, dir)
+  if (q.s !== 0 || p.dead || Math.abs(dx) > 5 * T || p.y > y + PILLARS.reach || p.y < y - (q.n + 1) * T) return
+  // yaklaşınca: dash'in devireceği yay ve yatacağı yer. Köprü olacaksa dolu altın, olmayacaksa kesik soluk çizgi. Köprü yalnız öbür
+  // yandan vurunca kuruluyorsa altın yay ve hayalet orayı gösterir (29 Aralık 2026, kullanıcı: "Napoli'de buraya da vurulmuyor")
+  const near = dx > 0 ? 1 : -1
+  const other = !landsAt(w, q, near) && landsAt(w, q, -near as 1 | -1)
+  const dir = (other ? -near : near) as 1 | -1
+  const ok = other || landsAt(w, q, dir)
   const a = 0.55 + 0.25 * Math.sin(f.t * 4)
   const px = x + (dir > 0 ? T : 0)
   c.beginPath()
@@ -496,13 +499,13 @@ function drawPillar(c: C, w: World, q: Pillar, f: Frame, city: CityKey) {
   c.lineWidth = ok ? 1.6 : 1.1
   c.stroke()
   c.setLineDash([])
-  if (ok && w.duzenek!.pillars.every((o) => o.s === 0)) drawStrikeHint(c, q, f, city, dir, y)
+  if (other || (ok && w.duzenek!.pillars.every((o) => o.s === 0))) drawStrikeHint(c, q, f, city, dir, y)
 }
 
 /**
  * Henüz hiç sütun devrilmemişken vuruşu gösteren döngü (28 Aralık 2026, kullanıcı: "vurularak düştüğü ilk engelde anlatılmalı"):
- * çift ok sütuna atılır, değdiği yerde yıldız çakar, sütunun soluk eşi devrilip köprü olur. Saat duruyorsa (hareketi azalt)
- * çarpma ânı ile yarı yatmış eş birlikte sabit durur.
+ * çift ok sütuna atılır, değdiği yerde yıldız çakar, sütunun soluk eşi devrilip köprü olur. Yolcu köprünün kurulamayacağı yandaysa
+ * sonraki sütunlarda da görünür. Saat duruyorsa (hareketi azalt) çarpma ânı ile yarı yatmış eş birlikte sabit durur.
  */
 function drawStrikeHint(c: C, q: Pillar, f: Frame, city: CityKey, dir: 1 | -1, y: number) {
   const k = f.t === 0 ? 0.5 : (f.t % 2.4) / 2.4

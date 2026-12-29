@@ -99,8 +99,8 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
 - **Kare içinde kayan hedef (21 Aralık 2026, baca fiziği turu).** Kadraj yayı ve yatay yaklaşım hedefi kare boyunca doğrusal ilerler sayar
   (`springRamp`, `approachRamp`; sabit hedefte `spring`/`approach` ile aynı). Eskiden hedef kare sonundaki değerde sabit sayılıyor, kenardan
   derin düşüşte 30 Hz kadraj 960 Hz'den bir kare önde gidiyordu (Şırnak masaüstü 17 px; şimdi 14 / 7,7 / 4,2, telefon 8,7 / 5,2 / 3,1). Ön süzgeç
-  (`fty`) düz kaldı: rampalısı İstanbul telefonda 120 Hz farkını büyütüyor. Dash'in ilk karesinde çeviklik karenin dash payıyla karışır (30 Hz'de
-  dash başı kareyi ×3 sayınca 24 px öne gidiyordu); bacada bakış payı söner (`chimK`: duvardan duvara her sekişte yön döndükçe kadraj sağa sola
+  (`fty`) düz kaldı: rampalısı İstanbul telefonda 120 Hz farkını büyütüyor. Dash çevikliği artırmaz (29 Aralık 2026,
+  "Kadrajın hız tavanı"); bacada bakış payı söner (`chimK`: duvardan duvara her sekişte yön döndükçe kadraj sağa sola
   savruluyordu). Bacadaki salınımı `tests/camera.test.ts` `shaftSwings` ölçer: her baca girişindeki ilk oturma sayılmaz.
 - **Tuşların altında tehlike kalmaz (27 Aralık 2026, elle oynanan Havana).** Dokunmatikte DASH / ZIPLA'nın arkasına düşen dikenli çukur, düşman, bant, top ve
   çıkış kadrajı biraz kaldırır (`camera.ts` `padTiles`); yeni zemin mekaniği tuşun altında okunmuyorsa `PAD_CHARS`'a eklenir.
@@ -131,7 +131,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
     `cam.feet` her fizik adımında `observe()` yazar. Alçak çizgide iniş kuralı tepe noktasında hedefi daha çok kaydırdığından
     masaüstü eşikleri birleşik ölçüme çekildi (dikey yön değişimi <40/dk, en büyük dikey ivme <8500); aynı kadrajla bu tur
     olmadan ölçüm 48-52/dk ve 9800-26400.
-  - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) bilerek kaldı: karakter ekranda yerinde durur.
+  - Dash'te yatay üssün anlık değişmesi (dash başında kadraj hızı karakterle birlikte sıçrar) 19 Aralık'ta bilerek kalmıştı; 29 Aralık 2026'da kaldırıldı (aşağıda "Kadrajın hız tavanı").
   - **Değişti (19 Aralık 2026), ikinci tur (sahip: "hâlâ göz yoruyor; bölüme, harekete, engele göre akıcı olsun"):** ölçüm aracı on
     senaryo (çözücü yolu: İstanbul, Şırnak, Sevilla, Kocaeli hızlı, Malatya yay, Amsterdam araç; boss; ileri-geri tıkırdatma; yürü-dur;
     yeniden doğuş) ve bağlam tablosu (`BAGLAM=1`: koşu, tepe, düşüş, duvar, baca, platform, yay, basamak, dash, doğuş, başlangıç) verir;
@@ -221,3 +221,7 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   çevirme kapısına 8 karo kala. Yeni ters yerçekimi parçasında arayı en çok 13 karo tut; görmek için `node scripts/preview.cjs <şehir> x,y --ters`.
 - **Spor sınavının hedefi görünür (23 Aralık 2026).** Vurulmamış pota, lobut ve kaleler `CAM.sportNear` karo içindeyse kadraja çekilir
   (`poiShift`, `sportBox`); sığmayan için kenarda halka ve ok çıkar (`edgeHints.ts` `targetHint`). Hedefi atış yerinden en çok 10 satır yukarı koy.
+- **Kadrajın hız tavanı (29 Aralık 2026, kullanıcı: "kamera o kadar hızlı hareket ediyor ki takip etmesi çok zor, düşüşlerde, dash'lerde").** Dikey hedef en
+  çok `CAM.chaseV` (420 px/sn) ya da yolcunun hızının 1,1 katıyla kayar: 8 karoluk düşüşte kadrajın hızı 557 → 371 px/sn, ivmesi 8.800 → 2.000. Bedeli: uzun
+  düşüşte yolcunun altı ilk 11 karoda açılır. Dash'te takip hızlanmaz (eskiden ×3): kadraj 100 → 297 yerine en çok ~205 px/sn'ye yumuşak çıkar, yolcu ekranda
+  ~18 px öne geçer. "Dash'te yolcu ekranda yerinde kalır" eski kuralı geçersizdir; tavanı yükseltmeden önce `tests/camera.test.ts`'e bak.

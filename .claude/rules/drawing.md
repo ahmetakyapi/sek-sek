@@ -442,6 +442,11 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portraits/large/<yolcu>
 - **Duruş** `game/stance.ts` `BASE`: kollar açıyla değil el hedefiyle yazılır (`reach`: bilek bele, cebe, çeneye gider), her duruşun silueti ayrıdır.
   `Pose.hands` (`hip`, `pocket`, `cross`, `chin`, `behind`) yan çizimde cepteki / bağlı eli, ön ve arka görüşte bütün kolu belirler. Menüde yolcunun
   kendi duruşu `MENU_STANCE`; kapaktaki figür üç çeyrek durur (`HeroMini`, baş > göğüs > kalça dönüşü). Föy: `looks.cjs out.png taban`.
+- **Saç, yüz ve bekleme (29 Aralık 2026, kullanıcı: "saçı, duruşu, yan profili kötü duruyor").** Açık uzun saçın (`heroDraw.ts` `DOWN`) perçemi
+  `FRINGE_LONG` + `LONG_STRANDS`tır; hiçbir tutam gözün üstünden geçmez. Perçem gölgesi perçemin kendi biçiminin kaymışıdır, ayrı şekil çizilmez.
+  Yandan yüzün hattı göz çukurunda içeri girer, yanakta dışarı çıkar (`FACE_SIDE`); uzak yan tutam göz hizasının üstünde biter, yanağı örtmez.
+  Beklerken uzak ayak önde, yakın ayak hafif geride durur, ağırlık yakın bacaktadır, yakın dirsek geride (`stance.ts` `BASE`). Yüz yanından bakışta yumuşak basamaklı gölge
+  (`render.ts` `crescent`) vardır; sert ay biçimli gölgeye dönülmez.
 - **Yatay kutuda portre** `PortraitFill`: `drawPortrait` büstü boya sığdırır, fonu yana uzatır; `face` yüzü kısa kenara sığdırır. Kesik yüz ve boş bant yok.
   Mağaza'nın baş, yüz, saç ve ifade kartı `Portrait face`, duruş ve koşu kartı `FigureThumb stance / run` ile çizilir.
 - **Dash'te atkı** gidişin tersine akar (`drawScarf`, flow > 1,22 iken gövdeye göre iner); dash pozunda çene kalkık, yüz ileriye bakar.

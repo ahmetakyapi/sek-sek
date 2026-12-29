@@ -89,7 +89,7 @@ async function grid(b, f, cells, { cols, w, h, plate = false }) {
     for (const [label, city, where, wait] of [
       ['Sema Halkası · Konya', 'konya', [13, 17]], ['Balon · Nevşehir', 'nevsehir', [10, 18]], ['Bakırcı Tokmağı · Gaziantep', 'gaziantep', [21, 19]],
       ['İtilen Sandık · Edirne', 'edirne', [258, 19]], ['Gece ile Gündüz Taşları · Van', 'van', 'arrival:12'], ['Boss · Ankara', 'ankara', 'boss', 4200],
-      ['Işık Huzmesi · Floransa', 'floransa', [30, 19]], ['Tahterevalli · Bergen', 'bergen', [41, 13]], ['Sarkaç Halat · Vancouver', 'vancouver', [264, 7]],
+      ['Işık Huzmesi · Florence', 'floransa', [30, 19]], ['Tahterevalli · Bergen', 'bergen', [41, 13]], ['Sarkaç Halat · Vancouver', 'vancouver', [264, 7]],
     ]) {
       const pg = await play(b, city, where, { wait, save: { keyHints: false } })
       if (where === 'boss') {

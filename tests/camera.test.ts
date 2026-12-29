@@ -140,7 +140,7 @@ describe('kamera kare hızından bağımsız', () => {
     expect(low - hc.y).toBeGreaterThan(50)
   })
 
-  it('düz yolda dash atınca karakter ekranda öne kayıp geri gelmez (kamera dash hızında izler)', () => {
+  it('düz yolda dash atınca kadraj fırlamaz: yolcu ekranda en çok 20 px öne geçer, kadraj yumuşakça yetişir', () => {
     const map = Array.from({ length: 24 }, (_, y) => (y === 20 ? '#'.repeat(300) : y === 19 ? ' '.repeat(60) + 'P' + ' '.repeat(239) : ' '.repeat(300)))
     for (const hz of [60, 144, 240]) {
       const w = new World({ ...LEVELS[0], map, wind: 0 })
@@ -148,6 +148,7 @@ describe('kamera kare hızından bağımsız', () => {
       let acc = 0
       let steps = 0
       const screen: number[] = []
+      const speeds: number[] = []
       for (let t = 0; t < 5; t += 1 / hz) {
         acc += 1 / hz
         while (acc >= STEP) {
@@ -156,11 +157,16 @@ describe('kamera kare hızından bağımsız', () => {
           steps++
           acc -= STEP
         }
+        const before = cam.x
         stepCamera(w, cam, 1 / hz, 427, 240)
-        if (steps > 390) screen.push(w.player.x - cam.x)
+        if (steps > 390) {
+          screen.push(w.player.x - cam.x)
+          speeds.push((cam.x - before) * hz)
+        }
       }
-      // eskiden ~15 px öne kayıp geri çekiliyordu
-      expect(Math.max(...screen) - Math.min(...screen), `${hz} Hz`).toBeLessThan(4)
+      // 29 Aralık 2026, kullanıcı: kamera dash'te takip edilemeyecek kadar hızlıydı (tek karede 100 → 297 px/sn)
+      expect(Math.max(...screen) - Math.min(...screen), `${hz} Hz`).toBeLessThan(20)
+      expect(Math.max(...speeds), `${hz} Hz hız`).toBeLessThan(225)
     }
   })
 
@@ -458,15 +464,21 @@ describe('dikey: küçük sıçramada sallanmaz, baca ve düşüşte karakteri i
       for (const view of [VIEWS.landscape, VIEWS.portrait]) {
         let worst = Infinity
         let fill = 0
+        let fast = 0
+        let last = Infinity
         drive(drop, hz, 5, view, (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
-          // düşüş oturunca (kenardan yürüyüp düşerken ilk 0,05 sn'de kadraj henüz inmeye başlıyor)
-          if (w.player.grounded || w.player.vy <= 160) return
+          // kadraj düşen yolcudan çok hızlı kaymaz (29 Aralık 2026, kullanıcı; eskiden 603 px/sn)
+          fast = Math.max(fast, (cam.y - last) * hz)
+          last = cam.y
+          // kadraj yolcunun altını düşüşün ilk 11 karosunda açar (daha çabuk açılınca göz takip edemiyordu)
+          if (w.player.grounded || w.player.y + w.player.h < (46 + 11) * 16) return
           const below = cam.y + view[1] - (w.player.y + w.player.h)
           const toLand = 70 * 16 - (w.player.y + w.player.h)
           worst = Math.min(worst, below / Math.min(view[1] * 0.45, toLand + 2 * 16))
           fill = Math.max(fill, cam.y + view[1] - 70 * 16)
         })
         expect(worst, `${hz} Hz ${view}`).toBeGreaterThan(1)
+        expect(fast, `${hz} Hz ${view} hız`).toBeLessThan(CAM.chaseV + 1)
         // dinlenme kadrajındaki dolgu: ekranın (1 - çizgi) kadarı
         expect(fill / view[1], `${hz} Hz ${view} dolgu`).toBeLessThan(1 - frameShape(view[0], view[1]).anchor + 0.05)
       }
@@ -548,9 +560,8 @@ describe('kısa ve geniş ekranda yürüyüş çizgisi aşağıda (telefon yatay
     for (const hz of [60, 144]) {
       let worst = Infinity
       drive(drop, hz, 5, [450, 208], (_s, w) => ({ right: w.player.x < 6 * 16 + 4 }), (w, cam) => {
-        // 130 px/sn (eskiden 120; bir fizik adımı sonrası): kadraj artık kare içinde kayan hedefi doğrusal izliyor (`springRamp`),
-        // eskiden hedefi bir kare önden örneklediği için eşik anında 1 px önde görünüyordu (21 Aralık 2026)
-        if (w.player.grounded || w.player.vy <= 130) return
+        // düşüşün ilk 11 karosunda kadraj yolcunun altını açar (yukarıdaki uzun düşüş testi)
+        if (w.player.grounded || w.player.y + w.player.h < (46 + 11) * 16) return
         const toLand = 70 * 16 - (w.player.y + w.player.h)
         worst = Math.min(worst, (cam.y + 208 - (w.player.y + w.player.h)) / Math.min(208 * 0.4, toLand + 2.5 * 16))
       })

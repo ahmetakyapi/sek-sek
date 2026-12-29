@@ -675,7 +675,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   singapur: [
     ['Gardens by the Bay’de Supertree’ler akşam ışıklarını yaktı.', 'The Supertrees at Gardens by the Bay lit up for the evening.'],
     ['Bir kopitiamdan taze kaya tost ve kopi kokusu yayıldı.', 'The smell of fresh kaya toast and kopi drifted from a kopitiam.'],
-    ['Singapur Nehri’nde bir nehir taksisi düdüğünü çaldı.', 'A river taxi sounded its horn on the Singapore River.'],
+    ['Singapore Nehri’nde bir nehir taksisi düdüğünü çaldı.', 'A river taxi sounded its horn on the Singapore River.'],
     ['Merlion’un ağzından körfeze su fışkırdı.', 'Water spouted from the Merlion’s mouth into the bay.'],
   ],
   edinburgh: [
@@ -752,7 +752,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   ],
   isfahan: [
     ['Çarşıda bakır tabaklara kalem vuruluyor: tak, tak, tak.', 'Chisels tap on copper plates in the bazaar: tak, tak, tak.'],
-    ['Gül suyu kokusu, taze gaz şekeri: İsfahan’dasın.', 'Rose water and fresh gaz: you are in Isfahan.'],
+    ['Gül suyu kokusu, taze gaz şekeri: Isfahan’dasın.', 'Rose water and fresh gaz: you are in Isfahan.'],
     ['Zayende’nin üstünde otuz üç kemer ışıldıyor.', 'Thirty-three arches glow above the Zayande.'],
     ['Havuzda yirmi sütun, suda kırk.', 'Twenty columns above, forty in the water.'],
   ],
@@ -1043,7 +1043,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Kalenin surunda bir saksağan oturmuş, şehri sayıyordu.', 'A magpie sat on the fortress wall, counting the city.'],
     ['Bir balkondan şarkı geldi, karşı balkon ikinci sesi tuttu.', 'A song came from one balcony, and the balcony across took the second voice.'],
     ['Eğik kulenin meleği çana vurdu, sonra kapısını usulca çekti.', 'The angel of the crooked tower struck the bell, then softly closed its door.'],
-    ['Dönme dolabın ışıkları yandı, bütün Tiflis yukarı baktı.', 'The lights of the Ferris wheel came on, and all of Tbilisi looked up.'],
+    ['Dönme dolabın ışıkları yandı, bütün Tbilisi yukarı baktı.', 'The lights of the Ferris wheel came on, and all of Tbilisi looked up.'],
   ],
   kualalumpur: [
     ['Yağmur dindi, bakır kubbeler güneşe döndü.', 'The rain stopped, and the copper domes turned to the sun.'],

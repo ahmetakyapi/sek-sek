@@ -221,7 +221,7 @@ export const ACCESSORIES: Accessory[] = [
   { id: 'geyikburun', slot: 'face', name: 'Parlayan Geyik Burnu', nameEn: 'Glowing Reindeer Nose', price: 3, season: YB, since: NEW2 },
   { id: 'karyanak', slot: 'face', name: 'Kar Tanesi Yanak Boyası', nameEn: 'Snowflake Face Paint', price: 3, for: 'uktun', season: YB, since: NEW2 },
   { id: 'venedik', slot: 'face', name: 'Karnaval Maskesi', nameEn: 'Carnival Mask', price: 5, since: NEW2 },
-  { id: 'pekin', slot: 'face', name: 'Pekin Operası Boyası', nameEn: 'Opera Face Paint', price: 3, since: NEW2 },
+  { id: 'pekin', slot: 'face', name: 'Beijing Operası Boyası', nameEn: 'Opera Face Paint', price: 3, since: NEW2 },
   { id: 'yarimcerceve', slot: 'face', name: 'Yarım Çerçeve Gözlük', nameEn: 'Half-Moon Glasses', price: 4, since: NEW2 },
   // sırt
   { id: 'balon', slot: 'back', name: 'Kalp Balon', nameEn: 'Heart Balloon', price: 8, for: 'uktun' },

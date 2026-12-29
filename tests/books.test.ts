@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ALL_LEVELS, LEVELS, WORLD_BOOKS, bookOpen, bookPlace, nextInBook, plateOf } from '@/game/levels'
 import { COUNTRY_FLAG } from '@/game/render'
 import { LEVELS_EN } from '@/game/content.en'
+import { BOSS_TIME, SOLVER_TIME } from '@/game/medals'
 import { localize, makeT } from '@/lib/i18n'
 import { loadEnglish } from '@/lib/english'
 import sitemap from '@/app/sitemap'
@@ -80,8 +81,8 @@ describe('yurt dışı defterleri', () => {
 
 describe('defter şehirlerinin adları tutarlı', () => {
   const places = WORLD_BOOKS.flatMap((b) => b.plan)
-  // Turkish and English spellings that differ (Pekin/Beijing, Katmandu/Kathmandu): each language uses its own
-  const differing = places.filter((p) => p.name !== p.nameEn)
+  // the owner's rule (29 Dec 2026): city names are English in both languages; these are the Turkish spellings that must not come back
+  const OLD = ['Atina', 'Prag', 'Viyana', 'Barselona', 'Lizbon', 'Londra', 'Venedik', 'Budapeşte', 'Kopenhag', 'Sevilla', 'Krakov', 'Floransa', 'Stokholm', 'Brüksel', 'Zürih', 'Nürnberg', 'Cenevre', 'Napoli', 'Valensiya', 'Selanik', 'Brugge', 'Meksiko', 'Kito', 'Seul', 'Pekin', 'Semerkant', 'Katmandu', 'İsfahan', 'Şanghay', 'Ulan Batur', 'Bakü', 'Şian', 'Tiflis', 'Şiraz']
   const trTexts = (l: (typeof ALL_LEVELS)[number]) =>
     [l.name, l.nickname, l.subtitle, l.intro, l.note, l.item, ...l.hints, ...l.npcs.map((n) => n.text), ...l.facts.flatMap((f) => [f.title, f.text]), l.secret?.title, l.secret?.text].filter(Boolean).join('\n')
   const enTexts = (id: string) => {
@@ -100,18 +101,11 @@ describe('defter şehirlerinin adları tutarlı', () => {
     }
   })
 
-  it('Türkçe metinde şehrin İngilizce yazımı, İngilizce metinde Türkçe yazımı geçmez', () => {
+  it('şehir adı iki dilde de İngilizce yazılır', () => {
+    expect(places.filter((p) => p.name !== p.nameEn).map((p) => p.id)).toEqual([])
     const bad: string[] = []
-    for (const b of WORLD_BOOKS) {
-      for (const l of b.levels) {
-        const tr = trTexts(l)
-        const en = enTexts(l.id)
-        for (const p of differing) {
-          if (!p.name.includes(p.nameEn) && new RegExp(`(^|[^\\p{L}])${p.nameEn}($|[^\\p{L}])`, 'u').test(tr)) bad.push(`${l.id} TR: ${p.nameEn}`)
-          if (!p.nameEn.includes(p.name) && new RegExp(`(^|[^\\p{L}])${p.name}($|[^\\p{L}])`, 'u').test(en)) bad.push(`${l.id} EN: ${p.name}`)
-        }
-      }
-    }
+    const old = new RegExp(`(?<!\\p{L})(${OLD.join('|')})(?!\\p{L}| Cumhuriyeti)`, 'gu')
+    for (const l of ALL_LEVELS) for (const m of `${trTexts(l)}\n${enTexts(l.id)}`.matchAll(old)) bad.push(`${l.id}: ${m[0]}`)
     expect(bad).toEqual([])
   })
 })
@@ -124,5 +118,19 @@ describe('İngilizcede sayı ve ad uyumu', () => {
     expect(t('{n} şehir', { n: 1 })).toBe('1 city')
     expect(t('{n} şehir', { n: 21 })).toBe('21 cities')
     expect(t('{n}/{m} şehir bitti', { n: 0, m: 1 })).toBe('0/1 cities done')
+  })
+})
+
+describe('dünya defterlerinin madalyaları', () => {
+  it('altın çözücünün en az %25 üstünde, zor şehirde payı daha bol; Türkiye eski formülle kalır', () => {
+    for (const l of ALL_LEVELS) {
+      const s = SOLVER_TIME[l.id]
+      const b = BOSS_TIME[l.id]
+      if (s === undefined || b === undefined) continue
+      const [gold, silver, bronze] = l.medals
+      expect(gold < silver && silver < bronze, l.id).toBe(true)
+      if (!l.book) expect(gold, l.id).toBeLessThanOrEqual(Math.ceil((s * 1.2 + b) / 5) * 5)
+      else expect(gold, l.id).toBeGreaterThanOrEqual(s * (l.difficulty === 'Çok Zor' ? 1.35 : 1.25) + b)
+    }
   })
 })

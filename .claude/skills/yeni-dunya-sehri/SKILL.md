@@ -68,9 +68,9 @@ Planın sırası `EUROPE_PLAN`'dır: yeni şehri plandaki sırasına göre ekle 
   hareketi fikrine göre (`.claude/rules/boss.md`). Boss adı kişi adı taşımaz (`copy.md`).
 - **Kişiler yerel adlı** (Stavros, Eleni; Marco, Giulia): adları bütün depoda ara, hiçbiri tekrar etmez. Söz Türkçe yazılır, yerel
   selam bir iki kelime kalabilir ("Kaliméra", "Ciao"). Esnaf (1. kişi) şehrin ustasıdır, yanında tezgâh `s`.
-- **Ad yazımı ve tekdüzelik (18 Aralık 2026, kullanıcı):** plandaki `name` Türkçe yazım (Kopenhag, Katmandu), `nameEn` İngilizce
-  yazım (Copenhagen, Kathmandu); İngilizce arayüz adı plandan gelir (`lib/i18n.tsx` `localize`), `LEVELS_EN.name` yalnız farklıysa.
-  Metinlerde her dil kendi yazımını kullanır (`tests/books.test.ts`). Parçalar birbirine benzemez; mekanikler birlikte çalışır
+- **Ad yazımı ve tekdüzelik (29 Aralık 2026, kullanıcı: "hep İngilizce yazsın şehir isimleri"):** plandaki `name` ve `nameEn` aynı İngilizce
+  yazımdır (Copenhagen, Kathmandu); Türkçe metinde de öyle geçer, ek okunuşa uyar (Venice’te, Rome’da, Naples’de). Ülke adı Türkçe kalır;
+  antik devlet ve ürün adı değişmez (Roma dönemi, Panama şapkası). `tests/books.test.ts` denetler. Parçalar birbirine benzemez; mekanikler birlikte çalışır
   (`levels.md` 18 Aralık maddeleri).
 - **Görünüm:** gök, mimari, ağaç ve renk o ülkenin (beyaz badana ve Ege mavisi, okra ve kiremit, Roma çamı); dost hayvan ile düşman
   aynı tür değil, boss türüyle düşman çakışmaz. Zemin malzemesi şehrin taşı (mermer, travertin, tuğla, bazalt…).

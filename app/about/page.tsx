@@ -101,7 +101,7 @@ export default function AboutPage() {
             <h2 className="font-display text-4xl text-cream">Sahaftaki Defter</h2>
             <p className="mt-4 leading-relaxed text-muted">
               Sahafta bulduğun defterin ilk sayfasında tek kelimelik bir imza var. Gezgin. Her şehre bir sayfa ayırmış, her sayfada üç kutuyu boş bırakmış.
-              İlk sayfayı doldurmak için İstanbul’un çatılarına çıkıyorsun. Yolun bir ucu Şırnak’a, öbürü Semerkant’a uzanıyor.
+              İlk sayfayı doldurmak için İstanbul’un çatılarına çıkıyorsun. Yolun bir ucu Şırnak’a, öbürü Samarkand’a uzanıyor.
             </p>
             <p className="mt-3 leading-relaxed text-muted">Bulduğun her hatıra o şehirle ilgili bir bilgi kartı açıyor. Divriği’nin taş kapısına biraz daha yakından bakmak için üç kutuyu da doldur.</p>
             {/* resim kalan boyu doldurur: defterle aynı hizada biter */}

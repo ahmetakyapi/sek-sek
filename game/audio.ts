@@ -894,6 +894,7 @@ export class Sound {
       case 'pillarFall:loose':
         this.tone(90, 0.24, 'sine', 0.07, -26, now)
         return this.noise(0.24, 0.04, 380, now, 0.6, 'lowpass')
+      case 'pillarStuck':
       case 'pillarBack':
         this.tone(96 * vary, 0.4, 'sine', 0.035, 40, now)
         return this.noise(0.35, 0.016, 420 * vary, now, 0.5, 'lowpass')

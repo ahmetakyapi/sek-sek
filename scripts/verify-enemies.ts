@@ -411,6 +411,8 @@ function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: stri
     res.replans++
     segReplans++
     since = steps
+    // sütun devrilince yol kısalır, iz penceresi geride kalır: arama ilerideki izden başlar, bot geri dönüp durmaz (Napoli, 29 Aralık 2026)
+    if (w.duzenek?.pillars.length) backOnTrace(samples.length)
     // önce kısa arama: izde şimdiki yerden sonra yere basılan ilk örneğe kavuşan yol (çıkışa kadar yeniden aramak pahalı)
     const next = (same: boolean) => samples.findIndex((s, k) => k > cur + 4 && s.grounded && (!same || (s.switchOn === w.switchOn && s.hasKey === w.hasKey && s.mark === liveMark(w))) && Math.hypot(s.x - p.x, s.y - p.y) > 24)
     // terazi: anahtarın önünde aynı durumda örnek kalmaz; bütün haritayı yeniden çözmek yerine anahtar alınmış ilk örneğe kavuşulur

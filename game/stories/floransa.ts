@@ -3,7 +3,7 @@ import { talk, type Talk } from './types'
 /** Floransa: ilk iki şehir insanının Hikâye Gezisi konuşması (ad levels.ts ile aynı). */
 export const STORY_FLORANSA: Record<string, Talk> = {
   'Taşçı Matteo': talk(
-    ['Ben Matteo. Carrara’dan gelen mermeri bu tezgâhta yontarım; Floransa’da taş bile sabır ister.', 'I’m Matteo. I carve Carrara marble at this stall; in Florence even stone asks for patience.'],
+    ['Ben Matteo. Carrara’dan gelen mermeri bu tezgâhta yontarım; Florence’te taş bile sabır ister.', 'I’m Matteo. I carve Carrara marble at this stall; in Florence even stone asks for patience.'],
     [
       [['Mermer neden Carrara’dan geliyor?', 'Why does the marble come from Carrara?'], ['Apuan Dağları’nda yüzyıllardır taş ocağı var; orası beyaz ve ince taneli mermeriyle ünlüdür. Heykeltıraşlar eskiden de oradan taş getirtirdi.', 'There have been quarries in the Apuan Alps for centuries; the place is famous for its white, fine-grained marble. Sculptors fetched their stone from there long ago too.']],
       [['Lamba neden ışığı ayna ile gönderiyor?', 'Why does the lamp send its light through a mirror?'], ['Atölyede kapıyı ışık açar, anahtar değil: ışın aynaya çarpıp alıcıya varırsa perde kalkar. Aynayı çevirmek için üstüne inmen yeter.', 'In the workshop light opens the door, not a key: if the beam hits the mirror and reaches the receiver, the curtain lifts. To turn the mirror you only have to land on it.']],

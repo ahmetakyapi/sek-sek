@@ -25,18 +25,20 @@ const reach = (near: boolean, x: number, y: number, elbow: 1 | -1): [number, num
 
 /** taban duruşlar: [uzak bacak, yakın bacak, uzak kol, yakın kol] eklem açıları. Her duruşun silueti ayrıdır (21 Aralık 2026) */
 const BASE: Record<string, { legs: [[number, number], [number, number]]; arms: [[number, number], [number, number]] }> = {
-  // rahat: ağırlık uzak bacakta (düz), yakın diz gevşek öne bükük, ayak bir adım önde; kollar yanda gevşek sarkar
-  rahat: { legs: [[-7, 2], [12, 10]], arms: [[1, 11], [-5, 12]] },
+  // Uzak ayak hep önde, yakın ayak geridedir: gövde oyuncuya dönünce uzak kalça öne, yakın kalça arkaya kayar; tersi yazılınca iki bacak
+  // tek sütuna biniyordu (29 Aralık 2026, kullanıcı: "duruşu kötü duruyor").
+  // rahat: ağırlık yakın bacakta (düz), uzak diz gevşek, ayak yarım adım önde; kollar yanlarda gevşek, göğsün önünde toplanmaz
+  rahat: { legs: [[14, 10], [-12, 3]], arms: [[10, 24], [-17, 7]] },
   // eller belde: yakın dirsek geriye, uzak dirsek öne açılır, iki el kalça kemiğinde; ayaklar açık, gövde dik
-  bel: { legs: [[-10, 2], [11, 7]], arms: [reach(false, 7.5, -4.5, 1), reach(true, 0.6, -4.2, -1)] },
-  // kollar bağlı: ön kollar göğüste üst üste, yakın el uzak kolun altında, uzak el yakın pazuda; ağırlık geride, yakın ayak ileride
-  bagli: { legs: [[-8, 1], [14, 11]], arms: [reach(false, 14.6, -13, -1), reach(true, 14.4, -11.4, -1)] },
+  bel: { legs: [[10, 6], [-9, 2]], arms: [reach(false, 7.5, -4.5, 1), reach(true, 0.6, -4.2, -1)] },
+  // kollar bağlı: ön kollar göğüste üst üste, yakın el uzak kolun altında, uzak el yakın pazuda; ağırlık geride, uzak ayak ileride
+  bagli: { legs: [[11, 10], [-7, 1]], arms: [reach(false, 14.6, -13, -1), reach(true, 14.4, -11.4, -1)] },
   // eller cepte: bilek cebin ağzında, el içeride (`Pose.hands`); omuzlar geride, kalça önde
-  cep: { legs: [[-5, 1], [14, 14]], arms: [reach(false, 5, 1.6, -1), reach(true, 3.4, 2.4, -1)] },
+  cep: { legs: [[12, 12], [-8, 1]], arms: [reach(false, 5, 1.6, -1), reach(true, 3.4, 2.4, -1)] },
   // düşünceli: yakın el çenede (yüzü örtmez), uzak kol karnın önünden yakın dirseği tutar
-  cene: { legs: [[-7, 2], [12, 14]], arms: [reach(false, 9.6, -9, -1), reach(true, 12.4, -23.4, -1)] },
+  cene: { legs: [[12, 12], [-8, 2]], arms: [reach(false, 9.6, -9, -1), reach(true, 12.4, -23.4, -1)] },
   // eller arkada: kollar geriye, eller belin arkasında birleşir; göğüs hafif önde, ayaklar bitişik
-  arka: { legs: [[-3, 1], [4, 2]], arms: [reach(false, -11, -3, -1), reach(true, -11.4, -5, -1)] },
+  arka: { legs: [[4, 2], [-3, 1]], arms: [reach(false, -11, -3, -1), reach(true, -11.4, -5, -1)] },
 }
 
 /** elin duruştaki yeri: cepte çizilmez; ön ve arka görüş kolu buna göre bele, göğse, çeneye götürür (`Pose.hands`) */
@@ -300,12 +302,12 @@ function idleCore(out: Pose, stance: string | undefined, idleT: number, t: numbe
   out.legs[0][1] = b.legs[0][1] + (wide ? br * 0.3 : br - 2)
   out.legs[1][0] = b.legs[1][0]
   out.legs[1][1] = b.legs[1][1] + (wide ? br * 0.3 : br - 2)
-  // slow weight transfer (period ~12 s): the near knee eases between loaded and relaxed while both feet stay planted; the front
+  // slow weight transfer (period ~12 s): the far knee eases between loaded and relaxed while both feet stay planted; the front
   // views read it as the pelvis sliding over the weight-bearing foot. Wide stances (hands on hips) share the load evenly.
   if (!wide) {
     const ws = Math.sin(t * 0.5)
-    out.legs[1][1] += 6 * ws
-    out.legs[0][1] += 5 * Math.max(0, -ws)
+    out.legs[0][1] += 6 * ws
+    out.legs[1][1] += 5 * Math.max(0, -ws)
   }
   out.arms[0][0] = b.arms[0][0]
   out.arms[0][1] = b.arms[0][1]
@@ -324,10 +326,10 @@ function idleCore(out: Pose, stance: string | undefined, idleT: number, t: numbe
   out.head = HEAD[def.base] ?? 0
   out.twist = 0
   out.sway = undefined
-  // tabanlar yere düz basar (koşudan kalan topuk-parmak açısı taşınmaz); gevşek yakın ayağın burnu hafifçe yere değer
+  // tabanlar yere düz basar (koşudan kalan topuk-parmak açısı taşınmaz); gevşek uzak ayağın burnu hafifçe yere değer
   const feet = out.feet ?? (out.feet = [0, 0])
-  feet[0] = 0
-  feet[1] = b.legs[1][1] > 10 ? 4 : 0
+  feet[0] = b.legs[0][1] > 10 ? 4 : 0
+  feet[1] = 0
   out.gaze = def.base === 'cene' ? 0.5 : 0
   out.mouth = undefined
   out.mood = undefined

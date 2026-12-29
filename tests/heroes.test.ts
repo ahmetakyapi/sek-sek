@@ -44,7 +44,7 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     }
   })
 
-  it('Lina Atina bitince, Teo Avrupa’da üç şehir bitince açılır; Türkiye şehirleri sayılmaz', () => {
+  it('Lina Athens bitince, Teo Avrupa’da üç şehir bitince açılır; Türkiye şehirleri sayılmaz', () => {
     expect(EUROPE[0].id).toBe('atina')
     expect(heroOpen('uktun', {}) && heroOpen('memo', undefined)).toBe(true)
     expect(heroOpen('lina', {})).toBe(false)
@@ -52,7 +52,7 @@ describe('Avrupa Defteri yolcuları (Lina, Teo)', () => {
     const three = Object.fromEntries(EUROPE.slice(0, 3).map((l) => [l.id, done]))
     expect(heroOpen('teo', { atina: done, istanbul: done, edirne: done, bursa: done })).toBe(false)
     expect(heroOpen('teo', three)).toBe(true)
-    expect(unlockNeed('lina', {}, false)?.text).toBe('Atina’yı Bitir')
+    expect(unlockNeed('lina', {}, false)?.text).toBe('Athens’i Bitir')
     expect(unlockNeed('lina', {}, true)?.text).toBe('Finish Athens')
     expect(unlockNeed('teo', { atina: done }, false)).toEqual({ text: 'Avrupa’da 3 Şehir Bitir', short: 'Avrupa’da 3 Şehir', progress: '1/3' })
     expect(unlockNeed('teo', three, false)).toBeNull()

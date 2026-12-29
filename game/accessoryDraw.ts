@@ -330,9 +330,9 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       return true
     }
     case 'fiyonk': {
-      // başın tepesinde puantiyeli fiyonk: iki kulak, düğüm, iki kurdele ucu (savrulur)
+      // tepede, perçemin üstünde (alnı ve kaşı örtmez) puantiyeli fiyonk: iki kulak, düğüm, iki kurdele ucu (savrulur)
       const bx = mid + (H.f > 4 ? 1 : 0)
-      const by = top - 1.6
+      const by = top - 6
       const lift = -an.lift * 0.8
       const loop = (s: number) => {
         g.m(bx, by)
@@ -341,9 +341,9 @@ export function drawHeadItem(c: CanvasRenderingContext2D, id: AccessoryId, H: He
       }
       const tail = (s: number) => {
         g.m(bx, by)
-        g.q(bx + s * 3 + sway * 0.3, by + 5, bx + s * (6.4 + an.hair), by + 9.4 - an.hair * 2)
-        g.l(bx + s * (3.4 + an.hair), by + 10.4 - an.hair * 2)
-        g.q(bx + s * 0.8, by + 6, bx, by)
+        g.q(bx + s * 3.4 + sway * 0.3, by + 3.6, bx + s * (7 + an.hair), by + 7 - an.hair * 2)
+        g.l(bx + s * (4.2 + an.hair), by + 8.2 - an.hair * 2)
+        g.q(bx + s * 1.2, by + 5, bx, by)
       }
       blob(c, () => tail(-1), '#d83a5a', { color: '#a82444', dx: -1, dy: -0.6 })
       blob(c, () => tail(1), '#d83a5a', { color: '#a82444', dx: -1, dy: -0.6 })

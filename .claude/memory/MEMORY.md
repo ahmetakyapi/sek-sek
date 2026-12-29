@@ -17,7 +17,7 @@
 - Boss adı her defterde çizime ve şehre uyan kısa bir unvan ya da metafor olmalı. TR ve EN adlarında kişi adı kullanma. Portre ve oyun içi silüet aynı karakteri anlatmalı.
 
 - Şehirler aynı hissettirmez (18 Aralık 2026, kullanıcı): şehirde ilerledikçe her parça başka bir fikir, ritim ve ayrıntı getirir; her bölüm Çok Zor ve kendine has zamanlama işiyle hem zorlar hem keyif verir. Kaplama ve süs oyun boyunca tekrarlanmaz, mümkünse şehir içinde parçadan parçaya değişir.
-- Şehir adları dile göre yazılır: Türkçe metinde Türkçe yazım (Pekin, Seul, Katmandu, Kopenhag, Krakov), İngilizce metinde İngilizce yazım. Defter planı, bölüm kaydı ve İngilizce kayıt aynı adı taşır (`tests/books.test.ts`).
+- Yurt dışı şehir adları Türkçe metinde de İngilizce yazılır (29 Aralık 2026, kullanıcı: "hep İngilizce yazsın şehir isimleri"; Valencia, Beijing, Rome); ülke adları Türkçe kalır. Defter planı, bölüm kaydı ve İngilizce kayıt aynı adı taşır (`tests/books.test.ts`).
 - **Yüz hep oyuncuya biraz dönük (23 Aralık 2026, kullanıcı).** Sert yan profil ve uzun burun istenmiyor; dans pozunda kol halka gibi katlanmaz, el omuza yapışmaz.
 - **Ters yerçekimi ve küçülme çok beğenildi (23 Aralık 2026, kullanıcı).** Yeni hâl mekanikleri de böyle olsun: ne olacağı önceden görünür, kadraj sakin, yazı yolcunun yanında.
 - **Dans tuşu ve hareketler (23 Aralık 2026, kullanıcı).** Oyunda dans tuşu her basışta başka dansa geçer, dans şarkısı çalar. Hareket ve kıyafet işi yan, ön, arka ve dans

@@ -231,6 +231,8 @@ export type GameEvent =
   | { type: 'pillarCrack'; x: number; y: number }
   | { type: 'pillarFall'; x: number; y: number; rest: boolean }
   | { type: 'pillarBack'; x: number; y: number }
+  /** vuruldu ama önünde taş var, devrilemedi; `other`: öbür yandan vurulsa köprü olur */
+  | { type: 'pillarStuck'; x: number; y: number; other: boolean }
   /** spor sınavı (sports.ts): top alındı, sektirildi, atıldı, yere/duvara değdi, çembere/panoya değdi, sayı (left: kalan hedef), kapı açıldı */
   | { type: 'ballPick'; x: number; y: number }
   | { type: 'ballDribble'; x: number; y: number }

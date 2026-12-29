@@ -15,7 +15,7 @@ export const STORY_LIZBON: Record<string, Talk> = {
     ['Ben Teresa. Elli yıldır bu terastan Tejo’ya bakarım; buradaki çiçekleri de ben diktim.', 'I’m Teresa. For fifty years I’ve looked out at the Tagus from this terrace; I planted the flowers here myself.'],
     [
       [['Duvarlardaki çiniler ne anlatıyor?', 'What do the tiles on the walls tell?'], ['Azulejo deriz; kimi bir azizi, kimi bir gemiyi anlatır. Çoğu mavi beyazdır, güneşte serin kalır.', 'We call them azulejos; some show a saint, some a ship. Most are blue and white, and they stay cool in the sun.']],
-      [['Bu basamaklar hiç bitmez mi?', 'Do these steps ever end?'], ['Biter, sonra yenisi başlar. Lizbon’da dizlerin de bir şarkısı vardır.', 'They end, and then new ones begin. In Lisbon even your knees have a song.']],
+      [['Bu basamaklar hiç bitmez mi?', 'Do these steps ever end?'], ['Biter, sonra yenisi başlar. Lisbon’da dizlerin de bir şarkısı vardır.', 'They end, and then new ones begin. In Lisbon even your knees have a song.']],
       [['Mahalleyi en çok ne zaman seversiniz?', 'When do you love the neighbourhood most?'], ['Haziranda, Santo António gecelerinde: sokaklarda sardalya kızarır, herkes dans eder.', 'In June, on the nights of Santo António: sardines grill in the streets and everyone dances.']],
     ],
     [['Teresa Teyze’nin öğüdü', 'Aunt Teresa’s advice'], ['Acele eden yokuşta tökezler; Tejo’ya bakarak çıkan hiç yorulmaz.', 'Whoever hurries stumbles on the hill; whoever climbs looking at the Tagus never tires.']],

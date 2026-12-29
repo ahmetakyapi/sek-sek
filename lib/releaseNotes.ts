@@ -87,7 +87,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Boss Tasarımcısı', 'Bölüm Düzenleyici’de iki boss, kademe, hız ve can seç; gelgit suyu da karolarda.'],
   ],
   osaka: [
-    ['On Şehir Daha', 'Avrupa’da Stokholm, Brüksel ve Zürih; Amerika’da Kito, Toronto ve La Paz; Asya’da Osaka, Ulan Batur, Manila ve Siem Reap. Hepsi Çok Zor.'],
+    ['On Şehir Daha', 'Avrupa’da Stockholm, Brussels ve Zurich; Amerika’da Quito, Toronto ve La Paz; Asya’da Osaka, Ulaanbaatar, Manila ve Siem Reap. Hepsi Çok Zor.'],
     ['Dört Yeni Bulmaca', 'Çan sırasını panodan oku, nöbet taşlarında zıplayışını say, terazide bir kefeyi batırıp öbürüne geç, nefes alan bacada tam zamanında tırman.'],
     ['Günün Parkurları', 'Günün Çeşitleri’nde her gün üretilen üç yeni harita: Sabah, Öğle ve Gece Parkuru. Serbest tekrar, her birinin kendi sıralaması var.'],
     ['Günün Çeşitleri', 'Günlük Meydan Okuma’nın yanında Ayna, Boss Üçlüsü, Çeşni ve Hasat; hepsi serbest tekrar. Modlar’da.'],
@@ -96,7 +96,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Daha Belirgin Oyun', 'Arka plan geri çekildi; yolcu, zemin ve engeller her şehirde daha kolay seçilir.'],
   ],
   pisa: [
-    ['On Yeni Dünya', 'Avrupa’da Pisa, Nürnberg ve Cenevre; Amerika’da Houston, Uyuni ve Nazca; Asya’da Bakü, Şian, Kanazawa ve Dunhuang. Hepsi Çok Zor.'],
+    ['On Yeni Dünya', 'Avrupa’da Pisa, Nuremberg ve Geneva; Amerika’da Houston, Uyuni ve Nazca; Asya’da Baku, Xi\'an, Kanazawa ve Dunhuang. Hepsi Çok Zor.'],
     ['Altı Yeni Yetenek', 'Tavanda koş, küçülüp fare deliğinden geç, mıknatısla süzül, kendi yankınla kapı aç, dünyayı üç saniye durdur, doğru taşları aklında tut.'],
     ['Yakınlaşan Haritalar', 'Defter haritaları yakınlaşır ve sürüklenir, adlar üst üste binmez. Yatay telefonda da harita var.'],
     ['Yeniden Çizilen Yolcular', 'Yüz, saç ve giysi önden de yandan da aynı özenle çizilir; dönüşler ve koşu daha akıcı.'],
@@ -127,7 +127,7 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
     ['Dilek Feneri', 'Alevi taşı, feneri yak ve onunla yüksel.', 'chiangmai', 'sehir:chiangmai'],
   ],
   napoli: [
-    ['On Şehir, On Yeni Ruh', 'Avrupa’da Napoli, Dublin ve Valensiya; Amerika’da Los Angeles, Panama ve Montreal; Asya’da Chongqing, Yogyakarta, Tiflis ve Kuala Lumpur. Hepsi Çok Zor.'],
+    ['On Şehir, On Yeni Ruh', 'Avrupa’da Naples, Dublin ve Valencia; Amerika’da Los Angeles, Panama City ve Montreal; Asya’da Chongqing, Yogyakarta, Tbilisi ve Kuala Lumpur. Hepsi Çok Zor.'],
     ['Beş Spor Sınavı', 'Basket at, lobut devir, kaleciyi aşır, masa tenisinde servis karşıla, sek sekte taşlı kareyi atla. Sayıyı tamamlayana kapı açılır.', 'sports', 'amerika'],
     ['Yeni Mekanikler', 'Arkandan çözülen köprü, dönüp fırlatan çubuk, dash ile devrilen sütun ve suyu vanayla yükselen havuz.', 'mechanics', 'avrupa'],
     ['Dans Tuşu', 'Oyunda M’ye ya da dansçı düğmesine bas: disko ışığı yanar, her basışta başka bir dans, kendi müziğiyle. Zeybek ve halay da listede.', 'dance', 'shop'],

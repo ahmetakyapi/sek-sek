@@ -13,7 +13,7 @@ const summary = (day: string, free: boolean, extra: { stamp?: boolean; charm?: b
 
 it('dünya şehrinde günlük sonuç eksik hatıra cezasını açıklar (net süreden önceki günler), serbest koşuya taşımaz', () => {
   const daily = summary('2026-12-16', false)
-  expect(daily).toContain('Viyana')
+  expect(daily).toContain('Vienna')
   expect(daily).toContain('2 eksik hatıra × 5 sn')
   expect(daily).toContain('+10 sn')
   expect(daily).toContain('1:10.0')

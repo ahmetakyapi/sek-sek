@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '../game/levels'
+import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { BAR, PILLARS, POOLS, ROPE_BRIDGE, bridgeEnd } from '../game/contraptions'
 import { EMPTY, ONEWAY, PHYS, SWIM, World, restore, snapshot } from '../game/sim'
 import { emptyInput, type Input } from '../game/types'
@@ -279,6 +279,26 @@ describe('devrilen sütun', () => {
     Object.assign(w.player, { x: 9.8 * T, y: 9 * T, vx: 150 })
     step(w, 0.1, { right: true })
     expect(w.duzenek!.pillars[0].s).toBe(0)
+  })
+
+  it('ayaklı sütuna alttan zıplayıp vurunca da vurulur; yalnız öbür yandan devrilecekse bunu söyler (Napoli)', () => {
+    const napoli = ALL_LEVELS.find((l) => l.id === 'napoli')!
+    for (const side of [1, -1] as const)
+      for (const under of [-6, 0, 6, 12]) {
+        const w = new World(napoli)
+        const q = w.duzenek!.pillars.find((c) => c.tx === 117)!
+        const id = `${side}, tabandan ${under}`
+        const input = { ...emptyInput(), right: side > 0, left: side < 0 }
+        Object.assign(w.player, { x: (q.tx - side * 2) * T, y: (q.ty + 1) * T + under, vx: 0, vy: 0, grounded: false })
+        w.step(1 / 120, { ...input, dashPressed: true })
+        const seen: Array<boolean | undefined> = []
+        for (let i = 0; i < 120 && !q.rest; i++) {
+          w.step(1 / 120, i < 18 ? input : emptyInput())
+          for (const e of w.events) if (e.type === 'pillarStuck') seen.push(e.other)
+          w.events.length = 0
+        }
+        expect([q.rest, seen], id).toEqual(side > 0 ? [0, [true]] : [-1, []])
+      }
   })
 
   it('cilalı yüzünde duvar gibi kayılmaz, ters yerçekiminde de', () => {

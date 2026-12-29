@@ -124,17 +124,10 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    → `verify-enemies` (düşmanlar ve oklar açıkken
    bir parçada en çok 3 ölüm, aynı yerde en çok 3). Biri FAIL ise bölüm bitmemiştir. `verify-all.sh` bunları şehir × adım
    paralel koşar: tek şehirde de bütün çekirdekler çalışır.
-8. **Söz ve insan.** Her tabelanın ve her şehir insanının metni TR + EN yazılır, şehre özgüdür, kısadır ve sıcaktır;
-   kişi adları oyun genelinde tekrar etmez. Tabela ne yapılacağını, insan şehri ve (üstü kapalı) gizli köşeyi anlatır.
-   Metin harita bittikten sonra haritaya göre gözden geçirilir: metinde geçen mekanik haritada olmalı (`check-text`).
-9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Yeni şehrin etiketi ve sayıları 10. maddededir; her zorlu bölüm oyuncuyu
-   zamanlamayla sınar: üst üste tam zamanında zıplama, duvar sekmesi bacaları (baca sekmesi), hareketli platformda doğru an,
-   ok ve diken arasında ritim, sekişte daha yükseğe çıkmak. Harita düz bir çizgi gibi ilerlemez (16 Aralık 2026, kullanıcı: "tek
-   düze olmasın, hep zor detaylar çıksın"). `game/challenge.ts` `ZORLU` listesindeki eski şehirlerde en az 4 baca, 24 zamanlama
-   karosu, 5 farklı zamanlama türü ve başlangıç payından (24 sütun) meydan kapısına dek en çok 30 sütun engelsiz düz yol
-   (`ZORLU_MIN`) `city-check` ve `tests/sim.test.ts` ile denetlenir.
-   Zor ama adil: 5. madde ve zayıf oyuncu botu geçerli kalır. Yeni şehir hızlı yapılır: iskelet
-   → boss kaydı → şehir başına bir tasarımcı (harita + metin) ve tek çizer paralel → ana oturum birleştirir.
+8. **Söz ve insan.** Her tabelanın ve şehir insanının metni TR + EN yazılır; şehre özgü, kısa ve sıcaktır, kişi adı oyunda tekrar etmez.
+   Tabela ne yapılacağını, insan şehri ve (üstü kapalı) gizli köşeyi anlatır. Metin harita bitince haritaya göre gözden geçirilir (`check-text`).
+9. **Zorlu bölüm (15 Aralık 2026, kullanıcı; zorunlu).** Zorluk zamanlamadan gelir (üst üste zıplama, baca sekmesi, hareketli platform, ok ve
+   diken ritmi), harita düz çizgi gibi ilerlemez; zor ama adildir. Eski zorlu şehirlerin sayıları (`ZORLU_MIN`): `.claude/rules/levels.md` "Zorlu bölüm".
 10. **Çok zor kademe (17 Aralık 2026, kullanıcı; zorunlu).** "Artık yeni eklenecek her harita çok çok çok zor olacak, kolay bölüm yok, sınırlarını
    zorla." Bundan sonra eklenen her şehir **Çok Zor**'dur (`new-city.ts` başka zorluk kabul etmez, şehri `ZORLU` ve `COK_ZOR`'a ekler;
    `game/challenge.ts` `COK_ZOR_MIN`: en az 6 baca, 40 zamanlama karosu, 7 farklı zamanlama türü, düz yol en çok 16 sütun). Oynanış hep
@@ -146,8 +139,8 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
    Her parçanın sınavı en az iki mekaniğin birbirine bağlı çalışmasından doğar; kombinasyon parçadan parçaya büyür (tek → iki → üç); her
    şehirde ipucu görünür bir "önce düşün" anı vardır. Parçadan parçaya fikir, ritim, mekân ve kaplama değişir; aynı dizilim iki şehirde
    olmaz. Süre sınırı 12. maddededir: zorluk uzunluktan değil yoğunluktan gelir.
-   Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Şehir adı dile göre yazılır
-   (Türkçe metinde Pekin, Katmandu; İngilizcede Beijing, Kathmandu; `tests/books.test.ts`).
+   Yeni boss'lar yeni hamlelerden ve öfke evresinden en az birini taşır (`.claude/rules/boss.md`). Yurt dışı şehir adı her dilde
+   İngilizce yazılır (29 Aralık 2026, kullanıcı: Valencia, Beijing, Rome; `tests/books.test.ts`).
 12. **Uzun ve zengin şehir (18 Aralık 2026, kullanıcı; zorunlu).** "Uzun bölümler olsun, çok zorlu olsun; şehirlerin her detayında farklı öğeler,
    farklı kaplama öğeleri olsun." Bu tarihten sonra eklenen şehirde ana yol en az 6 parçadır ve her parça kendi kaplama varyantını (`PART_LOOKS`),
    kendi süs/sahne öğesini ve kendi mekanik birleşimini taşır; şehir en az bir yeni ya da o defterde ilk kez görülen mekanik getirir. Uzunluk

@@ -21,15 +21,15 @@ export const ROPE_BRIDGE = { warn: 0.4, speed: 84, empty: 2.5, tremble: 0.45 } a
 /**
  * Jimnastik çubuğu: havadaki yolcu `reach` px yakındaysa tutunur; çubuk yukarıdaysa eller gövde ortasının `hands` px üstünden uzanır (eskiden başı
  * halkanın içindeyken tutmuyordu: Los Angeles ve Chongqing, elle oynandı). `radius` yarıçapla `period` sn'de bir tur döner. Zıplayınca
- * teğet yönünde `launch` px/sn ile çıkar, `keep` sn havada az döner. `lock`: bırakılan çubuk bu süre yeniden tutmaz (`regrab` sonra başka çubuk tutar).
+ * teğet yönünde `launch` px/sn ile çıkar (29 Aralık 2026, kullanıcı: dönüş "çok az" yavaşladı, 1,1 → 1,25), `keep` sn havada az döner. `lock`: bırakılan çubuk bu süre yeniden tutmaz (`regrab` sonra başka çubuk tutar).
  */
-export const BAR = { reach: 20, hands: 8, radius: 18, period: 1.1, launch: 360, keep: 0.4, regrab: 0.08, lock: 0.5 } as const
+export const BAR = { reach: 20, hands: 8, radius: 18, period: 1.25, launch: 360, keep: 0.4, regrab: 0.08, lock: 0.5 } as const
 /** yolcunun gövde ortası (cx, cy) çubuğa ne kadar uzak: fizik ve halkanın çizimi aynı ölçüyü kullanır */
 export const barGap = (b: { x: number; y: number }, cx: number, cy: number) => Math.hypot(b.x - cx, Math.min(cy - b.y, 0) + Math.max(0, cy - b.y - BAR.hands))
 /** Vana ve havuz: su yüzünün en yavaş (uçlarda) ve en hızlı (ortada) hızı, yavaşlamanın başladığı uzaklık; şamandıranın gövdesi */
 export const POOLS = { slow: 14, fast: 48, ease: T, buoy: 8 } as const
-/** Devrilen sütun: çatırdama, devrilme, yatık bekleme (köprü olmadıysa), doğrulma ve oturma sekmesi süreleri; ucuna çıkış hızı (px/sn); boyu (karo) */
-export const PILLARS = { crack: 0.25, fall: 0.35, stay: 2, rise: 0.5, settle: 0.4, climb: 220, min: 2, max: 12 } as const
+/** Devrilen sütun: çatırdama, devrilme, yatık bekleme (köprü olmadıysa), doğrulma ve oturma sekmesi süreleri; ucuna çıkış hızı (px/sn); tabanın bu kadar altından gelen vuruş da sayılır (px); boyu (karo) */
+export const PILLARS = { crack: 0.25, fall: 0.35, stay: 2, rise: 0.5, settle: 0.4, climb: 220, reach: 14, min: 2, max: 12 } as const
 
 export interface RopeBridge {
   ty: number
@@ -362,10 +362,13 @@ function liftOnto(w: World, q: Pillar) {
   }
 }
 
-/** Yatay (ya da çapraz) dash'in çarptığı ayakta sütun çatırdamaya başlar. `x`: çarpılan yüzün hemen ötesi. */
+/** Yatay (ya da çapraz) dash'in çarptığı ayakta sütun çatırdamaya başlar. `x`: çarpılan yüzün hemen ötesi.
+ * Gövde kutusu çizilen yolcunun alt yarısıdır: ayaklı sütuna alttan zıplayanın eli sütuna değerken kutusu ayağa çarpar. Vuruş yine sayılır
+ * (`PILLARS.reach`; 29 Aralık 2026, kullanıcı: "Napoli'de buraya da vurulmuyor atladıktan sonra").
+ */
 export function strikePillar(w: World, d: Duzenek, p: Player, dir: 1 | -1) {
   const tx = Math.floor((dir > 0 ? p.x + p.w + T / 2 : p.x - T / 2) / T)
-  const q = d.pillars.find((c) => c.tx === tx && c.s === 0 && p.y < (c.ty + 1) * T && p.y + p.h > (c.ty - c.n + 1) * T)
+  const q = d.pillars.find((c) => c.tx === tx && c.s === 0 && p.y < (c.ty + 1) * T + PILLARS.reach && p.y + p.h > (c.ty - c.n + 1) * T)
   if (!q) return
   Object.assign(q, { s: 1, dir, t: 0 })
   w.events.push({ type: 'pillarCrack', x: q.tx * T + T / 2, y: q.ty * T })
@@ -380,7 +383,11 @@ function stepPillars(w: World, d: Duzenek, dt: number) {
       Object.assign(q, { s, t: 0 })
       changed = true
     }
-    if (q.s === 1 && q.t >= PILLARS.crack) to(clearSwing(w, q, q.dir) ? 2 : 5)
+    if (q.s === 1 && q.t >= PILLARS.crack) {
+      const free = clearSwing(w, q, q.dir)
+      to(free ? 2 : 5)
+      if (!free) w.events.push({ type: 'pillarStuck', x: q.tx * T + T / 2, y: q.ty * T, other: landsAt(w, q, -q.dir as 1 | -1) })
+    }
     else if (q.s === 2 && q.t >= PILLARS.fall) {
       if (spans(w, q, q.dir)) q.rest = q.dir
       liftOnto(w, q)

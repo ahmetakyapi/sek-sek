@@ -90,7 +90,7 @@ malzemesi) → `public/cities/<id>.webp` ve `assets/cities/<id>.png` (`node scri
 plaka listesi. "Bölüm ölçütleri"ndeki maddelerin hepsi sağlanmadan ve `npx tsx scripts/city-check.ts <id>` OK vermeden şehir eklenmiş sayılmaz (CI de koşar). Ayrıntılı yol: `.claude/skills/yeni-sehir`. Şehir sırası değişince (yeni şehir) `lib/storage.ts` MAP_VERSION artır ve eski sırayı ORDERS'a yaz; haritanın kendisi değişince hiçbir sayı artırılmaz (aşağıda "Harita sürümü").
 
 **Madalyalar.** Elle yazılmaz: `game/medals.ts` (çözücü süresi × 1,2 + insan paylı boss botu × 1,0, 1 Aralık 2026'dan beri; altın daha zor; gümüş × 1,3, bronz × 1,75;
-eskisinden uzun olmaz). Haritası ya da boss'u değişen şehirde `node scripts/run.mjs scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
+eskisinden uzun olmaz). Dünya defterlerinde pay zorluğa göre daha bol (`WORLD_PAY`: Çok Zor × 1,35 ve boss × 1,15; 29 Aralık 2026, kullanıcı: "Valencia zordu, altın baya zor"); Türkiye'nin süreleri değişmedi. Haritası ya da boss'u değişen şehirde `node scripts/run.mjs scripts/solver-time.ts <şehir>` ve `bossbot` ile ölç,
 SOLVER_TIME / BOSS_TIME'a yaz (hile önleme testi de SOLVER_TIME'ı okur).
 
 **İkinci defter.** Rize, Artvin, Kars, Bitlis, Ağrı ve dönüş yolu Giresun, Tokat, Denizli, Zonguldak, Mersin, Karabük, Aydın, Balıkesir, Elazığ, Afyon, Bingöl (`FIRST_BOOK` = Rize'nin sırası; defter Bingöl'ün yüzen adalarında biter). Bayburt ilk kez bitince final
@@ -522,9 +522,9 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   - `á` **yankı plakası**, `Á` **yankı kapısı:** plakada ne kadar durulursa kapı **2,4 sn sonra o kadar** açık kalır. Kapı en yakın plakaya bağlanır. Plakadan kapıya yol **1,2-2,2 sn** (12-20 karo düz koşu, arada bir engel) olsun; gereken bekleme 0,8-2 sn.
     Bekleme kendiliğinden zorunlu olmaz: kapıya yaslanıp bekleyen de geçer. "Önce bekle sonra koş" isteniyorsa kapının önü çukur kıyısı olsun, durulacak yer kalmasın (Pisa). Plakadan sonra geniş düz zemin çözücüyü patlatır: hemen ardına çukur ya da kapı koy. İki plaka-iki kapı: ilkinin yankısı çalarken ikincisine basılır. Kapı tepeye dek (üstüne `#`), içinde biri varken kapanmaz. `Á` vagon ve platform hattında durak sayılmaz: soluna `|` koy. Büyük ve düz yolcu ister.
   - `õ` **çözülen köprü** (`game/contraptions.ts` ROPE_BRIDGE): basılan uçtan 0,4 sn sonra 84 px/sn ile kopar (koşu 100), boşalınca 2,5 sn'de yeniden örülür. Üstünde durulacak iş (plaka, kişi, tabela) koyma; altı geri dönüşlü ya da öldürücü olsun.
-  - `°` **jimnastik çubuğu** (BAR): havada 20 px yakınından geçen tutunur, 1,1 sn'de bir döner, zıplayınca teğet yönünde 360 px/sn çıkar. Tek çubuk 11, üç çubuk 21 karoluk uçurumu geçirir (çözücü testi). Çevresinde 2 karo boşluk bırak: taşa değen elinden kayar.
+  - `°` **jimnastik çubuğu** (BAR): havada 20 px yakınından geçen tutunur, 1,25 sn'de bir döner, zıplayınca teğet yönünde 360 px/sn çıkar. Tek çubuk 11, üç çubuk 21 karoluk uçurumu geçirir (çözücü testi). Çevresinde 2 karo boşluk bırak: taşa değen elinden kayar.
   - `ù Ù ÿ` **havuz**, `ý Ý` **vana** (POOLS): vana en yakın havuzun suyunu değiştirir (`Ý` dolu başlar), `ÿ` şamandıra suyla taşınır; seviye bayrakta saklanır. Her iki seviyeden de çıkış yolu olsun.
-  - `þ` **devrilen sütun** (PILLARS, 2-12 karo): dash ile gidilen yöne devrilir, ucu karşı kıyıya oturursa kalıcı köprü olur, yoksa 2 sn'de doğrulur. Boyu = uçurumun genişliği + 1. Ters yanından devrilince de geri dönülebilmeli.
+  - `þ` **devrilen sütun** (PILLARS, 2-12 karo): dash ile gidilen yöne devrilir, ucu karşı kıyıya oturursa kalıcı köprü olur, yoksa 2 sn'de doğrulur. Boyu = uçurumun genişliği + 1. Ters yanından devrilince de geri dönülebilmeli. Vuruş ayağın 14 px altına dek sayılır (`PILLARS.reach`: alttan zıplayıp vurmak da olur). Köprü yalnız öbür yandan vurulunca kuruluyorsa altın yay ve vuruş ipucu o yanı gösterir; önü kapalı sütun `pillarStuck` ile "Öbür yandan vur" der (29 Aralık 2026, kullanıcı: Napoli).
     Devrilirken ayak yeri katı kalır (yolcu önündeki boşluğa giremez), yatan sütunun ucuna yürüyen üstüne çıkar; ilk sütunun yanında vuruş hayaletle gösterilir (28 Aralık 2026).
   - `å` **top**, `ã Ã` **pota** (sabit, raylı), `Å` **tabela**, `Ð` **spor kapısı** (`game/sports.ts`): top elindeyken dash tuşu atar (`BASKET`; zıplamanın tepesinden daha uzağa). Hepsi en yakın tabelaya bağlanır; bütün potalar vurulunca kapı kalıcı açılır.
     Yerden 3 satır yükseğe 5 sütundan girer. Elinde top olan dash atamaz: sınavın içinde dash gerektiren yol koyma. Kapı tepeye dek kapalı olsun. Yeni spor türü `TURLER` (fizik) ve `sportDraw.ts` `LOOKS` (çizim) kaydına girer.
@@ -710,7 +710,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   akış, iç/dış mekân değişir); aynı kalıp iki parçada, aynı zamanlama dizilimi iki şehirde tekrarlanmaz. Kaplama parçadan parçaya
   değişir (`.claude/rules/drawing.md`).
 - **Altın kısa kalır (18 Aralık 2026, kullanıcı).** Yeni şehirde `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn. Aşan şehirde boş
-  yürüyüşü ve uzun bekleme döngüsünü kısalt ya da boss'un canını/hızını ayarla; madalya çarpanları değişmez.
+  yürüyüşü ve uzun bekleme döngüsünü kısalt ya da boss'un canını/hızını ayarla; tek şehir için madalya çarpanı değişmez.
 - **Binme, tutunma ve fırlatma okunur olmalı (17 Aralık 2026, kullanıcı).** Araç (`-` `/`): güverteyi `VEHICLE.assist` (10 px) içinde
   ıskalayan düşen oyuncu güverteye alınır; aracın üstündeyken zıplayan aracın hızının `VEHICLE.carry` (0,6) katını yanına alır; çizim
   durakta yaklaşana "buraya in" oku ve gidiş yönünde akan oklar gösterir, kalkış sayacı güvertede dolan ışık çizgisidir

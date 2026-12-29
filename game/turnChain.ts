@@ -25,7 +25,7 @@ export const HIP_LAG = 0.05
 /** how far round to the new side the head already is by the end of the front window of a slow turn */
 const HEAD_AHEAD = 0.6
 /** while the chest is part-way round without a turn (braking, resting view) the head is this much further round */
-const HEAD_YAW_GAIN = 1.7
+const HEAD_YAW_GAIN = 1.4
 const TAU_HEAD = 0.012
 const TAU_ARM = 0.03
 /** secondary springs after a turn: arms follow the chest spring, hair/scarf/back gear follow the arms (angular frequency, damping) */

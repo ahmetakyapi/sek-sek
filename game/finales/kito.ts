@@ -10,7 +10,7 @@ export const prelude: Prelude = {
   medal: 50,
   hints: ['Pichincha kraterleri: dipteki yay seni karşı sırta fırlatır ve zıplayış sayılmaz. Kraterin kenarından zıplayarak mı, yürüyerek mi ineceğini karşı sırtın işareti söyler.'],
   hintsEn: ['The craters of Pichincha: the spring at the bottom does not count as a jump. The mark on the far ridge tells you whether to jump into the crater or walk off its edge.'],
-  npcs: [{ name: 'Dağ Rehberi Manuela', look: 'ko4wsT', text: 'Guagua Pichincha etkin bir yanardağdır; 1999’da uyanıp Kito’ya kül serpmişti. İkinci kraterin üstünden herkes atlayıp geçer; oysa dibindeki yayın tam tepesinde mavi bir göz parlıyor.' }],
+  npcs: [{ name: 'Dağ Rehberi Manuela', look: 'ko4wsT', text: 'Guagua Pichincha etkin bir yanardağdır; 1999’da uyanıp Quito’ya kül serpmişti. İkinci kraterin üstünden herkes atlayıp geçer; oysa dibindeki yayın tam tepesinde mavi bir göz parlıyor.' }],
   npcsEn: [{ name: 'Mountain Guide Manuela', text: 'Guagua Pichincha is an active volcano; in 1999 it woke up and dusted Quito with ash. Everyone leaps clean over the second crater; yet a blue eye glints right above the spring at its bottom.' }],
   chunks: [
     [

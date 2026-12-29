@@ -18,7 +18,7 @@ Her sayfada Gezgin’in elinden kısa bir not ve altında üç boş kutu var.
 Telefonda ve bilgisayarda, Türkçe veya İngilizce oynayabilirsin.
 Her şehir boyalı bir manzaranın önünde geçer. Karakterler, düşmanlar ve zemin vektör çizimdir.
 
-<img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Nevşehir’in balonu, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları, Ankara’nın boss’u, Floransa’nın ışık huzmesi, Bergen’in tahterevallisi ve Vancouver’ın sarkaç halatı" width="100%">
+<img src="docs/img/mechanics.png" alt="Konya’nın sema halkaları, Nevşehir’in balonu, Gaziantep’in tokmakları, Edirne’nin sandıkları, Van’ın gece ve gündüz taşları, Ankara’nın boss’u, Florence’in ışık huzmesi, Bergen’in tahterevallisi ve Vancouver’ın sarkaç halatı" width="100%">
 
 ## Nereden Başlamak İstersin?
 
@@ -33,9 +33,9 @@ Her defterde bir şehri bitirdiğinde sıradaki açılıyor. Aşağıdaki görse
 İstanbul’da Simitçi Hasan Amca’ya uğra. Yerebatan Sarnıcı’nda yüz, Kız Kulesi’ne giden vapuru yakala.
 </td>
 <td width="50%" valign="top">
-<a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/cities/atina.webp" alt="Avrupa Defteri’ni Atina’da aç" width="100%"></a>
+<a href="https://sek-sek.vercel.app/?sehir=atina"><img src="public/cities/atina.webp" alt="Avrupa Defteri’ni Athens’te aç" width="100%"></a>
 <br><strong>Avrupa · 35 şehir</strong><br>
-Atina’da Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
+Athens’te Agora’nın çatlak taşlarında oyalanma. Likavitos Tepesi’ne çıkan teleferiğe tutun.
 </td>
 </tr>
 <tr>
@@ -56,12 +56,12 @@ Tokyo’da Asakusa’nın dükkân damlarından tapınağa geç. Beş katlı pag
 
 Gaziantep’te Bakırcılar Çarşısı’na vardığında tokmakları izle. İlkini geçmek için aradaki boşluğu
 kollaman yeterli. Birkaç tezgâh sonra çarşının ritmini duyunca ne zaman koşacağını da biliyorsun.
-Viyana’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç vuruşunda zemin yön değiştiriyor.
+Vienna’da aynı dikkat bu kez balo salonunda işine yarıyor. Valsin her üç vuruşunda zemin yön değiştiriyor.
 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/img/hammers.gif" alt="Gaziantep Bakırcılar Çarşısı’nda sırayla inip kalkan tokmaklar" width="100%"><br><strong>Gaziantep</strong> · Bakırcılar Çarşısı</td>
-<td width="50%" valign="top"><img src="public/cities/viyana.webp" alt="Viyana bölümünün oyun içi çizimi" width="100%"><br><strong>Viyana</strong> · Saraylar ve Valsler</td>
+<td width="50%" valign="top"><img src="public/cities/viyana.webp" alt="Vienna bölümünün oyun içi çizimi" width="100%"><br><strong>Vienna</strong> · Saraylar ve Valsler</td>
 </tr>
 </table>
 
@@ -70,12 +70,12 @@ Yol üstünde insanlarla konuş. Kimi bir kestirmeyi tarif eder, kimi gizli pulu
 Şehirler birbirine benzemez. Son eklenen Çok Zor şehirlerde şu mekanikler var:
 
 - **Spor sınavları** (Los Angeles, Kuala Lumpur, Montreal, Chongqing, Yogyakarta): basket, bowling, hokey, masa tenisi ve sek sek. Sayıyı tamamlayınca kapı açılır.
-- **Vana ve havuz** (Dublin, Panama, Tiflis): suyu yükselt ya da indir, şamandıra seni taşısın.
-- **Çözülen köprü, jimnastik çubuğu, devrilen sütun** (Panama, Valensiya, Napoli): arkandan kopan kalasta koş, çubuktan fırla, sütunu dash ile köprü yap.
-- **Işık huzmesi** (Floransa, Porto, Oaxaca, Şanghay, Varanasi): lambanın ışını dönen aynalardan geçip alıcıya ulaşınca kapı açılır.
+- **Vana ve havuz** (Dublin, Panama City, Tbilisi): suyu yükselt ya da indir, şamandıra seni taşısın.
+- **Çözülen köprü, jimnastik çubuğu, devrilen sütun** (Panama City, Valencia, Naples): arkandan kopan kalasta koş, çubuktan fırla, sütunu dash ile köprü yap.
+- **Işık huzmesi** (Florence, Porto, Oaxaca, Shanghai, Varanasi): lambanın ışını dönen aynalardan geçip alıcıya ulaşınca kapı açılır.
 - **Tahterevalli** (Salzburg, Bergen, Montevideo, Vancouver, Taipei): tahtanın yüksek ucuna sert inersen karşıya fırlatır, usulca basarsan yatar.
-- **Füniküler** (Québec, Valparaíso, Montevideo, Bergen ve daha fazlası): kabin hat boyunca gidip gelir, bindiğinde seni de taşır.
-- **Sarkaç halat** (Kopenhag, Vancouver, Oaxaca, Taipei ve daha fazlası): halata tutun, sallan ve doğru anda bırak.
+- **Füniküler** (Québec City, Valparaíso, Montevideo, Bergen ve daha fazlası): kabin hat boyunca gidip gelir, bindiğinde seni de taşır.
+- **Sarkaç halat** (Copenhagen, Vancouver, Oaxaca, Taipei ve daha fazlası): halata tutun, sallan ve doğru anda bırak.
 
 Meydan kapısından sonra şehre özgü bir bulmaca, saklı bir nazar boncuğu ve bir boss seni bekler.
 Boss’un işaretini izle, saldırıyı atlat ve yorulduğunda üstüne zıpla.
@@ -92,8 +92,8 @@ Defne yarım döner, Ayaz horon adımı atar, Lale pirouette yapar.
 
 | Yolcu | Nereden geliyor? | Ne zaman açılır? |
 | --- | --- | --- |
-| Lina | Viyanalı kemancı | Atina’yı bitirince |
-| Teo | Lizbonlu kurye | Avrupa’da 3 şehir bitirince |
+| Lina | Vienna’dan kemancı | Athens’i bitirince |
+| Teo | Lisbon’dan kurye | Avrupa’da 3 şehir bitirince |
 | Defne | Antakyalı aşçı çırağı | Amerika’da 3 şehir bitirince |
 | Ayaz | Trabzonlu kemençeci | Asya’da 3 şehir bitirince |
 | Lale | İstanbullu sokak ressamı | Türkiye’de 15 şehir bitirince |
@@ -248,41 +248,41 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 </details>
 
 <details>
-<summary><strong>Avrupa Defteri · Atina’dan Valensiya’ya 31 şehir</strong></summary>
+<summary><strong>Avrupa Defteri · Athens’ten Valencia’ya 31 şehir</strong></summary>
 
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Atina · Akropolis’in Gölgesi | Yunanistan | Orta | Agora’nın çatlak sütunları ve teleferik | Zeytin |
-| 2 | Roma · Yedi Tepenin Şehri | İtalya | Zor | Trevi’de dalış ve Kolezyum’un kemerleri | Gelato |
+| 1 | Athens · Akropolis’in Gölgesi | Yunanistan | Orta | Agora’nın çatlak sütunları ve teleferik | Zeytin |
+| 2 | Rome · Yedi Tepenin Şehri | İtalya | Zor | Trevi’de dalış ve Kolezyum’un kemerleri | Gelato |
 | 3 | Paris · Seine’in İki Yakası | Fransa | Orta | Montmartre füniküleri ve Eyfel’de duvar sekmesi | Kruvasan |
 | 4 | Amsterdam · Kanallar ve Köprüler | Hollanda | Orta | Kanal tekneleri ve açılır köprüler | Stroopwafel |
-| 5 | Prag · Saat Kulesinin Gölgesinde | Çekya | Zor | Orloj’un dişlileri ve kırmızı tramvaylar | Trdelník |
-| 6 | Viyana · Saraylar ve Valsler | Avusturya | Zor | Hofburg’un vals pisti ve Prater’in dönme dolabı | Sachertorte |
-| 7 | Barselona · Mozaikler ve Kuleler | İspanya | Orta | Sagrada Família iskelesinde yük asansörü | Churros |
-| 8 | Lizbon · Yokuşlar ve Tejo | Portekiz | Orta | 28 numaralı tramvay ve Santa Justa Asansörü | Pastel de nata |
-| 9 | Londra · Thames Boyunca Kaleye | Birleşik Krallık | Zor | Big Ben’de tırmanış ve çift katlı otobüsler | Scone |
+| 5 | Prague · Saat Kulesinin Gölgesinde | Çekya | Zor | Orloj’un dişlileri ve kırmızı tramvaylar | Trdelník |
+| 6 | Vienna · Saraylar ve Valsler | Avusturya | Zor | Hofburg’un vals pisti ve Prater’in dönme dolabı | Sachertorte |
+| 7 | Barcelona · Mozaikler ve Kuleler | İspanya | Orta | Sagrada Família iskelesinde yük asansörü | Churros |
+| 8 | Lisbon · Yokuşlar ve Tejo | Portekiz | Orta | 28 numaralı tramvay ve Santa Justa Asansörü | Pastel de nata |
+| 9 | London · Thames Boyunca Kaleye | Birleşik Krallık | Zor | Big Ben’de tırmanış ve çift katlı otobüsler | Scone |
 | 10 | Berlin · Duvardan Kapıya | Almanya | Zor | Oberbaum Köprüsü ve sarı metro treni | Currywurst |
-| 11 | Venedik · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
-| 12 | Budapeşte · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
+| 11 | Venice · Rialto’dan San Marco’ya | İtalya | Orta | Rialto’nun basamakları ve gondol yolculuğu | Murano Boncuğu |
+| 12 | Budapest · Pest’ten Buda’ya, Tuna Boyunca | Macaristan | Zor | Tuna’da tekne ve kaplıcada yükselen buhar | Kürtős |
 | 13 | Reykjavik · Dumanlı Koy | İzlanda | Çok Zor | Bazalt bacalar, gayzer kapakları ve kuzey ışıkları | Pylsur |
 | 14 | Edinburgh · Royal Mile'dan Kale'ye | Birleşik Krallık | Çok Zor | Camera Obscura'nın gün ve gölge köprüleri, Kale'nin tokmak tüneli | Skoç Kurabiyesi |
-| 15 | Kopenhag · Nyhavn’ın kanalları, yuvarlak kule, Tivoli’nin salıncakları ve liman | Danimarka | Çok Zor | Nyhavn’da tekne ve açılır köprü, Tivoli’de sallanan halat ve dönme dolap | Kanelsnegl |
+| 15 | Copenhagen · Nyhavn’ın kanalları, yuvarlak kule, Tivoli’nin salıncakları ve liman | Danimarka | Çok Zor | Nyhavn’da tekne ve açılır köprü, Tivoli’de sallanan halat ve dönme dolap | Kanelsnegl |
 | 16 | Dubrovnik · Kaldırma köprüsü, ıslak taş, saat kulesi ve teleferik | Hırvatistan | Çok Zor | Stradun’un kaygan taşı ve Saat Kulesi’nin dişlisi, Srđ’de teleferik ipi | Karamelli Rozata |
-| 17 | Sevilla · Giralda’nın rampaları, çini köprüler ve ahşap mantarlar | İspanya | Çok Zor | Giralda’nın rampaları ve Las Setas’ın bambu yayları, flamenko tablaosunda vals | Sevilla Portakalı |
-| 18 | Krakov · Rynek’in bacaları, Mariacki’nin hejnał’ı, Wawel’in ejderi, tuz madeni ve Vistül | Polonya | Çok Zor | Mariacki’nin saat çarkı ve hejnał’ın dört notası, Wieliczka’nın vagonu, lamba kolu | Krakov Simidi |
-| 19 | Floransa · Işık kapıları, Arno üstünde ritim taşları ve Duomo kubbesi | İtalya | Çok Zor | Signoria’da ışın ve ayna, Ponte Vecchio’da ritim taşları, Uffizi’nin ayna kapıları, Duomo’nun sarkaç halatları | Pietra Dura Kutusu |
+| 17 | Seville · Giralda’nın rampaları, çini köprüler ve ahşap mantarlar | İspanya | Çok Zor | Giralda’nın rampaları ve Las Setas’ın bambu yayları, flamenko tablaosunda vals | Seville Portakalı |
+| 18 | Kraków · Rynek’in bacaları, Mariacki’nin hejnał’ı, Wawel’in ejderi, tuz madeni ve Vistül | Polonya | Çok Zor | Mariacki’nin saat çarkı ve hejnał’ın dört notası, Wieliczka’nın vagonu, lamba kolu | Kraków Simidi |
+| 19 | Florence · Işık kapıları, Arno üstünde ritim taşları ve Duomo kubbesi | İtalya | Çok Zor | Signoria’da ışın ve ayna, Ponte Vecchio’da ritim taşları, Uffizi’nin ayna kapıları, Duomo’nun sarkaç halatları | Pietra Dura Kutusu |
 | 20 | Salzburg · Demir tabelalar, kale teleferiği ve tuz madeni | Avusturya | Çok Zor | Getreidegasse’de tahterevalli, Hohensalzburg’un füniküleri, Hallein tuz madeninin kayan bantları | Nockerl Tatlısı |
 | 21 | Bergen · Balık pazarı, ıslak Bryggen iskeleleri ve tahterevalli tahtalar | Norveç | Çok Zor | Bryggen’in ıslak iskeleleri ve tahterevalli tahtaları, gelgitte yüzme | Kurutulmuş Morina |
 | 22 | Porto · Ribeira rıhtımı, azulejo salonu ve fener ışığı | Portekiz | Çok Zor | Azulejo salonunda ışın ve ayna, Ribeira rıhtımı | Mavi Azulejo |
-| 23 | Stokholm · Dar sokak, kalyon ve takımada | İsveç | Çok Zor | Gamla Stan’ın nefes bacaları, tek plakanın yönettiği Katarina Köprüsü ve Vasa’nın ambarı | Tarçınlı Çörek |
-| 24 | Brüksel · Lonca evleri, karillon, çizgi roman duvarları ve Atomium | Belçika | Çok Zor | Grand-Place’te panodan okunan çan sırası, Mont des Arts’ın saat dişlisi, Atomium’un küreleri | Waffle |
-| 25 | Zürih · Lonca terazisi, çift kilitli kasa ve Polybahn | İsviçre | Çok Zor | Orta basamağı ayna olan terazi, iki kapılı kasa, Lindenhof’un taş satrancı | Fondü |
+| 23 | Stockholm · Dar sokak, kalyon ve takımada | İsveç | Çok Zor | Gamla Stan’ın nefes bacaları, tek plakanın yönettiği Katarina Köprüsü ve Vasa’nın ambarı | Tarçınlı Çörek |
+| 24 | Brussels · Lonca evleri, karillon, çizgi roman duvarları ve Atomium | Belçika | Çok Zor | Grand-Place’te panodan okunan çan sırası, Mont des Arts’ın saat dişlisi, Atomium’un küreleri | Waffle |
+| 25 | Zurich · Lonca terazisi, çift kilitli kasa ve Polybahn | İsviçre | Çok Zor | Orta basamağı ayna olan terazi, iki kapılı kasa, Lindenhof’un taş satrancı | Fondü |
 | 26 | Pisa · Dikenli kilise, yankılı kubbe ve Eğik Kule | İtalya | Çok Zor | Ters yerçekimiyle revakların tavanında koşu, Vaftizhane’de yankıyla açılan kapılar | Cecina |
-| 27 | Nürnberg · Karlı çatılar, kurmalı saatler ve Noel pazarı | Almanya | Çok Zor | Küçülüp geçilen fare delikleri, Dürer Evi’nin katları ve zembereği durduran kum saati | Lebkuchen |
-| 28 | Cenevre · Kum saati, iki kutup ve yer altındaki halka | İsviçre | Çok Zor | Jet d’Eau’nun suyu, saatçide kırmızı ile mavi mıknatıs ve CERN’in halkası | Çikolata Kazanı |
-| 29 | Napoli · Yanardağın komşusu, devrilen sütunlar ve yerin altındaki sokaklar | İtalya | Çok Zor | Castel dell’Ovo’da dash ile devrilen sütun köprüler, fare tünelli minyatürcüler ve Pompei forumu | Sfogliatella |
+| 27 | Nuremberg · Karlı çatılar, kurmalı saatler ve Noel pazarı | Almanya | Çok Zor | Küçülüp geçilen fare delikleri, Dürer Evi’nin katları ve zembereği durduran kum saati | Lebkuchen |
+| 28 | Geneva · Kum saati, iki kutup ve yer altındaki halka | İsviçre | Çok Zor | Jet d’Eau’nun suyu, saatçide kırmızı ile mavi mıknatıs ve CERN’in halkası | Çikolata Kazanı |
+| 29 | Naples · Yanardağın komşusu, devrilen sütunlar ve yerin altındaki sokaklar | İtalya | Çok Zor | Castel dell’Ovo’da dash ile devrilen sütun köprüler, fare tünelli minyatürcüler ve Pompei forumu | Sfogliatella |
 | 30 | Dublin · Kara göletin suyu, renkli kapılar ve kanal | İrlanda | Çok Zor | Liffey’de vanayla yükselen su, Temple Bar’ın kileri ve Howth kayalıkları | Soda Ekmeği |
-| 31 | Valensiya · Ateş, portakal ve dönen çubuklar | İspanya | Çok Zor | Merkez Pazarı’nda fırlatan jimnastik çubuğu, İpek Borsası’nda terazi ve Falla atölyesi | Paella |
+| 31 | Valencia · Ateş, portakal ve dönen çubuklar | İspanya | Çok Zor | Merkez Pazarı’nda fırlatan jimnastik çubuğu, İpek Borsası’nda terazi ve Falla atölyesi | Paella |
 
 </details>
 
@@ -292,7 +292,7 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | # | Şehir | Ülke | Zorluk | Yol Üstünde | Hatıra |
 | --- | --- | --- | --- | --- | --- |
 | 1 | New York · Yangın merdivenleri ve metro | ABD | Orta | Yangın merdivenleri ve metro vagonları | Bagel |
-| 2 | Meksiko · Piramitler ve trajineralar | Meksika | Orta | Templo Mayor ve Xochimilco’nun kanal tekneleri | Alebrije |
+| 2 | Mexico City · Piramitler ve trajineralar | Meksika | Orta | Templo Mayor ve Xochimilco’nun kanal tekneleri | Alebrije |
 | 3 | Havana · Malecón ve eski arabalar | Küba | Kolay | Klasik otomobiller ve Malecón’da gelgit | Marakas |
 | 4 | Rio de Janeiro · Şeker Somunu ve Copacabana | Brezilya | Orta | Selarón Merdiveni ve Lapa’nın sarı tramvayı | Brigadeiro |
 | 5 | Buenos Aires · Renkli teneke evler ve tango | Arjantin | Zor | La Boca’da duvar sekmesi ve ahşap vagonlar | Alfajor |
@@ -301,20 +301,20 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | 8 | Chicago · Açılır köprüler, L treni ve gökdelen bacaları | ABD | Zor | Riverwalk’ın açılır köprüleri ve Loop’ta L treni, Marina City’nin çatlak gökköprüsü | Deep-Dish Pizza |
 | 9 | New Orleans · Demir balkonlar, vapur düdüğü ve gün ile gölgenin mezarları | ABD | Çok Zor | Bourbon’un caz balkonları ve St. Charles tramvayı, Mississippi vapuru | Beignet |
 | 10 | Honolulu · Gelgit havuzları, ukulele ritmi, Pali’nin rüzgârı ve gün batımı | ABD | Çok Zor | Waikiki’nin gelgit havuzları ve sörf teknesi, Diamond Head’de ukulele ritmi | Lei Kolyesi |
-| 11 | Québec · Fünikülerle çıkılan surlar, buz kanosu ve kış karnavalı | Kanada | Çok Zor | Dufferin Terası’na fünikülerle çıkış, Frontenac’ın kızak yolu | Akçaağaç Şekerlemesi |
+| 11 | Québec City · Fünikülerle çıkılan surlar, buz kanosu ve kış karnavalı | Kanada | Çok Zor | Dufferin Terası’na fünikülerle çıkış, Frontenac’ın kızak yolu | Akçaağaç Şekerlemesi |
 | 12 | Cartagena · Surlar, renkli balkonlar ve gemi halatları | Kolombiya | Çok Zor | Las Murallas’ın ters sallanan halatları, Saat Kulesi’nde katır arabası | Hindistan Cevizli Cocada |
 | 13 | Valparaíso · Tepelere tırmanan ascensor’lar, duvar resimleri ve rıhtımda rüzgâr | Şili | Çok Zor | Cerro Concepción’un kabinleri ve Puerto’nun troleybüsü | Valpo Alfajoru |
 | 14 | Montevideo · Rambla’da tahterevalli, candombe ritmi ve Cerro’nun feneri | Uruguay | Çok Zor | Rambla’da tahterevalli, Barrio Sur’da candombe ritim taşları, Cerro’nun füniker ve sarkaç halatı | Mate Kabağı |
 | 15 | Oaxaca · Işık, ayna ve Monte Albán | Meksika | Çok Zor | Zócalo’da ışın ve ayna, Hierve el Agua’da sarkaç halat, Monte Albán’ın ayna galerisi | Mole Negro |
 | 16 | Vancouver · Buhar Saati, Deniz Uçağı İskelesi, Sarkaç Halat ve Tahterevalli Köprüler | Kanada | Çok Zor | Gastown’da buhar saatinin ritim taşları, Deniz Uçağı İskelesi’nde tahterevalli, Capilano’da sarkaç halat | Nanaimo Barı |
-| 17 | Kito · Taş sokaklar, And Dağları ve Ekvator | Ekvador | Çok Zor | La Ronda’da her zıplayışta yer değiştiren nöbet taşları, San Francisco’nun mahzeninde evren kapısı | Kakao Çikolatası |
+| 17 | Quito · Taş sokaklar, And Dağları ve Ekvator | Ekvador | Çok Zor | La Ronda’da her zıplayışta yer değiştiren nöbet taşları, San Francisco’nun mahzeninde evren kapısı | Kakao Çikolatası |
 | 18 | Toronto · Kepenkler, tramvaylar ve göğe çıkan kule | Kanada | Çok Zor | Queen Caddesi’nde tramvay aktarması, PATH’in ters akan yolu ve turnikesi | Tereyağlı Tart |
 | 19 | La Paz · Teleferik hatları, Cadılar Pazarı ve Ay Vadisi | Bolivya | Çok Zor | Cadılar Pazarı’nın ot terazisi, tek çanın yönettiği perdeler, havada aktarılan teleferik | Salteña |
 | 20 | Houston · Yukarı düşen yolcular, renkli mıknatıslar ve yer altı tünelleri | ABD | Çok Zor | Uzay merkezinde yukarı düşüş, tünellerde mıknatıs ve gemi kanalının üç vinci | Görev Arması |
 | 21 | Uyuni · Tuz aynası, tren mezarlığı ve kaktüs adası | Bolivya | Çok Zor | Tuz aynasının altına geçiş, vagondan önce yola çıkan yankı ve Incahuasi’nin kaya kuyusu | Tuzdan Lama |
 | 22 | Nazca · Çöl çizgileri, sarmal kuyular ve beyaz kumul | Peru | Çok Zor | Akılda tutulan taşlar, çizgilerin üstünde uçurtma ve Cantalloc’un sarmal kuyuları | Nazca Çömleği |
 | 23 | Los Angeles · Potalar, projektörler ve gün batımı | ABD | Çok Zor | Venice’te kaykay havuzu, sayı atınca açılan basket sahası ve gözlemevinin yıldız taşları | Taco |
-| 24 | Panama · İki okyanus, kanal havuzları ve yağmur ormanı | Panama | Çok Zor | Miraflores’te birbirini dolduran havuzlar, Gatún’da batık gövdeler ve arkandan çözülen köprü | Raspao |
+| 24 | Panama City · İki okyanus, kanal havuzları ve yağmur ormanı | Panama | Çok Zor | Miraflores’te birbirini dolduran havuzlar, Gatún’da batık gövdeler ve arkandan çözülen köprü | Raspao |
 | 25 | Montreal · Donan su, hokey pisti ve yeraltı şehri | Kanada | Çok Zor | Eski Liman’da donup çözülen havuz, kaleciyi aşan pak ve Habitat 67’nin kayan küpleri | Montreal Simidi |
 
 </details>
@@ -326,32 +326,32 @@ Aşağıdaki listeler oyun sırasını izler. Türkiye’de ilk defter Bayburt�
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tokyo · Tapınak fenerleri, bambu ve neon | Japonya | Orta | Tapınak saçakları ve Meiji ormanında bambu | Taiyaki |
 | 2 | Kyoto · Kızıl toriiler ve bambu rüzgârı | Japonya | Kolay | Arashiyama’nın bambu yayları ve Gion’un fenerleri | Yatsuhashi |
-| 3 | Seul · Saray kiremitleri ve Han’ın ışıkları | Güney Kore | Orta | Hanok damları ve Namsan teleferiği | Hotteok |
-| 4 | Pekin · Kızıl duvarlar ve rüzgârda uçurtmalar | Çin | Zor | Hutong damları ve uçurtmalar | Tanghulu |
+| 3 | Seoul · Saray kiremitleri ve Han’ın ışıkları | Güney Kore | Orta | Hanok damları ve Namsan teleferiği | Hotteok |
+| 4 | Beijing · Kızıl duvarlar ve rüzgârda uçurtmalar | Çin | Zor | Hutong damları ve uçurtmalar | Tanghulu |
 | 5 | Bangkok · Yüzen pazarlar ve şafak tapınağı | Tayland | Orta | Yüzen pazarda tekneler ve batan sallar | Mangolu Pirinç |
-| 6 | Semerkant · Mavi kubbeler ve İpek Yolu | Özbekistan | Zor | Siyob Pazarı ve rasathanenin dişlileri | Semerkant Nanı |
+| 6 | Samarkand · Mavi kubbeler ve İpek Yolu | Özbekistan | Zor | Siyob Pazarı ve rasathanenin dişlileri | Samarkand Nanı |
 | 7 | Jaipur · Pembe çarşılar ve uçurtmalı damlar | Hindistan | Orta | Hawa Mahal’in cephesi ve Jantar Mantar’ın güneş saati, Makar Sankranti uçurtmaları | Mavi Çömlek |
 | 8 | Hong Kong · Kuleler arası bacalar ve limanın feribotu | Çin | Zor | Mid-Levels’ın yürüyen merdiveni ve Star Ferry | Yumurtalı Tart |
-| 9 | Singapur · Supertree ormanı, nehir taksisi ve ışık gösterisi | Singapur | Çok Zor | Clarke Quay’in nehir taksisi ve Gardens by the Bay’de Supertree bambuları | Kaya Tost |
-| 10 | Katmandu · Dua çarkları, yüzlerce basamak ve rüzgârdaki bayraklar | Nepal | Çok Zor | Boudhanath’ın dua çarkı ve Swayambhunath’ın basamakları | Buharlı Momo |
+| 9 | Singapore · Supertree ormanı, nehir taksisi ve ışık gösterisi | Singapur | Çok Zor | Clarke Quay’in nehir taksisi ve Gardens by the Bay’de Supertree bambuları | Kaya Tost |
+| 10 | Kathmandu · Dua çarkları, yüzlerce basamak ve rüzgârdaki bayraklar | Nepal | Çok Zor | Boudhanath’ın dua çarkı ve Swayambhunath’ın basamakları | Buharlı Momo |
 | 11 | Petra · Siq bacaları, Hazine’nin ışığı ve Manastır’ın rüzgârı | Ürdün | Çok Zor | Siq’ın on iki bacası ve Hazine’nin gün ile gece dünyası | Bedevi Çay Cezvesi |
 | 12 | Hanoi · Motosiklet akışı, Tren Sokağı ve kaplumbağa gölü | Vietnam | Çok Zor | Eski Mahalle’nin yürüyen bantları, Hoàn Kiếm Gölü’nde tekne ve Kaplumbağa Kulesi | Yumurtalı Kahve |
-| 13 | İsfahan · Çarşı bacaları, çini kubbeler ve havuzda yansıyan sütunlar | İran | Çok Zor | Nakş-ı Cihan’ın ritim taşları ve Si-o-se-pol’de tekne, Çehel Sütun’un gün ve gölge evreni | Fıstıklı Gaz |
+| 13 | Isfahan · Çarşı bacaları, çini kubbeler ve havuzda yansıyan sütunlar | İran | Çok Zor | Nakş-ı Cihan’ın ritim taşları ve Si-o-se-pol’de tekne, Çehel Sütun’un gün ve gölge evreni | Fıstıklı Gaz |
 | 14 | Dubai · Barjeel kuleleri, abralar, bir çerçeve ve dans eden çeşmeler | Birleşik Arap Emirlikleri | Çok Zor | Dubai Creek’te abra, Dubai Çerçevesi’nin cam köprüsü ve Burj Khalifa’nın çeşme yayları | Hurma Şuruplu Lokma |
-| 15 | Şanghay · Bund’un Işık Kapıları, Pudong Kuleleri ve Yu Bahçesi’nin Dokuz Dönümlü Köprüsü | Çin | Çok Zor | Pudong şantiyesinde tokmaklar, Yu Bahçesi’nde ayna ve çatlayan köprü, Maglev treni | Çorba Mantısı |
+| 15 | Shanghai · Bund’un Işık Kapıları, Pudong Kuleleri ve Yu Bahçesi’nin Dokuz Dönümlü Köprüsü | Çin | Çok Zor | Pudong şantiyesinde tokmaklar, Yu Bahçesi’nde ayna ve çatlayan köprü, Maglev treni | Çorba Mantısı |
 | 16 | Varanasi · Gat basamakları, kandil ışığı ve çatılarda uçurtma | Hindistan | Çok Zor | Gatlarda ışın ve ayna, nehirde tekneler, çatıda uçurtma halatları | Pirinç Kandil |
 | 17 | Taipei · Gece pazarı, gondol ve 101 | Tayvan | Çok Zor | Gece pazarı, gondol ve 101’in sarkaçlı tepesi | Çay Kâsesi |
 | 18 | Osaka · Dotonbori neonları, kale ve festival teknesi | Japonya | Çok Zor | Zıpladıkça yer değiştiren neonlar, Kuromon’un bantları, Tsutenkaku’nun kapaklı bacası | Takoyaki |
-| 19 | Ulan Batur · Gandan’ın çanları, donan Tuul ve bozkır rüzgârı | Moğolistan | Çok Zor | Üç ayrı çan sırası, su iken altından buz iken üstünden geçilen Tuul, Naadam’ın atları | Aaruul |
+| 19 | Ulaanbaatar · Gandan’ın çanları, donan Tuul ve bozkır rüzgârı | Moğolistan | Çok Zor | Üç ayrı çan sırası, su iken altından buz iken üstünden geçilen Tuul, Naadam’ın atları | Aaruul |
 | 20 | Manila · Nefes alan duvarlar, pazar terazileri ve yıldız fenerler | Filipinler | Çok Zor | Fort Santiago’nun gelgit zindanı, jeepney üstünde ok atlama, Divisoria’nın terazisi | Halo-Halo |
 | 21 | Siem Reap · Nöbet tutan taşlar, gülen yüzler ve kazıklı evler | Kamboçya | Çok Zor | Bayon’da kimi çalınıp kiminin yanından susarak geçilen çanlar, Ta Prohm’un kökleri | Palmiye Şekeri |
-| 22 | Bakü · Hazar kıyısı, taş kale ve kabaran çamur | Azerbaycan | Çok Zor | Yalnız küçükken taşıyan ince hava, Minyatür Kitap Müzesi’nin fare deliği ve Kız Kalesi’nin kuyusu | Şekerbura |
-| 23 | Şian · Eski surlar, iki kule ve yer altında bekleyen ordu | Çin | Çok Zor | Yankıyla açılan Güney Kapısı, Çan ve Davul Kuleleri, Toprak Ordu’da mıknatıs | Roujiamo |
+| 22 | Baku · Hazar kıyısı, taş kale ve kabaran çamur | Azerbaycan | Çok Zor | Yalnız küçükken taşıyan ince hava, Minyatür Kitap Müzesi’nin fare deliği ve Kız Kalesi’nin kuyusu | Şekerbura |
+| 23 | Xi’an · Eski surlar, iki kule ve yer altında bekleyen ordu | Çin | Çok Zor | Yankıyla açılan Güney Kapısı, Çan ve Davul Kuleleri, Toprak Ordu’da mıknatıs | Roujiamo |
 | 24 | Kanazawa · Kar ipleri, altın varak ve gizli merdivenler | Japonya | Çok Zor | Omicho’da ezberlenen tahtalar, geç dönen yankı ve Ninja Tapınağı’nın sahte basamakları | Kaga Temarisi |
 | 25 | Dunhuang · Kum saatleri, boyalı mağaralar ve hilal biçimli göl | Çin | Çok Zor | Şeytan Şehri’nde durdurulan kayalar, Hilal Gölü ve Mogao’da aynadan aynaya ışık | Yeşim Bardak |
 | 26 | Chongqing · Buhar, merdivenler ve binanın içinden geçen tren | Çin | Çok Zor | Hongya Mağarası’nın katları, nehrin üstündeki kabin ve masa tenisi salonu | Acılı Erişte |
 | 27 | Yogyakarta · Gölgeler, gonglar ve sek sek | Endonezya | Çok Zor | Malioboro’da gongla beliren taşlar, saray avlusunda engklek ve Su Sarayı’nın kanalı | Gudeg |
-| 28 | Tiflis · Sıcak su, buhar ve asma köprü | Gürcistan | Çok Zor | Abanotubani’de suyu ve buharı çalıştıran vanalar, Leghvtakhevi’nin çözülen köprüsü ve lunapark | Çurçhela |
+| 28 | Tbilisi · Sıcak su, buhar ve asma köprü | Gürcistan | Çok Zor | Abanotubani’de suyu ve buharı çalıştıran vanalar, Leghvtakhevi’nin çözülen köprüsü ve lunapark | Çurçhela |
 | 29 | Kuala Lumpur · Kubbeler, gökdelenler ve bowling | Malezya | Çok Zor | Merdeka’da saatle açılan baca, takozlu bowling salonu ve kuleler arasındaki gök köprüsü | Nasi Lemak |
 
 </details>

@@ -12,9 +12,12 @@ tema `globals.css` `.eu-book.bk-amerika` / `.bk-asya`; her defterin kendi halkas
 (kağıt uçak, pervaneli uçak, turna). Haritasında pini olmayan plan şehri ekranı bozmaz (harita gizlenir, kartlar kalır). İskelet tek
 komut: `npx tsx scripts/new-city.ts <id> --defter amerika --ad … --plaka <ülke telefon kodu> --ulke … --kod XX`.
 
-## Kaldığımız yer (28 Aralık 2026; yeni oturum buradan başlar)
+## Kaldığımız yer (29 Aralık 2026; yeni oturum buradan başlar)
 
 **Son iş (28 Aralık 2026):** on yeni şehir ve on yeni mekanik eklendi, toplam 186 şehir (aşağıda "0.").
+
+**29 Aralık 2026:** yolcunun saçı, yüzü ve bekleme duruşu yenilendi; devrilen sütun yanlış yandan vurulunca bunu söyler; yurt dışı şehir adları Türkçede de
+İngilizce yazılır (kural `CLAUDE.md` 11. madde; bu belgedeki eski adlar tarihçedir); jimnastik çubuğu 1,25 sn'de döner; kadrajın düşüş ve dash hızına tavan kondu (`CAM.chaseV`); dünya defterlerinin madalya süreleri zorluğa göre gevşedi (`WORLD_PAY`, Türkiye aynı) ve yan yüz yeniden çizildi. Valencia'nın beyaz perdesi kullanıcı isteğiyle olduğu gibi kaldı. Yapılmadı: haber filmleri eski çizim ve eski adlarla duruyor.
 
 **Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 25'i oynandı (yeni on şehir yalnız otomatik oynatıldı), Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis yeniden oynandı ve düzeltildi; sırada Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 

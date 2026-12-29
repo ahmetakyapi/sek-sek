@@ -5,7 +5,7 @@
  * saniyede aynı yere varır; sarsıntı her karede rastgele sayı çekmez (yüksek Hz'de titreme olur), zamanla
  * dalgalanır. Yeni kamera davranışı eklerken bu dosyaya ekle ve testi genişlet.
  */
-import { BLOCK_A, BLOCK_B, CRUMBLE, FAST_RUN, MEM_FAKE, MEM_REAL, NITRO, ONEWAY, PHYS, REALM_SHADE, REALM_SUN, RHYTHM_A, RHYTHM_B, SHORT_DASH, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { BLOCK_A, BLOCK_B, CRUMBLE, FAST_RUN, MEM_FAKE, MEM_REAL, NITRO, ONEWAY, PHYS, REALM_SHADE, REALM_SUN, RHYTHM_A, RHYTHM_B, SKY_ROWS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { RIDE } from './wonders'
 import { T } from './types'
 import { platePoints, type Boss } from './boss'
@@ -98,6 +98,9 @@ export const CAM = {
   landLine: 0.78,
   /** iniş kuralı rampasının kademe sabiti (approach keep): iki kademe toplam ~0,18 sn (1e-17 ve 1e-20 denendi: düşüşte aynı, yaylı bölümde Hz farkı büyüyor) */
   landRamp: 1e-14,
+  /** dikey hedef en çok bu hızla (px/sn) kayar, yolcu daha hızlıysa ona uyar (29 Aralık 2026, kullanıcı: "düşüşlerde kamera o kadar hızlı ki
+   *  takip etmesi çok zor"); 380 denendi: iniş yeri kadraja geç giriyordu */
+  chaseV: 420,
   /** derin iniş payının çevikliğe karışma sabiti: ~0,04 sn (uzun düşüşte iniş yeri ilk anda da görünsün; daha yavaşı denendi,
    *  "altta %45" testi düşüyor) */
   dropRamp: 1e-30,
@@ -1147,11 +1150,9 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   }
   // nitroda (ve Hızlı Koşu kuralında) takip hızla orantılı hızlanır: gecikme aynı kalır, karakter ekranda kaymaz (dash'teki gibi).
   // Üs anlık değişir: yumuşatınca (denendi) dash bitişinde karakter ekranda 2 px geri çöküyordu
-  // Dash'in ilk karesinde çeviklik karenin dash'te geçen payıyla karışır (geçen süre `dashTime`dan kesin): 30 Hz'de dash
-  // karenin sonunda başlayınca bütün kareye ×3 uygulanıyor, kadraj 960 Hz'dekinden 24 px öne geçiyordu (21 Aralık 2026, kamera izi)
-  const runN = w.player.nitro > 0 ? NITRO.speed : w.level.fastRun ? FAST_RUN.speed : 1
-  const dashAge = PHYS.dashTime * (w.level.shortDash ? SHORT_DASH.time : 1) - w.player.dashTime
-  const n = w.player.dashTime > 0 ? runN + (3 - runN) * (dt > 0 ? Math.max(0, Math.min(1, dashAge / dt)) : 1) : runN
+  // Dash'te takip hızlanmaz (29 Aralık 2026, kullanıcı: "kamera dash'te takip edilemeyecek kadar hızlı"): kadraj tek karede dash hızına
+  // çıkmaz, yolcu ekranda ~17 px öne geçer, kadraj yumuşakça yetişir
+  const n = w.player.nitro > 0 ? NITRO.speed : w.level.fastRun ? FAST_RUN.speed : 1
   const keep = boss ? CAM.boss : CAM.follow ** n
   // hedef önce bölüm sınırına çekilir: yay sınıra yavaşlayarak oturur (eskiden duvara 170-230 px/sn hızla çarpıp tek karede
   // duruyordu; her düşüşte bölümün dibinde "tık"; 19 Aralık 2026, kamera izi)
@@ -1188,6 +1189,9 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   // hedef kare boyunca doğrusal ilerler sayılır (`approachRamp`, `springRamp`): kayan hedefte kadraj düşük Hz'de bir kare önde gitmez
   const fty0 = cam.fty ?? ty
   cam.fty = cam.fty === undefined ? ty : approach(cam.fty, ty, dt, CAM.preKeep ** (1 - agile) * CAM.preAgile ** agile)
+  // hedefin hızına tavan: kadraj düşen yolcudan çok hızlı kaymaz (8 karoluk düşüşte 557 → 371 px/sn, ivme 8.800 → 2.000)
+  const lim = Math.max(CAM.chaseV, Math.abs(w.player.vy) * 1.1) * dt
+  if (!boss) cam.fty = Math.max(fty0 - lim, Math.min(fty0 + lim, cam.fty))
   const [y, vy] = springRamp(cam.y, cam.vy ?? 0, fty0, cam.fty, dt, boss ? CAM.bossY : CAM.followY ** (1 - agile) * CAM.follow ** agile)
   const [cx, cy] = clampCam(w, x, y, vw, vh, cam.below)
   // sınıra dayanınca hız söner (kenarda birikip sonra fırlamasın)

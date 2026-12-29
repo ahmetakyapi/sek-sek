@@ -1346,6 +1346,11 @@ export class Renderer {
         this.burst(e.x, e.y - 6, 22, '#d8c8ac', 90, 2)
         if (e.rest) this.pop(e.x, e.y - 26, this.lang === 'en' ? 'A bridge!' : 'Köprü oldu!', '#ffd36a', true)
         break
+      case 'pillarStuck': {
+        const en = this.lang === 'en'
+        this.pop(e.x, e.y - 30, e.other ? (en ? 'Hit it from the other side' : 'Öbür yandan vur') : en ? 'Something blocks it' : 'Önü kapalı', '#ffe9b8')
+        break
+      }
       case 'pillarBack':
         this.burst(e.x, e.y + 8, 8, '#d8c8ac', 45, 1)
         break
@@ -11536,20 +11541,24 @@ export class Renderer {
     a.drawImage(cv, x0, y0, w, h, pad, pad, hw, hh)
     a.globalCompositeOperation = 'source-atop'
     /** içerideki hilal: silüetten kaydırılmış kopyası çıkınca ışığa yakın (ya da uzak) kenar kalır */
-    const crescent = (q: CanvasRenderingContext2D, wide: number, alpha: number) => {
-      const d = (wide * px) / (100 * half)
+    const crescent = (q: CanvasRenderingContext2D, wide: number, alpha: number, steps = 1) => {
       q.globalAlpha = alpha
       q.drawImage(sil, 0, 0)
-      q.globalAlpha = 1
       q.globalCompositeOperation = 'destination-out'
-      q.drawImage(sil, Math.round(d), Math.round(d * 0.8))
+      // `steps` kademede söner: tek kademenin keskin sınırı yüzün ortasından geçen koyu bir kama gibi duruyordu (29 Aralık 2026)
+      for (let i = steps; i > 0; i--) {
+        const d = ((wide * i) / steps) * (px / (100 * half))
+        q.globalAlpha = 1 / i
+        q.drawImage(sil, Math.round(d), Math.round(d * 0.8))
+      }
+      q.globalAlpha = 1
       q.globalCompositeOperation = 'source-over'
     }
     // ılık boya: dışta ince hat (halka), içte kenar ışığı
     a.fillStyle = light
     a.fillRect(0, 0, cw, ch)
     b.globalAlpha = RIM.lightA
-    b.drawImage(sil, Math.round(-0.8 * r), Math.round(-0.8 * r))
+    b.drawImage(sil, Math.round(-0.6 * r), Math.round(-0.6 * r))
     // küçük çizimde (düşük yoğunluk) hilal piksele yuvarlanınca göreli genişler: saçı ve yüzü soldurmasın diye hafifler
     crescent(f, half === 1 ? 0.9 : 1.7, 0.5 * Math.min(1, px / 190))
     // koyu boya: dışta yumuşak hale, içte serin çekirdek gölge
@@ -11565,7 +11574,7 @@ export class Renderer {
     g.globalCompositeOperation = 'destination-over'
     g.drawImage(ring, ...at)
     b.clearRect(0, 0, cw, ch)
-    crescent(b, -3.4, 0.32)
+    crescent(b, half === 1 ? -4.4 : -2.4, half === 1 ? 0.26 : 0.2, half === 1 ? 5 : 1)
     f.drawImage(ring, 0, 0)
     f.drawImage(formLight(), 0, 0, FORM.size, FORM.size, pad, pad, hw, hh)
     // iç ışık tek katmanda toplanır, figüre bir kez basılır
@@ -13923,7 +13932,7 @@ interface DlgLayout { key: string; size: number; lh: number; lines: DlgLine[]; b
 /** Duran şehir insanının en çok bu aralıkla tazelenmesi (sn) ve bir karede en çok kaç insanın yeniden boyanacağı */
 const NPC_REFRESH = { rich: 1 / 15, basic: 1 / 12 }
 const NPC_REPAINTS = 1
-const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.55, dark: '#1a1026', darkA: 0.62, darkW: 1.3, w: 0.26 }
+const RIM = { light: '#ffe9b4', partner: '#aeffef', lightA: 0.4, dark: '#1a1026', darkA: 0.5, darkW: 1.05, w: 0.26 }
 /** ışık örtüsünün üstünde yolcunun kendi renginin geri gelme payı: sisli ve gece şehirde de net okunur */
 const HERO_CLEAR = 0.85
 /** figürün ortak ışık dokusunun kenarı (px) */
@@ -14226,7 +14235,7 @@ function swapPair(p: Pose['arms']) {
 const NPC_TURN = 0.26
 const NPC_YAW = 0.3
 /** beklerken üç çeyrek dönüş (yaw) */
-const REST_YAW = 0.42
+const REST_YAW = 0.5
 /** uzun beklemede kısa dans (sn): bu aralıkla bir, dilimin bu anında başlar, bu kadar sürer */
 const DANCE_EVERY = 26.4
 const DANCE_FROM = 16.2
