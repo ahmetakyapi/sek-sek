@@ -265,6 +265,27 @@ function velvet(g: Ctx, a: boolean) {
   oval(g, 8.1, 8.3, 4.6, 4.6, dark)
 }
 
+/** Bern: bloğun üstünde saat sütunundaki gibi bir kadran; kalan süre dilimi küçülür, dünya durunca akrep de durur */
+function clockFace(c: Ctx, x: number, y: number, left: number, deep: string, alpha: number) {
+  const was = c.globalAlpha
+  c.globalAlpha = was * alpha
+  oval(c, x, y, 5.6, 5.6, deep)
+  oval(c, x, y, 4.7, 4.7, '#fff6e2')
+  const m = (1 - left) * Math.PI * 2 - Math.PI / 2
+  c.fillStyle = '#f2b13c'
+  c.beginPath()
+  c.moveTo(x, y)
+  c.arc(x, y, 4.1, m, Math.PI * 1.5)
+  c.fill()
+  c.strokeStyle = '#3a2440'
+  c.lineWidth = 1.1
+  c.beginPath()
+  c.moveTo(x, y)
+  c.lineTo(x + Math.cos(m) * 4, y + Math.sin(m) * 4)
+  c.stroke()
+  c.globalAlpha = was
+}
+
 function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number) {
   const a = t === RHYTHM_A
   const col = a ? '#ff9a7a' : '#5ad6c6'
@@ -273,6 +294,7 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
   if (!w.rhythmOn(t)) {
     const soon = left < RHYTHM.warn
     stamp(c, v, `rg${a}${soon}`, x, y, T, T, 1, (g) => ghost(g, col, soon))
+    if (w.level.city === 'bern') clockFace(c, x + 8, y + 8, left / RHYTHM.half, deep, 0.6)
     return
   }
   // about to go: it blinks (steady and pale when motion is reduced)
@@ -290,6 +312,11 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
     oval(g, 8.2, 8.5, 4.3, 4.3, deep)
   })
   const k = left / RHYTHM.half
+  if (city === 'bern') {
+    clockFace(c, x + 8, y + 8, k, deep, 1)
+    c.globalAlpha = 1
+    return
+  }
   oval(c, x + 8.1, y + 8.3, 3.9 * k, 3.9 * k, 'rgba(255,246,226,0.78)')
   c.globalAlpha = 1
 }

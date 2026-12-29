@@ -242,6 +242,9 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   `tests/coach.test.ts`), çizim `render.ts` `drawCoach`. Oyuncu hareketi başarınca `save.tips`'e `do:<id>` yazılır, bir daha çıkmaz.
   Co-op'ta, öğreticide ve İpuçları kapalıyken görünmez; kısa ekranda kart açıkken ayağının altına iner. Bir tuşla kullanılan yeni
   mekaniğe işaretini de ekle.
+- **Bekleyerek açılmayan kapı bunu söyler** (29 Aralık 2026, kullanıcı: "bunların nasıl açıldığı anlaşılmıyor"). Oyuncunun ilk refleksi kapının önünde beklemektir;
+  beklemek işe yaramıyorsa (Bern, saat sütunlarının arası) tuş işareti yapılacak hareketi söyler (`clock`: "Yerinde Zıpla, Kapı Açılsın" → "Kapı Açık, Geç") ve
+  kapının üstünde onu işleten şeyin aynısı görünür (`mechDraw.ts` `clockFace`: sütundaki saatin kadranı, sütunla birlikte durur). Yeni kapı mekaniğinde ikisi de düşünülür.
 - **Oyunda olmayan hareketi ima eden işaret çizme (22 Aralık 2026, kullanıcı).** Kıskaç'ın yüksek perdesindeki aşağı ok "eğil" sanıldı;
   oyunda eğilme yok. Zıplanmayacak yerde üstü çizili yukarı ok ve geçilecek boşluğun çerçevesi çizilir (`curtainAt`).
 - **Takılana ipucu (21 Aralık 2026).** Aynı bayraktan art arda 5. ve 10. düşüşte aynı kartta "Bir İpucu" çıkar: düşüşün nedenine göre bir söz

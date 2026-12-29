@@ -3489,6 +3489,11 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   @media (pointer: coarse) {
     .lc-tab { min-height: 44px; }
   }
+  /* dar telefon: sütunlar yazıya göre, sekme adı iki satıra bölünmez (İngilizce "This Run") */
+  @media (max-width: 639px) and (min-height: 501px) {
+    .lc-tabs { grid-template-columns: repeat(4, auto); gap: 2px; }
+    .lc-tab { padding: 6px; white-space: nowrap; }
+  }
   /* yatay telefon: sekmeler sol sütunda yan yana, eylemlerle birlikte sığsın */
   @media (max-height: 500px) {
     .lc-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -5522,7 +5522,7 @@ export const EUROPE: LevelDef[] = [
     ],
     secret: { title: 'Erkenci Soytarı', text: 'Zytglogge’nin astronomik saati 1530 dolaylarından kalmadır. Üstündeki küçük soytarı çanlarını saat başından önce sallar; Bern’de zamanın ilk şakası odur.' },
     hints: [
-      'Einstein’ın Evi: İki saat sütununun arasında durursan saat de durur, kıpırdarsan yürür. Kapı açılana dek yerinde zıpla.',
+      'Einstein’ın Evi: Üstünde saat olan bloklar sırayla açılır, ama sen durunca saatleri de durur. Yerinde zıpla, açılınca geç.',
       'Lauben: Kapağı kırmak için üstünde yerinde zıpla. Sen durunca oklar da havada durur, geçeceğin yeri o zaman seç.',
       'Münster: Yerinde zıpladıkça körükler açılıp kapanır. Açıkken içine gir, kapanınca üst üste zıpla; ikinci bacanın altı boş.',
       'Mattelift: Asansörler sen durunca durur; biri inerken öbürü çıkar. İkisi ortada aynı hizaya gelir, o anda karşıya geç.',

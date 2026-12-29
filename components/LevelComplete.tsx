@@ -40,8 +40,6 @@ export interface RunResult {
   rival?: { name: string; timeMs: number; beaten: boolean }
   /** speedrun %100: bu koşuda şehrin her şeyi alındı (best: %100 rekoru tazelendi) */
   full?: { best: boolean; prev?: number }
-  /** longest flow chain of the run (World.flowBest); shown from 2 links up */
-  bestChain?: number
 }
 
 /** dar ekranda en çok bu kadar görev rozeti tek tek yazılır, kalanı sayıyla */
@@ -94,7 +92,6 @@ export function LevelComplete({
   const best = save.best[level.id]
   const medal = medalFor(level, result.timeMs)
   const points = runPoints(level.medals[0], result.timeMs, result.deaths, found)
-  const chain = result.bestChain ?? 0
   // şehrin defteri: üç hatıra + gizli pul + nazar boncuğu. Bölümü geçmek ile defteri tamamlamak ayrı şeylerdir
   const pieces = [0, 1, 2].filter((i) => result.items[i] || best?.items[i]).length + (save.stamps[level.id] ? 1 : 0) + (save.charms[level.id] ? 1 : 0)
   const [authOpen, setAuthOpen] = useState(false)
@@ -234,7 +231,7 @@ export function LevelComplete({
     <Overlay dim>
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col overflow-clip px-6 wide:max-w-[1160px] short:grid short:h-[calc(100dvh-32px)] short:max-w-[min(1100px,100%)] short:grid-cols-[minmax(0,250px)_minmax(0,1fr)] short:grid-rows-[auto_minmax(0,1fr)_auto] short:gap-x-4 short:px-4 short:pb-3">
         {/* ── sonuç şeridi: şehrin görseli soluk zeminde; ilk bakışta "ne yaptım" */}
-        <header className="lc-hero relative -mx-6 -mt-[calc(14px+1.25rem)] shrink-0 overflow-hidden px-6 pb-4 pt-[calc(10px+1.1rem)] max-sm:pb-3 short:col-span-2 short:-mx-4 short:px-4 short:pb-2 short:pt-[calc(10px+0.5rem)]">
+        <header className="lc-hero relative -mx-6 -mt-[calc(14px+1.25rem)] shrink-0 overflow-hidden px-6 pb-4 pt-[calc(10px+1.1rem)] max-sm:-mt-3.5 max-sm:pb-3 short:col-span-2 short:-mx-4 short:px-4 short:pb-2 short:pt-[calc(10px+0.5rem)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={cityImage(level.city)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" style={{ objectPosition: '50% 47%' }} />
           <div className="lc-hero-fade absolute inset-0" />
@@ -246,7 +243,7 @@ export function LevelComplete({
               <figcaption className="!text-[13px] snug:hidden">{heroName}</figcaption>
             </figure>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-baseline gap-x-2.5 [text-shadow:0_1px_0_#0e0d22]">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 [text-shadow:0_1px_0_#0e0d22]">
                 <span className="font-display text-[26px] leading-none text-cream short:text-[20px]">{level.name}</span>
                 <span className="text-[14px] font-semibold text-accent-2">{pieces === 5 ? t('Eksiksiz Tamamlandı') : t('Geçildi')}</span>
                 {result.newBest ? (
@@ -266,7 +263,7 @@ export function LevelComplete({
               </div>
             </div>
             {/* düşüş, hatıra, puan: geniş ekranda sürenin sağında, telefonda altında */}
-            <dl className="lc-stats hidden sm:grid short:grid" style={chain >= 2 ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
+            <dl className="lc-stats hidden sm:grid short:grid">
               <div>
                 <dd className={result.deaths ? 'text-cream' : 'text-teal'}>{result.deaths}</dd>
                 <dt>{t('Düşüş')}</dt>
@@ -278,12 +275,6 @@ export function LevelComplete({
                 </dd>
                 <dt className="truncate">{level.item}</dt>
               </div>
-              {chain >= 2 && (
-                <div>
-                  <dd>×{chain}</dd>
-                  <dt>{t('En Uzun Akış')}</dt>
-                </div>
-              )}
               <div>
                 <dd className="text-gold">
                   <CountUp to={points.total} ms={1000} delay={700} format={fmt} />
@@ -296,7 +287,7 @@ export function LevelComplete({
             </div>
           </div>
           {extras && <div className="relative mt-2 flex flex-wrap gap-1.5 sm:hidden short:hidden">{extras}</div>}
-          <dl className="lc-stats relative mt-2.5 grid sm:hidden short:hidden" style={chain >= 2 ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } : undefined}>
+          <dl className="lc-stats relative mt-2.5 grid sm:hidden short:hidden">
             <div>
               <dd className={result.deaths ? 'text-cream' : 'text-teal'}>{result.deaths}</dd>
               <dt>{t('Düşüş')}</dt>
@@ -308,12 +299,6 @@ export function LevelComplete({
               </dd>
               <dt>{level.item}</dt>
             </div>
-            {chain >= 2 && (
-              <div>
-                <dd>×{chain}</dd>
-                <dt>{t('En Uzun Akış')}</dt>
-              </div>
-            )}
             <div>
               <dd className="text-gold">
                 <CountUp to={points.total} ms={1000} delay={700} format={fmt} />
@@ -337,7 +322,7 @@ export function LevelComplete({
         </div>
 
         {/* ── içerik: geniş ekranda iki eşit sütun (aynı yerde biter), telefonda seçili sekme */}
-        <div className="mt-3 min-h-0 flex-1 short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
+        <div className="mt-3 min-h-0 flex-1 max-sm:[@media(min-height:780px)]:min-h-[322px] short:col-start-2 short:row-span-2 short:row-start-2 short:mt-2 wide:mt-4 wide:grid wide:grid-cols-2 wide:gap-5">
           <section className={`lc-card overlay-scroll h-full min-h-0 overflow-y-auto ${tab === 'kosu' || tab === 'defter' ? 'flex' : 'hidden'} flex-col wide:flex snug:justify-evenly`} aria-label={t('Bu Koşu')}>
             {/* telefonda defter kendi sekmesinde: kart içinde kaydırma gerekmez; geniş ekranda ikisi alt alta */}
             <div className={`wide:contents ${tab === 'defter' ? 'hidden' : ''}`}>
@@ -622,21 +607,25 @@ function SharePane({ level, query, shareText, shareUrl, onShare, player }: { lev
           {t('Kart görseli bağlantı gelince görünür.')}
         </p>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={remote(`/score/card?${query}`)}
-          alt={t('{city} Skor Kartı', { city: level.name })}
-          width={1200}
-          height={630}
-          loading="lazy"
-          onError={() => setNoCard(true)}
-          className="mx-auto mt-3 aspect-[40/21] h-auto w-full max-w-[520px] short:max-w-[340px] rotate-[-0.6deg] bg-ink/40 [box-shadow:0_0_0_3px_#37337a,0_10px_22px_rgba(0,0,0,0.45)]"
-        />
+        <div className="relative mx-auto mt-3 w-full max-w-[520px] rotate-[-0.6deg] bg-ink/40 [box-shadow:0_0_0_3px_#37337a,0_10px_22px_rgba(0,0,0,0.45)] short:max-w-[340px]">
+          {/* kart sunucuda çizilirken kutu boş durmaz; gelen görsel sözün üstünü örter */}
+          <p className="absolute inset-0 grid place-items-center px-4 text-center text-[14px] text-muted">{t('Kartpostalın hazırlanıyor…')}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={remote(`/score/card?${query}`)}
+            alt={t('{city} Skor Kartı', { city: level.name })}
+            width={1200}
+            height={630}
+            loading="lazy"
+            onError={() => setNoCard(true)}
+            className="relative aspect-[40/21] h-auto w-full text-transparent"
+          />
+        </div>
       )}
       <button className="pixel-btn primary mx-auto mt-4 w-full max-w-[520px] short:max-w-[340px] justify-center py-2.5 text-[15px]" onClick={onShare}>
         {ic(t('↗ Paylaş'))}
       </button>
-      <div className="mx-auto mt-2.5 grid w-full max-w-[520px] short:max-w-[340px] grid-cols-2 gap-2">
+      <div className={`mx-auto mt-2.5 grid w-full max-w-[520px] short:max-w-[340px] gap-2 ${3 === 2 + Number(!IS_APP) + Number(!!player) ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <a className="lc-mini" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} onClick={(e) => { e.preventDefault(); window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl()}`)}`, '_blank', 'noopener') }}>
           WhatsApp
         </a>
@@ -671,10 +660,10 @@ function Seal({ medal, bronze }: { medal: Medal | null; bronze: number }) {
       </div>
     )
   return (
-    <div className="flex h-[84px] w-[84px] shrink-0 rotate-[-10deg] items-center justify-center rounded-full shadow-[0_5px_0_rgba(0,0,0,0.35)]" style={{ background: look[1], border: `5px solid ${look[2]}` }} title={`${look[0]} madalya`}>
-      <div className="flex h-[60px] w-[60px] flex-col items-center justify-center rounded-full border-2 border-dashed" style={{ borderColor: look[2], color: look[3] }}>
-        <span className="font-display text-[17px] leading-none">{look[0]}</span>
-        <span className="mt-0.5 text-[12px] font-bold leading-none tracking-[0.02em]">{t('MADALYA')}</span>
+    <div className="flex h-[84px] w-[84px] shrink-0 rotate-[-10deg] items-center justify-center rounded-full shadow-[0_5px_0_rgba(0,0,0,0.35)]" style={{ background: look[1], border: `5px solid ${look[2]}` }} title={`${look[0]} ${t('MADALYA')}`}>
+      <div className="flex h-[66px] w-[66px] flex-col items-center justify-center rounded-full border-2 border-dashed" style={{ borderColor: look[2], color: look[3] }}>
+        <span aria-hidden className="text-[15px] leading-none">★</span>
+        <span className="mt-0.5 font-display text-[15px] leading-none">{look[0]}</span>
       </div>
     </div>
   )

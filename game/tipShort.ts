@@ -60,7 +60,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   hopscotch: ['Karelere sırayla bas, taşlı kareyi atla.', 'Hop the squares in order, skip the one with the stone.'],
   rail: ['Üstüne in, kayarsın. Hızlıyken zıplarsan uzağa uçarsın.', 'Land on it to slide. Jump while fast to fly far.'],
   cannon: ['İçine gir. Noktalar istediğin yeri gösterince zıpla.', 'Drop in. Jump when the dots point where you want to go.'],
-  relativity: ['Burada dünya yalnız sen kıpırdayınca akar.', 'Here the world only moves while you do.'],
+  relativity: ['Zaman sen kıpırdayınca akar: kapı için yerinde zıpla.', 'Time moves when you do: hop to open the gate.'],
   bubble: ['Seni yükseltir, sen yön verirsin. Zıplayınca patlar.', 'It lifts you while you steer. Jump to pop it.'],
   paint: ['Boyalı taş yalnız kendi rengini geçirir.', 'A painted stone lets only its own colour through.'],
   vane: ['Değince rüzgârın yönü değişir, zıplayışını iter.', 'Touch it to turn the wind, which pushes your jumps.'],

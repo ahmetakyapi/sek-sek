@@ -4,7 +4,7 @@ import { emptyInput } from '../game/types'
 import { isTipId, nextTip } from '../game/tips'
 import { ALL_LEVELS } from '../game/levels'
 import { BOSS } from '../game/boss'
-import { BREATH, World } from '../game/sim'
+import { BREATH, RHYTHM, World } from '../game/sim'
 
 const T = 16
 const stokholm = ALL_LEVELS.find((l) => l.id === 'stokholm')!
@@ -190,5 +190,32 @@ describe('tuş işareti (game/coach.ts)', () => {
   it('öğrenilen işaret kayda girer', () => {
     expect(isTipId('do:shaft')).toBe(true)
     expect(isTipId('do:yok')).toBe(false)
+  })
+
+  it('Bern: saatli kapıda bekletmez, "yerinde zıpla" der; açılınca "geç" der, iki kapıda öğrenilir (oyuncu kapının nasıl açıldığını anlamadı)', () => {
+    const bern = ALL_LEVELS.find((l) => l.id === 'bern')!
+    const w = new World(bern)
+    w.started = true
+    const y = bern.map.findIndex((row) => row.includes('P ? n s'))
+    const [a, b] = [bern.map[y].indexOf('{{'), bern.map[y].indexOf('}}')]
+    const c = new Coach()
+    const at = (x: number, shut: boolean, gate: number) => {
+      put(w, x, y)
+      for (let i = 0; i < 40 && w.rhythmOn(w.raw(gate, y)) !== shut; i++) w.clock += RHYTHM.half / 10
+      expect(w.rhythmOn(w.raw(gate, y))).toBe(shut)
+      return c.step(w, 0.1, none)
+    }
+    expect(at(a - 2, true, a)).toMatchObject({ id: 'clock', act: 'mash' })
+    expect(at(a - 2, false, a)).toMatchObject({ id: 'clock', act: 'go', dir: 1 })
+    expect(at(b - 2, true, b)).toMatchObject({ id: 'clock', act: 'mash' })
+    // kapıların içinden sütun sütun yürünür: ikincisi geçilince öğrenilir
+    const d = new Coach()
+    const learned: number[] = []
+    for (let x = a - 2; x <= b + 3; x++) {
+      put(w, x, y)
+      d.step(w, 0.1, none)
+      if (d.learned) learned.push(x)
+    }
+    expect(learned).toEqual([b + 2])
   })
 })

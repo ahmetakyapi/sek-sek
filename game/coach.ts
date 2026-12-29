@@ -7,11 +7,11 @@
  * öğrenilmiş sayılır ve bir daha çıkmaz (`save.tips` içinde `do:<id>`, bulutla birleşir). Yalnız okur: fiziğe dokunmaz.
  * DOM'suz: Game.tsx her 0,1 sn `step` çağırır, render.ts `drawCoach` çizer.
  */
-import { BREATH, BREATH_L, BREATH_R, CABLE, CHIMNEY, EMPTY, ROPE, type World } from './sim'
+import { BREATH, BREATH_L, BREATH_R, CABLE, CHIMNEY, EMPTY, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, type World } from './sim'
 
 const T = 16
 
-export const COACH_IDS = ['shaft', 'gate', 'chimney', 'rope', 'cable', 'swing', 'kite', 'wing', 'fly', 'ring', 'swim', 'curtain'] as const
+export const COACH_IDS = ['shaft', 'gate', 'chimney', 'rope', 'cable', 'swing', 'kite', 'wing', 'fly', 'ring', 'swim', 'curtain', 'clock'] as const
 export type CoachId = (typeof COACH_IDS)[number]
 
 /** stay: zıplama, yerde kal · jump: bir kez · mash: üst üste · hold: basılı tut · climb: yukarı basılı (kolda yukarı it) · dash · go: yürü · wait: bekle */
@@ -27,6 +27,8 @@ export interface CoachCue {
   /** `wait`: kalan süresi gösterilen nefes yüzünün faz kayması (sn) */
   off?: number
 }
+
+const HOP = { text: 'Yerinde Zıpla, Zaman Aksın', textEn: 'Hop on the Spot to Move Time' }
 
 /** bacada hiç sekmeden bundan hızlı düşen (px/sn) yukarı çıkmıyor, iniyordur */
 const WELL_FALL = 200
@@ -93,6 +95,16 @@ function inChimney(w: World, cx: number, cy: number): boolean {
   return true
 }
 
+/** Saat sütunlarının arasında (Bern) önünü kesen ritim kapısının sütunu: arada taş yoksa en çok 5 karo ötede */
+function clockGate(w: World, cx: number, cy: number): number {
+  for (let tx = cx; tx <= cx + 5; tx++) {
+    const k = w.raw(tx, cy)
+    if (k === RHYTHM_A || k === RHYTHM_B) return tx
+    if (w.isSolid(tx, cy)) return -1
+  }
+  return -1
+}
+
 export class Coach {
   private hop0 = 0
   private inside = false
@@ -109,6 +121,9 @@ export class Coach {
   /** kıskaç perdesi: yaklaşan perdenin türü ve üstünden/altından sağ geçilen perde sayısı */
   private veil: 'low' | 'high' | null = null
   private passed = 0
+  /** saatli kapı: önündeki kapının son sütunu ve geçilen kapı sayısı */
+  private gateX = -1
+  private gates = 0
   /** bu adımda öğrenilen (çağıran kayda yazar) */
   learned: CoachId | null = null
 
@@ -123,6 +138,7 @@ export class Coach {
       this.inside = this.wing = false
       this.ring = -1
       this.veil = null
+      this.gateX = -1
       return null
     }
     const knows = (id: CoachId) => known.has(`do:${id}`) || this.learned === id
@@ -159,6 +175,9 @@ export class Coach {
     if (p.fly > 0) return knows('fly') ? null : { id: 'fly', act: 'hold', text: 'Basılı Tut, Yüksel', textEn: 'Hold to Rise' }
     if (p.swim) return knows('swim') ? null : { id: 'swim', act: 'mash', text: 'Üst Üste Bas, Yüz', textEn: 'Keep Pressing to Swim' }
 
+    // duran yolcuyla duran saatte (Bern) beklemek hiçbir şeyi değiştirmez: zaman zıpladıkça akar
+    const mid = p.x + p.w / 2
+    const frozen = !!w.harika?.zones.some(([a, b]) => mid >= a && mid <= b)
     const s = w.hasBreath ? shaftNear(w, cx, cy) : null
     const within = !!s && !s.gate && cx > s.l - 1 && cx < s.r + 1 && cy <= s.bottom + 4
     const chim = !s && inChimney(w, cx, cy)
@@ -178,17 +197,15 @@ export class Coach {
         if (at && this.side && at !== this.side) learn('gate')
         if (at) this.side = at
         if (knows('gate')) return null
-        if (shut) return { id: 'gate', act: 'wait', off, text: 'Bekle, Açılacak', textEn: 'Wait for It to Open' }
+        if (shut) return frozen ? { id: 'gate', act: 'mash', ...HOP } : { id: 'gate', act: 'wait', off, text: 'Bekle, Açılacak', textEn: 'Wait for It to Open' }
         const dir = this.side === 1 ? -1 : 1
         return { id: 'gate', act: 'go', dir, text: 'Şimdi Geç', textEn: 'Go Now' }
       }
       // tepesine çıkılmış baca geride kaldı: ok yolcuyu ona geri çağırmaz (elle oynanan Bern, 27 Aralık 2026)
       if (knows('shaft') || (!within && cy < s.top)) return null
       const dir = cx < s.l ? 1 : -1
-      const mid = p.x + p.w / 2
-      // duran yolcuyla duran saatte (Bern) beklemek hiçbir şeyi değiştirmez: zaman zıpladıkça akar
       const wait = (text: string, textEn: string): CoachCue =>
-        w.harika?.zones.some(([a, b]) => mid >= a && mid <= b) ? { id: 'shaft', act: 'mash', text: 'Yerinde Zıpla, Zaman Aksın', textEn: 'Hop on the Spot to Move Time' } : { id: 'shaft', act: 'wait', off, text, textEn }
+        frozen ? { id: 'shaft', act: 'mash', ...HOP } : { id: 'shaft', act: 'wait', off, text, textEn }
       if (!shut && within) return wait('Duvarların Kapanmasını Bekle', 'Wait for the Walls to Close')
       // açık yüzün içinden geçilir: girmenin anı budur
       if (!shut) return { id: 'shaft', act: 'go', dir, text: 'Şimdi İçine Gir', textEn: 'Get In Now' }
@@ -199,6 +216,17 @@ export class Coach {
       return { id: 'shaft', act: 'go', dir, text: 'İki Duvarın Arasına Gir', textEn: 'Get Between the Walls' }
     }
     this.side = 0
+    if (frozen && !knows('clock')) {
+      if (this.gateX >= 0 && cx > this.gateX && ++this.gates >= 2) learn('clock')
+      const gx = clockGate(w, cx, cy)
+      this.gateX = gx
+      while (gx >= 0 && w.raw(this.gateX + 1, cy) === w.raw(gx, cy)) this.gateX++
+      if (gx >= 0) {
+        // kapanmak üzere olan kapıya "geç" denmez
+        const open = !w.rhythmOn(w.raw(gx, cy)) && (gx === cx || RHYTHM.half - (w.clock % RHYTHM.half) > RHYTHM.warn)
+        return open ? { id: 'clock', act: 'go', dir: 1, text: 'Kapı Açık, Geç', textEn: 'Open Now, Go' } : { id: 'clock', act: 'mash', text: 'Yerinde Zıpla, Kapı Açılsın', textEn: 'Hop on the Spot to Open It' }
+      }
+    } else this.gateX = -1
     // kuyuya yukarıdan düşen ya da duvarından kayan yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José, Karlovy Vary)
     if (chim && (this.sinking || (!p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0))) return null
     if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }

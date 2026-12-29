@@ -3081,7 +3081,7 @@ export default function Game() {
       const beaten = !!rival && timeMs < rival.timeMs
       // Rahat Mod'da geçmek başarım saymaz
       if (beaten && !relaxed) queueMicrotask(() => addFeat('ghostBeaten'))
-      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed, earned, bestChain: w.flowBest, ...(newBest ? { ghost: { hero: playableHero(prev.character, prev.best), data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
+      setResult({ timeMs, deaths: w.deaths, items, newBest, relaxed, earned, ...(newBest ? { ghost: { hero: playableHero(prev.character, prev.best), data: [...ghostRecRef.current] } } : {}), ...(rival ? { rival: { name: rival.name, timeMs: rival.timeMs, beaten } } : {}), ...(full && !run.relaxed ? { full: { best: fullBest, prev: oldFull } } : {}) })
       return next
     })
     setScreen('complete')

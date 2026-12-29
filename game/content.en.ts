@@ -5147,7 +5147,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     secret: { title: 'The Early Jester', text: 'The astronomical clock of the Zytglogge dates from around 1530. The little jester above it shakes his bells before the hour is up: the first joke about time in Bern.' },
     hints: [
-      'Einstein’s House: Between two clock posts, stand still and the world stands still; move and it moves. Hop on the spot until the door opens.',
+      'Einstein’s House: Blocks with a clock open in turn, but their clocks stop when you stand still. Hop on the spot, then go when one opens.',
       'Lauben: To break the trapdoor, hop on the spot. When you stop, the arrows hang in the air too, so choose your way then.',
       'The Minster: Hopping moves the bellows; get in while they are open, jump up once they close. The second shaft has no floor.',
       'Mattelift: The lifts stop when you stop; one goes down as the other comes up. They meet level in the middle, so cross at that moment.',
