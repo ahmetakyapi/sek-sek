@@ -5,6 +5,7 @@ import { NO_KIT, kitKey, type Kit } from '@/game/accessories'
 import { CHARACTERS, isCharacterId, type CharacterId } from '@/game/characters'
 import type { Look } from '@/game/heroDraw'
 import { drawPortrait } from '@/game/portraitDraw'
+import { drawWhenIdle, onScreen } from './idleDraw'
 
 interface ScarfColor {
   color: string
@@ -98,7 +99,9 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
       if (first) keepFrame(id, cv)
     }
     // İlk kare boyamadan önce hazır. Uzun dolap listelerinde yalnız görünür portreler saat tutar.
-    let visible = true
+    // Ekran dışındakinin ilk karesi sıraya girer: liste açılırken görünmeyen kartlar için donulmaz.
+    let visible = onScreen(cv)
+    let cancelIdle = visible ? undefined : drawWhenIdle(() => draw(performance.now()))
     // portre zaten saniyede 25 kez boyanır: her tazelemede uyanmak yerine sayaçla (menü boşta dinlenir)
     const frame = () => {
       timer = setTimeout(frame, 40)
@@ -117,6 +120,8 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     const visibility = new IntersectionObserver(([entry]) => {
       if (visible === entry.isIntersecting) return
       visible = entry.isIntersecting
+      cancelIdle?.()
+      cancelIdle = undefined
       sync()
     })
     const motion = () => {
@@ -128,6 +133,7 @@ function usePortraitCanvas(look: Look, face: boolean, scarf?: ScarfColor | null,
     resize.observe(cv)
     if (!frozen) reduced.addListener(motion)
     return () => {
+      cancelIdle?.()
       clearTimeout(timer)
       visibility.disconnect()
       resize.disconnect()

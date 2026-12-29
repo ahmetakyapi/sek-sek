@@ -1,50 +1,50 @@
 ---
 name: yeni-sehir
-description: Sek-Sek'e Türkiye'den bir ya da daha çok il (şehir) ekle — araştırma, iskelet, harita ve final, boss, çizim, TR ve EN metin, ses, kayıt ve doğrulama birlikte. "Yeni şehir ekle", "Samsun'u ekle", "üç yeni il", "şehir dalgası" dendiğinde kullan. Yurt dışı defteri (Avrupa, Amerika, Asya) için `yeni-dunya-sehri`, var olan şehre bölüm için `yeni-parca`, parkur için `yeni-parkur`.
-argument-hint: "<şehir adı> [zorluk] [yeni mekanik fikri]"
+description: Sek-Sek'e yeni şehir eklemenin ortak yolu — araştırma, yeni mekanik, iskelet, harita ve final, boss, çizim, TR ve EN metin, ses, kayıt ve doğrulama birlikte. "Yeni şehir ekle", "on yeni şehir", "şehir dalgası" dendiğinde kullan. 81 ilin hepsi oyunda olduğundan yeni şehir bir dünya defterine girer: bu skill'den sonra `yeni-dunya-sehri` okunur. Var olan şehre bölüm için `yeni-parca`, parkur için `yeni-parkur`.
+argument-hint: "<şehir adı ya da kaç şehir> [yeni mekanik fikri]"
 ---
 
 # Yeni Şehir
 
-Yeni şehir: $ARGUMENTS
+İstek: $ARGUMENTS
 
-Bu yol Balıkesir ve Elazığ (24 Kasım 2026), Adıyaman ile Kastamonu (26 Kasım 2026) eklenirken yürünüp sabitlendi; Manisa, Bolu ve Erzincan
-(3 Aralık 2026) üç şehri tek sürümde, altı paralel ajanla ekledi; Tekirdağ, Gümüşhane ve Tunceli (3 Aralık 2026, akşam) aynı yolla, yanında içerik ajanıyla. Şehir,
-`CLAUDE.md` "Bölüm ölçütleri"ndeki on üç maddenin hepsi sağlanınca ve `npx tsx scripts/city-check.ts <id>` OK verince eklenmiş sayılır.
-Bir şehir ~30 dosyaya dokunur. İskeleti `scripts/new-city.ts` yazar. Neyin eksik kaldığını `city-check` söyler.
+81 ilin hepsi yapıldı. Kullanıcı yalnız "yeni şehir" derse sıradaki adayları `docs/roadmap.md`'den seç ve
+[`yeni-dunya-sehri`](../yeni-dunya-sehri/SKILL.md) farklarıyla bu yolu izle. Zorluk, mekanik ve şehir seçimi kullanıcıya sorulmaz.
+
+## Akış (her satırın kapısı komut çıktısıdır; kapı geçmeden sonraki satıra geçilmez)
+
+| # | İş | Kim | Kapı |
+|---|---|---|---|
+| 0 | Karar: yerler, beş yenilik, kombinasyon zinciri | ana oturum | beş yeniliğin beşi de yazılı |
+| 1 | Mekanik: [`yeni-mekanik`](../yeni-mekanik/SKILL.md) | ana oturum | mekaniğin testi ve `levels.md` ölçüsü var |
+| 2 | İskelet, boss kaydı, şehir geneli ayar (`wind`, `indoor`) | ana oturum | `npx tsc --noEmit` temiz; `city-quick` yalnız TASLAK diyor |
+| 3 | Harita, final, o şehrin metni ve madalyası | şehir başına bir `level-designer` | parça parça `city-quick <id> --parca <n>`, sonda bir kez `verify-all` |
+| 4 | Çizim: katman, hatıra, boss, zemin | 3-4 şehre bir `artist` | önizleme görüntüsü Read ile okundu |
+| 5 | Birleştirme, TR/EN, kartlar, taze inceleme | ana oturum, `kod-inceleyici` | "Bitti" listesi |
+
+**Yarıda kalan iş:** nerede kalındığını dosyalar söyler, hafızana güvenme: `grep -rln TASLAK game components lib`, `git status --short`,
+`npx tsx scripts/city-quick.ts <id ...>`. Geçmiş adım, bağlı olduğu dosya değişmediyse yinelenmez.
 
 ## 0. Karar (sormadan ver, raporda gerekçele)
 
-- **Zorlu bölüm zorunlu:** yeni şehir Çok Zor; bacalar (baca sekmesi) ve zamanlama ile kurulur, `game/challenge.ts` ölçer
-  (`.claude/rules/levels.md` "Zorlu bölüm", "Çok zor kademe"). Birden çok şehir: aşağıdaki "Paralel şehir dalgası".
+- **Çok Zor:** yeni şehir Çok Zor, boss kademesi 3 (`new-city.ts` başkasını kabul etmez). Ölçüsü `game/challenge.ts` `COK_ZOR_MIN`, kuralı `CLAUDE.md`
+  "Bölüm ölçütleri" 9-13 ve `.claude/rules/levels.md` "Çok zor kademe".
+- **Yerler:** en az altı gerçek yer (ana yol en az 6 parça, her birinin kendi `PART_LOOKS` kaplaması) ve meydan yolu için bir yer daha.
+- **Beş yenilik, hepsi zorunlu** (13. madde): kendi mekaniği · kendi süs, canlı ve hava ayrıntısı · kendi özelliği (`game/features.ts`) · mekaniğini
+  sınayan mücadele · az bilinen, doğrulanmış bilgiler. Var olan mekaniğin yeni adı sayılmaz: `game/sim.ts`, `contraptions.ts`, `sports.ts`, `wonders.ts`,
+  `marvels.ts` başlıklarını ve `levels.md` lejantını tara.
+- **Kombinasyon zinciri:** parça → birlikte çalışan iki ya da üç mekanik → "önce düşün" anı → mekân ve kaplama. Parçaları kurmadan önce yaz.
+- **Hatıra, boss, insanlar:** hatıra yiyecek ya da el işi; boss şehrin bir ayrıntısından, dost hayvanla aynı tür değil, yeni hamlelerden ya da öfke
+  evresinden birini taşır (`boss.md`). Dört kişiden ilki esnaftır, yanında tezgâh `s`. Adlar oyunda tekrar etmez, ilk adıyla ara:
+  `grep -rn "<Ad>" game lib components` boş dönmeli.
+- **Bilgi:** tarih ve sayı doğrulanmış olsun, emin değilsen yuvarla. Yurt dışı şehir adı her dilde İngilizce yazılır (`tests/books.test.ts`).
 
-- **Şehir:** oyunda olmayan bir il seç (`LEVELS` id listesi: `npx tsx -e "import {LEVELS} from './game/levels'; console.log(LEVELS.map(l=>l.id).join(' '))"`).
-  Şehri kendine has kılan en az altı gerçek yer seç (ana yol en az 6 parça, CLAUDE.md 12. madde; her parçanın kendi kaplaması `PART_LOOKS`) ve meydan yolu için bir yer daha.
-- **Zorluk:** her yeni şehir Çok Zor, boss kademesi 3 (`new-city.ts` başka zorluk kabul etmez; CLAUDE.md 10-12. maddeler).
-- **Mekanik (zorunlu, kullanıcı söylemese de; CLAUDE.md 13. madde):** her şehir oyunda hiç olmayan kendi mekaniğini getirir. Var olanlar (tamamı `levels.md` lejantında): halat, teleferik, derin su, gelgit, ritim, nitro, sandık, rüzgâr, yükselen hava,
-  donan su, havuz teyzesi (görüş + havlu), yüzen ada, iç mekân (`LevelDef.indoor`). **Yeni mekanik varsa önce `yeni-mekanik`**:
-  sim, çözücü, test ve tasarım kuralı bitmeden şehrin haritası çizilmez (yarım mekanikle çizilen harita mekanik değişince baştan kurulur).
-- **Şehrin beş yeniliği (zorunlu; CLAUDE.md 13. madde):** kendi mekaniği, kendi süs ve canlı ayrıntısı, kendi özelliği (`game/features.ts`), mekaniğini sınayan
-  kendi mücadelesi, az bilinen doğrulanmış bilgileri. Karar aşamasında beşini de bir satırda yaz; biri boşsa şehir başlamaz.
-- **Hatıra, boss, insanlar:** hatıra şehrin bir yiyeceği ya da el işidir. Boss şehrin bir ayrıntısından doğar, dost hayvanla aynı tür olmaz.
-  Dört şehir insanından ilki esnaftır ve şehrin ustasıdır; yanına tezgâh `s` konur. Kişi adları oyun genelinde tekrar etmez:
-  `grep -rn "<Ad>" game/levels.ts game/finales game/signatures.ts game/extensions.ts game/cities game/stories` boş dönmeli.
-  Bir adı yalnız tam adıyla değil, ilk adıyla da ara.
-- **Bilgiler:** tarih ve sayı doğrulanmış olsun. Emin değilsen yuvarla ("12. yüzyılda", "yüzlerce tür").
-- **Birlikte çalışan mekanik ve değişen şehir (18 Aralık 2026, kullanıcı):** parçaları kurmadan önce şehrin kombinasyon zincirini yaz
-  (parça → hangi iki/üç mekanik birlikte, "önce düşün" anı nerede, parçanın mekânı ve kaplaması ne). Kurallar `levels.md` "Mekanikler
-  birlikte çalışır", "Şehir tekdüze olmaz", "Altın kısa kalır". Boss yeni hamlelerden ve öfke evresinden birini taşır (`boss.md`).
-- **Ad yazımı:** Türkçe metinde Türkçe ad (Kopenhag, Krakov, İsfahan), İngilizce metinde İngilizce ad (Copenhagen, Kraków, Isfahan);
-  defter planındaki `name`/`nameEn` tek kaynaktır (`tests/books.test.ts` denetler).
-
-## 1. İskelet: `scripts/new-city.ts` (ana oturum, bir komut)
+## 2. İskelet: `scripts/new-city.ts` (ana oturum, bir komut)
 
 ```bash
-npx tsx scripts/new-city.ts samsun --kuru                  # önce ne yapacağını gör
-npx tsx scripts/new-city.ts samsun                         # yaz (81 ilden biriyse ad, plaka, konum scripts/provinces.ts'ten)
-npx tsx scripts/new-city.ts kahramanmaras --ad "Maraş" --sonra samsun   # adı değiştir; son şehir samsun değilse dur
+npx tsx scripts/new-city.ts <id> --defter … --kuru         # önce ne yapacağını gör (bayraklar: yeni-dunya-sehri 1. adım)
 npx tsx scripts/new-city.ts --toplu dalga.json             # birden çok şehir tek komutta (JSON ya da TSV; alanlar bayrak adları)
-npx tsc --noEmit && npx tsx scripts/city-quick.ts samsun  # TASLAK kaldıkça "ölçüt" FAIL beklenir: doldurulacakların listesi
+npx tsc --noEmit && npx tsx scripts/city-quick.ts <id>     # TASLAK kaldıkça "ölçüt" FAIL beklenir: doldurulacakların listesi
 ```
 
 Betik bütün kayıtları **TASLAK** işaretli, derlenen ve testleri geçen değerlerle yazar ve sonunda doldurulacakların listesini basar:
@@ -55,14 +55,11 @@ KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `feature
 `sim.test.ts` plaka · `storage.ts` MAP_VERSION + ORDERS · `cloud.test.ts` mapNews ·
 `lib/releaseNotes.ts` RELEASE_NOTES + `ui.en.ts` · `layout.tsx`, `hakkinda`, `icons.cjs` sayıları · README satırı.
 
-- **İki şehir tek sürümde:** ikinci şehirde betik MAP_VERSION'ı yeniden artırmaz (dalda `origin/main`'den büyükse "aynı sürüm"; `--surum yeni|ayni` ile zorla).
-  "Yenilikler" notunu ilk şehrin satırında iki şehre göre yaz. `--toplu` ile sonraki şehirler `--zorla`'yı kendisi alır; tek tek
-  çalıştırırsan ikinci şehirde dosyalar kirli olduğu için `--zorla` gerekir.
 - **İdempotent:** şehir varsa dokunmaz. Bir çapa bulunamazsa hiçbir dosya yazılmaz, hangi çapanın kaydığı söylenir: betiği düzelt, elle yazma.
 - Geri alma gerekiyorsa yalnız bu görevdeki taslak farklarını ayır. Paylaşılan ağaçta betiğin önerdiği toplu geri alma başka değişiklikleri de silebilir.
 - Doldurulacakları bul: `grep -rn TASLAK game components lib README.md app .github`. `city-check` TASLAK kalan her tabloyu ve dosyayı FAIL sayar.
 
-## 2. Paralel iş
+## 3. Paralel iş
 
 **Ajanları açmadan önce ana oturum** `game/boss.ts` kaydını (ad, hareketler, `tier`, kutu `w/h`, taunt) ve şehir geneli ayarları
 (`LevelDef.wind`, `indoor`) yazar: tasarımcı yalnız harita dosyalarına dokunur, bunları değiştiremez. Boss TASLAK kalırsa tasarımcının
@@ -82,7 +79,7 @@ yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinl
 - Ana oturum kayıtları ve ortak dizileri toplar. Harita raporuna göre `levels.ts`, `content.en.ts` ve `features.ts` metinlerini eşleştirir.
   Her ajan kendi geçici dizininde çalışır, kimliği, değiştirdiği dosyaları ve ölçtüğü süreleri teslim eder.
 
-## 3. Kanıt (hepsi OK olmadan şehir bitmedi)
+## 4. Kanıt (hepsi OK olmadan şehir bitmedi)
 
 Önce çözücüsüz hızlı denetim, her turda (saniyeler): `npx tsx scripts/city-quick.ts <id ...>`: ölçüt, metin, meydan yolu, baş payı,
 erişim, **tasarım** (bayrak, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi kopyalandı mı); uyarılar
@@ -104,7 +101,7 @@ Kural listeleri (Sinir Bozucu fizikleri, Dash'siz) için `yeni-parca` 3. adımı
 Yeni mekanik bir doğrulama botunu takarsa (bugün `verify-enemies` yükselen havada takıldı), haritayı değil botu düzelt:
 bot da çözücüyle aynı durumlarda karar vermeli.
 
-## 4. Görsel
+## 5. Görsel
 
 - [Ekran turunda](../ekran-turu/SKILL.md) ana oturumun doğruladığı yerel sunucuyu ve portunu kullan.
   `node scripts/preview.cjs <id> start|arrival|boss|x,y out.png` ile ilgili konumu incele. Saate bağlı mekaniği iki ayrı anda karşılaştır.
@@ -116,7 +113,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 - Paylaşım görselinde şehir sayısı değiştiyse `node scripts/art/icons.cjs --og` çıktısını incele. İlgisiz dosyaları koru.
 - “Yolda Neler Değişti” için `mapVersion` değeri bir sürüm eski yerel kaydı `?debug` olmadan aç. Yeni şehirleri ve sürüm satırlarını denetle.
 
-## 5. Yayın
+## 6. Yayın
 
 [Yayın rehberini](../yayinla/SKILL.md) izle. Son doğrulama ve istenen tek commit ana oturumundur.
 
@@ -124,7 +121,7 @@ bot da çözücüyle aynı durumlarda karar vermeli.
 
 1. **İskelet toplu** (ana oturum): `npx tsx scripts/new-city.ts --toplu dalga.json` (dosya biçimi `scripts/city-batch.ts`; ağaç kirliyse
    `--zorla`). Ardından `npx tsc --noEmit && npx tsx scripts/city-quick.ts <id ...>`.
-2. **Boss kayıtları ve şehir geneli ayarlar** ajanlardan önce (bölüm 2).
+2. **Boss kayıtları ve şehir geneli ayarlar** ajanlardan önce (bölüm 3).
 3. **Ajanlar:** şehir başına bir `level-designer` (harita + o şehrin metni + madalya), 3-4 şehre bir `artist`. Aynı anda en çok çekirdek - 1 (bulutta 3) şehir
    ajanı çözücü koşsun; her brife: `JOBS=2`, kendi `OUT="$(mktemp -d)"`, ortak dosyada dar düzenleme, `pkill` ve `git checkout` yok,
    dev sunucusu 3101'de ortak (durdurma).

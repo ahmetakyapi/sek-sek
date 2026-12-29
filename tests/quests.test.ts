@@ -379,6 +379,13 @@ describe('Günün Vitrini', () => {
     }
   })
 
+  // dealRefund geçmiş günleri yeniden hesaplar: seçim değişirse eski indirimlerin farkı cüzdandan silinir ya da yanlış yazılır
+  it('geçmiş günün vitrini hiç değişmez', () => {
+    const ids = (d: string) => (['uktun', 'memo', 'lina'] as const).map((h) => vitrinFor(d, h).map((x) => x.id).join('+'))
+    expect(ids('2026-12-03')).toEqual(['yildizgoz+ciftopuz', 'kovboy+cini', 'sepet+pembe'])
+    expect(ids('2026-12-29')).toEqual(['gozluk+daginikuzun', 'ressam+kavak', 'kelebek+gozkirp'])
+  })
+
   it('indirim cüzdana yolcu başına geri yazılır: alınan öğe indirimli fiyatına gelir', () => {
     const day = '2026-12-03'
     const [deal] = vitrinFor(day, 'uktun')

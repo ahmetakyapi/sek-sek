@@ -644,7 +644,6 @@ export const RESCUE_REACH = 28
 /** Co-op işaretleri: ekranda kalma süresi (sn) */
 export const PING_LIFE = 2.5
 export type PingKind = 'here' | 'wait' | 'danger' | 'nice'
-export const PING_KINDS: readonly PingKind[] = ['here', 'wait', 'danger', 'nice']
 export interface Ping {
   who: 0 | 1
   kind: PingKind
@@ -736,6 +735,13 @@ export interface Box {
   w: number
   h: number
 }
+
+/**
+ * Bütün kutuların biçimi baştan kesirli kurulur (29 Aralık 2026). Haritadaki sabit kutular tam sayıyla doğuyor, yolcunun kesirli
+ * kutusu gelince V8 ortak biçimi eskitiyor ve o kutulara her bakışta hızlı kodu atıp yeniden derliyordu: dostu ve
+ * sabit kutusu çok şehirde (İstanbul) çözücünün süresinin yarısından çoğu buraya gidiyordu; küçük haritada fark yoktur. Dünyadan önce, dosya yüklenirken kurulmalı ve kullanımda kalmalı.
+ */
+const BOX_SHAPE: Box = { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
 
 export interface Player extends Box {
   vx: number
@@ -1324,7 +1330,7 @@ export class World {
     this.cols = Math.max(...map.map((r) => r.length))
     this.tiles = new Uint8Array(this.cols * this.rows)
     let start = { x: 32, y: 32 }
-    let exit: Box = { x: 0, y: 0, w: 0, h: 0 }
+    let exit: Box = { ...BOX_SHAPE, x: 0, y: 0, w: 0, h: 0 }
     let pickupIdx = 0
     let cpIdx = 0
     let signIdx = 0
@@ -3015,6 +3021,8 @@ export class World {
     if (ty < 0) return ty < -SKY_ROWS || this.isSolid(tx, 0) ? SOLID : EMPTY
     if (ty >= this.rows) return EMPTY
     const t = this.tiles[ty * this.cols + tx]
+    // boşluk ve taş (karoların çoğu) aşağıdaki listeye girmez: oradaki modül sabitleri testte her okumada erişimciden geçer
+    if (t === EMPTY || t === SOLID) return t
     // gelgit karosu o anki hâlidir: su altındaysa derin su, açıktaysa boşluk
     if (t === TIDE) return this.tideCovers(tx, ty) ? SWIM : EMPTY
     // donan su: buzken buz, erimişken derin su (donduğu an oyuncunun içindeki karo çıkana dek su kalır)
@@ -3155,6 +3163,7 @@ export class World {
     }
     if (this.duzenek && this.pillarAt(tx, ty)) return true
     const t = this.tile(tx, ty)
+    if (t === EMPTY) return false
     if (t === SOLID || t === ICE || t === WET || t === TURRET) return true
     if (t === MAGNET_RED || t === MAGNET_BLUE || t === MEM_REAL) return true
     if (t === ECHO_GATE) return !this.echoOf.get(ty * this.cols + tx)?.open

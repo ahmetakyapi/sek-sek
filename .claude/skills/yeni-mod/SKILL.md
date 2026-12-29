@@ -11,7 +11,19 @@ Mod: $ARGUMENTS
 Kalıcı kural: mod ilerlemeye, şehir rekoruna ve deftere dokunmaz (`.claude/rules/modes.md` "Yeni mod", "Modlar ekranı";
 `.claude/rules/server.md` "Her moda sıralama"). Modlar ekranının düzen kuralları (tek rozet, tek durum satırı, aile grupları) `modes.md`'de.
 Önce benzer bir modu örnek al: tek şehirde kurallı koşu için Kurallı Koşu / Sinir Bozucu (`lib/extras.ts` `DAILY_RULES`),
-şehirler zinciri için Boss Rush (`rushRef`; Maraton 5 Aralık 2026'da kaldırıldı), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
+şehirler zinciri için Boss Rush (`rushRef`), kesit için Mücadeleler (`challengeRef`), sakin gezinti için Sakin Gezi (`customRef` + `LevelDef.calm`).
+
+## Akış
+
+| # | İş | Kapı |
+|---|---|---|
+| 0 | Var olan kutucuğun çeşidi mi, yeni kutucuk mu? Kurala ve süreye tek cümle | on kutucuktan biri seçili; neden ayrı kutucuk gerektiği yazılı |
+| 1 | İskelet ve saf mantık | `npx vitest run tests/<id>.test.ts` geçti |
+| 2 | Modlar ekranı, oyun akışı | `npx tsc --noEmit` temiz (eksik kayıt derlenmez) |
+| 3 | Sıralama (gerekiyorsa) | `scores` ve `antiCheat` testleri geçti |
+| 4 | Ekran turu, metin TR + EN | `audit-menus.cjs` yedi boyutta taşma 0 |
+
+Yarıda kalan iş: `grep -rn "TASLAK\|DRAFT" lib components tests` ve `npx tsc --noEmit` kalan yerleri satırıyla söyler.
 
 ## 0. İskelet (tek komut)
 
@@ -49,12 +61,12 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 ## 4. Sıralama (yalnız karşılaştırılabilir skorsa)
 
 `lib/scoreKey.ts` anahtar · `lib/antiCheat.ts` `minScoreMs` alt sınırı · `app/api/scores/route.web.ts` parseRun + GET ·
-`tests/scores.test.ts` (güvenlik blokları dahil: CSRF, hız sınırı) · Skor Tablosu sekmesi. Rastgele içerikli modlar (Maraton gibi) sunucuya girmez.
+`tests/scores.test.ts` (güvenlik blokları dahil: CSRF, hız sınırı) · Skor Tablosu sekmesi. Rastgele içerikli modlar sunucuya girmez.
 
 ## 5. Kanıt
 
 - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, push'tan önce `npm run test:degisen` (etkilenen testler; tam `npm test` ~1 dk).
-- [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı altı boyutta incele.
+- [Ekran turunda](../ekran-turu/SKILL.md) Modlar kutucuğunu ve yeni ekranı yedi boyutta incele.
   `scripts/audit-menus.cjs` içindeki `SCREENS` listesine yeni akışı ekle. Mola, Devam Et ve Çıkış'ı denetle.
 - Fizik bayrağı eklediysen `*_OK` listesindeki her şehirde `node scripts/run.mjs scripts/verify-rage.ts <kip> <şehir>` (şehirleri ayrı süreçlerde, `xargs -P`).
 - Sürüm notu: `lib/releaseNotes.ts` `RELEASE_NOTES` (yeni şehirle geliyorsa). Kuralı `.claude/rules/modes.md`'ye kısa bölüm olarak yaz
@@ -83,9 +95,9 @@ katalog kaydını (`lib/modeHints.ts`), İngilizcesini, `lib/<id>.ts` mantığı
 - Saf mantığın testi (`tests/extras.test.ts` ya da yeni dosya) geçti; tarihe bağlı seçimde kapıdan önceki günler eski formülle karşılaştırıldı.
 - Kayıt alanı varsa `mergeSaves` ve `cleanIncoming` testi eski kaydı yükledi (`npx vitest run tests/cloud.test.ts`).
 - Sıralamalıysa `npx vitest run tests/scores.test.ts tests/antiCheat.test.ts` geçti; rastgele içerikli mod sunucuya girmedi.
-- Modlar kutucuğu ve yeni ekran `audit-menus.cjs` `SCREENS`te, ekran turunda altı boyutta görüldü; `bash scripts/check.sh` geçti.
+- Modlar kutucuğu ve yeni ekran `audit-menus.cjs` `SCREENS`te, ekran turunda yedi boyutta görüldü; `bash scripts/check.sh` geçti.
 
 ## Kaçınılacak Hatalar
 
-- 2026-12-05: Maraton kaldırıldı ama `save.maraton` ve başarımı kaldı: eski kayıtlar birleşmede bozulmasın diye mod kaldırırken yalnız ekran, akış ve metin gider.
+- 2026-12-29: menüde oyun döngüsü boşuna çiziyordu; yeni menü ekranı `Game.tsx` `PAINTED` kümesine eklenir, yoksa arkada boyalı sahne yerine oyun çalışır.
 - 2026-12-05 (güç kuralları): tarihe bağlı havuzu doğrudan büyütmek bugünün ve geçmişin seçimini kaydırır, sunucu da aynı seçimi yeniden hesaplar; kapılı havuz ya da büyüme satırı yazılır.

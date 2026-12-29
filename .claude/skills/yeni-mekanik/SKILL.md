@@ -8,8 +8,13 @@ argument-hint: "<mekaniğin adı ve fikri> [karo karakteri]"
 
 Mekanik: $ARGUMENTS
 
-Bu yol gelgit (`A`, Mersin), yükselen hava (`V`, Balıkesir) ve donan su (`Z`, Elazığ) eklenirken sabitlendi; o üç örneği
-`game/sim.ts`'te ara (`TIDE`, `LIFT`, `FROST`) ve aynı kalıbı izle.
+**Nereye yazılır:** yeni mekanik kendi modülünde yaşar, `sim.ts` yalnız kancaları çağırır. Örnek `game/marvels.ts` (son on mekanik, on kanca):
+`buildX` (haritadan kurar; parçası yoksa `null`) · `stepX` (dünya saati) · `moveX` (yolcuyu taşırsa) · `xTile` (karonun o anki hâli) · `packX`/`unpackX`
+(snapshot) · `saveX`/`resetX` (bayrak ve ölüm). Çizimi `game/marvelDraw.ts` kalıbında. Bir iki karoluk ek ise en yakın modüle girer (`contraptions.ts`,
+`sports.ts`, `wonders.ts`, `states.ts`). Saate bağlı eski örnekler `sim.ts`'te: `TIDE`, `LIFT`, `FROST`.
+
+**Sıra:** saf mantık ve davranış testi → `sim.ts` kancaları → snapshot → çözücü anahtarı → çizim ve ses → düzenleyici ve ipucu kartı → `levels.md` ölçüsü.
+Bir dalgada birden çok mekanik varsa ortak dosyaları (`sim.ts`, `solver.ts`, `render.ts`) yalnız ana oturum yazar; ajanlar kendi modülünü ve testini.
 
 ## Tasarım kuralları (önce karar ver)
 
@@ -30,7 +35,7 @@ Bu yol gelgit (`A`, Mersin), yükselen hava (`V`, Balıkesir) ve donan su (`Z`, 
 
 | Dosya | Ne |
 |---|---|
-| `game/sim.ts` | karo kodu (`export const X = <sıradaki sayı>`), sabitler (belgeli), kurucuda `case`, `has<Mekanik>` bayrağı. `tile()` karonun **o anki** fizik hâlini verir (ICE/SWIM/EMPTY…), ham hâli için `isX()`. Oyuncu durumu gerekiyorsa `Player`e alan + `freshPlayer`. Snapshot oyuncuyu kopyalar. Dünya durumu eklersen `snapshot`/`restore`a da ekle. `updatePlayer` içinde etkisi. Köpek (Kovalamaca) bekleyecekse `buildChaseCalm` |
+| kendi modülün + `game/sim.ts` | karo kodu (`export const X = <sıradaki sayı>`), sabitler (belgeli), kurucuda kurulum ya da `case`, `has<Mekanik>` bayrağı. `tile()` karonun **o anki** fizik hâlini verir (ICE/SWIM/EMPTY…), ham hâli için `isX()`. Oyuncu durumu gerekiyorsa `Player`e alan + `freshPlayer`. Snapshot oyuncuyu kopyalar. Dünya durumu eklersen `snapshot`/`restore`a da ekle. `updatePlayer` içinde etkisi. Köpek (Kovalamaca) bekleyecekse `buildChaseCalm` |
 | `game/types.ts` | yeni olaylar (`GameEvent`) |
 | `game/tips.ts` | ilk karşılaşma kartı: `MECH_TIPS`e karo karakteri + başlık + tek cümle ne yapılacağı (TR + EN); oyuncu mekaniği ilk görünce bir kez çıkar (`tests/tips.test.ts`) |
 | `game/audio.ts` · `scripts/audio-render.cjs` | olayın sesi (`sfx` switch, kısık, makamdan, yumuşak: `.claude/rules/audio.md` düşük kortizol) · efekt listesine ekle. Mekanik sürekli bir ses yapıyorsa (şelale, rüzgâr) efekt değil doğa sesi yatağıdır: `game/ambience.ts` |
@@ -45,6 +50,12 @@ Bu yol gelgit (`A`, Mersin), yükselen hava (`V`, Balıkesir) ve donan su (`Z`, 
 | `scripts/check-text.ts` `MECHS` | mekaniğin sözcükleri (TR, küçük harf) → karosu: metin "şelaleye girme" diyorsa haritada `;` aranır. Testi `tests/checkText.test.ts` |
 | `.claude/rules/levels.md` "Tasarım tuzakları" + lejant · `CLAUDE.md` kısa harita (`sim.ts` satırı) | kural, sabitler, tasarım ölçüsü (ör. "termalin en üst V satırı, inilecek taşın yürüme satırından en az bir satır yukarıda") |
 
+## Hız (29 Aralık 2026'da ölçüldü; çözücü ve testler bu iki yerde yavaşlar)
+
+- `tile()` ve `isSolid()` saniyede milyonlarca kez çağrılır. Yeni karonun satırını boşluk/taş kısa yolunun **altına** yaz. O kısa yol testleri 107 sn'den 58 sn'ye indirdi.
+- Sık çarpışan kutuyu `{ x, y, w, h, … }` sırasıyla kur: biçim ayrılırsa V8 `overlap`'i durmadan yeniden derler (`BOX_SHAPE`, sim.ts).
+- Şüphede ölç: `node --cpu-prof`; tek işlev sürenin beşte birini aşıyorsa önce onu düzelt, bütçeyi ya da testi kısma.
+
 ## Şehre devir (mekanik bitince)
 
 Şehrin haritası mekanik bittikten sonra çizilir (`yeni-sehir`). `level-designer` ajanına mekaniği tek paragrafta, tahmin bırakmadan ver:
@@ -55,7 +66,7 @@ dal açar mı, "aşağı" basmadığı için ne yapamaz) ve `levels.md`'ye yazd�
 
 1. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` ve `npx vitest run mechanics tests/customLevel.test.ts tests/checkText.test.ts`;
    ses eklediysen `node scripts/audio-render.cjs` (sessiz, NaN ya da patlayan efekt FAIL)
-2. Mekaniğin kullanıldığı şehirde bütün zincir (`yeni-sehir` 3. adım). Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmemeli
+2. Mekaniğin kullanıldığı şehirde bütün zincir (`yeni-sehir` "Kanıt"). Mekaniği kullanmayan şehirlerin çözücü anahtarı değişmemeli
    (yeni anahtar parçası mekanik yokken boş dizgi).
 3. Mekanik fiziği değiştiyse etkilenen şehirleri `npx tsx scripts/find-city.ts W A Z` gibi bir sorguyla bul.
    Listeyi kontrol et. [Yayın rehberindeki](../yayinla/SKILL.md) şehir zincirini bu kimliklerle çalıştır.

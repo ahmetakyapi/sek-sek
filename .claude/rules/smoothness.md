@@ -228,3 +228,5 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   çok `CAM.chaseV` (420 px/sn) ya da yolcunun hızının 1,1 katıyla kayar: 8 karoluk düşüşte kadrajın hızı 557 → 371 px/sn, ivmesi 8.800 → 2.000. Bedeli: uzun
   düşüşte yolcunun altı ilk 11 karoda açılır. Dash'te takip hızlanmaz (eskiden ×3): kadraj 100 → 297 yerine en çok ~205 px/sn'ye yumuşak çıkar, yolcu ekranda
   ~18 px öne geçer. "Dash'te yolcu ekranda yerinde kalır" eski kuralı geçersizdir; tavanı yükseltmeden önce `tests/camera.test.ts`'e bak.
+- **Menüde zincir hesabı (29 Aralık 2026).** Tarihten türeyen seçim (`periodPick`) sabit günden bugüne yürür: her günün işi en ucuz hâliyle yazılır (özet öğe başına
+  bir kez, sıralama yok), yoksa ekran her gün biraz daha geç açılır. Mağaza'da 404 → 58 ms. Uzun listede ekran dışı tuval `drawWhenIdle` ile çizilir.

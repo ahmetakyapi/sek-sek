@@ -80,7 +80,7 @@ Klasör turu [proje haritasında](.claude/project-map.md); Claude kodu okur, bur
 
 | İş | Nereden |
 |---|---|
-| Yeni şehir | `/yeni-sehir <ad>` yeteneği · iskelet tek komut: `npx tsx scripts/new-city.ts <id>` (TASLAK değerlerle her kayıt; birden çok şehir `--toplu dalga.json`) · denetim `npx tsx scripts/city-quick.ts <id>` · paralel dalga tarifi yetenekte |
+| Yeni şehir | `/yeni-sehir <ad>` yeteneği (81 il tamam: yeni şehir bir dünya defterine girer) · iskelet tek komut: `npx tsx scripts/new-city.ts <id>` (TASLAK değerlerle her kayıt; birden çok şehir `--toplu dalga.json`) · denetim `npx tsx scripts/city-quick.ts <id>` · paralel dalga tarifi yetenekte |
 | Yurt dışı şehri / yeni defter (Avrupa, Amerika, Asya) | `/yeni-dunya-sehri <ad>` yeteneği · iskelet: `npx tsx scripts/new-city.ts <id> --defter avrupa|amerika|asya --ad … --plaka <ülke kodu> --ulke … --kod XX` (Türkiye'ye özgü kayıtları atlar) · defter düzeni `WORLD_BOOKS` (`bookOpen`, `nextInBook`, `plateOf`) · sıradaki şehirler ve fikirler `docs/roadmap.md` |
 | Yeni mekanik / karo | `/yeni-mekanik` yeteneği (sim, çözücü, çizim, ses, düzenleyici, test, doğrulama botları); yeni şehirden **önce** |
 | Günlük/haftalık içerik, sezon ödülü | `lib/quests.ts` (havuzlar yalnız sona eklenir) · `.claude/rules/modes.md` "Görevler" · sıralama sunucuda doğrulanmış satırlardan (`server.md`) |

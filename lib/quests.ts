@@ -44,8 +44,18 @@ function periodPick(kind: string, idx: number, n: number, k: number, anchor: num
   const seq = seqCache.get(key) ?? []
   let prev = seq.length ? seq[seq.length - 1] : []
   for (let i = start + seq.length; i <= idx; i++) {
-    const order = [...Array(Math.min(n, sizeAt(i))).keys()].sort((a, b) => hash(`${kind}:${i}:${a}`) - hash(`${kind}:${i}:${b}`) || a - b)
-    const pick = order.filter((x) => !prev.includes(x)).slice(0, k)
+    // özeti en küçük `k` öğe (eşitlikte sırası küçük olan). Her öğenin özeti bir kez alınır: sıralayan eski biçim zincirin her
+    // gününde özeti yeniden alıyordu, Mağaza her geçen gün biraz daha geç açılıyordu (29 Aralık 2026)
+    const size = Math.min(n, sizeAt(i))
+    const marks: number[] = []
+    for (let x = 0; x < size; x++) marks.push(hash(`${kind}:${i}:${x}`))
+    const pick: number[] = []
+    while (pick.length < k) {
+      let best = -1
+      for (let x = 0; x < size; x++) if ((best < 0 || marks[x] < marks[best]) && !prev.includes(x) && !pick.includes(x)) best = x
+      if (best < 0) break
+      pick.push(best)
+    }
     seq.push(pick)
     prev = pick
   }

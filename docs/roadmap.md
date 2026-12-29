@@ -24,7 +24,10 @@ Aynı gün üçüncü iş: bölüm sonu ekranından "En Uzun Akış" kalktı ve 
 Aynı gün beşinci iş: "Güzel Akış" yazısı, sayacı ve iki akış görevi kalktı (yerlerine gümüş madalyalı mücadele görevi). **Haritalar ve menüler:** defter haritasında duraktan durağa geçince bütün durakların
 yeniden belirmesi bitti, harita katmanlara ayrıldı (`components/RouteMap.tsx`), üstüne gelinen şehrin kartpostalı açılır, menülerin arkasında oyun yerine şehrin boyalı resmi durur (`MenuScene`).
 Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sönen ateş için "Yeniden Al" işareti; yolu yenilenen yarım koşu şehir kartında söylenir. Yirmi haber filmi yeni çizimlerle çekildi.
-Açık: Mağaza ilk açılışta öbür menülerden yavaş (kısılmış işlemcide 1,6 sn, öbürleri 0,3-0,8).
+
+Aynı gün altıncı iş: **hız ve çalışma düzeni.** Mağaza açılışındaki donma 1,42 → 0,44 sn (Günün Vitrini yılbaşından beri her günü baştan sıralıyordu, her gün biraz daha yavaşlıyordu;
+ekran dışındaki portreler de sıraya girdi, `components/idleDraw.ts`). Mekanik testleri 107 → 58 sn (`tile`/`isSolid` boşluk ve taş kısa yolu), İstanbul'un çözümü ~4,5 kat hızlı (`BOX_SHAPE`);
+motor aynı oynuyor. Yeni şehir, dünya şehri, mekanik ve mod skill'leri adım + kapı tablosuna indi, geçmiş notlar `lessons.md`'ye taşındı.
 
 **Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 25'i oynandı (yeni on şehir yalnız otomatik oynatıldı), Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis yeniden oynandı ve düzeltildi; sırada Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
