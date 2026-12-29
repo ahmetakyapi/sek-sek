@@ -949,6 +949,9 @@ export class Sound {
       case 'harika:rail':
         // raya iniş: kısa bir kar hışırtısı
         return this.noise(0.22, 0.045, 2400 * vary, now, 0.5, 'bandpass')
+      case 'harika:railStop':
+        // engele yaslanış: kısa, boğuk bir dokunuş
+        return this.noise(0.12, 0.03, 700 * vary, now, 0.6, 'lowpass')
       case 'harika:railOff':
         this.noise(0.18, 0.018, 1500 * vary, now, 0.6, 'bandpass')
         return this.chime(this.scaleNote(5, 1), 0.026, now + 0.03, 0.4)

@@ -52,6 +52,12 @@ export const CAM = {
   climbUp: 0.2,
   /** bakış payı kritik sönümlü yayla kayar (sn başına kalan oran): dönüşte hız sürekli, aşma yok; eski birinci derece 0,12 idi */
   leadSpring: 0.01,
+  /** bakış payı en çok bu hızla (dünya pikseli/sn) açılıp kapanır: yürürken, rayda (29 Aralık 2026, kullanıcı: "kayarken kamera çok hareket ediyor"):
+   *  raya binince kadraj yolcunun 2,5 katı hızla (520 px/sn) öne fırlıyordu */
+  leadPace: 170,
+  railPace: 90,
+  /** rayda dikey hedefin hız tavanı (px/sn): raya binince kadraj 360 px/sn ile inip çıkıyordu */
+  railV: 200,
   /** bakış payı bu süre (sn) boyunca tersine bakış sürmedikçe dönmez (joystick eşiğinde titreyen yön kadrajı savurmasın) */
   turnHold: 0.12,
   /** yükselirken ya da düşerken karakter kadrajın bu bandının dışına çıkarsa dikey takip çevikleşir ve hıza göre önden gider */
@@ -167,6 +173,8 @@ export interface CamState {
   vy?: number
   /** bakış payı yayının hızı (dünya pikseli / sn) */
   leadV?: number
+  /** rayda ve ondan havalanınca tutulan bakış payı (`railLead`) */
+  railTo?: number
   /** kararlı bakış yönü (±1) ve tersine bakışın başladığı dünya saati (w.clock) */
   dir?: 1 | -1
   dirAt?: number
@@ -572,7 +580,9 @@ export function frameShape(vw: number, vh: number): { anchor: number; leadFrac: 
 export function observe(w: World, cam: CamState, vw: number, frame = false) {
   const p = w.player
   // yüzerken ve halatta asılıyken de yüksekliğe bağlı: dalış ve tırmanış boyunca kadraj karakterle iner çıkar
-  const onGround = p.grounded || p.wallDir !== 0 || p.dead || p.swim || !!p.hang
+  // kayak rayı da zemindir: kadraj inen yolcuyla kayar, düşüyormuş gibi alt banda sıçramaz
+  const rail = p.ride === RIDE.rail
+  const onGround = p.grounded || p.wallDir !== 0 || p.dead || p.swim || !!p.hang || rail
   const feet = p.y + p.h
   if (onGround || cam.feet === undefined) cam.feet = feet
   // Yerçekimi döndü (23 Aralık 2026, kullanıcı: "göz yormasın"): çapa düşülecek yüzeye hemen geçer, kadraj tavana tek yumuşak
@@ -607,8 +617,12 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     cam.padNear = near || (!!cam.padNear && cam.underWant > want)
   }
   if (full) {
+    // raydan havalanınca bakış payı yere basana ya da geri dönene dek kalır: raydan raya atlarken kadraj ileri geri gitmez
+    const lead = railLead(w, vw)
+    if (lead !== null) cam.railTo = lead
+    else if (onGround || p.ride || (cam.railTo !== undefined && p.vx * cam.railTo < 0)) cam.railTo = undefined
     // tırmanışın tepesi: bacada ve duvarda yükselirken kadraj çapası bununla yukarı çıkar (followTarget)
-    cam.restLand = !p.grounded && !p.dead && !p.swim && !p.hang && p.wallDir === 0 ? landingY(w) : null
+    cam.restLand = !rail && !p.grounded && !p.dead && !p.swim && !p.hang && p.wallDir === 0 ? landingY(w) : null
     if (p.grounded || p.swim || p.dead) cam.peak = undefined
     else if (p.hang === 1 || p.wallDir !== 0 || (p.vy < -60 && inChimney(w))) cam.peak = Math.min(cam.peak ?? feet, feet)
     cam.lastOn = onGround
@@ -633,7 +647,7 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     // ve zıplayıştan sonra basılan yüksekliğin altına inişle (`below0`, 300 px/sn düşüşte ~0,1 sn) birden kalkıyordu; hedef
     // 0,1 sn'de 120 px kayıyor, Şırnak masaüstünde düşüş sarsıntısı 17 → 33 bin px/sn³ (inceleme). Kural bitince (iniş) hemen
     // sıfır: çapa o anda inişe geçer, çekiş sürerse kadraj aşar. Derin iniş payı çevikliğe kısa bir rampayla (`dropRamp`) karışır
-    const landAt = p.vy > 0 ? landingY(w) : null
+    const landAt = p.vy > 0 && !rail ? landingY(w) : null
     const on = landAt !== null && landAt > cam.feet + T
     // Havada yeniden yükselince (çift zıplama, dash, yay) çekiş tek adımda sıfırlanmaz, ~0,15 sn'de söner; son iniş tahmini
     // o sürece tutulur (21 Aralık 2026: Malatya'da düşüşte havada zıplayınca hedef bir adımda 120 px geri sıçrıyordu)
@@ -733,7 +747,7 @@ function railLead(w: World, vw: number): number | null {
   const p = w.player
   const r = p.ride === RIDE.rail ? w.harika?.rails[p.rideI] : undefined
   if (!r) return null
-  const dir = p.vx < 0 ? -1 : 1
+  const dir = p.rideV < 0 ? -1 : 1
   const end = dir > 0 ? r.x + r.w : r.x
   return dir * Math.max(vw * 0.12, Math.min(vw * 0.32, (end - p.x) * dir + 7 * T))
 }
@@ -744,7 +758,7 @@ function railDip(w: World, vh: number): number {
   const r = p.ride === RIDE.rail ? w.harika?.rails[p.rideI] : undefined
   if (!r) return 0
   const i = Math.floor((p.x + p.w / 2 - r.x) / T)
-  const ahead = p.vx < 0 ? r.ys.slice(0, Math.max(1, i + 1)) : r.ys.slice(Math.min(i, r.ys.length - 1))
+  const ahead = p.rideV < 0 ? r.ys.slice(0, Math.max(1, i + 1)) : r.ys.slice(Math.min(i, r.ys.length - 1))
   return Math.min(vh * 0.34, Math.max(0, Math.max(...ahead) - (p.y + p.h)))
 }
 
@@ -783,13 +797,15 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // bacanın içinde bakış payı söner (`chimK`, bacanın ortasına yaslanmayla aynı oran): her sekişte yön ve hız ters döner, pay
   // her sekişte öbür yana kayıp kadrajı sağa sola sallıyordu (21 Aralık 2026: sekişler eşitlenince Şırnak bacasında telefonda 70/dk)
   const inShaft = 1 - (cam?.chimK ?? 0)
-  const wantLead = railLead(w, vw) ?? inShaft * Math.max(-vw * 0.25, Math.min(vw * 0.25, (dir * lead + run * CAM.leadVel * (lead / CAM.lead)) * (1 + CAM.hazardLead * hazardAhead(w))))
+  const wantLead = cam?.railTo ?? railLead(w, vw) ?? inShaft * Math.max(-vw * 0.25, Math.min(vw * 0.25, (dir * lead + run * CAM.leadVel * (lead / CAM.lead)) * (1 + CAM.hazardLead * hazardAhead(w))))
   if (cam) {
     if (cam.lead === undefined) cam.lead = wantLead
     else {
       const [l, lv] = spring(cam.lead, cam.leadV ?? 0, wantLead, dt, calm ? CAM.leadSpring * 4 : CAM.leadSpring)
-      cam.lead = l
-      cam.leadV = lv
+      const pace = cam.railTo === undefined ? CAM.leadPace : CAM.railPace
+      const most = pace * dt
+      cam.lead = Math.max(cam.lead - most, Math.min(cam.lead + most, l))
+      cam.leadV = Math.max(-pace, Math.min(pace, lv))
     }
   }
   const feet = p.y + p.h
@@ -799,7 +815,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // çapa bir adım geride kalıp testere dişi çizmesin)
   let base = cam?.fy ?? anchor
   if (cam?.fy !== undefined && !p.dead) {
-    const on = p.grounded || p.wallDir !== 0 || p.swim || !!p.hang
+    const on = p.grounded || p.wallDir !== 0 || p.swim || !!p.hang || p.ride === RIDE.rail
     if (on && cam.lastOn && cam.lastFeet !== undefined && Math.abs(feet - cam.lastFeet) < 3) base += feet - cam.lastFeet
     if (on) base = Math.max(feet - CAM.feetWin, Math.min(feet + CAM.feetWin, base))
   }
@@ -1190,7 +1206,7 @@ export function stepCamera(w: World, cam: CamState, dt: number, vw: number, vh: 
   const fty0 = cam.fty ?? ty
   cam.fty = cam.fty === undefined ? ty : approach(cam.fty, ty, dt, CAM.preKeep ** (1 - agile) * CAM.preAgile ** agile)
   // hedefin hızına tavan: kadraj düşen yolcudan çok hızlı kaymaz (8 karoluk düşüşte 557 → 371 px/sn, ivme 8.800 → 2.000)
-  const lim = Math.max(CAM.chaseV, Math.abs(w.player.vy) * 1.1) * dt
+  const lim = Math.max(w.player.ride === RIDE.rail ? CAM.railV : CAM.chaseV, Math.abs(w.player.vy) * 1.1) * dt
   if (!boss) cam.fty = Math.max(fty0 - lim, Math.min(fty0 + lim, cam.fty))
   const [y, vy] = springRamp(cam.y, cam.vy ?? 0, fty0, cam.fty, dt, boss ? CAM.bossY : CAM.followY ** (1 - agile) * CAM.follow ** agile)
   const [cx, cy] = clampCam(w, x, y, vw, vh, cam.below)

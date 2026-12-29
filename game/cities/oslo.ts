@@ -5,7 +5,7 @@ import type { CityRoad } from './types'
  *  1. Oslo Fiyordu: ray önce karın üstünde (düşülmez, çıkışında düşman yok, zararsız iki çatlak taş öğretir), sonra bacadan çıkılan kayadan suyun üstüne; ucunda zıplayan karşı iskeleye varır.
  *  2. Akershus: nöbet taşları her zıplayışta değişir ama raydan bırakış sayılmaz. Sayı yalnız rayların arasındaki çatlak taşlarda değişir,
  *     orada da düşünmeye vakit yok: "zıpla, zıplama, zıpla" bayraktayken okunur. İkinci taşın üstündeki hatıra raydan zıplayarak alınır.
- *  3. Opera: sahnede sırayla kapanan iki perde. Ray durmaz; doğru an, binişten önce sayılır.
+ *  3. Opera: sahnede sırayla kapanan iki perde. Doğru an, binişten önce sayılır; kapalı perdeye gelen önünde tutunur ve süre kaybeder.
  *  4. Akerselva: birinci rayın hızı ikincisine taşınır. Şelalenin altındaki kayada duran, ikinci raya yavaş biner ve karşıya yetişemez.
  *  5. Vigeland: Yaşam Çarkı'nın tepsisi rayın ucuna gelirken varılır (hatıra çarkın tepesinde); sonra ray Monolit'in bacasına fırlatır.
  *  6. Frognerseteren: aynı raydan önce kısa (kayıp alttaki makasa düş), sonra uzun (kapının önüne zıpla, okları kolla). Pul rayın altında.

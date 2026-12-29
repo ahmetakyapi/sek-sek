@@ -30,12 +30,18 @@ export const TWIN_GATE = 59
 export const RIDE = { none: 0, rail: 1, cannon: 2, shot: 3, bubble: 4, hook: 5 } as const
 /** en az ve en çok hız, tam eğimde ivme (px/sn²), bırakınca hızın korunduğu süre ve aynı raya dönme beklemesi (sn), zıplamanın payı */
 export const RAIL = { min: 125, max: 350, pull: 640, keep: 0.42, lock: 0.16, jump: 0.92 } as const
+/**
+ * Raydaki yolculuğun hızı (px/sn): biriken hız (`rideV`, uçta fırlatan) 125-350 iken yolcu ray boyunca 112-225 ile ilerler
+ * (29 Aralık 2026, kullanıcı: "Oslo'daki kayma çok hızlı"; yedi karoluk ray 0,4 sn'de bitiyordu). İvme yola göre alındığından uçtaki
+ * hız ve bütün atlayışlar eskisiyle aynıdır, yalnız süre uzar.
+ */
+export const railPace = (v: number) => 112 + (Math.abs(v) - RAIL.min) * 0.5
 /** yakalama yarıçapı, namlunun adım süresi, atış hızı ve düz uçuş süresi, sonra kalan hız oranı, kendiliğinden atış (sn) */
-export const CANNON = { reach: 13, tick: 0.5, speed: 400, fly: 0.44, keep: 0.6, wait: 4, lock: 0.4 } as const
+export const CANNON = { reach: 13, tick: 0.5, speed: 300, fly: 0.587, keep: 0.8, wait: 4, lock: 0.4 } as const
 /** yükselme ve yana hız, ivme, ömür, yeniden doğma ve patlayınca dokunulmazlık (sn) */
 export const BUBBLE = { reach: 15, rise: 54, sink: 8, side: 80, accel: 300, time: 5, back: 2.2, safe: 0.4, lock: 0.3 } as const
 /** menzil (px), çekme hızı, savurma hızı, aynı halkanın kilidi (sn), en uzun çekiş (sn) */
-export const HOOK = { range: 108, speed: 420, vx: 235, vy: 268, keep: 0.24, lock: 0.45, time: 0.5 } as const
+export const HOOK = { range: 108, speed: 310, vx: 235, vy: 268, keep: 0.24, lock: 0.45, time: 0.5 } as const
 /** esinti (LevelDef.wind ölçeğinde; havada hedef hızı PHYS.windAir katı kadar kaydırır), yelkenli taşın hızı (px/sn) */
 export const VANE = { push: 480, sail: 64 } as const
 /** yansının nilüfere değme payı (px) */
@@ -113,10 +119,10 @@ export interface HarikaSave {
 
 /** olayın adı (`GameEvent` 'harika') */
 export type HarikaKind =
-  | 'rail' | 'railOff' | 'cannon' | 'shot' | 'shotEnd' | 'bubble' | 'pop' | 'hook' | 'fling' | 'paint' | 'wash' | 'vane' | 'lotus' | 'twin' | 'ice' | 'iceStop' | 'reset'
+  | 'rail' | 'railOff' | 'railStop' | 'cannon' | 'shot' | 'shotEnd' | 'bubble' | 'pop' | 'hook' | 'fling' | 'paint' | 'wash' | 'vane' | 'lotus' | 'twin' | 'ice' | 'iceStop' | 'reset'
   | 'flame' | 'flameWarn' | 'flameOut' | 'lantern'
 /** yolcunun yeni karar verdiği anlar: çözücü makroyu burada keser */
-export const RIDE_TURNS: ReadonlySet<HarikaKind> = new Set<HarikaKind>(['rail', 'railOff', 'cannon', 'shotEnd', 'bubble', 'pop', 'fling'])
+export const RIDE_TURNS: ReadonlySet<HarikaKind> = new Set<HarikaKind>(['rail', 'railOff', 'railStop', 'cannon', 'shotEnd', 'bubble', 'pop', 'fling'])
 
 /* ── Kurulum ─────────────────────────────────────────────── */
 
@@ -339,23 +345,26 @@ export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: In
 
   if (p.ride === RIDE.rail) {
     const r = h.rails[p.rideI]
-    if (input.dashPressed || iy > 0) {
-      leave(w, p, 'railOff', RAIL.lock, p.vx, Math.max(0, p.vy), 0)
-      return false
-    }
     const cx = p.x + p.w / 2
     const m = railSlope(r, cx)
     const len = Math.hypot(1, m)
     const dir = Math.sign(p.rideV)
-    const v = Math.max(RAIL.min, Math.min(RAIL.max, Math.abs(p.rideV) + (RAIL.pull * dir * m * dt) / len))
-    p.rideV = dir * v
+    const was = Math.abs(p.rideV)
+    const v = Math.max(RAIL.min, Math.min(RAIL.max, was + ((RAIL.pull * dir * m * dt) / len) * (railPace(was) / was)))
+    // bırakınca kazanılan hız; ray boyunca yolcu daha ağır ilerler (`railPace`)
     const vx = (dir * v) / len
     const vy = vx * m
+    if (input.dashPressed || iy > 0) {
+      leave(w, p, 'railOff', RAIL.lock, vx, Math.max(0, vy), 0)
+      return false
+    }
+    p.rideV = dir * v
+    const go = railPace(v) / v
     if (lift) {
       leave(w, p, 'railOff', RAIL.lock, vx, vy * 0.5 - PHYS.jumpV * RAIL.jump, RAIL.keep)
       return true
     }
-    const nx = cx + vx * dt
+    const nx = cx + vx * go * dt
     if (nx <= r.x || nx >= r.x + r.w) {
       leave(w, p, 'railOff', RAIL.lock, vx, vy, RAIL.keep)
       p.rideT = w.level.noMercy ? 0 : PHYS.coyote
@@ -363,10 +372,13 @@ export function moveHarika(w: World, h: Harika, p: Player, dt: number, input: In
     }
     const ny = railY(r, nx) - p.h
     if (blocked(nx - p.w / 2, ny)) {
-      leave(w, p, 'railOff', RAIL.lock, 0, 0, 0)
-      return false
+      // yol kapalı (perde, nöbet taşı): yolcu raydan düşmez, engelin önünde tutunur; açılınca kazandığı hızla sürer, isterse zıplar
+      // (29 Aralık 2026, kullanıcı: "kayarken engele çarpınca ölmesin"; eskiden kopup alttaki suya düşüyordu)
+      if (p.vx !== 0) emit(w, 'railStop', cx + dir * 6, p.y + p.h - 4)
+      Object.assign(p, { rideV: dir * was, vx: 0, vy: 0, facing: dir })
+      return true
     }
-    Object.assign(p, { x: nx - p.w / 2, y: ny, vx, vy, facing: dir })
+    Object.assign(p, { x: nx - p.w / 2, y: ny, vx: vx * go, vy: vy * go, facing: dir })
     return true
   }
 

@@ -5087,7 +5087,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'The Oslofjord: Land on the rail from above and you slide by yourself. You gain speed downhill, and a jump at the end carries all of it with you.',
       'The Quay: This time there is water below. Wait for the very end of the rail and jump there; let go early and you get wet.',
       'Akershus Fortress: Every jump from the ground swaps full and empty stones; jumps from the rail do not count. On the cracking islands jump, cross without jumping, jump again.',
-      'The Opera House: The rail never stops, and neither do the curtains. Wait at the top until the first one lifts, count one breath, then get on: both will open for you.',
+      'The Opera House: When the first curtain lifts, count one breath and get on: both will open for you. At a closed curtain you hold on, then ride on when it lifts.',
       'The Akerselva: Clear the waterfall from the very end of the first rail, at full speed. Jump off the end of the second rail too, then dash in the air.',
       'Vigeland Park: The hammer strikes twice before the wheel turns. Reach the end of the rail when a tray is there.',
       'The Monolith: Jump across from the end of this rail, slip into the narrow shaft between the column and the rock, and hop up from wall to wall.',
@@ -5096,7 +5096,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     npcs: [
       { name: 'Espen the Cheesemonger', text: 'Hei! My brown cheese is brunost: it tastes of caramel, and you shave it thin onto a waffle. Three blocks flew off. One is above the water just before the quay, one in the air over the second cracking island at Akershus, and one at the top of the wheel in Vigeland Park.' },
       { name: 'Synne the Fortress Guard', text: 'Akershus has watched the fjord for seven hundred years, and we still stand guard. The stone sentries change places when you jump from the ground; a jump from the rail they ignore. The cracking islands give you no time to think, so count your jumps beside the flag.' },
-      { name: 'Aksel the Stage Master', text: 'Our opera roof is open to everyone; even the ducks walk on it. In tonight’s rehearsal two curtains close and open in turn. The rail will not wait for you, so watch from the top: when the first one lifts, count one breath, then slide.' },
+      { name: 'Aksel the Stage Master', text: 'Our opera roof is open to everyone; even the ducks walk on it. In tonight’s rehearsal two curtains take turns. When the first one lifts, count one breath, then slide. If one is closed, just lean on the velvet.' },
       { name: 'Randi the Miller', text: 'The water of the Akerselva once turned the mills and the looms alike. You can stand on the rock under the waterfall, but whoever lands there gives their speed to the river. I would carry the speed of the first rail onto the second.' },
       { name: 'Eirik the Park Keeper', text: 'Gustav Vigeland made every one of the more than two hundred sculptures here, in granite, bronze and iron. The rail to the Monolith carries you to the mouth of a narrow shaft. Once you are inside, take your time and hop from wall to wall.' },
       { name: 'Halvor the Metro Driver', text: 'Line one takes you and your skis all the way up to the forest, and there is apple cake at the top. The gate stays shut until you step on the plate. People in a hurry never look under the rail, but something shines like a stamp on top of the post.' },

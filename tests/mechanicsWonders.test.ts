@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { bornAt } from '../scripts/spawn'
 import { solve } from '../scripts/solver'
-import { BUBBLE, CANNON, FLAME, HARIKA_CHARS, RAIL, cannonDir, railY, twinOf } from '../game/wonders'
+import { BUBBLE, CANNON, FLAME, HARIKA_CHARS, RAIL, cannonDir, railPace, railY, twinOf } from '../game/wonders'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
-import { World, restore, snapshot } from '../game/sim'
+import { World, restore, snapshot, RHYTHM } from '../game/sim'
 import { mk, step } from './helpers/world'
 
 const T = 16
@@ -56,6 +56,32 @@ describe('kayak rayı', () => {
     expect(late(70)).toBeLessThan(-150)
     expect(late(170)).toBeGreaterThan(0)
     expect(late(70, true)).toBeGreaterThan(0)
+  })
+  it('yolu kapanan yolcu düşmez: engelin önünde tutunur, açılınca aynı hızla sürer, isterse zıplar', () => {
+    // sütun 9 ritim perdesi, altı boşluk (Oslo Operası: eskiden kopup suya düşüyordu)
+    const shut = [...Array<string>(3).fill(row({ 9: '}' })), row({ 1: 'P', 9: '}', 38: 'E' }), row({ 0: '####žžžžžžžžžžžžžžžž' }), row({}), row({}), G]
+    const w = mk(shut)
+    w.clock = RHYTHM.half
+    const got = play(w, 1.3, { right: true })
+    expect(got.filter((k) => k === 'railStop')).toHaveLength(1)
+    expect([w.player.ride, w.player.vx, w.deaths]).toEqual([1, 0, 0])
+    expect(col(w)).toBeLessThan(9)
+    const v = w.player.rideV
+    play(w, 0.6)
+    expect(w.player.vx).toBeGreaterThan(0)
+    expect(w.player.rideV).toBe(v)
+    expect(col(w)).toBeGreaterThan(9)
+  })
+  it('yolculuk biriken hızdan ağırdır, ucunda biriken hızla uçar (kullanıcı: Oslo çok hızlı)', () => {
+    expect(railPace(RAIL.max)).toBeLessThan(230)
+    expect(railPace(RAIL.min)).toBeGreaterThan(100)
+    const w = mk(map)
+    for (let i = 0; i < 600 && w.player.ride !== 1; i++) step(w, 1 / 120, { right: true })
+    play(w, 0.4)
+    const { rideV, vx, vy } = w.player
+    expect(Math.hypot(vx, vy)).toBeCloseTo(railPace(rideV), 0)
+    play(w, 1 / 120, { jump: true }, true)
+    expect(w.player.vx).toBeGreaterThan(vx * 1.05)
   })
   it('eğri karo üstlerinden geçer', () => {
     const r = mk(map).harika!.rails[0]

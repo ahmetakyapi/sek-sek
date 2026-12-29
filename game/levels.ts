@@ -5423,7 +5423,7 @@ export const EUROPE: LevelDef[] = [
     npcs: [
       { name: 'Peynirci Espen', look: 'eo1eaAm', text: 'Hei! Kahverengi peynirim brunost, karamel gibidir; waffle’ın üstüne incecik dilimlenir. Üç kalıp uçtu gitti. Biri rıhtıma varmadan suyun üstünde, biri Akershus’ta çatlayan ikinci adanın havasında, biri de Vigeland’da çarkın tepesinde.' },
       { name: 'Kale Nöbetçisi Synne', look: 'kg1saA', text: 'Akershus yedi yüz yıldır fiyorda bakar, biz de nöbet tutarız. Taş nöbetçiler yerden zıplayınca yer değiştirir; raydan zıplayana aldırmazlar. Çatlak ada düşünmeye vakit vermez: kaç kez zıplayacağını bayrağın yanında say.' },
-      { name: 'Sahne Ustası Aksel', look: 'eg1buP', text: 'Operamızın damı herkese açıktır; ördekler bile yürür. Bu akşam provada iki perde sırayla iner kalkar. Ray seni bekletmez, o yüzden perdeyi yukarıdan izle: ilki kalkınca bir nefes say, sonra kay.' },
+      { name: 'Sahne Ustası Aksel', look: 'eg1buP', text: 'Operamızın damı herkese açıktır; ördekler bile yürür. Bu akşam provada iki perde sırayla iner kalkar. İlki kalkınca bir nefes say, sonra kay. Kapalıya denk gelirsen kadifeye yaslan, bekle.' },
       { name: 'Değirmenci Randi', look: 'ky1dwH', text: 'Akerselva’nın suyu bir zamanlar değirmenleri de dokuma tezgâhlarını da döndürürdü. Şelalenin altındaki kayada durulur, ama oraya inen hızını suya verir. Ben olsam birinci rayın hızını ikincisine taşırım.' },
       { name: 'Park Bekçisi Eirik', look: 'eo1suTt', text: 'Buradaki iki yüzden fazla heykelin hepsi Gustav Vigeland’ın elinden çıktı: granit, tunç, demir. Monolit’e giden ray seni dar bacanın ağzına taşır. İçeri girince acele etme, duvardan duvara sek.' },
       { name: 'Vatman Halvor', look: 'ey1kgAm', text: 'Bir numaralı hat seni kayaklarınla ormana kadar çıkarır, yukarıda da elmalı kek bekler. Makasa basmadan geçit açılmaz. Acele eden rayın altına hiç bakmaz; oysa direğin üstünde pul gibi bir şey parlıyor.' },
@@ -5442,7 +5442,7 @@ export const EUROPE: LevelDef[] = [
       'Oslo Fiyordu: Raya üstten bin, kendiliğinden kayarsın. Yokuş aşağı hızlanır, ucunda zıplayınca o hızla uçarsın.',
       'Rıhtım: Bu kez altında su var. Rayın en ucunu bekle, tam orada zıpla; erken bırakan suya düşer.',
       'Akershus Kalesi: Yerden her zıplayışın dolu taşı boşaltır, boşu doldurur; raydan zıplamak sayılmaz. Çatlak adalarda zıpla, zıplamadan geç, yine zıpla.',
-      'Opera Binası: Ray durmaz, perde de. Yukarıda bekle, ilk perde kalkınca bir nefes sayıp bin: ikisi de sana açılır.',
+      'Opera Binası: İlk perde kalkınca bir nefes sayıp bin: ikisi de sana açılır. Kapalı perdenin önünde tutunursun, kalkınca kayarsın.',
       'Akerselva: Şelaleyi birinci rayın en ucundan, hızın tepedeyken atla. İkinci rayın ucunda da zıpla, havada dash at.',
       'Vigeland Parkı: Çarkın tepsisi dönmeden önce çekiç iki kez vurur. Rayın ucuna, tepsi oraya gelince var.',
       'Monolit: Bu rayın ucundan karşıya zıpla, sütunla kaya arasındaki dar bacaya gir ve duvardan duvara sekerek çık.',

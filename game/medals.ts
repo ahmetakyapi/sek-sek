@@ -75,7 +75,7 @@ export const SOLVER_TIME: Record<string, number> = {
   havana: 89.7,
   rio: 100.9,
   buenosaires: 87.0,
-  cusco: 82.7,
+  cusco: 86.6,
   tokyo: 115.7,
   kyoto: 109.4,
   seul: 104.3,
@@ -94,7 +94,7 @@ export const SOLVER_TIME: Record<string, number> = {
   kathmandu: 148.2,
   petra: 170.5,
   kopenhag: 87.2, // npx tsx scripts/solver-time.ts kopenhag
-  dubrovnik: 112.6,
+  dubrovnik: 119.2,
   sevilla: 114.8, // npx tsx scripts/solver-time.ts sevilla
   krakov: 109.7, // npx tsx scripts/solver-time.ts krakov
   quebec: 104.6, // npx tsx scripts/solver-time.ts quebec
@@ -149,19 +149,19 @@ export const SOLVER_TIME: Record<string, number> = {
   karlovyvary: 116.2, // node scripts/run.mjs scripts/solver-time.ts karlovyvary (road 94.4 + square road 21.8)
   guanajuato: 105.8, // solver-time.ts guanajuato (path total incl. the square road)
   ushuaia: 107.3, // solver-time.ts ushuaia (path total incl. the square road)
-  sanjose: 102.5, // node scripts/run.mjs scripts/solver-time.ts sanjose (road 83.8 + square road 18.7)
+  sanjose: 105.2, // node scripts/run.mjs scripts/solver-time.ts sanjose (road 86.6 + square road 18.6)
   agra: 104.2, // solver-time.ts agra (path total incl. the square road)
   harbin: 103.1, // node scripts/run.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
   chiangmai: 134.6, // solver-time.ts chiangmai, shortest of three runs per part (road 111.6 + square road 23.0)
   selanik: 112.0, // node scripts/run.mjs scripts/solver-time.ts selanik (road 85.2 + square road 26.9)
-  mostar: 98.2, // node scripts/run.mjs scripts/solver-time.ts mostar (road 78.1 + square road 20.1)
+  mostar: 98.5, // node scripts/run.mjs scripts/solver-time.ts mostar (road 78.3 + square road 20.2)
   brugge: 90.7, // node scripts/run.mjs scripts/solver-time.ts brugge (road 69.8 + square road 20.9)
-  merida: 102.3, // node scripts/run.mjs scripts/solver-time.ts merida (road 81.4 + square road 21.0)
+  merida: 103, // node scripts/run.mjs scripts/solver-time.ts merida (road 82.2 + square road 20.8)
   bogota: 117.8, // node scripts/run.mjs scripts/solver-time.ts bogota (road 95.0 + square road 22.8)
   albuquerque: 115.3, // node scripts/run.mjs scripts/solver-time.ts albuquerque (road 95.5 + square road 19.8)
   paro: 105.8, // node scripts/run.mjs scripts/solver-time.ts paro (road 81.4 + square road 24.5)
   siraz: 111.4, // node scripts/run.mjs scripts/solver-time.ts siraz (road 84.5 + square road 26.9)
-  mumbai: 108.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 85.1 + square road 23.1)
+  mumbai: 111.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 88.2 + square road 23.0)
   nara: 110.1, // node scripts/run.mjs scripts/solver-time.ts nara (road 96.0 + square road 14.1)
 }
 

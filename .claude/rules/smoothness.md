@@ -221,6 +221,9 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   çevirme kapısına 8 karo kala. Yeni ters yerçekimi parçasında arayı en çok 13 karo tut; görmek için `node scripts/preview.cjs <şehir> x,y --ters`.
 - **Spor sınavının hedefi görünür (23 Aralık 2026).** Vurulmamış pota, lobut ve kaleler `CAM.sportNear` karo içindeyse kadraja çekilir
   (`poiShift`, `sportBox`); sığmayan için kenarda halka ve ok çıkar (`edgeHints.ts` `targetHint`). Hedefi atış yerinden en çok 10 satır yukarı koy.
+- **Kayarken sakin kadraj (29 Aralık 2026, kullanıcı: "kayarken kamera çok hareket ediyor").** Bakış payı en çok `CAM.leadPace` (yürürken 170) ve
+  `CAM.railPace` (rayda 90) px/sn ile kayar; kayak rayı zemin sayılır (çapa yolcuyla iner), dikey hedefi `CAM.railV` sınırlar; raydan havalanınca pay yere basana dek
+  tutulur (`railTo`). Oslo'da yatay telefonda rayda kadraj 520 → 213, kancada (San Jose) 383 → 272 px/sn (p95). `leadPace` 150 denendi: dönüşte 0,8 sn ölçütü düşüyor.
 - **Kadrajın hız tavanı (29 Aralık 2026, kullanıcı: "kamera o kadar hızlı hareket ediyor ki takip etmesi çok zor, düşüşlerde, dash'lerde").** Dikey hedef en
   çok `CAM.chaseV` (420 px/sn) ya da yolcunun hızının 1,1 katıyla kayar: 8 karoluk düşüşte kadrajın hızı 557 → 371 px/sn, ivmesi 8.800 → 2.000. Bedeli: uzun
   düşüşte yolcunun altı ilk 11 karoda açılır. Dash'te takip hızlanmaz (eskiden ×3): kadraj 100 → 297 yerine en çok ~205 px/sn'ye yumuşak çıkar, yolcu ekranda

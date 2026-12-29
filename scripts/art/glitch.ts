@@ -6,7 +6,7 @@
  *   npx tsx scripts/art/glitch.ts [--kim=lina,memo] [--ne=donus,dash] [--n=6] [--iz=60-66]
  */
 import { ALL_LEVELS } from '../../game/levels'
-import { World } from '../../game/sim'
+import { RHYTHM, World } from '../../game/sim'
 import { Renderer } from '../../game/render'
 import { CHARACTERS, CHARACTER_IDS, type CharacterId } from '../../game/characters'
 import { groundBob, handPos, type Pose } from '../../game/heroDraw'
@@ -20,7 +20,20 @@ const SHIN = 18.5
 const sin = (d: number) => Math.sin((d * Math.PI) / 180)
 const cos = (d: number) => Math.cos((d * Math.PI) / 180)
 
-type Move = { len: number; inp: (f: number) => Partial<Input>; solid?: (dx: number, dy: number) => boolean; air?: number }
+/** `map`: hareketin kendi küçük haritası (raylar, top, kanca); yoksa düz zemin */
+type Move = { map?: string[]; clock?: number; len: number; inp: (f: number) => Partial<Input>; solid?: (dx: number, dy: number) => boolean; air?: number }
+const line = (parts: Record<number, string>, w = 44) => {
+  const r = Array<string>(w).fill(' ')
+  for (const [x, s] of Object.entries(parts)) [...s].forEach((c, i) => (r[+x + i] = c))
+  return r.join('')
+}
+/** inen, sonra düzleşen ray; `extra` düz bölümün üstündeki satırlara konur */
+const RIDE_MAP = (extra: Record<number, string>) => [
+  ...Array.from({ length: 4 }, () => line(extra)),
+  line({ 1: 'P', ...extra }), line({ 0: '####ž' }), line({ 5: 'ž' }), line({ 6: 'ž' }), line({ 7: 'žžžžžžžžžžžž' }), line({}), line({ 0: '#'.repeat(44) }),
+]
+const FLAT_MAP = (rows: Record<number, Record<number, string>>) => [...Array.from({ length: 8 }, (_, y) => line(rows[y] ?? {})), line({ 2: 'P' }), line({ 0: '#'.repeat(44) })]
+
 /** kare 60 Hz'e göredir; `dx` başlangıç sütunundan, `dy` zemin satırından uzaklık */
 export const MOVES: Record<string, Move> = {
   kalkis: { len: 50, inp: (f) => ({ right: f >= 20 }) },
@@ -35,6 +48,11 @@ export const MOVES: Record<string, Move> = {
   yukaridash: { len: 120, inp: (f) => ({ right: f < 50, up: f >= 60, jump: f >= 50 && f < 62, jumpPressed: f === 50, dashPressed: f === 62 }) },
   baca: { len: 120, inp: (f) => ({ jump: true, jumpPressed: f >= 6 && (f - 6) % 14 === 0 }), solid: (dx) => dx <= -2 || dx >= 2 },
   duvar: { len: 100, inp: (f) => ({ right: true, jump: true, jumpPressed: f >= 6 && (f - 6) % 16 === 0 }), solid: (dx) => dx >= 2 },
+  ray: { map: RIDE_MAP({ 9: '}' }), len: 200, inp: (f) => ({ right: true, jump: f >= 150 && f < 165, jumpPressed: f === 150 }) },
+  rayTutun: { map: RIDE_MAP({ 9: '}' }), clock: RHYTHM.half, len: 160, inp: () => ({ right: true }) },
+  top: { map: FLAT_MAP({ 6: { 5: 'č' } }), len: 130, inp: (f) => ({ right: f < 24, jump: f < 22 || f >= 70, jumpPressed: f === 6 || f === 70 }) },
+  kanca: { map: FLAT_MAP({ 4: { 8: 'ŝ' } }), len: 110, inp: (f) => ({ right: true, up: f >= 20, jump: f >= 8 && f < 24, jumpPressed: f === 8, dashPressed: f === 22 }) },
+  balon: { map: FLAT_MAP({ 6: { 5: 'ē' } }), len: 150, inp: (f) => ({ right: f < 90, jump: f < 22 || f >= 110, jumpPressed: f === 6 || f === 110 }) },
   kay: { len: 130, inp: (f) => ({ right: true, jump: f >= 6 && f < 30, jumpPressed: f === 6 }), solid: (dx) => dx >= 2 },
 }
 
@@ -83,7 +101,8 @@ export function pops(heroes: readonly CharacterId[], moves: string[], hz = 120, 
   for (const hero of heroes)
     for (const name of moves) {
       const mv = MOVES[name]
-      const w = new World(level)
+      const w = new World(mv.map ? { ...level, map: mv.map, wind: 0 } : level)
+      if (mv.clock) w.clock = mv.clock
       w.enemies.length = w.turrets.length = 0
       const r = new Renderer(document.createElement('canvas') as HTMLCanvasElement, 'smooth') as unknown as {
         character: unknown; world: World; t: number; frameDt: number; heroAnim: (p: World['player'], self: boolean) => Drawn; anims: WeakMap<object, { mode: string; xf: number; hopT: number; wjT: number }>
@@ -93,7 +112,7 @@ export function pops(heroes: readonly CharacterId[], moves: string[], hz = 120, 
       const p = w.player
       const y0 = Math.floor((p.y + p.h) / 16 + 0.01)
       const x0 = Math.floor((p.x + p.w / 2) / 16)
-      w.tile = (x: number, y: number) => ((y >= y0 || mv.solid?.(x - x0, y0 - y) ? 1 : 0) as never)
+      if (!mv.map) w.tile = (x: number, y: number) => ((y >= y0 || mv.solid?.(x - x0, y0 - y) ? 1 : 0) as never)
       const hist: number[][][] = []
       let flip = false
       let pm = false
@@ -107,7 +126,9 @@ export function pops(heroes: readonly CharacterId[], moves: string[], hz = 120, 
         r.frameDt = 1 / hz
         const m = r.heroAnim(p, true)
         onFrame?.(n * (60 / hz), m, r.anims.get(p)!, p)
-        const at = points(m, []).map((q) => [q[0], q[1]])
+        // taşıyana binen yolcunun kutusu yerine atlar, çizimi akar: orada uçların dünyadaki yolu ölçülür
+        const [ox, oy] = mv.map ? [(p.x * 100) / HERO_SIZE, ((p.y + p.h) * 100) / HERO_SIZE] : [0, 0]
+        const at = points(m, []).map((q) => [q[0] + ox, q[1] + oy])
         // yerde dönüşte gövde tam öndeyken aynalanır (uçlar yüzeyde kayar, burada ölçülmez); havada yön bir karede çevrilir, ölçülür
         if (m.flip !== flip && p.grounded) hist.length = 0
         // havada aynalanınca yakın uzuv ekranda uzak uzvun yerine geçer: aynı el ve ayak izlensin

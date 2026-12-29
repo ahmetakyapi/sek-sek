@@ -257,6 +257,7 @@ paths:
   **Ölçmek için pürüz ölçer:** `npx tsx scripts/art/glitch.ts --kim=lina --ne=baca,donus` gerçek fizik ve `heroAnim` ile el, ayak ve başın
   tek karelik sıçramasını verir (boyun yüzdesi; eşikler `tests/glitch.test.ts`), `--iz=60-66` o karelerin pozunu yazar. Şeritte görünmeyen
   sıçrama buradan bulunur: aynalanan poz ve süren geçiş aynı karede yer değiştirmeli, poz `if` ile kesilmez, ağırlıkla söner.
+  Yolcunun kutusunu bir yere oturtan her yeni taşıyan (`Player.ride`) binişi `BOARD_T` geçişinden alır (gövde, açı ve poz son çizilenden akar) ve `glitch.ts` `MOVES`'a küçük haritasıyla eklenir.
   **Bakmak için film şeridi:** `node scripts/art/motion.cjs <çıktı.png> --ne=donus,yavas,dur,zipla,baca,duvar,dash --kim=lina,memo`; açı föyü
   `--ne=aci --kit='{"head":"kaptan","face":"gunes","back":"kanat"}'`; boss ve düşman `--ne=canli --kim=istanbul,atina,ram,hedgehog`.
   Gerçek `World` ve `Renderer` koşar, sunucu gerekmez, saniyeler sürer. Test `tests/facing.test.ts`, `tests/turnChain.test.ts`.

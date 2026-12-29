@@ -373,8 +373,9 @@ function drawSkier(c: C, r: Rail, p: Player, t: number, rock: boolean) {
   const x = p.x + p.w / 2
   const dir = p.rideV < 0 ? -1 : 1
   const fast = clamp((Math.abs(p.rideV) - 90) / 200)
-  for (let i = 0; i < 8; i++) {
-    const u = (t * 2.6 + i / 8) % 1
+  // engelde duran yolcunun ardında toz yok
+  for (let i = 0; i < (p.vx === 0 ? 0 : 8); i++) {
+    const u = (t * 1.6 + i / 8) % 1
     const back = x - dir * (6 + u * (16 + 22 * fast))
     oval(c, back, railY(r, back) - 2 - u * (3 + (i % 3) * 4.4), 1.8 + 3.2 * u)
     c.globalAlpha = (0.8 + 0.2 * fast) * (1 - u * u)
@@ -1040,15 +1041,20 @@ function drawHookCue(c: C, w: World, h: Harika, p: Player, t: number) {
 
 /** asılan yolcunun ellerinin kutu ortasından halkaya doğru uzaklığı (px); render.ts pozu da bunu kullanır */
 export const HOOK_ARM = 15
+/** taşıyana biniş geçişi (sn): gövde ve poz yeni yerine bu sürede akar (render.ts) */
+export const BOARD_T = 0.13
 
 function drawRope(c: C, h: Harika, p: Player) {
   const q = h.hooks[p.rideI]
   const x = p.x + p.w / 2
   const y = p.y + p.h / 2
   const d = Math.max(1, Math.hypot(q.x - x, q.y - y))
+  // ip gövdeden atılır: eller ipe uzanana dek (render.ts binişi) ucu yolcunun göğsünde kalır, boşlukta kopuk durmaz
   const hand = Math.min(HOOK_ARM, d)
+  const u = smooth(clamp(p.rideT / BOARD_T))
+  const chest = p.y + p.h - 15
   const rim = Math.max(hand, d - 6)
-  path(c, x + ((q.x - x) * hand) / d, y + ((q.y - y) * hand) / d, x + ((q.x - x) * rim) / d, y + ((q.y - y) * rim) / d)
+  path(c, x + 3 * p.facing * (1 - u) + ((q.x - x) * hand * u) / d, chest + (y + ((q.y - y) * hand) / d - chest) * u, x + ((q.x - x) * rim) / d, y + ((q.y - y) * rim) / d)
   stroke(c, '#573018', 2.8)
   stroke(c, '#ecc88a', 1.5)
 }

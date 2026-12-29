@@ -18,7 +18,7 @@ import { BAR, POOL } from './contraptions'
 import { drawSpor, drawSporOver } from './sportDraw'
 import { drawMarvel, drawMarvelOver } from './marvelDraw'
 import { BALLOON, LIFTED } from './marvels'
-import { HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
+import { BOARD_T, HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, dropHarikaCache, paintOf } from './wonderDraw'
 import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
 import type { SporTuru } from './sports'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
@@ -1458,6 +1458,10 @@ export class Renderer {
       case 'rail':
         puffs('250,253,255', 3, 0)
         this.burst(x, y - 1, 8, '#ffffff', 50, 1)
+        break
+      case 'railStop':
+        // engele yumuşak dokunuş: ayağın önünde kısa bir kar kabarması
+        puffs('250,253,255', 2.4, 2)
         break
       case 'railOff':
         this.burst(x, y + 7, 8, '#ffffff', 60, 1)
@@ -11856,7 +11860,13 @@ export class Renderer {
     if (p.ride === CARRY.rail) {
       const m = railSlope(h.rails[p.rideI], p.x + p.w / 2)
       to = Math.atan(m) * p.facing
-      pose = skiInto(this.carryBuf, Math.max(0, Math.min(1, Math.max(to * 1.1, (Math.abs(p.rideV) - RAIL.min) / (RAIL.max - RAIL.min)))), t)
+      // çömeliş hızla ve eğimle yumuşakça derinleşir; engelde doğrulup tutunur
+      const down = Math.max(0, Math.min(1, Math.max(to * 1.1, (Math.abs(p.rideV) - RAIL.min) / (RAIL.max - RAIL.min))))
+      const ease = 1 - Math.exp(-Math.min(0.1, this.frameDt) / 0.09)
+      const fresh = anim.mode !== 'hold'
+      anim.crouch = fresh ? 0 : anim.crouch + (down - anim.crouch) * ease
+      anim.held = fresh ? 0 : anim.held + ((p.vx === 0 ? 1 : 0) - anim.held) * ease
+      pose = skiInto(this.carryBuf, anim.crouch, t, anim.held)
       pivot = 0
     } else if (p.ride === CARRY.cannon) {
       to = cannonAim(h, p.rideI, this.tideT) * p.facing
@@ -11888,7 +11898,8 @@ export class Renderer {
     const from = anim.mode === 'hold' ? anim.carry : 0
     const gap = to - from
     // en kısa yoldan döner; topun içinde namluyla birebir (baş namludan ayrılmaz)
-    const k = p.ride === CARRY.cannon ? 1 : 1 - Math.exp(-Math.min(0.1, this.frameDt) / 0.035)
+    // rayda gövde eğimi daha ağır izler: basamaklı inişte titremez
+    const k = p.ride === CARRY.cannon ? 1 : 1 - Math.exp(-Math.min(0.1, this.frameDt) / (p.ride === CARRY.rail ? 0.07 : 0.035))
     anim.carry = from + (gap - Math.round(gap / (Math.PI * 2)) * Math.PI * 2) * k
     return { pose, rot: anim.carry, pivot, dx, dy, moving }
   }
@@ -11971,7 +11982,7 @@ export class Renderer {
     let a = this.anims.get(p)
     if (!a) {
       a = {
-        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
+        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, crouch: 0, held: 0, rode: 0, boardT: 1, boardX: 0, boardY: 0, boardRot: 0, bodyX: p.x, bodyY: p.y, bodyRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, brakeT: 9, wig: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
@@ -12547,6 +12558,43 @@ export class Renderer {
       }
       a.mode = mode
     }
+    // taşıyan değişti (raya biniş, topa giriş ve atılış, kanca, baloncuk): poz, gövdenin yeri ve açısı son çizilenden akar
+    if (p.ride !== a.rode) {
+      a.rode = p.ride
+      if (p.ride) {
+        a.xf = 0
+        a.xfDur = BOARD_T
+        copyPose(a.from, a.prev)
+        for (let i = 0; i < 2; i++)
+          for (let j = 0; j < 2; j++) a.from.arms[i][j] += Math.round((pose.arms[i][j] - a.from.arms[i][j]) / 360) * 360
+        a.boardT = 0
+      }
+    }
+    const side = flip ? -1 : 1
+    // gövde ortasının dünyadaki yeri: dönme noktasından `reach` kadar uzakta
+    const reach = pivot - HERO_SIZE / 2
+    let bodyX = p.x + p.w / 2 + dx - side * reach * Math.sin(rot)
+    let bodyY = p.y + p.h + dy - pivot + reach * Math.cos(rot)
+    if (p.ride && a.boardT < BOARD_T && !this.still) {
+      if (a.boardT === 0) {
+        a.boardX = a.bodyX - bodyX
+        a.boardY = a.bodyY - bodyY
+        const turn = a.bodyRot * side - rot
+        a.boardRot = turn - Math.round(turn / (Math.PI * 2)) * Math.PI * 2
+        // ışınlanma ya da yeniden doğuş: kayarak getirilmez
+        if (Math.hypot(a.boardX, a.boardY) > 2 * T) a.boardX = a.boardY = a.boardRot = 0
+      }
+      a.boardT += dt
+      const left = 1 - smooth01(Math.min(1, a.boardT / BOARD_T))
+      bodyX += a.boardX * left
+      bodyY += a.boardY * left
+      rot += a.boardRot * left
+      dx = bodyX - p.x - p.w / 2 + side * reach * Math.sin(rot)
+      dy = bodyY - p.y - p.h + pivot - reach * Math.cos(rot)
+    }
+    a.bodyX = bodyX
+    a.bodyY = bodyY
+    a.bodyRot = rot * side
     // Tutuşta avuçlar ilk kareden itibaren sabit. Bırakınca kutu gövdeye yetişene kadar
     // düşüş kadar pay al, aşağı basarak inen oyuncu yukarı sıçramasın.
     if (p.hang || p.ride) {
@@ -14030,6 +14078,19 @@ interface HeroAnim {
   holdPivot: number
   /** taşınan yolcunun (wonders.ts) gecikmeli açısı */
   carry: number
+  /** raydaki çömelişin derinliği ve engele tutunuşun ağırlığı (0..1) */
+  crouch: number
+  held: number
+  /** son kareki taşıyan; binişin yaşı (sn) ve son çizilen gövdeden kalan fark (px, radyan) */
+  rode: number
+  boardT: number
+  boardX: number
+  boardY: number
+  boardRot: number
+  /** son çizilen gövde ortası (dünya, px) ve açısı (saat yönü +) */
+  bodyX: number
+  bodyY: number
+  bodyRot: number
   /** dash bitince toparlanma süresi, dash'in son pozu ve dönüşü */
   rec: number
   recPose: Pose

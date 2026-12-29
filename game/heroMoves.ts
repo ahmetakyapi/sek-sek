@@ -463,10 +463,13 @@ export const LOADED: Pose = { legs: [[-2, 2], [3, 4]], arms: [[-3, 3], [6, 10]],
 export const SHOT: Pose = { legs: [[-8, 4], [6, 16]], arms: [[134, 172], [-20, -30]], twist: -0.6, hair: 1.3, lift: -1, tilt: 0, head: -0.14, reach: [1.24, 1], feet: [60, 54], gaze: 0.8 }
 const LOTUS_SIT: Pose = { legs: [[66, 138], [84, 128]], arms: [[-34, 46], [30, 78]], tilt: 0.02, head: -0.04, hair: 0.35, lift: -0.3, feet: [40, 30], palm: 1, mood: 'happy' }
 
-/** Kayan yolcu: inişte (`down` 0..1) gövde alçalıp öne uzanır, çıkışta doğrulur; kollar dengede salınır */
-export function skiInto(out: Pose, down: number, t: number): Pose {
+/** Rayda yolu kapanan yolcu: doğrulur, topuklarına yaslanır, bir eli engelde */
+const SKI_HELD: Pose = { legs: [[-10, 14], [30, 40]], arms: [[-30, 14], [74, 88]], tilt: -0.1, head: -0.04, ground: true, hair: 0.4, feet: [0, 0], gaze: 0.6, palm: 1 }
+
+/** Kayan yolcu: inişte (`down` 0..1) gövde alçalıp öne uzanır, çıkışta doğrulur; kollar dengede ağır ağır salınır. `held` (0..1): engele tutunuş */
+export function skiInto(out: Pose, down: number, t: number, held = 0): Pose {
   copyPose(out, SKI)
-  const w = Math.sin(t * 5.2)
+  const w = Math.sin(t * 3)
   out.legs[0][0] += 14 * down
   out.legs[0][1] += 26 * down
   out.legs[1][0] += 12 * down
@@ -475,7 +478,7 @@ export function skiInto(out: Pose, down: number, t: number): Pose {
   out.arms[0][1] += 9 * w
   out.arms[1][0] -= 6 * w
   out.tilt = 0.36 + 0.16 * down
-  return out
+  return held > 0.01 ? lerpPoseInto(out, out, SKI_HELD, held) : out
 }
 
 /** Balon sepetindeki yolcu: bir eli sepetin kenarında, öteki alevin ipinde; alev yanarken (`burn` 0..1) ipi çeker */

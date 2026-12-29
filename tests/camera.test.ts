@@ -1536,6 +1536,21 @@ describe('yolun gittiği yer kadrajda', () => {
     }
     expect(seen).toBeGreaterThan(0.65)
   })
+  it('kayak rayında kadraj yolcunun çok önüne fırlamaz (29 Aralık 2026: yolcu 190, kadraj 520 px/sn gidiyordu)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'oslo')!)
+    const cam: CamState = { x: 0, y: w.player.y - VH / 2 }
+    let [cams, rides] = [0, 0]
+    for (let i = 0; i < 900 && !(rides && w.player.ride !== 1); i++) {
+      const [x, px] = [cam.x, w.player.x]
+      w.step(STEP, { ...emptyInput(), right: true })
+      stepCamera(w, cam, STEP, VW, VH)
+      if (w.player.ride !== 1) continue
+      cams = Math.max(cams, (cam.x - x) / STEP)
+      rides = Math.max(rides, (w.player.x - px) / STEP)
+    }
+    expect(rides).toBeGreaterThan(100)
+    expect(cams).toBeLessThan(rides + 100)
+  })
   it('yatay telefonda yüksek ve dar tepside duran, orada zıplayan yolcu üst göstergenin altına girmez (Oslo, Yaşam Çarkı)', () => {
     const HUD = 44 / 390
     const map = [...Array.from({ length: 24 }, (_, y) => pad(y === 9 ? '     P' : y > 9 ? '     ##' : '')), '#'.repeat(60), '#'.repeat(60)]

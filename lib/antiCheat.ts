@@ -10,7 +10,7 @@
  */
 import { GHOST_HZ } from '@/game/ghost'
 import { UMBRELLA } from '@/game/marvels'
-import { CANNON, HOOK, RAIL, VANE } from '@/game/wonders'
+import { RAIL, VANE } from '@/game/wonders'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { gunlukParkur } from '@/game/dailyCourses'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
@@ -19,6 +19,9 @@ import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun, tournamentV2 } from './extras'
 import { GAUNTLET_SIZE, harvestCity, isParkur, plusOfHead, plusOpen } from './dailyPlus'
+
+/** topun ve kancanın 29 Aralık 2026'dan önceki hızı (px/sn): önbellekteki eski sürümle koşulan rekor da kabul edilir */
+const OLD_FAST = { cannon: 400, hook: 420 } as const
 
 /** oyuncunun yatayda erişebileceği en yüksek hız (px/sn) */
 export const VMAX_X = PHYS.dashSpeed
@@ -62,7 +65,7 @@ function geo(level: LevelDef): Geo {
   // açık şemsiyeyi rüzgâr beş kat iter: koşu hızının üstüne biner
   const gale = Math.max(Math.abs(level.wind ?? 0), w.harika?.vanes.length ? VANE.push : 0)
   const glide = w.marvel?.umbrellas.length ? PHYS.run + gale * PHYS.windAir * UMBRELLA.wind : 0
-  const vmax = Math.max(VMAX_X, glide, w.harika?.cannons.length ? CANNON.speed : 0, w.harika?.hooks.length ? HOOK.speed : 0, w.harika?.rails.length ? RAIL.max : 0)
+  const vmax = Math.max(VMAX_X, glide, w.harika?.cannons.length ? OLD_FAST.cannon : 0, w.harika?.hooks.length ? OLD_FAST.hook : 0, w.harika?.rails.length ? RAIL.max : 0)
   const g = { start, spawns, portals, exit: { ...w.exit }, dist, vmax, warp: !!(w.warp && w.arrival) }
   geoCache.set(level.id, g)
   return g
