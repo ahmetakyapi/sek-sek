@@ -24,7 +24,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   ikisinden biri basar. Boss koduna oyuncuya bağlı yeni kural yazarken eşi de say (`tests/twoBodies.test.ts`).
 
 - **Kilit görünür, uyanma haber verir (27 Aralık 2026, elle oynanan Guanajuato).** Oyuncuyu izleyen iniş halkası kesik çizgili ve boştur; kilitlenince dolar ve oku çıkar (`target` `chasing`: `lunge`, `snare`).
-  Atıştan uzağa kaçana yorgunluk yetişecek kadar uzar (`reachPad`, en çok `chargeWait`). Ayılırken "Uyandı, Çekil!" yazar, gövde `wakeSoft` sn yakmaz; hamlenin kendisi yakar.
+  Atıştan uzağa kaçana yorgunluk yetişecek kadar uzar (`reachPad`, en çok `chargeWait`). Ayılırken "Uyandı, Çekil!" yazar, gövde `wakeSoft` sn yakmaz; hamlenin kendisi yakar. Dalıştan kalkarken de yakmaz (dalgayı atlayan yolcu gövdeye çarpıyordu).
 - Orta kademede `throw` son `BOSS.aimLock` süresinde hedefi kilitler. Zor kademede son ana kadar izler.
   `planColumns` yağmur ve üçlü atışta o salvanın gerçek uyarı süresini kullanır. Üçüncü kademe yalnız son kaçışın yönünü
   hesaba katar. Kayma bir sütun aralığının en çok onda biridir. İşaretlenen sütunlar sonradan oynamaz.

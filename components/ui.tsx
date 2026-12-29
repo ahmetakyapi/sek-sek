@@ -3,24 +3,33 @@
 import { useT } from '@/lib/i18n'
 import { tapticPattern } from '@/lib/native'
 import { IS_APP } from '@/lib/site'
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef } from 'react'
+import { cityImage, cityThumb } from '@/game/paintings'
 import type { LevelDef } from '@/game/types'
 
-export function Overlay({ children, dim = false, blur = false }: { children: React.ReactNode; dim?: boolean; /** arkadaki oyun hafif bulanır (Mola) */ blur?: boolean }) {
+/** Menülerin arkasındaki boyalı şehrin kimliği; oyunun kendisi görünecekse null (Game.tsx verir) */
+export const MenuScene = createContext<string | null>(null)
+
+export function Overlay({ children, dim = false, blur = false, art }: { /** arkadaki şehir (`MenuScene`in yerine) */ art?: string; children: React.ReactNode; dim?: boolean; /** arkadaki oyun hafif bulanır (Mola) */ blur?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  const menu = useContext(MenuScene)
+  const scene = dim ? null : (art ?? menu)
   // her ekran en üstten açılır
   useEffect(() => {
     ref.current?.scrollTo(0, 0)
   }, [])
   return (
+    <>
+    {scene && <div className="menu-scene" aria-hidden style={{ backgroundImage: `url(${cityImage(scene)}), url(${cityThumb(scene)})` }} />}
     <div
       ref={ref}
-      className={`scene-shade overlay-scroll absolute inset-0 z-20 flex overflow-y-auto p-4 ${dim ? 'bg-ink/60' : 'bg-ink/35'} ${blur ? 'backdrop-blur-[3px]' : ''}`}
+      className={`scene-shade overlay-scroll absolute inset-0 z-20 flex overflow-y-auto p-4 ${dim ? 'bg-ink/60' : scene ? '' : 'bg-ink/35'} ${blur ? 'backdrop-blur-[3px]' : ''}`}
       // kayan katman çentiğin altından başlar: iOS Safari durum çubuğunun altına giren kayan içeriği bulanıklaştırıyordu
       style={{ top: 'env(safe-area-inset-top)', paddingTop: '16px', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
     >
       <div className="m-auto flex w-full justify-center">{children}</div>
     </div>
+    </>
   )
 }
 

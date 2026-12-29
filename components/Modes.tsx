@@ -1216,7 +1216,11 @@ export function DailyEnd({ result, player, status, rank, hata, onRetry, retryLab
       <div className="rise pixel-panel flex max-h-[calc(100dvh-32px)] w-full max-w-xl flex-col p-5 sm:p-6 short:grid short:max-w-[min(900px,100%)] short:grid-cols-2 short:gap-5 short:py-3 wide:grid wide:max-w-[min(940px,100%)] wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wide:gap-7">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{displayName(lv)}</h2>
+            <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">
+              {/* telefonda takma ad ikinci satıra iniyor, sıralama ekrandan taşıyordu */}
+              <span className="max-sm:hidden short:hidden">{displayName(lv)}</span>
+              <span className="hidden max-sm:inline short:inline">{lv.name}</span>
+            </h2>
             {result.best && <span className="border-2 border-gold/60 bg-gold/10 px-2 py-0.5 text-[13px] font-bold text-gold">{result.free ? t('★ Yeni Rekor') : t('★ Bugünün En İyisi')}</span>}
           </div>
           <p className="mt-1.5 flex items-center gap-1.5 text-[14px] text-muted">

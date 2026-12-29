@@ -218,4 +218,28 @@ describe('tuş işareti (game/coach.ts)', () => {
     }
     expect(learned).toEqual([b + 2])
   })
+
+  it('Chiang Mai: ateşi sönen yolcu ateşin yanına çağrılır; yanan fener varken ve yeniden alınca susar', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'chiangmai')!)
+    w.started = true
+    const fire = w.harika!.fires[0]
+    put(w, Math.floor(fire.x / 16) + 6, Math.floor(fire.y / 16))
+    const c = new Coach()
+    expect(c.step(w, 0.1, none)?.id).not.toBe('flame')
+    w.player.flame = 3
+    c.step(w, 0.1, none)
+    w.player.flame = 0
+    expect(c.step(w, 0.1, none)).toMatchObject({ id: 'flame', act: 'go', dir: -1 })
+    const lamp = w.platforms.find((q) => q.axis === 'l')!
+    lamp.vs = 1
+    expect(c.step(w, 0.1, none)?.id).not.toBe('flame')
+    lamp.vs = 0
+    w.player.flame = 3
+    c.step(w, 0.1, none)
+    w.player.flame = 0
+    c.step(w, 0.1, none)
+    w.player.flame = 7
+    c.step(w, 0.1, none)
+    expect(c.learned).toBe('flame')
+  })
 })

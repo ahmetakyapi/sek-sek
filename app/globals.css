@@ -117,6 +117,23 @@ input {
   mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 18px), transparent);
 }
 
+/* Menülerin arkasındaki boyalı şehir: resim önce küçük kartından, sonra tam boyuyla gelir; üstü okunacak kadar koyulur */
+.menu-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background-size: cover;
+  background-position: center 60%;
+}
+.menu-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--color-ink) 55%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent), color-mix(in srgb, var(--color-ink) 42%, transparent));
+}
+
 .overlay-scroll,
 .overlay-scroll button {
   touch-action: pan-y;
@@ -1049,6 +1066,7 @@ button.mode-card:focus-visible {
   --tm-route: #ab391f;
   --tm-done: #17705f;
   --tm-gold: #ffcb60;
+  --tm-deep: #7ab8b6;
 }
 .tmap {
   overflow: hidden;
@@ -2030,7 +2048,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
 .game-root > .scene-shade {
   background-image: linear-gradient(155deg, rgb(20 33 62 / .06), rgb(12 20 43 / .22));
 }
-.game-root:is([data-screen=map], [data-screen=book]) > .scene-shade {
+.game-root:is([data-screen=map], [data-screen=book]) > .scene-shade:not(.menu-scene + *) {
   background-image: radial-gradient(ellipse at 22% 35%, rgb(69 183 188 / .13), transparent 65%), linear-gradient(145deg, rgb(12 20 43 / .24), rgb(12 20 43 / .50));
 }
 /* şehir resmi sağda, yazının altında koyu zemin: görev kartı ve şehir seçicinin satırı */
@@ -4396,11 +4414,8 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
 .bk-route { stroke: var(--tm-route); }
 .bk-home { fill: var(--tm-route); stroke: var(--tm-paper); }
 .bk-home-arrow { stroke: var(--tm-ink); }
-.bk-pin-full { fill: var(--tm-ink); stroke: var(--tm-ink); }
-.bk-pin-star { fill: var(--tm-gold); }
 .bk-pin-done { fill: var(--tm-done); stroke: var(--tm-ink); }
 .bk-pin-tick { stroke: var(--tm-paper); }
-.bk-pin-open { fill: var(--tm-gold); stroke: var(--tm-ink); }
 .bk-pin-eye { fill: var(--tm-ink); }
 .bk-pin-lock, .bk-pin-soon { fill: var(--tm-paper); stroke: var(--tm-lock); }
 /* Basılı işaretler ve İpek Yolu */
@@ -4431,7 +4446,6 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   stroke-linejoin: round;
 }
 .eu-pin { cursor: pointer; }
-.eu-pulse { fill: none; stroke: var(--tm-route); stroke-width: 4; transform-box: fill-box; transform-origin: center; }
 .eu-card {
   border: 2px solid var(--bk-card-rim);
   background: var(--bk-card-bg);
@@ -4446,16 +4460,12 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   .eu-star-on { animation: eu-star 0.5s backwards cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: center; }
   .eu-route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: eu-route 1.8s 0.3s forwards ease-in-out; }
   .eu-pin-in { animation: eu-pop 0.45s backwards cubic-bezier(0.3, 1.5, 0.5, 1); }
-  .eu-pin-open .eu-pin-body { animation: eu-bob 1.6s ease-in-out infinite; }
-  .eu-pulse { animation: eu-pulse 1.8s ease-out infinite; }
   .eu-play { animation: eu-nudge 1.4s ease-in-out infinite; display: inline-block; }
-  .bk-silk-go { animation: bk-caravan 2.4s linear infinite; }
+  .bk-silk-go { animation: bk-caravan 2.4s steps(6) infinite; }
 }
 @keyframes eu-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
 @keyframes eu-route { to { stroke-dashoffset: 0; } }
 @keyframes eu-pop { from { transform: translateY(-30px) scale(0.4); opacity: 0; } }
-@keyframes eu-bob { 50% { transform: translateY(-6px); } }
-@keyframes eu-pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 @keyframes eu-nudge { 50% { transform: translateX(3px); } }
 @keyframes bk-caravan { to { stroke-dashoffset: -24; } }
 .eu-note {
@@ -5244,30 +5254,6 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   .pf-fit .pf-medals {
     display: none;
   }
-}
-
-/* Flow chain readout (parkour combo): calm, warm, small; rises one notch per tier, no flashing */
-.flow-chip {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 11px 5px;
-  border-radius: 12px;
-  background: rgba(16, 22, 46, 0.62);
-  box-shadow: 0 0 0 1.5px rgba(255, 214, 140, 0.35), 0 4px 14px rgba(8, 7, 22, 0.3);
-  color: #fff3d6;
-  animation: flow-chip-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.flow-chip[data-tier='2'] { box-shadow: 0 0 0 1.5px rgba(255, 214, 140, 0.6), 0 4px 14px rgba(8, 7, 22, 0.3); }
-.flow-chip[data-tier='3'] { box-shadow: 0 0 0 2px rgba(255, 204, 102, 0.9), 0 0 18px rgba(255, 204, 102, 0.28), 0 4px 14px rgba(8, 7, 22, 0.3); }
-.flow-chip-n { font-size: 22px; line-height: 1; color: #ffd98a; }
-.flow-chip-word { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
-@keyframes flow-chip-in {
-  from { opacity: 0.4; transform: translateY(3px) scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .flow-chip { animation: none; }
 }
 
 /* yatay ekranda ilk karşılaşma kartı göstergelerin arasındaki boş sırada durur: yolu ve bacanın ağzını örtmez */

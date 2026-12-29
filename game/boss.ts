@@ -2111,6 +2111,8 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   // kalkan kurulurken (ve gölgeyi bırakırken) boss yerden yükselir: o sırada gövdesi zararsızdır (az önce üstüne basılan oyuncu yanında kalabilir)
   if (b.shield && b.state === 'warn' && b.y > b.floor - b.h - 70) return null
   if (b.move === 'shadow' && b.state === 'warn') return null
+  // dalıştan kalkan boss dümdüz yükselir: inişin dalgasını atlayan yolcu gövdesine çarpıp ölüyordu (29 Aralık 2026, elle oynanan Tiflis)
+  if (b.move === 'dive' && b.state === 'move' && b.y > b.floor - BOSS.hover - b.h) return null
   // kapan: boss oyuncunun dibine iner; nişan alırken gövdesi zararsızdır, yalnız sıçrayış ve kapanlar yakar
   if (b.move === 'snare' && b.state === 'warn') return null
   if (b.hidden || b.state === 'sleep' || b.state === 'intro' || b.state === 'hurt' || b.state === 'down') return null

@@ -70,7 +70,7 @@ import ScoreError from '@/components/ScoreError'
 import { LevelComplete, type RunResult as Result } from '@/components/LevelComplete'
 import { CITY_FILTERS, CityStats, FilterHint, cityMatches, type CityFilter } from '@/components/CityList'
 import NewsSheet from '@/components/NewsSheet'
-import { MedalBadge, SectionTitle, SetRow, SetSection, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
+import { MedalBadge, SectionTitle, SetRow, SetSection, MenuScene, Overlay, displayName, haptic, ic, medalFor, setHapticScale } from '@/components/ui'
 import { sfxName, Sound } from '@/game/audio'
 import { CHARACTERS, CHARACTER_IDS, heroOpen, playableHero, type CharacterId } from '@/game/characters'
 import NewHero from '@/components/NewHero'
@@ -104,7 +104,7 @@ import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
-import { yarimBul, yarimSakla, yarimSil, yarimSur, type YarimKosu } from '@/lib/pausedRun'
+import { yarimBul, yarimEskidi, yarimSakla, yarimSil, yarimSur, type YarimKosu } from '@/lib/pausedRun'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
 import { bookEndingDue, bookEndingOpen } from '@/lib/bookEnding'
@@ -150,8 +150,10 @@ const CALM_SCREENS: ReadonlySet<string> = new Set(['title', 'intro', 'map', 'boo
 
 type Screen = 'title' | 'book' | 'photo' | 'coopSetup' | 'coop' | 'coopEnd' | 'about' | 'character' | 'name' | 'story' | 'map' | 'intro' | 'play' | 'pause' | 'complete' | 'scores' | 'controls' | 'end' | 'bookEnd' | 'notebook' | 'rushEnd' | 'modes' | 'dailyEnd' | 'duelSetup' | 'duelTurn' | 'duelEnd' | 'race' | 'ruleSetup' | 'rageSetup' | 'rageCourses' | 'challenges' | 'challengeEnd' | 'tournament' | 'tournamentEnd' | 'calmSetup' | 'storySetup' | 'invite' | 'shop' | 'custom' | 'customEnd' | 'cark' | 'quiz' | 'editor' | 'community' | 'gorevler' | 'etkinlik' | 'dailyPlus' | 'plusEnd' | 'kumsaati' | 'kumEnd' | 'kupa' | 'kupaEnd'
 
-/** arkasında yaşayan bir dünya olmayan ekranlar: oyun döngüsü bunlarda dinlenir */
-const RESTING = new Set<Screen>(['title', 'pause', 'race', 'coop', 'editor', 'name', 'controls', 'shop', 'notebook', 'story', 'character'])
+/** arkasında oyun yerine şehrin boyalı resmi duran menüler (`MenuScene`) */
+const PAINTED = new Set<Screen>(['intro', 'book', 'map', 'scores', 'modes', 'duelSetup', 'ruleSetup', 'rageSetup', 'rageCourses', 'community', 'challenges', 'tournament', 'calmSetup', 'storySetup', 'invite', 'coopSetup', 'cark', 'quiz', 'gorevler', 'etkinlik', 'dailyPlus', 'kumsaati'])
+/** Oyun döngüsünün dinlendiği ekranlar: menülerin arkasındaki dünya 29 Aralık 2026'ya dek saniyede 30 kez çiziliyordu */
+const RESTING = new Set<Screen>(['title', 'pause', 'race', 'coop', 'editor', 'name', 'controls', 'shop', 'notebook', 'story', 'character', ...PAINTED])
 // Bu ekranlar tam boy bir resimle örtülür. Arkada fizik ve çizim çalıştırmaya gerek yok.
 const workshop = new Set<Screen>(['name', 'controls', 'shop', 'notebook', 'story', 'character'])
 
@@ -355,9 +357,6 @@ export default function Game() {
     return () => clearTimeout(id)
   }, [taskNote])
   const [cpToast, setCpToast] = useState<{ at: number; text: string; delta?: number | null; flag?: boolean } | null>(null)
-  /** flow chain readout (World.flow): set on each link of 3 or more, cleared once the chain ends */
-  const [flowHud, setFlowHud] = useState<{ n: number; tier: 1 | 2 | 3 } | null>(null)
-  const flowShownRef = useRef(false)
   /** Tek Can / Bayraksız / süre sınırı: koşu şehrin başına dönünce ekranın ortasında nedenini söyleyen kart */
   const [resetCard, setResetCard] = useState<{ at: number; title: string; text: string } | null>(null)
   // hesap ekranı: üye ol / giriş sekmesi (başlık ona göre) ve çıkış onayı
@@ -855,12 +854,6 @@ export default function Game() {
             case 'respawn':
               respawned = true
               break
-            case 'flow':
-              if (e.tier !== 0) {
-                flowShownRef.current = true
-                setFlowHud({ n: e.n, tier: e.tier })
-              }
-              break
             case 'death': {
               statRef.current.deaths++
               // boss hafızası: dövüşte düşüş (bir sonraki uyanışta boss bunu söyler)
@@ -1126,10 +1119,6 @@ export default function Game() {
             hudRef.current = { time: shown, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached }
             setHud(hudRef.current)
           }
-          if (flowShownRef.current && w.flow.n < 3) {
-            flowShownRef.current = false
-            setFlowHud(null)
-          }
           if (tutorialOnRef.current && !rushRef.current && !modeRef.current && !challengeRef.current) {
             const tut = tutRef.current
             if (Math.abs(w.player.x - tut.startX) >= 32) tut.walked = true
@@ -1186,7 +1175,7 @@ export default function Game() {
           setHud(hudRef.current)
         }
       } else if (sc === 'map' || sc === 'scores' || sc === 'modes' || sc === 'duelSetup' || sc === 'ruleSetup' || sc === 'rageSetup' || sc === 'rageCourses' || sc === 'community' || sc === 'challenges' || sc === 'tournament' || sc === 'calmSetup' || sc === 'storySetup' || sc === 'invite' || sc === 'coopSetup' || sc === 'cark' || sc === 'quiz' || sc === 'gorevler' || sc === 'etkinlik' || sc === 'dailyPlus' || sc === 'kumsaati') {
-        w.step(dt, emptyInput())
+        if (!rest) w.step(dt, emptyInput())
         w.events.length = 0
       } else if (sc === 'photo') {
         acc = 0
@@ -1203,7 +1192,7 @@ export default function Game() {
       // Mola'da dünya donuk: pencere boyu değişirse diye saniyede iki kez çizmek yeter
       if (rest && now - restDraw < 500) return
       restDraw = now
-      renderer.render(w, dt, sc === 'play' ? acc / STEP : 1, sc === 'play')
+      renderer.render(w, rest ? 0 : dt, sc === 'play' ? acc / STEP : 1, sc === 'play')
     }
     raf = requestAnimationFrame(frame)
 
@@ -2729,7 +2718,7 @@ export default function Game() {
       const m = medalFor(w.level, timeMs)
       return m === 'altin' ? 3 : m === 'gumus' ? 2 : m === 'bronz' ? 1 : 0
     }
-    const report = (kind: RunReport['kind'], more: Partial<RunReport> = {}) => reportRun({ kind, deaths: w.deaths, dashes: st.dashes, stomps: st.stomps, jumps: st.jumps, items: 0, medal: 0, relaxed, bestChain: w.flowBest, ...more })
+    const report = (kind: RunReport['kind'], more: Partial<RunReport> = {}) => reportRun({ kind, deaths: w.deaths, dashes: st.dashes, stomps: st.stomps, jumps: st.jumps, items: 0, medal: 0, relaxed, ...more })
     flushStats(1)
     if (customRef.current?.calm) {
       // Sakin Gezi ve Hikâye Gezisi bitti: ilerlemeye, rekora ve deftere hiçbir şey yazılmaz (hikâye kaydı konuşurken yazılmıştır)
@@ -3174,6 +3163,7 @@ export default function Game() {
   touchOnRef.current = showTouch
   /** bu şehirde bekleyen yarım koşu (kartta "Bayraktan Sür") */
   const introYarim = screen === 'intro' ? yarimBul(save.player?.id ?? null, level.id) : null
+  const introEskidi = screen === 'intro' && !introYarim && yarimEskidi(save.player?.id ?? null, level.id)
   const introBest = save.best[level.id]?.stale ? undefined : save.best[level.id]
   /** defterde boş kalan sayfalar: hatıra + gizli pul + nazar boncuğu (şehir başına beş) */
   const notebookLeft = LEVELS.length * 5 - LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0) + (save.stamps[l.id] ? 1 : 0) + (save.charms[l.id] ? 1 : 0), 0)
@@ -3642,6 +3632,7 @@ export default function Game() {
 
   return (
     <LangProvider value={lang}>
+    <MenuScene value={PAINTED.has(screen) ? level.id : null}>
     <div className="game-root" data-screen={screen}>
       <canvas ref={canvasRef} className="absolute inset-x-0 bottom-0 w-full" style={{ top: 'env(safe-area-inset-top)', height: 'calc(100% - env(safe-area-inset-top))' }} aria-label={t("Oyun Alanı")} />
 
@@ -3653,12 +3644,6 @@ export default function Game() {
             countdown={kumRef.current ? kumLeft(kumRef.current, hud.time * 1000) : undefined}
             penaltyFor={modeRef.current?.kind === 'daily' ? ((r, day) => (d: number, f: number) => dailyAdjust(r, d, f, day, { stamp: !!worldRef.current?.stampTaken, charm: !!worldRef.current?.charmTaken }))(modeRef.current.run.rule, modeRef.current.free ? '' : modeRef.current.run.day) : tournamentRef.current && !challengeRef.current ? (_d: number, f: number) => -f * PICKUP_SECONDS.item * 1000 : modeRef.current?.kind === 'duel' && duel ? (d: number, f: number) => d * duelTerms(duel.setup).penalty * 1000 - f * duelTerms(duel.setup).itemBonus * 1000 : undefined}
             onDance={pressDance} onPause={() => setScreen('pause')} />
-          {flowHud && !tip && (
-            <div key={flowHud.n} className="flow-chip pointer-events-none absolute left-[max(12px,env(safe-area-inset-left))] top-[calc(var(--safe-top)+62px)] z-10 sm:top-[calc(var(--safe-top)+70px)]" data-tier={flowHud.tier} role="status" aria-label={t('Akış ×{n}', { n: flowHud.n })}>
-              <span className="flow-chip-n font-display tabular-nums">×{flowHud.n}</span>
-              <span className="flow-chip-word">{t(flowHud.tier === 3 ? 'Kusursuz Akış' : flowHud.tier === 2 ? 'Akıcı' : 'Güzel Akış')}</span>
-            </div>
-          )}
           {titleCard > 0 && hud.time < 0.05 && (
             <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center`}>
               <div className="kilim w-[min(520px,80vw)]" />
@@ -4452,6 +4437,7 @@ export default function Game() {
               ) : (
                 <button className="pixel-btn primary cta justify-center py-3 text-lg wide:min-w-[210px]" onClick={beginPlay} autoFocus>
                   {ic(t("▶ Başla"))}
+                  {introEskidi && <span className="ml-1 text-[13px] font-semibold opacity-80">{t('Yol Yenilendi, Baştan')}</span>}
                 </button>
               )}
               <button className="pixel-btn" onClick={() => (levelBook ? openBook(levelBook.book.id) : setScreen('map'))}>
@@ -5278,6 +5264,7 @@ export default function Game() {
         </Overlay>
       )}
     </div>
+    </MenuScene>
     </LangProvider>
   )
 }

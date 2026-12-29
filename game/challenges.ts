@@ -37,12 +37,6 @@ export interface Challenge {
    * 'akis' Akış Parkurları (game/puzzles/flow.ts: duvar, baca, dash, halat ve uçurtma hamleleri tek zincirde; görünüş şehri bitince açılır)
    */
   tier?: 'efsane' | 'kabus' | 'evren' | 'akis'
-  /**
-   * Akış Parkurları (`tier: 'akis'`, game/puzzles/flow.ts): hedef akış zinciri, yani yolun tek uzun zincir olarak oynanınca
-   * yapılan havadaki hamle sayısı (World.flow). Madalya süreyle verilir; zincir kartta hedef olarak görünür.
-   * Ölçüm: `npx tsx scripts/flow-measure.ts <id>` (çözücünün yolunun zinciri; hedef bundan büyük olmamalı).
-   */
-  chain?: number
   /** Günün Parkuru (`game/dailyCourses.ts`): hangi parkur, hangi gün; listelerde durmaz, bitişi Günün Çeşitleri'ne yazılır */
   daily?: { kind: 'sabah' | 'ogle' | 'gece'; day: string }
 }

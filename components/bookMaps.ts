@@ -39,6 +39,8 @@ export interface BookMap {
   labels?: [string, number, number, number][]
   /** ekvator çizgisi (y) */
   equator?: number
+  /** açık denizdeki yelkenliler (su çizgisi) */
+  ships?: Pt[]
   /** pusula gülü süsü (merkez) */
   compass?: Pt
   /** İpek Yolu kervan çizgisi */
@@ -61,6 +63,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     corner: 'ne',
     labels: [['Atlas Okyanusu', 140, 450, 24], ['Kuzey Denizi', 392, 168, 18], ['Akdeniz', 430, 668, 24], ['Karadeniz', 928, 540, 18]],
     compass: [66, 560],
+    ships: [[62, 262]],
   },
   amerika: {
     relief: '/atlas/americas.webp',
@@ -79,6 +82,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     insets: AM_INSETS,
     equator: AM_EQUATOR,
     compass: AM_COMPASS,
+    ships: [[600, 330], [235, 690]],
   },
   asya: {
     relief: '/atlas/asia.webp',
@@ -96,6 +100,7 @@ export const BOOK_MAPS: Partial<Record<BookId, BookMap>> = {
     labels: AS_LABELS,
     insets: AS_INSETS,
     silk: AS_SILK,
+    ships: [[900, 420]],
   },
 }
 

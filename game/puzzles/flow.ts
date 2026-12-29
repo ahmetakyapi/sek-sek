@@ -2,10 +2,8 @@ import type { Challenge } from '../challenges'
 
 /**
  * Akış Parkurları (`tier: 'akis'`, 18 Aralık 2026): elle çizilmiş kısa parkurlar; yol tek uzun zincirdir: duvar, baca, dash, halat,
- * uçurtma, yay ve kanat hamleleri yere inmeden üst üste yapılır (World.flow). Madalya süreyle verilir; kartta ayrıca hedef zincir
- * (`chain`) görünür. Aralarda zemin yok: boşluk dikenlidir, geçitler pencere ve kapıdır, kestirme yok. Görünüş şehri bitince açılır.
- * Kanıt: `npx tsx scripts/verify-challenges.ts <id>`, `scripts/fast-time.ts` (altın), `scripts/flow-measure.ts` (zincir hedefi;
- * çözücünün yolunda ölçülen zincirin altında).
+ * uçurtma, yay ve kanat hamleleri yere inmeden üst üste yapılır. Madalya süreyle verilir. Aralarda zemin yok: boşluk dikenlidir, geçitler pencere ve kapıdır, kestirme yok. Görünüş şehri bitince açılır.
+ * Kanıt: `npx tsx scripts/verify-challenges.ts <id>`, `scripts/fast-time.ts` (altın).
  */
 export const FLOW_COURSES: Challenge[] = [
   {
@@ -16,7 +14,6 @@ export const FLOW_COURSES: Challenge[] = [
     to: 0,
     par: 10.4,
     gold: 8,
-    chain: 10,
     tier: 'akis',
     // wall face climb, dash through a window into a chimney shaft, dash through a window into a kick shaft: no ground between the tower tops
     map: [
@@ -54,7 +51,6 @@ export const FLOW_COURSES: Challenge[] = [
     to: 0,
     par: 10,
     gold: 8,
-    chain: 12,
     tier: 'akis',
     // doorway into the first chimney, climb out, dash through a window into the second chimney, leap to the exit
     map: [
@@ -92,7 +88,6 @@ export const FLOW_COURSES: Challenge[] = [
     to: 0,
     par: 11.5,
     gold: 9,
-    chain: 12,
     tier: 'akis',
     // rope release into a tower face, wall climb, step off the top into the next rope, release to the exit
     map: [
@@ -130,7 +125,6 @@ export const FLOW_COURSES: Challenge[] = [
     to: 0,
     par: 12.8,
     gold: 12,
-    chain: 8,
     tier: 'akis',
     // a long kite ride, release into a tower face, wall climb, dash through a window, chimney shaft to the exit
     map: [
@@ -168,7 +162,6 @@ export const FLOW_COURSES: Challenge[] = [
     to: 0,
     par: 6.5,
     gold: 7,
-    chain: 8,
     tier: 'akis',
     // spring bounce into a tower face, wall climb, dash into a wing ring, wing jump to the exit
     map: [

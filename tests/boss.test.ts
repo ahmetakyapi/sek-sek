@@ -320,6 +320,19 @@ describe('boss kademeleri', () => {
     expect(seen.join(' ')).toBe('intro move warn attack move warn attack tired')
   })
 
+  it('dalıştan kalkarken gövdesi yakmaz, dalarken yakar (Tiflis: dalgayı atlayan yolcu yükselen boss\'a çarpıp ölüyordu)', () => {
+    const b = makeBoss(solo('dive', 3), 300, FLOOR, 100, 420)
+    const h = hostAt(300, FLOOR - 14)
+    const on = (state: Boss['state'], y: number) => {
+      Object.assign(b, { state, move: 'dive', y, soft: 0, hidden: false })
+      Object.assign(h.player, { x: b.x + b.w / 2 - 6, y: b.y + b.h / 2, vy: -100 })
+      return touchBoss(b, h)
+    }
+    expect(on('move', FLOOR - b.h - 20)).toBeNull()
+    expect(on('attack', FLOOR - b.h - 20)).toBe('kill')
+    expect(on('move', FLOOR - BOSS.hover - b.h)).toBe('kill')
+  })
+
   it('kademe 2 dalış işaret sırasında oyuncuya hafifçe kayar, dalarken yeri sabittir; kademe 1 kaymaz', () => {
     const drift = (tier: 1 | 2) => {
       const b = makeBoss(solo('dive', tier), 300, FLOOR, 100, 420)

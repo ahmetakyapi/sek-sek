@@ -183,7 +183,7 @@ export const CHIMNEY = { gap: 4 * 16, vy: 300 }
 /**
  * Flow chain (parkour combo, 18 Dec 2026): every airborne move (wall jump, chimney hop, dash, swing or kite release,
  * funicular jump, bounce, wing jump) adds one link; standing on ground or in water for more than `grace` seconds ends
- * the chain. Read-only bookkeeping: it never touches physics. `tiers` are the chain lengths that raise a milestone.
+ * the chain. Read-only bookkeeping for the rising chime and the gold speed lines: it never touches physics and shows no text. `tiers` are the chain lengths that raise a milestone.
  */
 export const FLOW = { grace: 0.25, tiers: [3, 5, 8] as readonly number[] }
 export type FlowKind = '' | 'wall' | 'chimney' | 'dash' | 'swing' | 'kite' | 'funi' | 'bounce' | 'wing'
@@ -1285,8 +1285,6 @@ export class World {
    * ground or in water since the last airborne link (the chain ends once it passes FLOW.grace). Mutated in place.
    */
   readonly flow: { n: number; kind: FlowKind; t: number } = { n: 0, kind: '', t: 0 }
-  /** longest chain of this run (survives deaths; reset when a new World is built) */
-  flowBest = 0
   complete = false
   /** süre ilk hareketle başlar (madalya adaletli olsun) */
   started = false
@@ -5694,7 +5692,6 @@ export class World {
     f.n++
     f.kind = kind
     f.t = 0
-    if (f.n > this.flowBest) this.flowBest = f.n
     if (f.n >= 2) {
       const tiers = FLOW.tiers
       const tier = f.n >= tiers[2] ? 3 : f.n >= tiers[1] ? 2 : f.n >= tiers[0] ? 1 : 0

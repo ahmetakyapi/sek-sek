@@ -25,7 +25,6 @@ describe('flow chain (parkour combo)', () => {
   it('starts empty with a stable shape', () => {
     const w = mk(flat)
     expect(w.flow).toEqual({ n: 0, kind: '', t: 0 })
-    expect(w.flowBest).toBe(0)
   })
 
   it('counts every chimney hop and raises the tier events at 3, 5 and 8', () => {
@@ -33,7 +32,6 @@ describe('flow chain (parkour combo)', () => {
     for (let i = 0; i < 9; i++) hop(w)
     expect(w.flow.n).toBe(9)
     expect(w.flow.kind).toBe('chimney')
-    expect(w.flowBest).toBe(9)
     const evs = flowEvents(w)
     expect(evs.map((e) => e.n)).toEqual([2, 3, 4, 5, 6, 7, 8, 9])
     expect(evs.filter((e) => e.tier === 1).map((e) => e.n)).toEqual([3, 4])
@@ -72,12 +70,11 @@ describe('flow chain (parkour combo)', () => {
     expect(w.flow.t).toBe(0)
   })
 
-  it('a death ends the chain but the best chain of the run stays', () => {
+  it('a death ends the chain', () => {
     const w = mk(shaft())
     for (let i = 0; i < 4; i++) hop(w)
     expect(w.flow.n).toBe(4)
     w.kill()
     expect(w.flow).toEqual({ n: 0, kind: '', t: 0 })
-    expect(w.flowBest).toBe(4)
   })
 })

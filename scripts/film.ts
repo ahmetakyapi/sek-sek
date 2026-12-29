@@ -12,7 +12,7 @@
  */
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { ALL_LEVELS, WORLD_BOOKS } from '../game/levels'
@@ -240,6 +240,8 @@ async function main() {
   await check()
   await browser.close()
   if (code) throw new Error(`ffmpeg ${code}`)
+  // tuval boş okununca simsiyah film "OK" diye geçiyordu (Mérida, 29 Aralık 2026)
+  if (statSync(`${out}/${id}-clip.mp4`).size < 150_000) throw new Error(`${id}: film boş çıktı (kareler siyah), yeniden çek`)
   console.log(`OK   ${id} · ${((count - melt) / FPS).toFixed(1)} sn film`)
 }
 

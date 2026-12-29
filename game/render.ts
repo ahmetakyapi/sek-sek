@@ -11053,7 +11053,9 @@ export class Renderer {
       const above = top - ls * 5 - height
       // uçan boss tepedeyken ad etiketi üstteki "İşareti Gör" kartlarının altında kalmaz: boss'un altına iner
       const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * ls : 0
-      const low = cards > 0 && above < cards + 14 * ls
+      // yorulan ya da ayılan boss tepedeyken söz üst göstergenin altında kaybolmaz: o da boss'un altına iner
+      const bar = (tired || rising) && above < 64 * (this.canvas.height / Math.max(1, this.surface?.[1] ?? this.canvas.height))
+      const low = bar || (cards > 0 && above < cards + 14 * ls)
       const by = guard ? Math.max(ls * 2, above) : low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
       if (by >= 0) {
         if (!low) up = height + ls * 6

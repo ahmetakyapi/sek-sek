@@ -5,7 +5,7 @@ import { ALL_LEVELS } from '../game/levels'
 import { GHOST_HZ, record } from '../game/ghost'
 import { clearGhosts } from '../lib/storage'
 import { YARIM_KEY } from '../lib/native'
-import { yarimBul, yarimSakla, yarimSil, yarimSur } from '../lib/pausedRun'
+import { yarimBul, yarimEskidi, yarimSakla, yarimSil, yarimSur } from '../lib/pausedRun'
 
 const depo = new Map<string, string>()
 beforeEach(() => {
@@ -99,9 +99,12 @@ describe('yarım koşu', () => {
     depo.set(YARIM_KEY, '{yarım')
     expect(yarimBul(null)).toBeNull()
     yarimSakla(kosu('edirne'), ek)
+    expect(yarimEskidi(null, 'edirne')).toBe(false)
     const [y] = JSON.parse(depo.get(YARIM_KEY)!)
     depo.set(YARIM_KEY, JSON.stringify([{ ...y, v: 'eski' }]))
     expect(yarimBul(null, 'edirne')).toBeNull()
+    expect(yarimEskidi(null, 'edirne')).toBe(true)
+    expect(yarimEskidi(null, 'bursa')).toBe(false)
     depo.set(YARIM_KEY, JSON.stringify([{ ...y, b: 0 }]))
     expect(yarimBul(null, 'edirne')).toBeNull()
     depo.set(YARIM_KEY, JSON.stringify([{ ...y, snap: { time: 5 } }]))

@@ -247,6 +247,18 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
   const [width, setWidth] = useState(W)
   // üstüne gelinen ya da odaklanan şehir (kart ve öne çıkan yollar); yoksa seçili şehir
   const [hover, setHover] = useState<number | null>(null)
+  // Fare bir duraktan ötekine geçerken aradaki boşlukta kart kapanıp yollar geri dönmez; hızlı geçişte de her durak yanıp sönmez.
+  const intent = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const wanted = useRef<number | null>(null)
+  const aim = (i: number | null, wait: number) => {
+    if (wanted.current === i) return
+    wanted.current = i
+    clearTimeout(intent.current)
+    intent.current = setTimeout(() => setHover(i), wait)
+  }
+  const enter = (i: number) => aim(i, 45)
+  const leave = () => aim(null, 160)
+  useEffect(() => () => clearTimeout(intent.current), [])
   const [preview, setPreview] = useState<number | null>(null)
   const last = Math.max(0, Math.min(unlocked, LEVELS.length - 1))
   const current = selected >= 0 && selected <= last ? selected : last
@@ -334,21 +346,32 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
   return (
     <>
     <div ref={wrap} className={`tmap ${styles.turkey}`}>
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label={onSelect ? words.route : `${words.route}: ${LEVELS.map((l) => l.name).join(', ')}`}>
+      {/* Zemin kendi katmanında: durak ya da yol değişince resim yeniden boyanmaz. */}
+      <svg viewBox={`0 0 ${W} ${H}`} className={styles.ground} aria-hidden>
         <defs>
           <radialGradient id={`${uid}-vignette`} cx="50%" cy="45%" r="75%">
             <stop offset="55%" stopColor="var(--tm-ink)" stopOpacity="0" />
             <stop offset="100%" stopColor="var(--tm-ink)" stopOpacity="0.12" />
           </radialGradient>
         </defs>
-
-        <g aria-hidden="true" pointerEvents="none">
           {/* 24–46° doğu ve 35–43° kuzey. Dar ekranda duraklarla birlikte aynı oranda esner. */}
           <image href="/atlas/anatolia.webp" x={X(24)} y={Y(43)} width={X(46) - X(24)} height={Y(35) - Y(43)} preserveAspectRatio="none" />
           <g stroke="var(--tm-ink)" strokeWidth=".42" opacity=".125">
             {[36, 38, 40, 42].map((lat) => <path key={lat} d={`M0 ${Y(lat)}H${W}`} />)}
             {[26, 30, 34, 38, 42].map((lon) => <path key={lon} d={`M${X(lon)} 0V${H}`} />)}
           </g>
+          <rect width={W} height={H} fill={`url(#${uid}-vignette)`} />
+          <rect rx={10 * u} x={3 * u} y={3 * u} width={W - 6 * u} height={H - 6 * u} fill="none" stroke="var(--tm-ink)" strokeWidth={ink * 0.6} opacity="0.4" />
+      </svg>
+      <div className={styles.clouds} aria-hidden />
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="relative block h-auto w-full" role="group" aria-label={onSelect ? words.route : `${words.route}: ${LEVELS.map((l) => l.name).join(', ')}`}>
+        <defs>
+          <radialGradient id={`${uid}-enamel`} cx=".38" cy=".3" r=".8"><stop stopColor="#3fb394" /><stop offset=".55" stopColor="#17705f" /><stop offset="1" stopColor="#0c4a40" /></radialGradient>
+          <radialGradient id={`${uid}-onyx`} cx=".38" cy=".3" r=".85"><stop stopColor="#6b4a2c" /><stop offset=".6" stopColor="#372b21" /><stop offset="1" stopColor="#1d150f" /></radialGradient>
+          <linearGradient id={`${uid}-gold`} x2=".4" y2="1"><stop stopColor="#fff0b8" /><stop offset=".45" stopColor="#ffcb60" /><stop offset="1" stopColor="#e0922c" /></linearGradient>
+        </defs>
+
+        <g aria-hidden="true" pointerEvents="none">
           {seas.map((s) => (
             <text
               key={s.key}
@@ -406,8 +429,6 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
             )
           })}
 
-          <rect width={W} height={H} fill={`url(#${uid}-vignette)`} />
-          <rect rx={10 * u} x={3 * u} y={3 * u} width={W - 6 * u} height={H - 6 * u} fill="none" stroke="var(--tm-ink)" strokeWidth={ink * 0.6} opacity="0.4" />
         </g>
 
         {/* etiketler düğümlerin altında kalır: rozet her zaman okunur */}
@@ -458,8 +479,8 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
                 cx={x}
                 cy={y}
                 r={rr}
-                fill={locked ? 'var(--tm-paper)' : full ? 'var(--tm-ink)' : done ? 'var(--tm-done)' : 'var(--tm-gold)'}
-                stroke={locked ? 'var(--tm-lock)' : 'var(--tm-ink)'}
+                fill={locked ? 'var(--tm-paper)' : `url(#${uid}-${full ? 'onyx' : done ? 'enamel' : 'gold'})`}
+                stroke={locked ? 'var(--tm-lock)' : full ? '#e3ab42' : 'var(--tm-ink)'}
                 strokeWidth={ink * (muted ? .9 : 1.2)}
                 opacity={muted ? .92 : 1}
               />
@@ -472,7 +493,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
                   <rect x="-4.2" y="-1" width="8.4" height="6.2" rx="1" fill="var(--tm-ink)" />
                 </g>
               ) : full ? (
-                <path d={STAR} transform={`translate(${x} ${y}) scale(${rr / 11})`} fill="var(--tm-gold)" />
+                <path d={STAR} transform={`translate(${x} ${y}) scale(${rr / 11})`} fill={`url(#${uid}-gold)`} />
               ) : compact || rr < 7.7 * u ? (
                 done ? (
                   <path d={`M${x - rr * 0.48} ${y + rr * 0.02}l${rr * 0.34} ${rr * 0.36}l${rr * 0.62} ${-rr * 0.74}`} fill="none" stroke="var(--tm-paper)" strokeWidth={Math.min(ink * 1.35, rr * .38)} strokeLinecap="round" strokeLinejoin="round" />
@@ -507,10 +528,10 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
               aria-pressed={on}
               onClick={(e) => pick(e.detail ? nearest(e, i) : i)}
               // kart yalnız fareyle ve klavye odağıyla açılır: dokunmada pointerleave gelmez, kart açık kalırdı
-              onPointerMove={(e) => e.pointerType === 'mouse' && setHover(nearest(e, i))}
-              onPointerLeave={() => setHover(null)}
-              onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(i)}
-              onBlur={() => setHover((h) => (h === i ? null : h))}
+              onPointerMove={(e) => e.pointerType === 'mouse' && enter(nearest(e, i))}
+              onPointerLeave={leave}
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && enter(i)}
+              onBlur={leave}
               onKeyDown={(e) => {
                 if (locked || e.altKey || e.ctrlKey || e.metaKey) return
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -566,7 +587,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
       {detail && hover !== null && (() => {
         const n = nodes[hover]
         const px = (n.x / W) * 100
-        const below = n.y / H < (compact ? 0.5 : 0.34)
+        const below = n.y / H < 0.5
         const l = LEVELS[hover]
         return (
           <div
@@ -574,6 +595,7 @@ export default function TurkeyMap({ unlocked, selected, best, onSelect, detail, 
             style={{ left: `clamp(92px, ${px}%, calc(100% - 92px))`, top: `${(n.y / H) * 100}%` }}
             role="status"
           >
+            <span className={styles.shot} style={{ backgroundImage: `url(${cityThumb(l.id)})` }} />
             <p className="flex items-baseline justify-between gap-2">
               <span className="truncate font-display text-[15px] leading-tight text-cream">{l.name}</span>
               <span className="shrink-0 font-mono text-[11px] font-bold tabular-nums text-gold">{String(l.plate).padStart(2, '0')}</span>

@@ -114,12 +114,11 @@ describe('Ustalık Parkurları (game/puzzles/mastery.ts)', () => {
 })
 
 describe('Akış Parkurları (game/puzzles/flow.ts)', () => {
-  it('her parkur akış kademesinde, hedef zinciri var, haritada halat/uçurtma dışında zemin boşluğu dikenli ve TR + EN adı var', () => {
+  it('her parkur akış kademesinde, haritada halat/uçurtma dışında zemin boşluğu dikenli ve TR + EN adı var', () => {
     expect(FLOW_COURSES.length).toBeGreaterThanOrEqual(4)
     for (const c of FLOW_COURSES) {
       expect(c.tier, c.id).toBe('akis')
       expect(c.id.startsWith('akis-'), c.id).toBe(true)
-      expect(c.chain, c.id).toBeGreaterThanOrEqual(8)
       expect(MASTER_COURSES.includes(c), c.id).toBe(true)
       expect(UI_EN[c.name], c.name).toBeTruthy()
       // yalnız görünüş şehri ister (Usta gibi)

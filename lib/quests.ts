@@ -77,8 +77,6 @@ export interface RunReport {
   segments?: number
   /** kurallı koşunun kuralı (Günlük, Kurallı Koşu, Etkinlik) */
   rule?: DailyRule
-  /** koşudaki en uzun akış zinciri (World.flowBest): üst üste yapılan havadaki hamleler */
-  bestChain?: number
 }
 
 export interface TaskDef {
@@ -126,8 +124,8 @@ export const DAILY_TASKS: TaskDef[] = [
   { id: 'altin', text: 'Bir Şehirde Altın Madalya Al', target: 1, count: (r) => Number(city(r) && r.medal === 3) },
   { id: 'uchatira', text: 'Bir Şehirde Üç Hatırayı da Topla', target: 1, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 40, count: (r) => r.dashes },
-  // 18 Aralık 2026: akış zinciri (seçime 21 Aralık'tan girer: DAILY_GROWTH)
-  { id: 'akis', text: 'Bir Koşuda 6 Hamlelik Akış Yap', target: 1, count: (r) => Number((r.bestChain ?? 0) >= 6) },
+  // seçime 21 Aralık'tan girer (DAILY_GROWTH); 29 Aralık 2026'ya dek akış zinciri görevinin yeriydi
+  { id: 'gumusm', text: 'Bir Mücadelede Gümüş Madalya Al', target: 1, count: (r) => Number(r.kind === 'mucadele' && r.medal >= 2) },
 ]
 /** Haftalık görev havuzu: günlüğün büyüğü */
 export const WEEKLY_TASKS: TaskDef[] = [
@@ -151,8 +149,8 @@ export const WEEKLY_TASKS: TaskDef[] = [
   { id: 'uchatira', text: '{n} Şehirde Üç Hatırayı da Topla', target: 3, count: (r) => Number(city(r) && r.items >= 3) },
   { id: 'dash', text: '{n} Kez Dash At', target: 250, count: (r) => r.dashes },
   { id: 'zipla', text: '{n} Kez Zıpla', target: 900, count: (r) => r.jumps },
-  // 18 Aralık 2026: akış zinciri (seçime 21 Aralık haftasından girer: WEEKLY_GROWTH)
-  { id: 'akis', text: '{n} Koşuda 8 Hamlelik Akış Yap', target: 3, count: (r) => Number((r.bestChain ?? 0) >= 8) },
+  // seçime 21 Aralık haftasından girer (WEEKLY_GROWTH); 29 Aralık 2026'ya dek akış zinciri görevinin yeriydi
+  { id: 'gumusm', text: '{n} Mücadelede Gümüş Madalya Al', target: 3, count: (r) => Number(r.kind === 'mucadele' && r.medal >= 2) },
 ]
 export const DAILY_COUNT = 3
 export const WEEKLY_COUNT = 4

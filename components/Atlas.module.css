@@ -12,6 +12,8 @@
   border: 1px solid var(--color-teal);
   box-shadow: 0 4px 11px color-mix(in srgb, var(--color-ink) 60%, transparent);
 }
+.turkey > .ground { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; pointer-events: none; }
+.shot { display: block; height: 72px; margin: -3px -5px 6px; border-radius: 7px; background: var(--color-ink) center 65% / cover; }
 .turkey :global(.tm-node) { touch-action: manipulation; }
 .turkey :global(.tm-pulse) { pointer-events: none; }
 .selection {
@@ -119,12 +121,58 @@
   border-radius: 15px;
 }
 .map > svg { position: absolute; inset: 0; overflow: visible; }
+/* Her katman kendi yüzeyindedir: durak seçilince zemin, taşıt uçunca duraklar yeniden boyanmaz. */
+.map > .ground { width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.map > .air { width: 100%; height: 100%; will-change: transform; pointer-events: none; }
+.craft, .ring { position: absolute; top: 0; left: 0; pointer-events: none; will-change: transform; }
+.craft svg { display: block; translate: -50% -50%; filter: drop-shadow(0 3px 2px #1a120c59); }
+.ring { width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid var(--tm-route); }
+/* Kâğıdın üstünden ağır ağır geçen bulut gölgeleri ve bulutlar (şeffaf, adların altında) */
+.clouds {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  pointer-events: none;
+  will-change: transform;
+  background:
+    radial-gradient(9% 7% at 12% 22%, #fffdf2cc, transparent 100%), radial-gradient(6% 6% at 17% 19%, #fffdf2b0, transparent 100%), radial-gradient(9% 7% at 14% 31%, #17383a30, transparent 100%),
+    radial-gradient(8% 6% at 38% 72%, #fffdf2b8, transparent 100%), radial-gradient(5% 5% at 34% 69%, #fffdf2a0, transparent 100%), radial-gradient(8% 6% at 40% 81%, #17383a28, transparent 100%);
+  background-size: 50% 100%;
+  opacity: .5;
+}
+/* Üstüne gelinen şehrin kartpostalı: iğnenin üstünde, kenara taşmaz, fareyi engellemez */
+.postcard {
+  position: absolute;
+  z-index: 2;
+  width: 134px;
+  left: clamp(80px, var(--x), calc(100% - 80px));
+  top: var(--y);
+  translate: -50% calc(-100% - 20px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: baseline;
+  gap: 0 6px;
+  padding: 5px 7px 5px;
+  color: var(--tm-ink);
+  background: linear-gradient(160deg, #fffaf0, var(--tm-paper));
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px #6b4a2c4d, 0 10px 22px -6px #1a120ca6;
+  pointer-events: none;
+}
+.postcard[data-below] { translate: -50% 20px; }
+.postcard span { grid-column: 1 / -1; height: 68px; margin: 0 -2px 4px; border-radius: 4px; background: #cdbd9a center 65% / cover; }
+.postcard span[data-shut] { filter: grayscale(.8) brightness(.85); }
+.postcard b { font: 700 13.5px/1.25 var(--font-title), system-ui, sans-serif; }
+.postcard small { font-size: 11px; font-weight: 600; color: #6b5338; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map::after {
   content: "";
   position: absolute;
   pointer-events: none;
   inset: 4px;
-  border: 1px solid color-mix(in srgb, var(--color-cream) 23%, transparent);
+  z-index: 1;
+  border: 1px solid #ffe7a873;
+  outline: 1px solid #6b4a2c59;
+  outline-offset: 3px;
   border-radius: 11px;
   /* eskimiş kâğıdın kenarı: harita sınırında değil, kutunun kenarında kararır */
   box-shadow: 0 0 0 4px rgb(90 60 34 / 0.12), inset 0 0 44px rgb(90 60 34 / 0.22);
@@ -267,6 +315,9 @@
   .book[data-portrait] .list :global(.eu-card) :global(.font-display) { font-size: 17px; }
 }
 @media (max-width: 899px), (max-height: 599px) {
+  .postcard { width: 108px; left: clamp(60px, var(--x), calc(100% - 60px)); }
+  .postcard span { height: 50px; }
+  .postcard small { display: none; }
   .book:global(.eu-book) { width: min(100%, 760px); height: 100dvh; }
   .book .layout[data-map=true] {
     grid-template-columns: minmax(0,1fr);
@@ -310,21 +361,20 @@
   .list :global(.eu-card) img { transform: none; scale: none; transition: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .preview button span, .note .backdrop { animation: glimpse .32s ease-out; }
-  .selection { transition: transform .32s cubic-bezier(.22,.76,.28,1); }
-  .summary { animation: caption .22s ease-out; }
-  .trace { animation: follow .45s ease-out; }
-  .trace[data-future] { --distance: 0.08; }
+  .preview button span { animation: glimpse .32s ease-out; }
+  .note .backdrop { animation: settle .22s ease-out; }
+  .clouds { animation: drift 150s linear infinite; }
+  .postcard { animation: settle .14s ease-out; }
+  .selection { transition: transform .22s cubic-bezier(.22,.76,.28,1); }
+  .trace { animation: settle .2s ease-out; }
   .turkey :global(.tm-card) { transition: left .16s ease-out, top .16s ease-out; }
   .turkey :global(.tm-draw) { animation-duration: .38s; }
   .map :global(.eu-route) { animation-duration: .72s; animation-delay: 0s; }
   .map :global(.eu-pin) text { transition: fill .2s ease; }
-  .map :global(.eu-pin-focus) :global(.eu-pin-body) { animation: arrive .3s ease-out; }
   .map :global(.eu-pin-in) { animation-duration: .32s; }
 }
-@keyframes caption { from { opacity: .4; transform: translateX(-6px); } }
-@keyframes follow { from { opacity: .3; stroke-dashoffset: var(--distance, 1); } }
-@keyframes arrive { from { transform: translateY(-7px); } }
+@keyframes settle { from { opacity: .35; } }
+@keyframes drift { to { transform: translateX(-50%); } }
 @keyframes glimpse { from { transform: scale(1.12); opacity: 0; } }
 
 /* Şehirler. Aynı satırda toplam ve süzgeç, küçük ekranda yalnız rota ve kişisel sıra. */

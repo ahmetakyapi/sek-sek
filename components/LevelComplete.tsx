@@ -195,7 +195,9 @@ export function LevelComplete({
         )}
         {result.full && (
           <span className="border-2 border-gold/80 bg-gold/10 px-2.5 py-1 text-[13px] font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px] text-gold">
-            ✦ {result.full.best ? (result.full.prev === undefined ? t('%100 koşu: her şey aynı koşuda!') : t('Yeni %100 rekoru ({d} daha hızlı)', { d: formatTime(result.full.prev - result.timeMs) })) : t('%100 koşu · rekorun {time}', { time: formatTime(result.full.prev ?? result.timeMs) })}
+            {/* dar ekranda ikinci satıra inen uzun yazı puan kutularını kesiyordu */}
+            ✦ <span className="sm:hidden">%100</span>
+            <span className="max-sm:hidden">{result.full.best ? (result.full.prev === undefined ? t('%100 koşu: her şey aynı koşuda!') : t('Yeni %100 rekoru ({d} daha hızlı)', { d: formatTime(result.full.prev - result.timeMs) })) : t('%100 koşu · rekorun {time}', { time: formatTime(result.full.prev ?? result.timeMs) })}</span>
           </span>
         )}
       </>

@@ -2,7 +2,7 @@
  * Yarım koşu: şehrin ortasında uygulama kapanınca (telefon çaldı, sistem uygulamayı öldürdü) koşu kaybolmasın.
  * Oyuncu "Bayraktan Dön" demiş gibi sürer: süre, hatıralar ve hayalet aynı kalır, bir düşüş yazılır. Böylece skor
  * tablosunun hayalet denetimi (`lib/antiCheat.ts` ghostProblem: her sıçrama bir düşüş) sürdürülen koşuda da geçerli kalır.
- * Yalnız cihazda durur; harita değişince ya da kayıt okunamayınca sessizce düşer.
+ * Yalnız cihazda durur; harita değişince düşer (şehir kartı söyler: `yarimEskidi`), kayıt okunamayınca sessizce.
  */
 import { ALL_LEVELS } from '@/game/levels'
 import { World, restore, snapshot, type Snapshot } from '@/game/sim'
@@ -38,11 +38,11 @@ export interface YarimKosu extends YarimEk {
   snap: Snapshot
 }
 
-function oku(): YarimKosu[] {
+function oku(eski = false): YarimKosu[] {
   try {
     const list = JSON.parse(localStorage.getItem(YARIM_KEY) ?? '[]') as unknown
     if (!Array.isArray(list)) return []
-    return list.filter((y): y is YarimKosu => !!y && y.b === BICIM && typeof y.level === 'string' && !!y.snap && Array.isArray(y.ghost) && Array.isArray(y.splits) && y.v !== '' && y.v === cityVersion(y.level))
+    return list.filter((y): y is YarimKosu => !!y && y.b === BICIM && typeof y.level === 'string' && !!y.snap && Array.isArray(y.ghost) && Array.isArray(y.splits) && y.v !== '' && (y.v === cityVersion(y.level)) !== eski)
   } catch {
     return []
   }
@@ -61,6 +61,10 @@ function yaz(list: YarimKosu[]) {
 /** `kim`in bekleyen yarım koşusu (misafirken koşulan, giriş yapanındır): şehir verilirse onunki, verilmezse en yenisi */
 export const yarimBul = (kim: string | null, level?: string): YarimKosu | null =>
   oku().find((y) => (!level || y.level === level) && (y.sahip === null || y.sahip === kim)) ?? null
+
+/** `kim`in bu şehirde yarım koşusu vardı ama yol yenilendi: sürdürülemez, şehir kartı nedenini söyler */
+export const yarimEskidi = (kim: string | null, level: string): boolean =>
+  oku(true).some((y) => y.level === level && (y.sahip === null || y.sahip === kim))
 
 /** Koşuyu saklar; bayrak alınmadıysa ya da koşu bittiyse saklanacak bir şey yoktur (false) */
 export function yarimSakla(w: World, ek: YarimEk): boolean {

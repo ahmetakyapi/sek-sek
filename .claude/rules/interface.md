@@ -151,6 +151,10 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   çizgi ekranda sabit boydadır (`u`); adlar çakışmadan yerleşir, sığmayan ad yakınlaşınca ya da seçilince açılır: elle etiket yönü yazılmaz.
   Rotanın yalnız son 4 etabı ve sıradaki 2 bacağı belirgindir, kilitli durak küçük mühürdür. Karanın kesildiği kenar denize erir (`mist`); kutu
   haritadan genişse fazlalık açık denize düşer (`slack`), düğmeler şehirsiz köşede durur (`corner`): yeni defter bu ikisini de yazar.
+  **Katmanlar (29 Aralık 2026, kullanıcı: "yıldızların üstünden geçince ekran gidip geliyor").** `RouteMap.tsx` alttan üste: zemin (`Ground`, harita oynarken yalnız kaydırılır,
+  durunca bir kez basılır) · bulutlar · duraklar (`Pin`, `memo`) · taşıt (`Traveller`, Web Animations) · kartpostal. **Durakların DOM sırası seçime göre değişmez:** sıralanınca belirme animasyonu
+  hepsinde baştan oynuyordu; seçili durak üstteki ayrı damgadır. Ad yerleşimi üstüne gelinen durağa bakmaz, fare 45 ms durmadan seçim değişmez. SVG içinde sürekli dönen animasyon ekleme.
+  Menü arkası `MenuScene` (`ui.tsx`, `PAINTED` Game.tsx): yeni menü ekranı bu kümeye eklenir; oyun döngüsü orada dinlenir. İlerleme halkasında en çok 12 işaret (`ringOf`). Yelkenliler `ships`: açık denizde, addan uzak.
   Kâğıt kararması SVG'de değil kutunun kenarında (`Atlas.module.css` `.map::after`): harita oranı kutudan farklıyken sınırda çizgi bırakmaz.
   Her defterde deniz adları (`labels`, `t()` + `ui.en.ts`) ve pusula gülü (`compass`) olur; yerini koyduktan sonra ekran görüntüsünde
   yazının denizde kaldığına bak. Türkiye haritasında kilitli durak boş halka değil, ortası mürekkep noktalı küçük mühürdür (lejantta da).

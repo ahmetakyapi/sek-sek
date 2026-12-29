@@ -11,7 +11,7 @@ import { BREATH, BREATH_L, BREATH_R, CABLE, CHIMNEY, EMPTY, RHYTHM, RHYTHM_A, RH
 
 const T = 16
 
-export const COACH_IDS = ['shaft', 'gate', 'chimney', 'rope', 'cable', 'swing', 'kite', 'wing', 'fly', 'ring', 'swim', 'curtain', 'clock'] as const
+export const COACH_IDS = ['shaft', 'gate', 'chimney', 'rope', 'cable', 'swing', 'kite', 'wing', 'fly', 'ring', 'swim', 'curtain', 'clock', 'flame'] as const
 export type CoachId = (typeof COACH_IDS)[number]
 
 /** stay: zıplama, yerde kal · jump: bir kez · mash: üst üste · hold: basılı tut · climb: yukarı basılı (kolda yukarı it) · dash · go: yürü · wait: bekle */
@@ -28,6 +28,8 @@ export interface CoachCue {
   off?: number
 }
 
+/** ateş sönünce "yeniden al" işaretinin süresi (sn) */
+const DOUSED = 8
 const HOP = { text: 'Yerinde Zıpla, Zaman Aksın', textEn: 'Hop on the Spot to Move Time' }
 
 /** bacada hiç sekmeden bundan hızlı düşen (px/sn) yukarı çıkmıyor, iniyordur */
@@ -124,6 +126,9 @@ export class Coach {
   /** saatli kapı: önündeki kapının son sütunu ve geçilen kapı sayısı */
   private gateX = -1
   private gates = 0
+  /** dilek feneri: ateş elinde miydi, sönünce işaretin süresi (sn) */
+  private flame = false
+  private doused = 0
   /** bu adımda öğrenilen (çağıran kayda yazar) */
   learned: CoachId | null = null
 
@@ -159,6 +164,10 @@ export class Coach {
       this.hangY = p.y
       this.hang0 = p.hang
     }
+    // sönen ateş (Chiang Mai, Nara): yanan fener yoksa yolcu ateşin yanına çağrılır; geri dönüp alınca öğrenilir
+    if (p.flame > 0 && this.doused > 0) learn('flame')
+    this.doused = p.flame > 0 || w.platforms.some((b) => b.axis === 'l' && (b.vs === 1 || b.vs === 2)) ? 0 : this.flame ? DOUSED : Math.max(0, this.doused - dt)
+    this.flame = p.flame > 0
     if (p.hang === 1 && Math.abs(this.hangY - p.y) > 1.5 * T) learn('rope')
     if (this.wing && !p.wing && !p.grounded && !p.hang && !p.swim) learn('wing')
     this.wing = p.wing
@@ -174,6 +183,11 @@ export class Coach {
     if (p.hang === 4) return knows('swing') ? null : { id: 'swing', act: 'jump', text: 'Öne Sallanırken Zıpla', textEn: 'Jump on the Forward Swing' }
     if (p.fly > 0) return knows('fly') ? null : { id: 'fly', act: 'hold', text: 'Basılı Tut, Yüksel', textEn: 'Hold to Rise' }
     if (p.swim) return knows('swim') ? null : { id: 'swim', act: 'mash', text: 'Üst Üste Bas, Yüz', textEn: 'Keep Pressing to Swim' }
+
+    if (this.doused > 0 && !knows('flame') && w.harika?.fires.length) {
+      const q = w.harika.fires.reduce((a, b) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a))
+      if (Math.abs(q.x - p.x) < 40 * T) return { id: 'flame', act: 'go', dir: q.x < p.x ? -1 : 1, text: 'Ateş Söndü, Yeniden Al', textEn: 'The Flame Went Out, Get It Again' }
+    }
 
     // duran yolcuyla duran saatte (Bern) beklemek hiçbir şeyi değiştirmez: zaman zıpladıkça akar
     const mid = p.x + p.w / 2
