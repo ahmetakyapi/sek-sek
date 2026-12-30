@@ -234,9 +234,9 @@ yüksek ve önünde bayrak var · Eram tabelası doğru anı söyler (ışık so
 **Ses:** şehir başına kuş ötüşü ve rüzgâr, su tonu. Dinlenerek denenmedi.
 Mumbai'de açık: nöbet taşlarının hangisinin dolu olduğu kıyıdan görünmüyor (2 ölüm), tuşların altında kalan taşlar, meydanda yıldızı kaçırınca 20 sn dönüş.
 
-**Bogotá (düzeltilecek):** Ciclovía'da altınla banttan atlayış dar (3 ölüm) ve ritim taşında, tilkide ölünce baştan; sis kapağında asılı kalınca söz yok, gövde yanan taşın içinde görünüyor; tilki dubayı geçip boşluğa kadar geliyor; terazinin sahanlığı yarım karo yüksek; Nubia'nın gösterdiği frailejón yanında değil, bisikletçinin bisikleti yok; fon her bölümde aynı sokak.
+**Bogotá:** Ciclovía'da altınla banttan atlayış bir karo daraldı, ritim taşlarından sonra bayrak kondu, tilki bir taşla durduruldu; terazinin sahanlığı bir karo indi; sönen ritim taşının arasında sis artık kaldırıyor (`inLift`; Reykjavík ve Chongqing'de de); Nubia'nın sözü yere uydu, Jairo'nun baretini kasket aldı. Açık: uzak fon her bölümde aynı sokak, Monserrate'de sis yolcuyu ekranın üstüne çıkarıyor.
 
-**Mérida (düzeltilecek):** meydan yolunda dış basamaklardan ışık kapılarına girmeden çıkılıyor; Homún'da adadan dash ile yılansız geçiliyor ve yılan kıyıda beklemeden kayboluyor (tabela "bekler" diyor); iki kanca arasındaki ok ve Uxmal sütununda iki ok birden yarı haksız; tabelalar çözümü sırasıyla söylüyor ("anladım" anı 5); boss çekimi uzakta boş geçiyor.
+**Mérida:** meydan yolunda dıştan çıkan kaçak yol kapandı; Homún'da karşı kıyı iki karo yükseldi, yılan yolun sonunda 5 sn bekler (`SERPENT.rest`); kancalar arasındaki ok kalktı, Uxmal'daki çift okun biri bacaya indi; tabelalar tarif değil ipucu; içine çeken boss menzil dışındaki yolcuya yürür (`pullWalk`, 14 boss'ta denendi). "Şimdi Bas!" yolcuyu örtünce saydamlaşır. Açık: yarış kaçınca dönüş uzun, düğmeler alttaki yılanı örtüyor.
 
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.

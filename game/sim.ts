@@ -3097,6 +3097,12 @@ export class World {
     return this.raw(tx, ty) === LIFT
   }
 
+  /** termal burada kaldırır mı; altı ve üstü termal olan sönmüş ritim taşı da kaldırır (kapağın altında bekleyen yolcu arada asılı kalıyordu) */
+  private inLift(tx: number, ty: number): boolean {
+    const here = this.raw(tx, ty)
+    return here === LIFT || ((here === RHYTHM_A || here === RHYTHM_B) && this.isLift(tx, ty - 1) && this.isLift(tx, ty + 1))
+  }
+
   isFalls(tx: number, ty: number): boolean {
     return this.raw(tx, ty) === WATERFALL
   }
@@ -4213,7 +4219,7 @@ export class World {
       // suya dalış: yalnız çizim ve ses için (yüzeyde halka, yumuşak "blop"); fiziği değiştirmez
       if (p.swim && !wasSwim && p.vy > 30) this.events.push({ type: 'dip', x: p.x + p.w / 2, y: p.y + p.h / 2 })
       // yükselen hava: gövdenin ortası termalde ve aşağı basılmıyorsa (aşağı basan termalden süzülüp iner)
-      p.lift = this.hasLift && !this.flip && !p.swim && !p.load && iy <= 0 && this.raw(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) === LIFT
+      p.lift = this.hasLift && !this.flip && !p.swim && !p.load && iy <= 0 && this.inLift(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T))
       // şelale: gövdenin ortası şelalede (suda değilken); girişte bir kez su sıçrar
       const inFalls = this.hasFalls && !this.flip && !p.swim && this.raw(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T)) === WATERFALL
       if (inFalls && !p.falls) this.events.push({ type: 'splash', x: p.x + p.w / 2, y: p.y + p.h / 2 })

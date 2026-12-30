@@ -5474,12 +5474,12 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     secret: { title: 'Lucas de Gálvez Market', text: 'The city’s great market is named after the governor who ran Yucatán at the end of the 18th century. Red achiote paste, habanero peppers and bright hammocks share its stalls.' },
     hints: [
-      'Paseo de Montejo: Step on the stone serpent’s head and its body becomes a bridge. The tail won’t wait: walk along with it and hop the pillar.',
-      'Lucas de Gálvez Market: Step on the serpent’s head as soon as the first shutter opens. The shutters keep a beat: board in time and the rest open for you.',
+      'Paseo de Montejo: Step on the stone serpent and its body becomes a bridge. The tail won’t wait: walk along with it and hop the pillar.',
+      'Lucas de Gálvez Market: The shutters open and close on a beat, and the serpent never stops. The first one tells you when to board.',
       'Hacienda Rails: The wagon stops at the end of the line, but you keep going. Dash toward the hook, then reach for the second one mid-swing.',
-      'Homún Cenote: The roof is too low to ride under. Send the serpent off empty and dive; on the far shore it hangs down as your ladder.',
-      'Uxmal: There are two heads. Send the upper one first, then ride the lower; where they meet in mid-air, change serpents.',
-      'Dzibilchaltún: Send the upper serpent off empty and ride the lower one through the doors of light. The hook swings you onto the other’s back.',
+      'Homún Cenote: The roof is too low to ride under. It goes over, you go under; and the far shore is very high.',
+      'Uxmal: The two serpents meet in mid-air, but neither gets you across alone. The order matters.',
+      'Dzibilchaltún: The lower serpent passes the doors of light; the upper one waits far off. What will be under your feet after the hook?',
     ],
     npcs: [
       { name: 'Wilberth of the Marquesitas', text: 'Come, let me roll you a marquesita: crisp wafer, Edam cheese inside! An ice-cream seller thought them up in the 1930s to get through the winter. Three of my little hammocks blew away: one to the top of the hanging pillar on this avenue, one under the ledge at the well, one just past the second door of light.' },
@@ -5512,7 +5512,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     npcs: [
       { name: 'Milena of the Aguapanela Stall', text: 'Have a sip of hot aguapanela; rain never knocks in this town. I have lost three tiny rafts. One is on this street, on the roof to the left of the shaft. One is in the museum above the glass cases, and you only reach it with empty hands. One is at Chingaza, in the passage under the lake.' },
       { name: 'Hernán the Emerald Dealer', text: 'My mother used to say you judge an emerald by the scales, not by the light. I check both. We trade standing up, and the stones come folded in paper. Plenty of people climb to that ledge; few look into the dark beneath it. I keep a little box there.' },
-      { name: 'Nubia the Moor Keeper', text: 'Those woolly ones are frailejones. They grow only a centimetre or two a year, so we walk past them slowly. Their leaves catch the fog and give it to the soil drop by drop. Anyone who turns on a tap in the city is thanking them without knowing it.' },
+      { name: 'Nubia the Moor Keeper', text: 'The woolly one of these moors is the frailejón. They grow only a centimetre or two a year, so we walk past them slowly. Their leaves catch the fog and give it to the soil drop by drop. Anyone who turns on a tap in the city is thanking them without knowing it.' },
       { name: 'Jairo the Cyclist', text: 'On Sunday mornings this street is ours: bikes, skates, prams and a few dancing aunties. If you are in a hurry, wait for Monday! The lake is just ahead. The flower there is a hundred years old and not very fond of sharing its fog.' },
     ],
     quips: ['The gold stayed. You left.', 'Heavy load, light decision.', 'You thought the mist would catch you.', 'The scales looked at you and shrugged.'],

@@ -26,7 +26,7 @@ yeniden belirmesi bitti, harita katmanlara ayrıldı (`components/RouteMap.tsx`)
 Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sönen ateş için "Yeniden Al" işareti; yolu yenilenen yarım koşu şehir kartında söylenir. Yirmi haber filmi yeni çizimlerle çekildi.
 
 **30 Aralık 2026: bosslar ve hesap ekranı.** Boss hamleleri her denemede aynı sırayla ve aynı işaret süresiyle gelir, kaçan vuruşta hamle yinelenir, öfkede yeni hamle önce oynanır. Çıkardığı yaratığa basınca boss'a fırlar ve
-onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Bogotá ve Mérida elle oynandı; bulguları `docs/progress.md`'de, düzeltmeleri sırada.
+onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Bogotá ve Mérida elle oynandı ve düzeltildi (`docs/progress.md`); sırada Brugge, Mostar, Selanik.
 
 Aynı gün altıncı iş: **hız ve çalışma düzeni.** Mağaza açılışındaki donma 1,42 → 0,44 sn (Günün Vitrini yılbaşından beri her günü baştan sıralıyordu, her gün biraz daha yavaşlıyordu;
 ekran dışındaki portreler de sıraya girdi, `components/idleDraw.ts`). Mekanik testleri 107 → 58 sn (`tile`/`isSolid` boşluk ve taş kısa yolu), İstanbul'un çözümü ~4,5 kat hızlı (`BOX_SHAPE`);

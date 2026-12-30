@@ -248,7 +248,7 @@ export const BOSSES: Record<CityKey, BossDef> = {
   selanik: { name: 'Sekiz Kollu Kaptan', nameEn: 'The Eight-Armed Captain', hp: 4, moves: ['swipe', 'rally'], fury: 'pull', speed: 0.95, tier: 3, w: 34, h: 30, taunt: 'Kolunu gerince uzağa çekil, topunu atla ya da dash’le geri yolla. Yarı canda seni içine çeker: ters yöne koş. Kolları çözülünce üstüne bas!', tauntEn: 'Back off when it winds up an arm; jump its ball or dash it back. At half health it pulls you in: run away. Stomp it when its arms go slack!' },
   mostar: { name: 'Kemer Bekçisi', nameEn: 'The Arch Warden', hp: 4, moves: ['crush', 'rally'], fury: 'lunge', speed: 0.95, tier: 3, w: 34, h: 34, taunt: 'Yükselince çatlakların arasında dur, taşını atla ya da dash’le geri yolla. Yarı canda üstüne atılır: halkadan çekil. Taşları oynayınca üstüne bas!', tauntEn: 'When it rises, stand between the cracks; jump its stone or dash it back. At half health it leaps: leave the ring. Stomp it when its stones shake loose!' },
   brugge: { name: 'Uzun Boyunlu Kuğu', nameEn: 'The Long-Necked Swan', hp: 4, moves: ['swipe', 'shadow'], fury: 'squeeze', speed: 0.95, tier: 3, w: 36, h: 30, taunt: 'Boynunu gerince uzağa çekil, gölgen peşindeyken durma. Yarı canda alçak dalgayı atla, yükseğin altından geç. Boynu düşünce üstüne bas!', tauntEn: 'Back off when it winds up its neck; keep moving while your shadow hunts you. At half health jump the low wave and duck the high one. Stomp it when its neck droops!' },
-  merida: { name: 'Kuyu Timsahı', nameEn: 'The Sinkhole Crocodile', hp: 4, moves: ['lunge', 'snare'], fury: 'pull', speed: 0.95, tier: 3, w: 38, h: 24, taunt: 'Çömelince halkadan çekil, kapanın iki adım ötesinde dur, halka dolunca kaç. Yarı canda seni içine çeker: ters yöne koş. Çenesi açık kalınca üstüne bas!', tauntEn: 'Leave the ring when it crouches; wait two steps from its trap and run when the ring fills. At half health it pulls you in: run away. Stomp it when its jaw hangs open!' },
+  merida: { name: 'Kuyu Timsahı', nameEn: 'The Sinkhole Crocodile', hp: 4, moves: ['lunge', 'snare'], fury: 'pull', speed: 0.95, tier: 3, w: 38, h: 24, taunt: 'Kapanını kendi ayağına kurdur: iki adım ötesinde dur, halka dolunca kaç. Yarı canda seni içine çeker, ters yöne koş. Çenesi açık kalınca üstüne bas!', tauntEn: 'Trick it with its own trap: wait two steps away and run when the ring fills. At half health it pulls you in, so run away. Stomp it when its jaw hangs open!' },
   bogota: { name: 'Sis Toplayan Çiçek', nameEn: 'The Fog-Gathering Flower', hp: 4, moves: ['snare', 'rain'], fury: 'shadow', speed: 0.95, tier: 3, w: 30, h: 36, taunt: 'Kapanın iki adım ötesinde dur, halka dolunca kaç; sis damlarken işaretlerden çekil. Yarı canda gölgen peşine düşer: durma. Yaprakları sarkınca üstüne bas!', tauntEn: 'Wait two steps from its trap, run when the ring fills, and step off the fog marks. At half health your shadow hunts you: keep moving. Stomp it when its leaves droop!' },
   albuquerque: { name: 'Kurmalı Koşarkuş', nameEn: 'The Wind-Up Roadrunner', hp: 4, moves: ['charge', 'skip'], fury: 'snare', speed: 0.95, tier: 3, w: 32, h: 28, taunt: 'Hücum edince üstünden atla, kuyruğu dönünce ritimle zıpla. Yarı canda kapan kurar: halka dolunca kaç. Kurgusu bitince üstüne bas!', tauntEn: 'Jump over its charge and hop on the beat when its tail swings. At half health it sets traps: run when the ring fills. Stomp it when it winds down!' },
   paro: { name: 'Tütsülü Takin', nameEn: 'The Incense Takin', hp: 4, moves: ['charge', 'quake'], fury: 'decoy', speed: 0.95, tier: 3, w: 36, h: 32, taunt: 'Hücum edince üstünden atla, tepinince çatlakların arasında dur. Yarı canda üçe ayrılır: gölgesi olana bas. Soluklanınca üstüne bas!', tauntEn: 'Jump over its charge; when it stomps, stand between the cracks. At half health it splits in three: stomp the one with a shadow. Stomp it when it stops for breath!' },
@@ -428,6 +428,8 @@ export const BOSS = {
   pullWarn: 0.9,
   pullTime: 2.4,
   pullReach: 130,
+  /** menzilin dışındaki oyuncuya yürüyüşü (px/sn; koşudan yavaş) */
+  pullWalk: 70,
   pullSpeed: [34, 42, 50],
   pullAir: 0.6,
   pullRamp: 0.4,
@@ -1786,10 +1788,11 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       break
     }
     case 'pull': {
-      // içine çeker: sürükleme sim'de (`bossPull`); boss yerinde durur, oyuncuya bakar. Çekiş bitince ağzını kapar:
+      // içine çeker: sürükleme sim'de (`bossPull`); oyuncu menzilin dışındaysa üstüne yürür (uzakta duranı 3 sn boş bekletiyordu). Çekiş bitince ağzını kapar:
       // `n` 0 çekiş, 1 ısırık (işarette iki yan yerde belli, saldırıda `bossZone` yakar)
       face(b, pcx)
       b.timer -= dt
+      if (b.n === 0 && Math.abs(pcx - bcx()) > BOSS.pullReach * 0.75) b.x = clampX(b, b.x + b.dir * BOSS.pullWalk * dt)
       if (b.timer > 0) break
       if (b.state === 'warn') {
         b.state = 'attack'

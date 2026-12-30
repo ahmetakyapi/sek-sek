@@ -11031,6 +11031,7 @@ export class Renderer {
   }
 
   private bossTalk: (() => void)[] = []
+  private bossTagA = 1
   /** boss'un etiketi ve sözü (`x`, `top`: tuval pikseli) */
   private drawBossTalk(b: Boss, x: number, top: number, main: boolean) {
     const c = this.ctx
@@ -11081,7 +11082,14 @@ export class Renderer {
       const by = guard ? Math.max(ls * 2, above) : low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
       if (by >= 0) {
         if (!low) up = height + ls * 6
-        if (waking) c.globalAlpha = Math.min(1, (3 - age) * 2)
+        // üstüne basmaya gelen yolcu yazının arkasında kaybolmaz: örtünce yazı saydamlaşır (elle oynanan Mérida ve Bogotá)
+        const pl = this.world?.player
+        const px = pl ? x + (pl.x + pl.w / 2 - b.x - b.w / 2) * sc : 0
+        const py = pl ? top + (pl.y + pl.h / 2 - b.y) * sc : 0
+        const near = 12 * sc
+        const over = !!pl && !waking && px > bx - near && px < bx + width + near && py > by - near && py < by + height + near
+        this.bossTagA = approach(this.bossTagA, over ? 0.3 : 1, this.frameDt, 0.0005)
+        c.globalAlpha = waking ? Math.min(1, (3 - age) * 2) : this.bossTagA
         c.beginPath()
         c.roundRect(bx, by, width, height, 3 * ls)
         c.fillStyle = 'rgba(18,23,40,0.94)'

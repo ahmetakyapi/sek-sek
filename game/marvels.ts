@@ -42,8 +42,8 @@ export const MOCHI = { time: 4.6, warn: 1.4, reach: 8, crawl: 46, climb: 40, loc
 export const KEYSTONE = { fast: 250, need: 58 } as const
 /** iki makaranın en uzun aralığı (karo) */
 export const LACE = { max: 14 } as const
-/** gövde boyu (karo), hızı (karo/sn), yolun sonunda bekleyiş ve son uyarı (sn) */
-export const SERPENT = { len: 5, speed: 5.2, rest: 1.8, warn: 0.6 } as const
+/** gövde boyu (karo), hızı (karo/sn), yolun sonunda bekleyiş (altından yüzen yolcu yetişsin) ve son uyarı (sn) */
+export const SERPENT = { len: 5, speed: 5.2, rest: 5, warn: 0.6 } as const
 /** okun hızı (px/sn), saplı duruşu, sönüşü ve sıradaki yayın gecikmesi (sn), boyu (px) */
 export const ARROW = { speed: 128, stay: 2.4, warn: 0.6, gap: 0.7, lag: 0.9, w: 30 } as const
 /** ışığın hızı (px/sn) ve yarı genişliği (px) */
