@@ -86,7 +86,7 @@ Boşta ekranlar (`log/isi-4.txt`, yük ~10, yazılımla boyama):
 - Bedel: en az 21-113 ms, şehre ilk girişte çoğunlukla 36-236 ms tek iş, 2,9 MB tuval (yazılımla boyama, yük altında).
 - Kod: `game/render.ts:642-645` kuruyor, `:1907` boyalı şehirde çizmiyor. 166 şehrin hepsinin resmi var.
 
-### P8 · düşük · Hareketli sokak süsleri saniyede 10-12 kez yazılımla baştan boyanıyor
+### P8 · düşük · Hareketli sokak süsleri saniyede 10-12 kez yazılımla baştan boyanıyor (DÜZELDİ, 30 Aralık 2026: ölçü yalnız ilk 12 karede, sonra her 12. karede bir okunur; yeniden ölçülmedi)
 - `node susler.cjs …` → `log/susler.txt`. Paris, Londra, Roma, Venedik, Barselona, Amsterdam, Berlin, New York, Nevşehir, Trabzon ve Ankara'da yolun %37-73'ünde ekranda böyle bir süs var.
 - En kalabalık yerde 10-24 yenileme/sn; biri en az 0,8-2,3 ms; toplam 26-134 ms/sn (yük altında), 1-3 MB/sn piksel geri okuma. Oyuncu dururken de sürüyor.
 - Kod: `game/render.ts:2224-2290` (`prop`, `propShot`), `game/propPaint.ts`.

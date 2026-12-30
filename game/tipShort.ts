@@ -87,7 +87,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   'boss:skip': ['Halat ya da kuyruk ayağına varırken zıpla. Tur tur hızlanır.', 'Jump just as the rope or tail reaches your feet. It speeds up.'],
   'boss:shadow': ['Gölgen izini sürer: durma, dönerken üstünden atla.', 'Your shadow follows: keep moving, jump it when you turn.'],
   'boss:snare': ['Kapanın yanında dur, kesik halka dolunca kaç.', 'Wait beside a trap, run when the dashed ring fills.'],
-  'boss:rally': ['Topun üstünden atla ya da dash ile geri yolla.', 'Jump over the ball or dash to send it back.'],
+  'boss:rally': ['Attığının üstünden atla ya da dash’le ona geri yolla.', 'Jump over what it throws, or dash to send it back.'],
   'boss:crush': ['Çatlak şeritlerin arasında dur.', 'Stand between the cracked strips.'],
   umbrella: ['Düşerken zıplamayı basılı tut: süzülürsün.', 'Hold jump while falling to glide.'],
   gold: ['Altın ağırlaştırır ve ağır plakayı çökertir.', 'Gold weighs you down and sinks heavy plates.'],

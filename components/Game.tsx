@@ -901,7 +901,7 @@ export default function Game() {
               haptic(10)
               // yazma işi oyun karesinin dışında
               setTimeout(() => yarimYazRef.current(), 250)
-              const m = flagMoment(w.level.city, e.index, w.checkpoints.length)
+              const m = flagMoment(w.level.city, e.index, w.checkpoints.length, { cols: w.checkpoints.map((c) => Math.floor(c.x / 16)), parts: w.level.parts, gate: w.warp ? Math.floor(w.warp.x / 16) : undefined })
               // ara süre: bu bayrağa ilk varış, rekor koşudaki aynı bayrakla kıyaslanır
               const sp = splitRef.current
               let delta: number | null = null

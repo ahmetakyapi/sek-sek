@@ -728,6 +728,29 @@ describe('ok tuzakları adil', () => {
   })
 })
 
+describe('ok tuzağı kuyuya ineni beklemeden vurmaz', () => {
+  it('Bern ve Brüksel: derin kenardan düz inen, indiğinde ayaktadır ve ilk oku görecek vakti vardır', () => {
+    for (const [id, tx, ty] of [['bern', 87, 20], ['bruksel', 267, 19]] as const) {
+      // tuzağın her anında kenardan bırakılır; iner inmez 0,3 sn hiçbir şey vurmaz
+      for (let wait = 0; wait < 2.1; wait += 0.15) {
+        const w = new World(ALL_LEVELS.find((l) => l.id === id)!)
+        const trap = w.turrets.find((t) => t.tx === tx && t.ty === ty)!
+        w.enemies.length = 0
+        Object.assign(w.player, { x: (tx - 2) * T, y: (ty - 8) * T, vx: 0, vy: 0 })
+        trap.timer = wait
+        let landed = 0
+        for (let i = 0; i < 240 && landed < 36; i++) {
+          w.step(1 / 120, emptyInput())
+          if (w.player.grounded) landed++
+        }
+        expect([w.player.dead, landed], `${id} ${wait.toFixed(2)}`).toEqual([false, 36])
+        for (let i = 0; i < 240 && !w.projectiles.length; i++) w.step(1 / 120, emptyInput())
+        expect(w.projectiles.length, 'yine atar').toBeGreaterThan(0)
+      }
+    }
+  })
+})
+
 describe('ok tuzakları aynı hizada karşılıklı durmaz', () => {
   // 18 Aralık 2026, kullanıcı: aynı hizada iki silah olmamalı (bacada iki duvardan aynı yükseklikte ok çaprazlanıyordu)
   it('bir satırda araları açık iki ok tuzağı yok', () => {

@@ -153,16 +153,16 @@ export const SOLVER_TIME: Record<string, number> = {
   agra: 104.2, // solver-time.ts agra (path total incl. the square road)
   harbin: 103.1, // node scripts/run.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
   chiangmai: 134.6, // solver-time.ts chiangmai, shortest of three runs per part (road 111.6 + square road 23.0)
-  selanik: 112.0, // node scripts/run.mjs scripts/solver-time.ts selanik (road 85.2 + square road 26.9)
-  mostar: 98.5, // node scripts/run.mjs scripts/solver-time.ts mostar (road 78.3 + square road 20.2)
-  brugge: 90.7, // node scripts/run.mjs scripts/solver-time.ts brugge (road 69.8 + square road 20.9)
+  selanik: 115.7, // node scripts/run.mjs scripts/solver-time.ts selanik (road 88.2 + square road 27.5)
+  mostar: 100, // node scripts/run.mjs scripts/solver-time.ts mostar (road 79.8 + square road 20.1)
+  brugge: 91.1, // node scripts/run.mjs scripts/solver-time.ts brugge (road 71.7 + square road 19.4)
   merida: 103, // node scripts/run.mjs scripts/solver-time.ts merida (road 82.2 + square road 20.8)
   bogota: 117.8, // node scripts/run.mjs scripts/solver-time.ts bogota (road 95.0 + square road 22.8)
   albuquerque: 115.3, // node scripts/run.mjs scripts/solver-time.ts albuquerque (road 95.5 + square road 19.8)
   paro: 105.8, // node scripts/run.mjs scripts/solver-time.ts paro (road 81.4 + square road 24.5)
-  siraz: 111.4, // node scripts/run.mjs scripts/solver-time.ts siraz (road 84.5 + square road 26.9)
+  siraz: 112.1, // node scripts/run.mjs scripts/solver-time.ts siraz (road 84.5 + square road 27.6)
   mumbai: 111.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 88.2 + square road 23.0)
-  nara: 110.1, // node scripts/run.mjs scripts/solver-time.ts nara (road 96.0 + square road 14.1)
+  nara: 114.6, // node scripts/run.mjs scripts/solver-time.ts nara (road 100.1 + square road 14.5)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

@@ -3,7 +3,7 @@ import { LOOK_AXES, inVitrin, lookKey, optionsFor, type Axis } from '@/game/look
 import { ALL_LEVELS, FIRST_BOOK, LEVELS } from '@/game/levels'
 import { draftCity } from './draft'
 import { poolOrder, poolRows } from './poolOrder'
-import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, dayNum, hash, mondayOf, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentWeek, weekMonday, type DailyRule } from './extras'
+import { POWER_RULES, RAGE_PROVEN, REWARD_SCARVES, dayNum, hash, istanbulDay, mondayOf, ruleFits, shiftDay, tournamentIds, tournamentKey, tournamentWeek, weekMonday, type DailyRule } from './extras'
 
 /**
  * Sürekli içerik: Günlük Görevler, Haftalık Görevler + Haftalık Sandık, Günün Vitrini, Sezon Yolu ve Haftanın Etkinliği.
@@ -207,8 +207,11 @@ const bits = (n: number) => {
 }
 
 /** iki cihazın sayaçları: yeni gün (hafta) kazanır, aynı dönemde her slotun büyüğü */
-export function mergeProgress(a: TaskProgress | null | undefined, b: TaskProgress | null | undefined): TaskProgress | null {
+export function mergeProgress(a: TaskProgress | null | undefined, b: TaskProgress | null | undefined, today = istanbulDay(new Date())): TaskProgress | null {
   if (!a || !b) return a ?? b ?? null
+  // saati ileri alınmış cihazın kaydı gelecek tarih taşır: kazanırsa o güne dek her birleşmede bugünün görevleri silinirdi
+  const past = (p: TaskProgress) => p.day <= shiftDay(today, 1)
+  if (past(a) !== past(b)) return past(a) ? a : b
   const pick = (x: string, xs: number[], y: string, ys: number[]): [string, number[]] =>
     x === y ? [x, Array.from({ length: Math.max(xs.length, ys.length) }, (_, i) => Math.max(xs[i] ?? 0, ys[i] ?? 0))] : x > y ? [x, xs] : [y, ys]
   const [day, d] = pick(a.day, a.d, b.day, b.d)

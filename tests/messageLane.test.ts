@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { FLAG_MOMENTS, flagMoment } from '../game/flagMoments'
+import { ALL_LEVELS } from '../game/levels'
+import type { CityKey } from '../game/types'
 import { LANE_MS, LANE_ORDER, laneMs, pickLane } from '../lib/messageLane'
 
 const css = readFileSync('app/globals.css', 'utf8')
@@ -47,5 +49,21 @@ describe('flag lines', () => {
       const said = Array.from({ length: flags }, (_, i) => flagMoment('napoli', i, flags)).filter((m) => m !== null)
       expect(said, `${flags}`).toEqual(lines.slice(0, Math.min(flags, lines.length)))
     }
+  })
+
+  it('a line is said at the first flag of its own part, also when the parts hold uneven numbers of flags', () => {
+    const said = (city: CityKey, cols: number[], place: { parts: number[]; gate: number }) =>
+      cols.map((_, i) => flagMoment(city, i, cols.length, { cols, ...place })).map((m, i) => (m ? `${i}:${FLAG_MOMENTS[city].indexOf(m)}` : '')).filter(Boolean)
+    // Agra: kendi parçalarından sayılır; Yogyakarta: ilk parçanın iki cümlesi var, sırası elle yazılı
+    const agra = ALL_LEVELS.find((l) => l.id === 'agra')!
+    const all = (c: string) => agra.map.flatMap((r) => [...r].flatMap((k, x) => (k === c ? [x] : []))).sort((a, b) => a - b)
+    const flags = all('F')
+    const starts = agra.parts!
+    for (const s of said('agra', flags, { parts: starts, gate: all('@')[0] })) {
+      const [i, line] = s.split(':').map(Number)
+      if (flags[i] < all('@')[0]) expect(line, s).toBe(starts.filter((x) => x <= flags[i]).length)
+    }
+    expect(said('yogyakarta', [29, 41, 73, 115, 135, 149, 206, 229, 263, 288, 317, 332, 383, 425, 453], { parts: [72, 134, 205, 262, 316], gate: 374 }))
+      .toEqual(['0:0', '1:1', '2:2', '5:3', '6:4', '8:5', '10:6'])
   })
 })

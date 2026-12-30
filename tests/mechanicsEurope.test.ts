@@ -128,6 +128,31 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
     expect(car.x).toBe(car.home)
     expect(w.player.onPlatform).toBe(car)
   })
+  it('tünele giren boş tramvay çıkınca da bekler; geri dönerken binen yolcu tünele sürülmez', () => {
+    const w = mk(['                      ', '         #####        ', '         #####        ', '  P      #####      E ', '    ///             | ', '######################'])
+    const car = w.platforms.find((q) => q.axis === 'v')!
+    // yolcu öbür yanda bekler, tramvay yolda yalnızdır
+    Object.assign(w.player, { x: 20 * T, y: 4 * T })
+    Object.assign(car, { vs: 2, vl: 1.4, x: 8 * T })
+    for (let i = 0; i < 120 * 6 && car.x < 14 * T; i++) w.step(1 / 120, emptyInput())
+    expect(car.vs).toBe(2)
+    step(w, 0.5)
+    Object.assign(car, { vs: 4, vt: 0, x: 15 * T })
+    Object.assign(w.player, { x: 16 * T, y: 3 * T, vx: -120, vy: 60, onPlatform: null })
+    step(w, VEHICLE.board + 0.3)
+    expect(w.player.onPlatform).toBe(car)
+    expect(car.dx).toBeGreaterThan(0)
+  })
+  it('hattının sonu taşın altında olan boş tramvay da durağa döner (Montreal)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'montreal')!)
+    const cars = w.platforms.filter((q) => q.axis === 'v')
+    for (const car of cars) {
+      Object.assign(car, { vs: 2, vl: 0 })
+      for (let i = 0; i < 120 * 30 && (car.vs as number) !== 0; i++) w.step(1 / 120, emptyInput())
+      expect(car.x).toBe(car.home)
+    }
+    expect(cars.length).toBeGreaterThan(0)
+  })
   it('ölünce araç durağına döner; anlık görüntüyle geri yüklenir', () => {
     const w = mk(canal('W'))
     const car = w.platforms.find((q) => q.axis === 'v')!

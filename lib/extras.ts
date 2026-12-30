@@ -123,11 +123,15 @@ export function hash(s: string) {
 const hard = (l: LevelDef) => l.difficulty === 'Zor' || l.difficulty === 'Çok Zor'
 const falls = (l: LevelDef): ChallengeKind => (hard(l) ? 'fewFalls' : 'noFall')
 
+/** açık şehirlerden özeti en küçük olan: gün içinde yeni şehir açılınca hedef yalnız o şehir öne geçerse değişir */
+const cityOf = (key: string, levels: LevelDef[], unlocked: number) =>
+  levels.slice(0, unlocked + 1).reduce((a, b) => (hash(key + b.id) < hash(key + a.id) ? b : a))
+
 /** Günün Şehri: açılmış şehirlerden biri ve tek bir görev. Aynı gün herkes için aynıdır (açılan şehir sayısı eşitse). */
 export function dailyChallenge(d: Date, levels: LevelDef[], unlocked: number): Challenge {
   const key = dayKey(d)
   const h = hash(key)
-  const l = levels[h % Math.min(levels.length, unlocked + 1)]
+  const l = cityOf(key, levels, unlocked)
   const pool: ChallengeKind[] = [falls(l), 'silver', 'collector', ...(NO_DASH_OK.includes(l.id) ? (['noDash'] as const) : [])]
   return { key, levelId: l.id, kinds: [pool[(h >>> 8) % pool.length]] }
 }
@@ -136,7 +140,7 @@ export function dailyChallenge(d: Date, levels: LevelDef[], unlocked: number): C
 export function weeklyChallenge(d: Date, levels: LevelDef[], unlocked: number): Challenge {
   const key = weekKey(d)
   const h = hash(key)
-  const l = levels[h % Math.min(levels.length, unlocked + 1)]
+  const l = cityOf(key, levels, unlocked)
   return { key, levelId: l.id, kinds: [falls(l), (h >>> 8) % 2 ? 'gold' : 'collector'] }
 }
 

@@ -5,7 +5,7 @@
  * 26 Aralık 2026: aynı işaret uçurumda da (`dropHints`). Telefonda kenarda bakan yolcu 10 karodan derin çukurun dibini göremiyordu.
  */
 import { sportTargets } from './camera'
-import { MEM_FAKE, MEM_REAL, ONEWAY, PHYS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
+import { CRUMBLE, MEM_FAKE, MEM_REAL, ONEWAY, PHYS, SPIKE_DOWN, SPIKE_UP, SWIM, WATER, type World } from './sim'
 import { T } from './types'
 
 /** kapıya bu kadar karo kala işaret görünür (ters yürürken hep) */
@@ -14,6 +14,8 @@ const NEAR = 8
 export interface EdgeRun {
   side: 'down' | 'up'
   danger: boolean
+  /** basılınca çöken taş: çizgi kesik kesiktir (elle oynanan Mumbai) */
+  crack: boolean
   /** ilk ve son sütun (dahil) */
   a: number
   b: number
@@ -30,11 +32,12 @@ export function edgeHints(w: World, camX: number, camY: number, vw: number, vh: 
     const step = side === 'down' ? 1 : -1
     const edge = Math.floor((side === 'down' ? camY + vh - 1 : camY) / T)
     for (let tx = Math.max(0, Math.floor(camX / T)); tx <= Math.min(w.cols - 1, Math.floor((camX + vw) / T)); tx++) {
-      const danger = beyond(w, tx, row, edge, step)
-      if (danger === null) continue
+      const hit = beyond(w, tx, row, edge, step)
+      if (!hit) continue
+      const { danger, crack } = hit
       const last = out[out.length - 1]
-      if (last && last.side === side && last.danger === danger && last.b === tx - 1) last.b = tx
-      else out.push({ side, danger, a: tx, b: tx })
+      if (last && last.side === side && last.danger === danger && last.crack === crack && last.b === tx - 1) last.b = tx
+      else out.push({ side, danger, crack, a: tx, b: tx })
     }
   }
   return out
@@ -68,27 +71,28 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
   } else if (blind || (p.vy > 0 && p.y + p.h > feet + T)) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
   const out: EdgeRun[] = []
   for (const tx of cols.sort((a, b) => a - b)) {
-    const danger = beyond(w, tx, row, edge, 1)
+    const hit = beyond(w, tx, row, edge, 1)
+    if (!hit) continue
+    const { danger, crack } = hit
     const last = out[out.length - 1]
-    if (danger === null) continue
-    if (last && last.danger === danger && last.b === tx - 1) last.b = tx
-    else out.push({ side: 'down', danger, a: tx, b: tx })
+    if (last && last.danger === danger && last.crack === crack && last.b === tx - 1) last.b = tx
+    else out.push({ side: 'down', danger, crack, a: tx, b: tx })
   }
   return out
 }
 
 /** Yolcunun hizasından düşünce değilecek ilk yüzey tehlikeli mi; o yüzey kadrajda görünüyorsa (ya da kenar taşın içindeyse) null */
-function beyond(w: World, tx: number, row: number, edge: number, step: number): boolean | null {
+function beyond(w: World, tx: number, row: number, edge: number, step: number): Pick<EdgeRun, 'danger' | 'crack'> | null {
   // yolcunun hizası bu sütunda taşsa (sarkan duvar) kenardan bakılır
   for (let ty = w.isSolid(tx, row) ? edge : row; ty >= 0 && ty < w.rows; ty += step) {
     const t = w.tile(tx, ty)
     // hafıza taşlarının gerçeği ve sahtesi ayırt edilmez: işaret bulmacanın cevabını vermez
     if (t === MEM_REAL || t === MEM_FAKE) return null
     const spike = t === SPIKE_UP || t === SPIKE_DOWN || t === WATER
-    if (spike || w.isSolid(tx, ty) || t === SWIM || (t === ONEWAY && step > 0)) return (ty - edge) * step <= 0 ? null : spike
+    if (spike || w.isSolid(tx, ty) || t === SWIM || (t === ONEWAY && step > 0)) return (ty - edge) * step <= 0 ? null : { danger: spike, crack: t === CRUMBLE }
   }
   // dipsiz çukur da açık gök de öldürür (World.step: göğe düşen yolcu bölümden çıkar)
-  return true
+  return { danger: true, crack: false }
 }
 
 /** İşaretleri ekran çözünürlüğünde çizer: `alpha` yumuşak giriş ve çıkış */
@@ -126,8 +130,16 @@ export function drawEdgeHints(c: CanvasRenderingContext2D, runs: EdgeRun[], camX
         c.strokeStyle = colour
         c.lineWidth = width
         c.beginPath()
-        c.moveTo(x0 + 3 * u, y)
-        c.lineTo(Math.max(x0 + 3 * u, x1 - 3 * u), y)
+        if (r.crack)
+          for (let tx = r.a; tx <= r.b; tx++)
+            for (const k of [3, 10]) {
+              c.moveTo((tx * T - camX + k) * u, y)
+              c.lineTo((tx * T - camX + k + 3) * u, y)
+            }
+        else {
+          c.moveTo(x0 + 3 * u, y)
+          c.lineTo(Math.max(x0 + 3 * u, x1 - 3 * u), y)
+        }
         // ortada düşülecek yönü gösteren ok
         const m = (x0 + x1) / 2
         c.moveTo(m - 3.5 * u, y + 7 * u)

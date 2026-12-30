@@ -4977,11 +4977,11 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Malioboro: The gong stones of the gamelan come in two teams and play in turn. A blinking stone is about to go, and the other team is on its way.',
       'Between the Shops: Hop from wall to wall up the narrow gap to the roof. Take a look at the window across from the way out, too.',
-      'The Gong Road: An awning that gives way is no place to wait. Stand on the roof and count first: go when the first team lights up, and cross to the other stone when the teams change.',
+      'The Gong Road: An awning that gives way is no place to wait. Stay on the roof: when the near stones go out, count one, jump to the awning and keep going to the far side.',
       'The Kraton Courtyard: Step on the squares in order, skip the stone, stay off the lines. Don’t stand long on one square; the last one opens the gate.',
       'Masangin: People here try to walk between two great banyan trees with their eyes shut. Keep yours open: the stones that light up are real, so remember them once the light is gone.',
       'Taman Sari: The shield and diamond stones change guard every time you jump: the solid ones fade and the faded ones turn solid.',
-      'The Underground Canal: The boat won’t stop, so jump once if the curtain ahead is solid. Open both curtains under the toothed ceiling before you go in.',
+      'The Underground Canal: The boat won’t stop, so hold right and jump once if the curtain ahead is solid. Open both curtains under the toothed ceiling before you go in.',
       'The Batik Workshop: When the pattern lights up, you see which cloth is real: upper or lower? Learn them all from where you stand, then cross the vat.',
       'The Second Dip: The plate on the far side opens the hatch above. Go over, step on it, come back along the same pattern and climb this shaft.',
       'The Court of Borobudur: Three rounds of hopscotch: go, come back, go; dash over the square with the stone. If the curtain ahead is solid, jump; if open, hop once on your square first.',
@@ -4995,7 +4995,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Bayu the Temple Guide', text: 'Borobudur was built about 1,200 years ago. At the top, statues of the Buddha sit inside latticed stone bells; we do not touch them or climb on them, we pass by quietly. Hopping is allowed in the court below, as long as you keep count.' },
       { name: 'Triyono the Mountain Watcher', text: 'Merapi means “mountain of fire”. It isn’t angry, it breathes, and I have been listening to it for thirty years. The hot air will hold you, you won’t fall. Hang there and wait, then hop up when the walls of the mountain close in.' },
     ],
-    quips: ['The gong rang, and you were late.', 'You stepped on the line. The stone laughed.', 'You had it memorised. Your feet had other plans.', 'Your shadow was up before you.'],
+    quips: ['The gong rang, and you were late.', 'You stepped on the line. The stone laughed.', 'The becak did not wait. Neither did the road.', 'Your shadow was up before you.'],
   },
   tiflis: {
     name: 'Tbilisi',
@@ -5591,7 +5591,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Vakil Bathhouse: Swim to the next room along the bottom. Jump onto the mirror above; when the beam reaches the floor, the gate opens.',
       'Karim Khan’s Citadel: Climb the lower steps as the light goes right, the upper ones as it returns. Watch it turn at the corner.',
       'Hafezieh Garden: Jump through the gap when the lower light comes near. It will take you left; the way down starts there.',
-      'Eram Garden: Swim the channel, hop up the shaft, ride the moving stone. Jump to the glass when the light comes, and grab the key on the run.',
+      'Eram Garden: Swim the channel, hop up the shaft, ride the moving stone. Jump to the glass while the light is coming left; when it turns, run beneath it and grab the key.',
     ],
     npcs: [
       { name: 'Siavash the Window Maker', text: 'An orsi is a wooden window that slides up to open. I fit the coloured panes one by one, without a nail. When the sun hits it, a garden spreads across the floor. I have lost three lanterns: one upstairs in this house, left of the shaft. One at the foot of the citadel, in the right corner. And one at Eram, in the dry room on the left of the water channel.' },
@@ -5619,7 +5619,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'CSMT Station: The tunnel scrapes off riders but lets the train through. Board it, swap to the far side and catch your own train as it comes out.',
       'The Dabbawala Route: A lunchbox goes from hand to hand. Think where you leave your double: first the upper gate, then the mark at the bottom.',
       'The Sea Link: Leave your double on the tower to hold the gate. Jump at the end of the cable, and miss the star above the water.',
-      'Marine Drive: The star swaps you, not the time of day. Day stones wait behind the wall, so choose the light you touch it in.',
+      'Marine Drive: The star swaps you, not the time of day. Day stones wait behind the wall; if you arrive at night, the star in that room takes you back.',
     ],
     npcs: [
       { name: 'Meher the Stunt Trainer', text: 'Falling is easy. Falling in the right place is a profession! My double lands better than I do, I admit it. We lost three tiffin boxes on this shoot: one in the pit of this set, in a hollow across from the mats. One in the dabbawalas’ yard, on the balcony where your double waits. And one on Marine Drive, at the end of the path you can only climb at night.' },
@@ -5646,7 +5646,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Naramachi: Walk through the gate to shrink, walk through again to grow. Mouse holes and leaves are only for the small.',
       'Sarusawa Pond: Your reflection stays across the line, always at your height. For the low lotus, slide down the side of the dough.',
       'Isuien Garden: Only the stones that glow are real; wait and memorise them. Then ride the mill’s bucket and jump at the top.',
-      'Mount Wakakusa: Carry the flame under the dough without dashing and light the lantern. You pick up the second flame while hanging.',
+      'Mount Wakakusa: A dash puts the flame out. Stick to the side of the dough and slide down to swing under it; you pick up the second flame while hanging.',
       'Kasugayama Forest: Wait on the bamboo and it flings you to the branch. The key is in the hollow; fly back to it from the far bank.',
     ],
     npcs: [

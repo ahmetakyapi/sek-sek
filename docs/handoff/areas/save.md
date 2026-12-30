@@ -67,7 +67,7 @@ Depo kapalıyken oyun normal açılıyor, uyarı yok (`K/t1.log`, `K/t1-depo_kap
 Depolama olayını kaçırmış sayfada "Müzik"e basınca depo `['istanbul']` iken `[]` oldu (`K/t4b.log`). Öbür sekme açıksa düzeliyor (`K/t4.log`).
 Safari'nin geri kaydırma önbelleği benzetildi; gerçek Safari'de denenmedi, Chromium sayfayı önbelleğe almadı (`K/t3.log`).
 
-### kayit-9 · iyileştirme · Uzun yolda ara hedef tükeniyor
+### kayit-9 · düzeldi (30 Aralık 2026, `lib/achievements.ts`) · Uzun yolda ara hedef tükeniyor
 Ortalama oyuncuda 47. ile 81. şehir arasında 34 şehir boyunca yeni bir şey açılmıyor; dünya defterlerinde 3. şehirden defter sonuna kadar yok (`K/13.log`). Sayılı başarımlar 10'dan 81'e atlıyor.
 Yedi bölge ve illeri `lib/regionCup.ts` `REGIONS` içinde hazır.
 
@@ -77,22 +77,22 @@ Beş şehir açmış oyuncu 90 günün 15'inde günün bonusunu, 13 haftanın 3'
 ### kayit-11 · orta · iOS yedeği hayaletleri de taşıyor ve kendini koruyamıyor
 Kayıt 13 KB iken yedek 81 şehirde 2,4 MB, 166 şehirde 4,9 MB (varsayım: 3 dakikalık hayaletler) ve her kayıt değişikliğinde yeniden yazılıyor. Yedek okunamazsa ya da kayıt bozuksa sağlam yedek 89 şehirden 0'a eziliyor (`K/native.log`).
 
-### kayit-12 · düşük · Günün Şehri, yeni şehir açınca değişiyor
+### kayit-12 · düzeldi (30 Aralık 2026) · Günün Şehri, yeni şehir açınca değişiyor
 Durumların %92'sinde günün, %90'ında haftanın hedefi değişiyor (`K/12.log`). En küçük karma ile %8,7'ye iniyor (`K/15.log`). iPhone'da bu iki hedef hiç görünmüyor.
 
 ### kayit-13 · düşük · Vitrin indirimi beş yolcuda öbür cihazda geri alınıyor
 Lina 35'ten 32'ye, Teo 33'ten 29'a, Defne 36'dan 34'e; Uktun ve Memo doğru (`K/03.log` D). Kök: `lib/quests.ts:192` yalnız `uktun|memo`.
 
-### kayit-14 · düşük · Saati ileri alıp geri getirenin görevleri o güne dek sıfırlanıyor
+### kayit-14 · düzeldi (30 Aralık 2026) · Saati ileri alıp geri getirenin görevleri o güne dek sıfırlanıyor
 Gelecek tarihli kayıt her birleşmede kazanıyor (`K/03.log` C).
 
 ### kayit-15 · düşük · Hesabım ile Defter farklı sayı söylüyor
 Aynı kayıtta Hesabım "27 Gizli Pul, 18 Nazar", Defter "20/81, 13/81" (`K/t12.log`, `K/t6-orta.log`); hatıra ise ikisinde de 86.
 
-### kayit-16 · düşük · Chicago ve Hong Kong'da ilk oturumda alınanlar siliniyor
+### kayit-16 · düzeldi (30 Aralık 2026) · Chicago ve Hong Kong'da ilk oturumda alınanlar siliniyor
 Yeni oyuncu tek oturumda bu iki şehirden (defterlerinin 8.'si) pul, nazar ya da boss alıp şehri bitirmeden kapatırsa yenilemede siliniyor (`K/03.log` A). Kök: `defaultSave` `wiped` yazmıyor (`lib/storage.ts:314`, `:405`).
 
-### kayit-17 · düşük · Çok dolu kayıt bulut sınırına yaklaşıyor
+### kayit-17 · sınır 640 bin karaktere çıktı (30 Aralık 2026) · Çok dolu kayıt bulut sınırına yaklaşıyor
 81 şehirde bütün kurallar sınırın %65'i; 166 şehirde bütün kurallar ve iki yıl %104 (413, sessiz). 60 KB üstünde kapanırken gönderim `keepalive` almıyor (`K/06.log`, `lib/cloud.ts` `pushSave`).
 
 ## Yalnız gerçek iPhone'da anlaşılacaklar

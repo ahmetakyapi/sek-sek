@@ -221,6 +221,10 @@ describe('kayıt: birleşme ve temizleme', () => {
     const y = { day: '2026-12-03', d: [0, 1, 1], week: '2026-11-23', w: [9, 9, 9, 9] }
     expect(mergeProgress(x, y)).toEqual({ day: '2026-12-03', d: [1, 1, 2], week: '2026-11-30', w: [3, 0, 0, 1] })
     expect(mergeProgress(null, x)).toBe(x)
+    // saati ileri alınmış cihazın kaydı bugünün görevlerini silmez
+    const ahead = { ...x, day: '2027-05-01', week: '2027-04-26' }
+    expect(mergeProgress(ahead, x, x.day)).toBe(x)
+    expect(mergeProgress(x, ahead, x.day)).toBe(x)
   })
 
   it('etkinlik izi: yeni hafta kazanır, aynı haftada şehir başına en iyisi; toplam üçü bitince', () => {

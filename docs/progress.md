@@ -110,6 +110,10 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Panama | Gezgin, 390x664 dik | bitmedi: ilk bayraktan önce 8 ölüm (5'i ritim çukuru, 3'ü iguana) | yalnız ilk parça: Yön 8, Okunurluk 6, Söz 7, İşçilik 7, Adillik 5, Anladım 6, İstek 4 |
 | Panama (ilk düzeltmeden sonra, taze) | Gezgin, 390x664 dik | bitti, 7:56, 8 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 7 · 6 · 9 · 9 · 7 · 6 · 8 · 8 · 7 |
 | Yogyakarta | Yeni, 956x440 | bitti, 5:56, 8 ölüm (4'ü Gölge Oyunu, 2'si boss), 3/3 hatıra, pul ve nazar | 8 · 6 · 9 · 8 · 8 · 7 · 9 · 8 · 7 |
+| Yogyakarta (düzeltilmiş, taze) | Gezgin, 956x440 | bitti, 4:32, 5 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 9 · 7 · 9 · 7 · 8 · 8 · 9 · 8 · 8 |
+| Nara | Gezgin, 956x440 | bitmedi, Wakakusa'nın ilk hamurunda 8 ölüm; 4:29, 14 ölüm, 3/3 hatıra, pul (düzeltildi, yeniden oynanacak) | 7 · 5 · 8 · 5 · 7 · 3 · 8 · – · 4 |
+| Şiraz | Gezgin, 956x440 | bitti, 8:27, 13 ölüm, 3/3 hatıra, pul ve nazar, boss 4. denemede | 8 · 7 · 9 · 8 · 8 · 7 · 9 · 8 · 8 |
+| Mumbai | Gezgin, 956x440 | bitti, 5:39, 13 ölüm (4'ü kendi hatam dedi), 3/3 hatıra, pul ve nazar, boss 3. denemede | 8 · 7 · 9 · 8 · 7 · 6 · 9 · 9 · 8 |
 
 İlk dört satır düzeltmeden **önceki** sürümündür. Hakemin bulduğu altı kusur da düzeldi (geri gelen balon, meydan bayrağı, çarktan sonra bayrak, geç kalan çark ipucu, Akerselva'nın son boşluğu, raya uymayan ölüm ipucu); yeniden oynanmadı. En sık kusur okunurluk: kart, ipucu ve balon dört şehirde de yolu örttü.
 Düzelen (ortak kod): kart ve ipucu yatayda üst sırada, kısa söz · kişi sözü yürüyünce kaybolmaz, sayfalanır · boss'un omzuna inen basış sayılır · iniş dalgası sürerken "Dalgayı Atla!" ·
@@ -200,9 +204,25 @@ Karar: DÜZELT. Havuz dibi düz, sarmaşığın tavanı iki karo yükseldi ve ip
 Düzeldi (29 Aralık 2026): dalıştan kalkan boss yakmaz. Açık (Tiflis): ölüm sözleri nedenle ilgisiz, pul oyuğunun çıkışı belirsiz, ilk karşılaşma kartları ok atıcısını örtüyor.
 Paket (Tiflis): check.sh hepsi geçti, üretim derlemesi temiz, beş şehirde duran yolcuda kadraj salınımı 151 noktada 0; bağımsız kod incelemesi yapılmadı (küçük fark).
 
-**Sıradaki ilk adım:** Yogyakarta'nın yeniden oynanması, sonra Tiflis'in boss'u; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
+**Sıradaki ilk adım:** yeni on şehrin kalan elle oynayışları (`docs/roadmap.md`), sonra Tiflis'in boss'u; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
+
+**Elle oynama ve kaçış taraması (30 Aralık 2026, 09f60c8 üstünde).** Yogyakarta ve Mumbai oynandı, bulguları düzeldi: tünelden geçen boş tren uyarmadan geri dönüyor, dönen trene binen
+duvara sıyrılıyordu; artık tünelde beklerken dönmez, dönmeden 0,9 sn önce zil çalıp titrer, binen yolcu ileri gider (tüneli olan dört şehir) · Yogyakarta'nın Gong Yolu tabelası yanlış anı söylüyordu
+(o anda çıkan 160 denemenin hiçbiri geçmiyor; yeni sözün söylediği anda hepsi geçiyor) · çıkış kapısı "TİFLİS", "FLORANSA" gibi Türkçe adlar yazıyordu, ad artık defterden gelir · bacadan inerken
+"Üst Üste Zıpla, Tırman" çıkmaz · kenar işareti çatlak taşta kesik çizgidir · bayrak sözü kendi parçasında söylenir · bitiş kartının son satırı kesik görünmez.
+**Kaçış taraması** (`scripts/skip-check.ts`): şehrin mekaniği haritadan kalkınca geçilen kesit var mı. Brugge'nin değirmeninde vardı (makaraya dokunmadan 4,2 sn), Mostar'ın son kuyusunda (kilit taşını kırmadan yanından) ve Selanik'in
+Aristotelous'unda (şemsiyesiz, iki kısa zıplayış ve dash) da; üçü de kapandı. Yeni ondan kalan "kaçılıyor" satırları düz yol kesitleridir.
+**Nara:** baş hamura değmiş görünürken tutmuyordu; artık 8 piksel kala tutar, yanından aşağı kayan altına döner, ilk hamurlar bir karo yakın, Sanjo-dori'nin ortasında bayrak var, Isuien'in çarkı
+Prag saatinden su değirmenine döndü.
+**Şiraz:** derin inişin dibinde ekranda görünmeyen okçu vuruyordu; beş dünya şehrinde daha aynı kuyu vardı. Okçu artık yukarıdan inecek yolcu varken ateşini tutar (`ARROW_TRAP`) · çarşının ok koridoru üç karo
+yüksek ve önünde bayrak var · Eram tabelası doğru anı söyler (ışık sola gelirken) · kalın sütunun altındaki batık geçitte su yüzeyi ve renk basamağı çizilmiyor · boss dalgasının kırmızı hattı kalınlaştı.
+Şiraz'da açık: öfkedeki ikinci ışınlanmanın işareti 0,6 sn (2 ölüm), sersem bossun kuyruğuna iniş sayılmıyor, mekanik kartı zıplarken feneri örtebiliyor.
+**Kendi hatamız, incelemede yakalandı:** tünel düzeltmesi Montreal'in hattı taşın altında biten tramvayını uçta donduruyordu; araç yalnız yoldayken bekler, testi var.
+**Kayıt:** ilk gününde Chicago ya da Hong Kong'da ilerleyen yeni yolcunun ilerlemesi siliniyordu, düzeldi · ileri tarihli cihaz görevleri kabul edilmez · uzun yola ara başarımlar (yedi bölge, defterde on şehir, 25-150 şehir).
+**Ses:** şehir başına kuş ötüşü ve rüzgâr, su tonu. Dinlenerek denenmedi.
+Mumbai'de açık: nöbet taşlarının hangisinin dolu olduğu kıyıdan görünmüyor (2 ölüm), tuşların altında kalan taşlar, meydanda yıldızı kaçırınca 20 sn dönüş.
 
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.

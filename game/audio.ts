@@ -1319,7 +1319,8 @@ export class Sound {
   setMusic(city: CityKey) {
     if (this.city !== city) this.intense = false
     this.city = city
-    this.setBed(bedOf(CITY[city].weather))
+    const { weather } = CITY[city]
+    this.setBed(bedOf(weather, (Object.keys(CITY) as CityKey[]).filter((c) => CITY[c].weather === weather).indexOf(city)))
     if (!this.dancing) this.play(titleTheme())
   }
 

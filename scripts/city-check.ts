@@ -1,7 +1,7 @@
 /**
  * Şehir kayıt denetimi: bir şehrin (ya da bütün şehirlerin) oyunun her köşesine eksiksiz kaydedildiğini saniyeler içinde
  * söyler. Tip denetimi `Record<CityKey, …>` tablolarını (art, boss, bossDraw, enemyDraw, music, flagMoments, terrainDraw,
- * finales, NEXT_CITY) zaten yakalar; bu betik tipin göremediklerine bakar: madalya süreleri, şehir görselleri,
+ * finales) zaten yakalar; bu betik tipin göremediklerine bakar: madalya süreleri, şehir görselleri,
  * hikâye diyalogları, İngilizce metin, harita koordinatı, düzenleyici kodu, eski şehir sırası, plaka testi, README, haritanın
  * toplanabilirleri, metin sayıları ve iskeletten kalan TASLAK işaretleri (scripts/new-city.ts). Yeni şehirde (`/yeni-sehir`) her adımdan sonra koş; FAIL kalan şehir bitmemiştir.
  *

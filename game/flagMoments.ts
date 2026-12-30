@@ -1228,17 +1228,27 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
 }
 
 /** parçaları eşit bölünmeyen şehirde cümlelerin bayrakları: yayılınca katranda salonun, gözlemevinde katranın sözü çıkıyordu (Los Angeles, elle oynandı) */
-const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = { losangeles: [0, 1, 2, 3, 4, 6, 8, 11], selanik: [0, 1, 2, 4, 5, 9, 8] }
+const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = {
+  losangeles: [0, 1, 2, 3, 4, 6, 8, 11], selanik: [0, 2, 1, 4, 5, 9, 8], yogyakarta: [0, 1, 2, 5, 6, 8, 10], bern: [0, 2, 4, 6, 8, 11],
+}
 
 /**
  * Bayrağın cümlesi: cümleler şehrin parçaları sırasındadır, bayrak ise parça başına birden çoktur. Bu yüzden cümleler bayraklara
  * yayılır: her biri kendi yerinde bir kez söylenir, aradaki bayraklar cümlesizdir (null).
+ * `place` (bayrakların ve parça başlarının sütunları, meydan kapısı) verilir ve cümle sayısı parçalarla tutarsa cümle parçanın ilk
+ * bayrağında söylenir; bayraksız parçanın cümlesi atlanır. Bir parçaya iki cümle düşen şehir `FLAG_AT`'e yazılır (Yogyakarta'da Borobudur'da kumaşın sözü çıkıyordu, elle oynandı).
  */
-export function flagMoment(city: CityKey, index: number, flags: number): [string, string] | null {
+export function flagMoment(city: CityKey, index: number, flags: number, place?: { cols: number[]; parts?: number[]; gate?: number }): [string, string] | null {
   const lines = FLAG_MOMENTS[city]
   if (flags <= lines.length) return lines[index]
   const own = FLAG_AT[city]
   if (own) return lines[own.indexOf(index)] ?? null
+  const extra = lines.length - (place?.parts?.length ?? 0)
+  if (place?.parts && (extra === 1 || extra === 2)) {
+    const starts = extra === 2 && place.gate ? [...place.parts, place.gate] : place.parts
+    const partOf = (i: number) => starts.filter((x) => x <= place.cols[i]).length
+    return index > 0 && partOf(index) === partOf(index - 1) ? null : lines[partOf(index)]
+  }
   const at = (i: number) => Math.floor((i * lines.length) / flags)
   return index === 0 || at(index) !== at(index - 1) ? lines[at(index)] : null
 }

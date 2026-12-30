@@ -312,14 +312,14 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
  * tahtadır (yandan itmez, ezmez). Hattı aracın satırında iki yana `|` işaretine ya da katı bir karoya dek uzanır; araç hattın
  * bir ucunda durur ve öbür ucuna (uzun yana; eşitse sağa) gider. Biniş: üstüne inen oyuncuyla `board`
  * saniye sonra `speed` px/sn ile yola çıkar, hattın sonunda durur ve en az `rest` saniye bekler. Üstünde kimse kalmayınca
- * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner; dönen araca durak
+ * (indi, düştü, zıpladı ve dönmedi) `lonely` saniye sonra `back` px/sn ile durağına döner, `ring` saniye kala çan çalar; dönen araca durak
  * yanından binen ileri, karşı yandan binen durağa gider. Ölünce (bayraktan doğuşta) bütün araçlar durağına döner. Fizik sabit; tekne çizimde sallanır.
  * Ölçü: hat en çok `maxRun` karo (en uzun yolculuk ~7,5 sn, dönüş ~5 sn); güvertenin üstünde hattın boyunca en az 2 karo boşluk.
  * Biniş kolaylığı (17 Aralık 2026, kullanıcı: "araca atlama deneyimi daha iyi olsun"): düşen oyuncu güvertenin kenarını `assist` px
  * ıskalasa da güverteye alınır (gidilen yöne bakmadan aracın ortasına doğru); araçtan zıplayan aracın hızının `carry` katını yanına alır
  * (hareketli tekneden dümdüz yukarı zıplayıp geride kalmaz).
  */
-export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, maxRun: 30, assist: 10, carry: 0.6 }
+export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, ring: 0.9, maxRun: 30, assist: 10, carry: 0.6 }
 /** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
 const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^vûÛ'
 
@@ -551,6 +551,17 @@ export interface Seesaw {
   state0: 0 | 1
   creak: number
   kick: number
+}
+
+/**
+ * Ok tuzağı: atış aralığı (sn). Hattının ilk `reach` karosuna, `high`-`far` karo yukarıdan inecek yolcu varken `hold`dan önce atmaz:
+ * dibi görünmeyen kuyunun sonunda ok karşılıyordu (Şiraz, elle oynandı; altı şehirde aynı iniş var).
+ */
+export const ARROW_TRAP = { every: 2.1, hold: 0.9, reach: 7, high: 5, far: 18 }
+const aboveLine = (t: Turret, b: Box) => {
+  const ahead = ((b.x + b.w / 2) / T - t.tx - 0.5) * t.dir
+  const up = t.ty + 1 - (b.y + b.h) / T
+  return ahead > 0 && ahead <= ARROW_TRAP.reach && up >= ARROW_TRAP.high && up <= ARROW_TRAP.far
 }
 
 /**
@@ -2738,7 +2749,15 @@ export class World {
   private updateVehicle(pl: Platform, dt: number) {
     const p = this.player
     const ridden = this.ridden(pl)
-    pl.vl = ridden ? 0 : Math.min(VEHICLE.lonely, pl.vl! + dt)
+    // güvertesinin tamamı tünelde olan araca binilemez: bekleyiş sayılmaz (Mumbai'de yolcusunu bırakan tren tünelden çıkarken geri kaçıyordu).
+    // Yalnız yolda: hattın sonu taşın altındaysa (Montreal) araç yine durağa döner
+    const row = Math.floor(pl.y / T) - 1
+    const tunnel = !ridden && pl.vs === 2 && [0, 0.5, 1].every((k) => this.isSolid(Math.floor((pl.x + (pl.w - 1) * k) / T), row))
+    const left = pl.vl!
+    pl.vl = ridden ? 0 : tunnel ? left : Math.min(VEHICLE.lonely, left + dt)
+    // boş araç dönmeden önce çanını bir kez çalar (çizimde de titrer)
+    const ring = VEHICLE.lonely - VEHICLE.ring
+    if ((pl.vs === 2 || pl.vs === 3) && left < ring && pl.vl >= ring) this.events.push({ type: pl.look === 'tram' ? 'tram' : 'boat', x: pl.x + pl.w / 2, y: pl.y })
     const end = pl.dir > 0 ? pl.max : pl.min
     const toward = (to: number, v: number) => (pl.x < to ? Math.min(to, pl.x + v * dt) : Math.max(to, pl.x - v * dt))
     let nx = pl.x
@@ -2775,7 +2794,11 @@ export class World {
         else if (pl.vt === 0) {
           const b = p.onPlatform === pl ? p : this.partner!
           const ahead = Math.sign(end - pl.home!)
-          if (Math.abs(b.vx) > VEHICLE.back / 4 ? b.vx * ahead > 0 : Math.abs(pl.x - pl.home!) < Math.abs(end - pl.x)) {
+          // durağa dönen yolda tünel varsa yolcu tavana sürtünüp düşerdi: araç ileri gider
+          const step = -ahead * T
+          let open = true
+          for (let x = b.x; open && Math.abs(x - b.x) <= Math.abs(pl.x - pl.home!); x += step) open = !this.boxHitsSolid(x, pl.y - b.h - 1, b.w, b.h)
+          if (!open || (Math.abs(b.vx) > VEHICLE.back / 4 ? b.vx * ahead > 0 : Math.abs(pl.x - pl.home!) < Math.abs(end - pl.x))) {
             pl.vs = 1
             pl.vt = VEHICLE.board
             break
@@ -5416,8 +5439,9 @@ export class World {
   private updateTurrets(dt: number) {
     for (const t of this.turrets) {
       t.timer -= dt
+      if (t.timer < ARROW_TRAP.hold && this.bodies().some((b) => aboveLine(t, b))) t.timer = ARROW_TRAP.hold
       if (t.timer <= 0) {
-        t.timer = 2.1
+        t.timer = ARROW_TRAP.every
         const x = t.dir > 0 ? (t.tx + 1) * T : t.tx * T - 6
         this.projectiles.push({ x, y: t.ty * T + 6, w: 6, h: 4, vx: t.dir * 92 })
         // yalnız ekrandaki tuzak duyulur: uzaktakiler sürekli ses yapıp müziği kısıyordu

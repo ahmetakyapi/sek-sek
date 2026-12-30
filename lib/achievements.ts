@@ -3,6 +3,7 @@ import { CHALLENGES, RAGE_COURSES } from '@/game/challenges'
 import { ALL_LEVELS, LEVELS } from '@/game/levels'
 import { STORY_KEYS } from '@/game/stories/keys'
 import { POSTCARD_BOOKS, postcardId, postcardProgress } from './bookEnding'
+import { REGIONS } from './regionCup'
 import { RAGE_RULES, emptyStats, type RageRule } from './extras'
 import type { Save } from './storage'
 import { storyStats } from './storyRules'
@@ -51,9 +52,21 @@ export const ACHIEVEMENTS: Achievement[] = [
   // yolculuk
   { id: 'firstCity', name: 'İlk Sayfa', text: 'Bir şehri bitir.', icon: '✎', progress: (s) => [Math.min(1, cities(s)), 1] },
   { id: 'tenCities', name: 'Yola Koyuldum', text: 'On şehri bitir.', icon: '⌖', progress: (s) => [Math.min(10, cities(s)), 10] },
+  { id: 'cities25', name: 'Çeyrek Defter', text: 'Yirmi beş şehri bitir.', icon: '⌖', progress: (s) => [Math.min(25, cities(s)), 25] },
+  { id: 'cities50', name: 'Tozlu Ayakkabılar', text: 'Elli şehri bitir.', icon: '⌖', progress: (s) => [Math.min(50, cities(s)), 50] },
+  { id: 'cities100', name: 'Yüz Şehir Yüz Hikâye', text: 'Yüz şehri bitir.', icon: '⌖', progress: (s) => [Math.min(100, cities(s)), 100] },
+  { id: 'cities150', name: 'Dünya Dar Geldi', text: 'Yüz elli şehri bitir.', icon: '⌖', progress: (s) => [Math.min(150, cities(s)), 150] },
+  // uzun yolun ara durakları: yedi bölge ve her yurt dışı defterinin ilk on şehri
+  ...REGIONS.map((r): Achievement => {
+    const own = LEVELS.filter((l) => r.cities.includes(l.id))
+    return { id: `region-${r.id}`, name: `${r.name} Tamam`, text: `${r.name} bölgesinin bütün şehirlerini bitir.`, icon: '⚑', progress: (s) => [cities(s, own), own.length] }
+  }),
+  ...POSTCARD_BOOKS.filter((b) => b.levels.length >= 10).map((b): Achievement => ({ id: `book10-${b.id}`, name: `${b.region} Yolcusu`, text: `${b.name}’nde on şehri bitir.`, icon: '✈', progress: (s) => [Math.min(10, cities(s, b.levels)), 10] })),
   { id: 'allCities', name: 'Baştan Sona', text: 'Türkiye Defteri’nin bütün şehirlerini bitir.', icon: '⚑', progress: (s) => [cities(s, LEVELS), N] },
   // toplananlar
   { id: 'keeps30', name: 'Cep Dolusu', text: 'Otuz hatıra topla.', icon: '✦', progress: (s) => [Math.min(30, keeps(s)), 30] },
+  { id: 'keeps100', name: 'Ağır Çanta', text: 'Yüz hatıra topla.', icon: '✦', progress: (s) => [Math.min(100, keeps(s)), 100] },
+  { id: 'keeps300', name: 'Hatıra Sandığı', text: 'Üç yüz hatıra topla.', icon: '✦', progress: (s) => [Math.min(300, keeps(s)), 300] },
   { id: 'keepsAll', name: 'Defter Dolu', text: 'Türkiye Defteri’nin bütün hatıralarını topla.', icon: '❖', progress: (s) => [keeps(s, LEVELS), N * 3] },
   // yurt dışı defterlerinin kartpostalı: defterin planındaki bütün şehirlerin hatıraları ("Yakında" şehir varken kazanılmaz)
   ...POSTCARD_BOOKS.map((b): Achievement => ({ id: postcardId(b.id), name: `${b.region} Kartpostalı`, text: `${b.name}’nin bütün hatıralarını topla.`, icon: '✈', progress: (s) => postcardProgress(b, s.best) })),

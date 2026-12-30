@@ -72,7 +72,7 @@ const makesWave = (w: World, cause: FallCause) => [w.boss, w.boss2].some((b) => 
 const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
 
 /** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
-const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'bar', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory', 'bubble'])
+const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'bar', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory', 'bubble', 'ropeBridge', 'cannon', 'hook', 'umbrella', 'gold', 'hotair', 'mochi', 'lace', 'serpent', 'bow', 'stained'])
 const MECH_AT = new Map<string, string>()
 for (const m of MECH_TIPS) if (FALL_MECHS.has(m.id)) for (const c of m.chars) MECH_AT.set(c, m.id)
 

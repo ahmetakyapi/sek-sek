@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SCALES, titleTheme, voiceLead, type NoteEvent } from '../game/music'
-import { MENU_BED, bedOf } from '../game/ambience'
+import { BIRDS, MENU_BED, bedOf } from '../game/ambience'
 import { CITY } from '../game/art'
 
 const BAR = 8
@@ -169,7 +169,7 @@ describe('oyun efektleri', () => {
 describe('doğa sesi yatağı', () => {
   it('her şehrin havası bir yatak verir; karda ve fırtınada kuş, yağmursuz yerde yağmur yok', () => {
     for (const c of Object.values(CITY)) {
-      const b = bedOf(c.weather)
+      const { bird: _bird, tone: _tone, ...b } = bedOf(c.weather)
       for (const v of Object.values(b)) {
         expect(v).toBeGreaterThanOrEqual(0)
         expect(v).toBeLessThanOrEqual(1)
@@ -178,6 +178,16 @@ describe('doğa sesi yatağı', () => {
       if (c.weather !== 'rain') expect(b.rain).toBe(0)
     }
     expect(MENU_BED.birds).toBeGreaterThan(0)
+  })
+
+  it('aynı havadaki art arda otuz şehrin kuşu ve rengi birlikte yinelenmez; ötüşler kısa ve kısıktır', () => {
+    const beds = Array.from({ length: 30 }, (_, i) => bedOf('leaves', i))
+    expect(new Set(beds.map((b) => `${b.bird}/${b.tone}`)).size).toBe(30)
+    for (const b of BIRDS) {
+      expect(b.notes[1] * b.gap).toBeLessThan(1.5)
+      expect(b.vol).toBeLessThanOrEqual(0.017)
+      for (let i = 0; i < b.notes[1]; i++) expect(b.hz * b.step ** i * b.glide, `${b.hz}`).toBeGreaterThan(450)
+    }
   })
 })
 

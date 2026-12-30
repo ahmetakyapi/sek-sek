@@ -12262,6 +12262,80 @@ export function drawMillSails(c: CanvasRenderingContext2D, x: number, y: number,
 }
 
 /**
+ * Su değirmeni (Nara, Isuien Bahçesi; Orloj dişlisinin yerine, aynı fizik ve ölçü): (x, y) göbeğin merkezi, `drawGear` ile aynı imza.
+ * Çift ahşap çember, kollar ve kürek tahtaları döner; dört kepçe hep yatay basamaktır, ağızlarından su sızar.
+ */
+export function drawWaterWheel(c: CanvasRenderingContext2D, x: number, y: number, sc: number, t: number, o: { r: number; w: number; ang: number; warnK: number }): void {
+  begin(c, x, y, sc)
+  try {
+    const R = o.r
+    const [DARK, WOOD, PALE, MOSS, WATER] = ['#3a2822', '#8a5f42', '#d8ac78', '#7c9458', '#bfe6ee']
+    const at = (a: number, r: number) => [Math.cos(a) * r, Math.sin(a) * r] as const
+    const turn = o.ang - Math.PI / 2
+    for (let i = 0; i < 16; i++) {
+      const a = turn + (i * Math.PI) / 8
+      // kürek tahtaları iki çemberin arasında, kollar her ikinci tahtada
+      if (i % 2 === 0) {
+        line(c, [...at(a, 5), ...at(a, R - 9)], 2.6, DARK)
+        line(c, [...at(a, 5), ...at(a, R - 9)], 1.5, WOOD, false)
+      }
+      line(c, [...at(a, R - 10), ...at(a + 0.08, R - 0.5)], 2.6, DARK)
+      line(c, [...at(a, R - 10), ...at(a + 0.08, R - 0.5)], 1.4, PALE, false)
+    }
+    for (const r of [R - 9, R - 2]) {
+      ring(c, 0, 0, r, 3.2, DARK)
+      ring(c, 0, 0, r, 2, WOOD)
+      ring(c, 0, 0, r + 0.5, 0.6, PALE)
+    }
+    c.save()
+    c.rotate(turn)
+    c.beginPath()
+    for (const a of [0.5, 2.2, 3.9, 5.3]) c.moveTo(...at(a, R - 2)), c.arc(0, 0, R - 2, a, a + 0.42)
+    c.strokeStyle = MOSS
+    c.lineWidth = 1.6
+    c.stroke()
+    c.restore()
+    const warn = o.warnK >= 0
+    const pulse = warn ? 0.5 + 0.5 * Math.cos(o.warnK * Math.PI * 4) : 0
+    if (warn) {
+      c.save()
+      c.globalAlpha = 0.55 * pulse
+      glow(c, 11, '#fff2b0')
+      c.restore()
+    }
+    ell(c, 0, 0, 6.5, 6.5, WOOD, DARK)
+    ring(c, 0, 0, 4.4, 0.8, PALE)
+    ell(c, 0, 0, 2.2, 2.2, warn && pulse > 0.4 ? '#fffbe6' : '#4a4e58', DARK)
+    const hw = o.w / 2
+    for (let i = 0; i < 4; i++) {
+      const [px, py] = at(turn + (i * Math.PI) / 2, R)
+      // sızan su: kepçenin iki ucundan ince iki damla yolu
+      c.save()
+      c.globalAlpha = 0.75
+      for (const side of [-1, 1]) {
+        const run = (t * 0.9 + i * 0.37 + side * 0.2 + 1) % 1
+        line(c, [px + side * (hw - 2), py + 7, px + side * (hw - 2), py + 9 + run * 3], 0.9, WATER, false)
+        dab(c, px + side * (hw - 2), py + 13 + run * 9, 0.8, 1.2, WATER)
+      }
+      c.restore()
+      c.fillStyle = DARK
+      c.fillRect(px - hw - 0.6, py - 0.6, o.w + 1.2, 8.2)
+      c.fillStyle = WOOD
+      c.fillRect(px - hw, py, o.w, 7)
+      c.fillStyle = PALE
+      c.fillRect(px - hw, py, o.w, 1.6)
+      c.fillStyle = WATER
+      c.fillRect(px - hw + 1.4, py + 1.8, o.w - 2.8, 1)
+      c.fillStyle = DARK
+      for (let k = 1; k < 4; k++) c.fillRect(px - hw + (o.w * k) / 4 - 0.3, py + 3, 0.6, 4)
+      if (warn) dab(c, px, py + 0.7, hw * 0.8 * pulse, 0.7, '#fff2b0')
+    }
+  } finally {
+    end(c)
+  }
+}
+
+/**
  * Dua çarkı (Kathmandu; Orloj dişlisinin yerine, aynı fizik ve ölçü): (x, y) göbeğin merkezi, `drawGear` ile aynı imza. Arkada sabit
  * bordo mandala (altın halka, sekiz lotus yaprağı, beş renkli bayrak noktaları); önünde dönen pirinç silindir çark (kabartma
  * halkalar, dönen mani yazıları, kenarında zincirli ağırlık), kolların ucunda hep yatay duran ahşap tepsiler ve kenarlarında beş

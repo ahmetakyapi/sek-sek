@@ -34,6 +34,7 @@ paths:
 |---|---|---|
 | Şehir haritası, metni, meydan yolu (yazarken, her turda) | `npx tsx scripts/city-quick.ts <id ...>` | saniyeler |
 | Meydan yolu (yazarken) | `node scripts/run.mjs scripts/verify-prelude.ts <id> --goster` | saniyeler |
+| Şehrin mekaniği atlanabiliyor mu (harita bitince) | `node scripts/run.mjs scripts/skip-check.ts <id> [aralık]` (yeni mekaniğin karosu betikteki `TOOL`'a eklenir ya da `KARO=xy`) | dakikalar |
 | Bir parça yazıldı (her parçadan hemen sonra) | `npx tsx scripts/city-quick.ts <id> --parca <n>` (çözücü: tam + zayıf oyuncu) | saniyeler / dakika |
 | Harita bitti, kanıt | `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` | dakikalar |
 | Yalnız bir yanı (boss, toplananlar…) | `ADIMLAR=BOSS` / `ADIMLAR=REACH,ITEMS` ile aynı komut | daha kısa |

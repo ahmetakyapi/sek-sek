@@ -109,7 +109,7 @@ export default function HeroPicker({
     <div className={`relative min-w-0 ${className}`}>
       <div ref={box} role="radiogroup" data-pair={stack || undefined} onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHint(null)
-      }} aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`hero-picker grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3' : 'grid-cols-4'}`}>
+      }} aria-label={label ?? t('Yolcu')} onKeyDown={onKey} className={`hero-picker grid gap-1.5 short:gap-1 ${row ? 'grid-flow-col auto-cols-[minmax(0,1fr)]' : stack ? 'grid-cols-3 short:min-[800px]:grid-cols-4' : 'grid-cols-4'}`}>
         {CHARACTER_IDS.map((id) => {
           const on = value === id
           const c = CHARACTERS[id]
@@ -158,7 +158,7 @@ export default function HeroPicker({
                   </span>
                 )}
               </span>
-              <span className={`block max-w-full font-display leading-tight ${need ? 'text-muted' : 'text-cream'} ${s.name}`}>{c.name}</span>
+              <span className={`block font-display leading-tight ${need ? 'text-muted' : 'text-cream'} ${s.name} ${stack ? 'short:-mx-1 short:text-center short:text-[11px] short:tracking-tight' : 'max-w-full'}`}>{c.name}</span>
               {on && (
                 <span aria-hidden className="hero-selected absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-[13px] font-bold leading-none text-ink" style={{ background: tone }}>
                   ✓

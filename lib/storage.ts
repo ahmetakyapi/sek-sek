@@ -320,7 +320,8 @@ export function loadSave(): Save {
         localStorage.removeItem(LEGACY_KEY)
       }
     }
-    if (!raw) return { ...defaultSave(), lang: deviceLang() }
+    // yeni oyuncuda silinecek eski bölüm yok: ilk oturumda Chicago ve Hong Kong'da alınanlar yenilemede silinmesin
+    if (!raw) return { ...defaultSave(), lang: deviceLang(), wiped: [...WIPED_CITIES] }
     try {
       return normalizeSave(JSON.parse(raw) as Partial<Save>)
     } catch {

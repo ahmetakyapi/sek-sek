@@ -1173,8 +1173,8 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       }
       // tehlike halesi (kırmızı kalın alt hat), sonra gövde ve kendi koyusundan ince hat
       crest()
-      c.strokeStyle = rgba(red, 0.75)
-      c.lineWidth = Math.max(2.5, sc * 2)
+      c.strokeStyle = rgba(red, 0.95)
+      c.lineWidth = Math.max(3, sc * 2.8)
       c.stroke()
       c.closePath()
       c.fillStyle = body

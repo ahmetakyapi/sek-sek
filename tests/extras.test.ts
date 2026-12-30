@@ -31,6 +31,18 @@ describe('günün şehri ve haftanın görevi', () => {
     }
   })
 
+  it('günün ve haftanın şehri, gün içinde yeni şehir açılınca nadiren değişir; bir yılda şehirler dağılır', () => {
+    let moved = 0
+    const seen = new Set<string>()
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(2026, 0, 1 + i)
+      if (dailyChallenge(d, LEVELS, 20).levelId !== dailyChallenge(d, LEVELS, 21).levelId) moved++
+      seen.add(dailyChallenge(d, LEVELS, 40).levelId)
+    }
+    expect(moved).toBeLessThan(365 * 0.12)
+    expect(seen.size).toBeGreaterThan(34)
+  })
+
   it('dash atmadan bitir yalnız Kolay şehirde, sıfır düşüş yalnız Zor olmayan şehirde istenir', () => {
     for (let i = 0; i < 800; i++) {
       const ch = dailyChallenge(new Date(2026, 0, 1 + i), LEVELS, LEVELS.length - 1)

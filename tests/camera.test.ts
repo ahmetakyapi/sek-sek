@@ -1479,8 +1479,8 @@ describe('ters yerçekiminde kadraj', () => {
     }
     const deadly = cliff('^')
     expect(deadly.player.grounded).toBe(true)
-    expect(dropHints(deadly, 0, 180)).toEqual([{ side: 'down', danger: true, a: 5, b: 12 }])
-    expect(dropHints(cliff(' '), 0, 180)).toEqual([{ side: 'down', danger: false, a: 5, b: 12 }])
+    expect(dropHints(deadly, 0, 180)).toEqual([{ side: 'down', danger: true, crack: false, a: 5, b: 12 }])
+    expect(dropHints(cliff(' '), 0, 180)).toEqual([{ side: 'down', danger: false, crack: false, a: 5, b: 12 }])
     expect(dropHints(deadly, 0, 24 * T)).toEqual([])
     deadly.player.vx = 150
     expect(dropHints(deadly, 0, 180)).toEqual([])

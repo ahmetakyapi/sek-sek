@@ -136,7 +136,6 @@ if (ALL_LEVELS.some((l) => l.name === name)) die(`"${name}" adlı şehir zaten v
 const n = LEVELS.length // eklemeden önceki şehir sayısı
 const tier = diff === 'Kolay' ? 1 : diff === 'Orta' ? 2 : 3
 const MEDALS: Record<Diff, [number, number, number]> = { Kolay: [120, 170, 230], Orta: [150, 210, 290], Zor: [180, 245, 330], 'Çok Zor': [200, 270, 360] }
-const upper = name.toLocaleUpperCase('tr-TR')
 const VAR = id.toUpperCase()
 
 /** sürüm: çalışma dalında MAP_VERSION, main'dekinden büyükse bu sürüm zaten bir yeni şehir için artmıştır */
@@ -468,15 +467,6 @@ plan.edit(
 plan.edit('game/cityFacts.ts', 'CITY_FACTS', intoTable('export const CITY_FACTS: Record<string, readonly [string, string]> = {', `  ${id}: ['${T}: ${name} kısa bilgi', '${T}: ${name} short fact'],\n`))
 plan.edit('game/music.ts', 'SCALES', intoTable('export const SCALES: Record<CityKey, Makam> = {', `  // ${T}: ${name} makamı (yalnız efektler; .claude/rules/audio.md)\n  ${id}: { root: 57, steps: [0, 2, 3, 5, 7, 8, 10, 12] },\n`))
 plan.edit('game/terrainDraw.ts', 'LOOK', intoTable('const LOOK: Record<CityKey, Look> = {', `  // ${T}: ${name} zemin malzemesi ve örtüsü\n  ${id}: { mat: 'rock', cap: 'grass' },\n`))
-plan.edit('game/render.ts', 'NEXT_CITY', (s) => {
-  const i = once(s, 'const NEXT_CITY: Record<CityKey, string | null> = {')
-  // defterin ilk şehri: Türkiye'nin sonuna bağlanmaz, kendi satırı boş
-  if (book && !bookList?.length) return intoTable('const NEXT_CITY: Record<CityKey, string | null> = {', `  ${id}: null,\n`)(s)
-  const line = `\n  ${prev.city}: null,\n`
-  const j = s.indexOf(line, i)
-  if (j < 0) throw new Error(`NEXT_CITY içinde "${prev.city}: null" yok`)
-  return s.slice(0, j) + `\n  ${prev.city}: ${q(upper)},\n  ${id}: null,\n` + s.slice(j + line.length)
-})
 
 // 6. hikâye diyaloğu (ilk iki kişi)
 const talkOf = (p: (typeof npcs)[number], k: number) => {

@@ -197,7 +197,7 @@ export class Coach {
     const chim = !s && inChimney(w, cx, cy)
     if ((within || chim) !== this.inside) {
       this.inside = within || chim
-      this.sinking = this.inside && !p.grounded && p.vy > 0 && p.hop === this.hop0
+      this.sinking = this.inside && !p.grounded && p.vy > 0
       this.hop0 = p.hop
     }
     if (p.grounded || p.hop !== this.hop0) this.sinking = false

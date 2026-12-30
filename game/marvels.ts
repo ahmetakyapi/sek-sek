@@ -36,8 +36,8 @@ export const UMBRELLA = { time: 9, warn: 2, fall: 36, accel: 1500, wind: 5 } as 
 export const GOLD = { jump: 0.72, run: 0.86 } as const
 /** binme yarıçapı, yükseliş, alçalış, ivme, yan hız ve ivmesi, katman sınırı (karo), ömür, geri geliş ve yeniden binme beklemesi (sn) */
 export const BALLOON = { reach: 14, rise: 66, sink: 46, accel: 260, drift: 88, turn: 190, layer: 3, time: 9, back: 2, lock: 0.5 } as const
-/** yapışma süresi ve son uyarı (sn), tavanda ve duvarda yürüyüş (px/sn), kopunca aynı yüze yeniden yapışma beklemesi (sn) */
-export const MOCHI = { time: 3.4, warn: 1, crawl: 46, climb: 40, lock: 0.2, keep: 0.22, side: 165 } as const
+/** yapışma süresi ve son uyarı (sn), altından el uzatma payı (px), tavanda ve duvarda yürüyüş (px/sn), kopunca aynı yüze yeniden yapışma beklemesi (sn) */
+export const MOCHI = { time: 3.4, warn: 1, reach: 8, crawl: 46, climb: 40, lock: 0.2, keep: 0.22, side: 165 } as const
 /** hızlı düşüş sayılan hız (px/sn) ve taşı kıran hızlı düşüş yolu (px): toplam yaklaşık altı karo */
 export const KEYSTONE = { fast: 250, need: 58 } as const
 /** iki makaranın en uzun aralığı (karo) */
@@ -328,10 +328,24 @@ const emit = (w: World, kind: MarvelKind, x: number, y: number, n = 0) => w.even
 const mid = (p: Box): [number, number] => [p.x + p.w / 2, p.y + p.h / 2]
 
 const isMochi = (w: World, m: Marvel, x: number, y: number) => m.cells.get(Math.floor(y / T) * w.cols + Math.floor(x / T))?.k === 'mochi'
+/**
+ * Yolcunun el uzatıp tutunacağı hamur altı (gövdenin yeni yeri) ya da null: baş birkaç piksel kala da tutar, köşesine gelen altına çekilir.
+ * Elle oynanan Nara: baş hamura değmiş görünürken tutmuyordu (14 ölümün altısı).
+ */
+function mochiAbove(w: World, m: Marvel, p: Player): { x: number; y: number } | null {
+  for (const [cx, up] of [[p.x + p.w / 2, MOCHI.reach], [p.x + p.w, 1.5], [p.x, 1.5]] as const) {
+    if (!isMochi(w, m, cx, p.y - up)) continue
+    const tx = Math.floor(cx / T)
+    const x = Math.max(tx * T + 1 - p.w / 2, Math.min((tx + 1) * T - 1 - p.w / 2, p.x))
+    const y = (Math.floor((p.y - up) / T) + 1) * T
+    if (y <= p.y + 0.01 && !w.boxHitsSolid(x, y, p.w, p.h)) return { x, y }
+  }
+  return null
+}
 /** gövdenin değdiği mochi yüzü: 2 tavan, 1 sağ duvar, -1 sol duvar, 0 yok */
 function mochiSide(w: World, m: Marvel, p: Player): -1 | 0 | 1 | 2 {
-  const [cx, cy] = mid(p)
-  if (isMochi(w, m, cx, p.y - 1.5)) return 2
+  const cy = p.y + p.h / 2
+  if (mochiAbove(w, m, p)) return 2
   if (p.vy < -140) return 0
   if (isMochi(w, m, p.x + p.w + 1, cy)) return 1
   return isMochi(w, m, p.x - 1, cy) ? -1 : 0
@@ -379,7 +393,8 @@ export function moveMarvel(w: World, m: Marvel, p: Player, dt: number, input: In
       const side = mochiSide(w, m, p)
       if (side) {
         board(p, LIFTED.mochi, -1, side, MOCHI.time)
-        if (side !== 2) p.facing = -side as 1 | -1
+        if (side === 2) Object.assign(p, mochiAbove(w, m, p))
+        else p.facing = -side as 1 | -1
         emit(w, 'cling', ...mid(p), side)
       }
     }
@@ -423,7 +438,7 @@ export function moveMarvel(w: World, m: Marvel, p: Player, dt: number, input: In
     else leave(w, p, 'peel', MOCHI.lock, ix === side ? -side * 62 : -side * PHYS.wallJumpVX, -PHYS.wallJumpVY)
     return true
   }
-  if (p.rideT <= 0 || (side === 2 && iy > 0)) {
+  if (p.rideT <= 0 || (side === 2 && iy > 0 && !w.downHeld)) {
     leave(w, p, 'peel', MOCHI.lock * 2, 0, 0)
     return false
   }
@@ -436,6 +451,12 @@ export function moveMarvel(w: World, m: Marvel, p: Player, dt: number, input: In
   } else {
     const ny = p.y + iy * MOCHI.climb * dt
     if (iy && !blocked(p.x, ny) && isMochi(w, m, cx + side * (p.w / 2 + 1), cy + iy * MOCHI.climb * dt)) p.y = ny
+    else if (iy > 0 && !isMochi(w, m, cx + side * (p.w / 2 + 1), cy + T / 2)) {
+      // yüzün dibine kayan, elini bırakmadan hamurun altına döner
+      const tx = Math.floor((cx + side * (p.w / 2 + 1)) / T)
+      const [x, y] = [side > 0 ? tx * T + 1 - p.w / 2 : (tx + 1) * T - 1 - p.w / 2, (Math.floor(cy / T) + 1) * T]
+      if (isMochi(w, m, x + p.w / 2, y - 1.5) && !blocked(x, y)) Object.assign(p, { x, y, rideV: 2 })
+    }
     p.vx = p.vy = 0
   }
   return true

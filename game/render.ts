@@ -26,8 +26,10 @@ import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './painti
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
+import { capsName } from '../lib/capsName'
+import { LEVELS, WORLD_BOOKS } from './levels'
 import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
-import { PAZ_CABLE, QUITO_CABLE, SANDIA_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawMillSails, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
+import { PAZ_CABLE, QUITO_CABLE, SANDIA_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawMillSails, drawWaterWheel, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
 import { drawBoss, drawTwin } from './bossDraw'
@@ -265,7 +267,7 @@ export class Renderer {
   private bk = 1
   /** bu karede süs resmi boyamaya giden süre (ms) */
   private propMs = 0
-  private props = new WeakMap<object, { live: boolean; at: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
+  private props = new WeakMap<object, { live: boolean; at: number; shots: number; cv: HTMLCanvasElement | null; dx: number; dy: number; w: number; h: number }>()
   private propCtx: Ctx | null = null
   /** arka tamponun bu karede dolu yeri ve kadrajın dünya konumu (`Coverage`) */
   private readonly back = new Coverage()
@@ -2580,21 +2582,25 @@ export class Renderer {
     let e = this.props.get(key)
     if (this.propMs < PROP_MS && (!e || (e.live && this.t - e.at > 1 / 12))) {
       const t0 = performance.now()
-      const r0 = this.propShot(x, bot, draw)
+      // piksel geri okuma pahalıdır: süsün kutusu ilk bir saniyede ve sonra saniyede bir ölçülür, arada bilinen kutuyla boyanır
+      const known = e && e.cv && e.shots > 12 && e.shots % 12 ? { x0: e.dx + PROP_OX, y0: e.dy + PROP_OY, w: e.w, h: e.h, hash: 0 } : null
+      const r0 = known ?? this.propShot(x, bot, draw)
       if (!e) {
         // saate bağlı mı: 0,37 sn sonrası farklı çıkıyorsa canlı
         const t = this.t
         this.t = t + 0.37
         const r1 = this.propShot(x, bot, draw)
         this.t = t
-        e = { live: !!r0 && r1?.hash !== r0.hash, at: 0, cv: r0 && document.createElement('canvas'), dx: 0, dy: 0, w: 0, h: 0 }
+        e = { live: !!r0 && r1?.hash !== r0.hash, at: 0, shots: 0, cv: r0 && document.createElement('canvas'), dx: 0, dy: 0, w: 0, h: 0 }
         this.props.set(key, e)
       }
       if (r0 && e.cv) {
-        e.dx = r0.x0 - PROP_OX
-        e.dy = r0.y0 - PROP_OY
-        e.w = r0.w
-        e.h = r0.h
+        // kutu yalnız büyür: salınan bayrak, ölçülmeyen karede kenarından kesilmez
+        const x0 = e.shots ? Math.min(e.dx + PROP_OX, r0.x0) : r0.x0
+        const y0 = e.shots ? Math.min(e.dy + PROP_OY, r0.y0) : r0.y0
+        const x1 = Math.max(r0.x0 + r0.w, e.shots ? e.dx + PROP_OX + e.w : 0)
+        const y1 = Math.max(r0.y0 + r0.h, e.shots ? e.dy + PROP_OY + e.h : 0)
+        Object.assign(e, { dx: x0 - PROP_OX, dy: y0 - PROP_OY, w: x1 - x0, h: y1 - y0, shots: e.shots + 1 })
         e.at = this.t
         propPicture(draw, x + e.dx, bot + e.dy, e.w, e.h, this.bk + 1, e.cv)
       }
@@ -8528,8 +8534,9 @@ export class Renderer {
         const kind = w.tile(tx, ty)
         const start = ty
         while (ty < w.rows && w.tile(tx, ty) === kind && isWater(tx, ty)) ty++
-        // yanındaki su daha yüksekse burası taşın altındaki batık geçittir: yüzey değil, su taşa değer
-        const sunk = kind === SWIM && start > 0 && w.isSolid(tx, start - 1) && (isWater(tx - 1, start - 1) || isWater(tx + 1, start - 1))
+        // taşın kıyısındaki su (kalın sütunda birkaç karo ötede) daha yüksekse burası taşın altındaki batık geçittir: yüzey değil, su taşa değer
+        const open = kind === SWIM ? sunken(w, tx, start) : -1
+        const sunk = open >= 0
         // suda yüzen çatlak taş: su taşın altında bir karo aşağıda bitmez, taşın dibine dek çıkar; taş düşünce yandaki yüzeyle birleşir
         const lid = floats(tx, start - 1)
         const surface = !sunk && !lid && (start === 0 || !isWater(tx, start - 1))
@@ -8554,7 +8561,7 @@ export class Renderer {
         g.body.lineTo(xl, yb)
         g.body.closePath()
         // derinlik: yüzeyden aşağı beş ince koyu bant (üst üste biner, gradyansız yumuşak koyulaşır)
-        const s0 = surface ? start * T : start * T - 16
+        const s0 = surface ? start * T : sunk ? open * T : start * T - 16
         const band = (pth: Path2D, d: number) => {
           const yy = Math.max(top, s0 + d)
           if (yy < bot) pth.rect(xl, Y(yy), xr - xl, yb - Y(yy))
@@ -9635,7 +9642,7 @@ export class Renderer {
         if (w.tile(tx, ty) !== SWIM || w.isTide(tx, ty) || w.raw(tx, ty) === POOL) continue
         if (isl?.has(ty * w.cols + tx)) continue
         // taşın altındaki batık geçitte yüzey yok (bkz. su karosu çizimi)
-        const sunk = w.isSolid(tx, ty - 1) && (w.tile(tx - 1, ty - 1) === SWIM || w.tile(tx + 1, ty - 1) === SWIM)
+        const sunk = sunken(w, tx, ty) >= 0
         const surface = !sunk && w.tile(tx, ty - 1) !== SWIM
         const top = ty * T + (surface ? 6 : 0)
         c.fillStyle = 'rgba(70,180,200,0.34)'
@@ -10075,7 +10082,7 @@ export class Renderer {
     for (const g of w.gears) {
       const m = g.r + g.w
       if (g.cx + m < cx || g.cx - m > cx + this.viewW || g.cy + m < cy || g.cy - m > cy + this.viewH) continue
-      const paint = this.city === 'kathmandu' ? drawPrayerWheel : this.city === 'chongqing' ? drawStoneWheel : this.city === 'brugge' ? drawMillSails : drawGear
+      const paint = this.city === 'kathmandu' ? drawPrayerWheel : this.city === 'chongqing' ? drawStoneWheel : this.city === 'brugge' ? drawMillSails : this.city === 'nara' ? drawWaterWheel : drawGear
       paint(this.ctx, (g.cx - cx) * this.scale, (g.cy - cy) * this.scale, this.scale, this.t, { r: g.r, w: g.w, ang: g.dir * gp.turned, warnK, station: this.city === 'zurih' })
     }
   }
@@ -10091,7 +10098,7 @@ export class Renderer {
       if (pl.max + pl.w < cx - 3 * T || pl.min > cx + this.viewW + 3 * T || pl.y < cy - 4 * T || pl.y > cy + this.viewH + 4 * T) continue
       const moving = pl.vs === 2 || pl.vs === 4
       // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
-      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1, dir: pl.dir, city: this.city })
+      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1 || ((pl.vs === 2 || pl.vs === 3) && pl.vl! > VEHICLE.lonely - VEHICLE.ring), dir: pl.dir, city: this.city })
       this.drawBoardCue(w, pl, cx, cy)
     }
   }
@@ -13303,12 +13310,15 @@ export class Renderer {
     c.globalAlpha = 1
   }
 
+  private nextFor = ''
+  private nextName: string | null = null
   /** Dünya koordinatındaki etiketler net görünsün diye ana tuvalde çizilir */
   private drawLabels(w: World, cx: number, cy: number) {
     const c = this.ctx
     const sc = this.scale
     const e = w.exit
-    const next = NEXT_CITY[w.level.city]
+    if (this.nextFor !== w.level.city) [this.nextFor, this.nextName] = [w.level.city, nextCity(w.level.city)]
+    const next = this.nextName
     const ex = (e.x + T / 2 - cx) * sc
     const ey = (e.y + e.h - 46 - cy) * sc
     this.drawPops(c, cx, cy, sc)
@@ -14400,193 +14410,23 @@ const SWITCH_SKIN: Partial<Record<CityKey, 'shadow' | 'daynight'>> = { bursa: 's
 const GHOST_SCARF = '#aab6cc'
 const GHOST_SCARF_SHADE = '#7f8ca8'
 
-const NEXT_CITY: Record<CityKey, string | null> = {
-  istanbul: 'EDİRNE',
-  edirne: 'KOCAELİ',
-  kocaeli: 'BURSA',
-  bursa: 'ESKİŞEHİR',
-  eskisehir: 'ÇANAKKALE',
-  canakkale: 'İZMİR',
-  izmir: 'ANTALYA',
-  antalya: 'ANKARA',
-  ankara: 'KONYA',
-  konya: 'NEVŞEHİR',
-  nevsehir: 'KAYSERİ',
-  kayseri: 'ADANA',
-  adana: 'HATAY',
-  hatay: 'GAZİANTEP',
-  gaziantep: 'ŞANLIURFA',
-  sanliurfa: 'DİYARBAKIR',
-  diyarbakir: 'MARDİN',
-  mardin: 'MALATYA',
-  malatya: 'ÇORUM',
-  corum: 'SİNOP',
-  sinop: 'ORDU',
-  ordu: 'TRABZON',
-  trabzon: 'SİVAS',
-  sivas: 'VAN',
-  van: 'ERZURUM',
-  erzurum: 'ARDAHAN',
-  ardahan: 'AMASYA',
-  amasya: 'MUĞLA',
-  mugla: 'BAYBURT',
-  bayburt: 'RİZE',
-  rize: 'ARTVİN',
-  artvin: 'KARS',
-  kars: 'BİTLİS',
-  bitlis: 'AĞRI',
-  agri: 'GİRESUN',
-  giresun: 'TOKAT',
-  tokat: 'DENİZLİ',
-  denizli: 'ZONGULDAK',
-  zonguldak: 'MERSİN',
-  mersin: 'KARABÜK',
-  karabuk: 'AYDIN',
-  aydin: 'BALIKESİR',
-  balikesir: 'ELAZIĞ',
-  elazig: 'AFYON',
-  afyon: 'BİNGÖL',
-  bingol: 'ADIYAMAN',
-  adiyaman: 'KASTAMONU',
-  kastamonu: 'KÜTAHYA',
-  kutahya: 'SAMSUN',
-  samsun: 'ISPARTA',
-  isparta: 'KAHRAMANMARAŞ',
-  kahramanmaras: 'MANİSA',
-  manisa: 'BOLU',
-  bolu: 'ERZİNCAN',
-  erzincan: 'TEKİRDAĞ',
-  tekirdag: 'GÜMÜŞHANE',
-  gumushane: 'TUNCELİ',
-  tunceli: 'BURDUR',
-  burdur: 'AKSARAY',
-  aksaray: 'HAKKARİ',
-  hakkari: 'SAKARYA',
-  sakarya: 'UŞAK',
-  usak: 'NİĞDE',
-  nigde: 'SİİRT',
-  siirt: 'KIRKLARELİ',
-  kirklareli: 'YOZGAT',
-  yozgat: 'KARAMAN',
-  karaman: 'BATMAN',
-  batman: 'BİLECİK',
-  bilecik: 'ÇANKIRI',
-  cankiri: 'IĞDIR',
-  igdir: 'OSMANİYE',
-  osmaniye: 'DÜZCE',
-  duzce: 'KIRŞEHİR',
-  kirsehir: 'MUŞ',
-  mus: 'KİLİS',
-  kilis: 'YALOVA',
-  yalova: 'BARTIN',
-  bartin: 'KIRIKKALE',
-  kirikkale: 'ŞIRNAK',
-  sirnak: null,
-  atina: 'ROMA',
-  roma: 'PARİS',
-  paris: 'AMSTERDAM',
-  amsterdam: 'PRAG',
-  prag: 'VİYANA',
-  viyana: 'BARSELONA',
-  barselona: 'LİZBON',
-  lizbon: 'LONDRA',
-  londra: 'BERLİN',
-  berlin: 'VENEDİK',
-  venedik: 'BUDAPEŞTE',
-  budapeste: 'REYKJAVIK',
-  reykjavik: 'EDINBURGH',
-  edinburgh: 'KOPENHAG',
-  kopenhag: 'DUBROVNİK',
-  dubrovnik: 'SEVİLLA',
-  sevilla: 'KRAKOV',
-  krakov: 'FLORANSA',
-  floransa: 'SALZBURG',
-  salzburg: 'BERGEN',
-  bergen: 'PORTO',
-  porto: 'STOKHOLM',
-  stokholm: 'BRÜKSEL',
-  bruksel: 'ZÜRİH',
-  zurih: 'PİSA',
-  pisa: 'NÜRNBERG',
-  nurnberg: 'CENEVRE',
-  cenevre: 'NAPOLİ',
-  napoli: 'DUBLİN',
-  dublin: 'VALENSİYA',
-  valensiya: 'OSLO',
-  oslo: 'VALLETTA',
-  valletta: 'BERN',
-  bern: 'KARLOVY VARY',
-  karlovyvary: 'SELANİK',
-  selanik: 'MOSTAR',
-  mostar: 'BRUGGE',
-  brugge: null,
-  newyork: 'MEKSİKO',
-  meksiko: 'HAVANA',
-  havana: 'RIO DE JANEIRO',
-  rio: 'BUENOS AIRES',
-  buenosaires: 'CUSCO',
-  cusco: 'SAN FRANCISCO',
-  sanfrancisco: 'CHICAGO',
-  chicago: 'NEW ORLEANS',
-  neworleans: 'HONOLULU',
-  honolulu: 'QUÉBEC',
-  quebec: 'CARTAGENA',
-  cartagena: 'VALPARAÍSO',
-  valparaiso: 'MONTEVIDEO',
-  montevideo: 'OAXACA',
-  oaxaca: 'VANCOUVER',
-  vancouver: 'KİTO',
-  kito: 'TORONTO',
-  toronto: 'LA PAZ',
-  lapaz: 'HOUSTON',
-  houston: 'UYUNİ',
-  uyuni: 'NAZCA',
-  nazca: 'LOS ANGELES',
-  losangeles: 'PANAMA',
-  panama: 'MONTREAL',
-  montreal: 'GUANAJUATO',
-  guanajuato: 'USHUAIA',
-  ushuaia: 'SAN JOSÉ',
-  sanjose: 'MÉRİDA',
-  merida: 'BOGOTÁ',
-  bogota: 'ALBUQUERQUE',
-  albuquerque: null,
-  tokyo: 'KYOTO',
-  kyoto: 'SEUL',
-  seul: 'PEKİN',
-  pekin: 'BANGKOK',
-  bangkok: 'SEMERKANT',
-  semerkant: 'JAIPUR',
-  jaipur: 'HONG KONG',
-  hongkong: 'SİNGAPUR',
-  singapur: 'KATHMANDU',
-  kathmandu: 'PETRA',
-  petra: 'HANOİ',
-  hanoi: 'İSFAHAN',
-  isfahan: 'DUBAİ',
-  dubai: 'ŞANGHAY',
-  sanghay: 'VARANASİ',
-  varanasi: 'TAIPEI',
-  taipei: 'OSAKA',
-  osaka: 'ULAN BATUR',
-  ulanbator: 'MANİLA',
-  manila: 'SIEM REAP',
-  siemreap: 'BAKÜ',
-  baku: 'ŞİAN',
-  sian: 'KANAZAWA',
-  kanazawa: 'DUNHUANG',
-  dunhuang: 'CHONGQING',
-  chongqing: 'YOGYAKARTA',
-  yogyakarta: 'TİFLİS',
-  tiflis: 'KUALA LUMPUR',
-  kualalumpur: 'AGRA',
-  agra: 'HARBİN',
-  harbin: 'CHIANG MAI',
-  chiangmai: 'PARO',
-  paro: 'ŞİRAZ',
-  siraz: 'MUMBAİ',
-  mumbai: 'NARA',
-  nara: null,
+/** taşın altındaki batık geçitse kıyısındaki suyun yüzey satırı, değilse -1: aynı sıradaki su, kalın sütunun ötesinde de olsa, daha yükseğe çıkar */
+function sunken(w: World, tx: number, ty: number): number {
+  if (ty < 1 || !w.isSolid(tx, ty - 1)) return -1
+  for (const dir of [-1, 1])
+    for (let x = tx + dir; w.tile(x, ty) === SWIM; x += dir) {
+      let up = ty
+      while (up > 0 && w.tile(x, up - 1) === SWIM) up--
+      if (up < ty) return up
+    }
+  return -1
+}
+
+/** kapının ardındaki şehir: defterin sırasından, haritadaki adıyla (son durakta null) */
+const nextCity = (id: string) => {
+  const book = WORLD_BOOKS.find((b) => b.levels.some((l) => l.id === id))?.levels ?? LEVELS
+  const next = book[book.findIndex((l) => l.id === id) + 1]
+  return next ? capsName(next.name) : null
 }
 
 /** '#rrggbb' → 'r,g,b' (Fx renkleri bu biçimde) */

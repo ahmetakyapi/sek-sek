@@ -50,7 +50,7 @@ npx tsc --noEmit && npx tsx scripts/city-quick.ts <id>     # TASLAK kaldıkça "
 Betik bütün kayıtları **TASLAK** işaretli, derlenen ve testleri geçen değerlerle yazar ve sonunda doldurulacakların listesini basar:
 `types.ts` CityKey · `levels.ts` import + `LEVELS` kaydı + `DECOR_CYCLE` · `content.en.ts` · `cities/<id>.ts` ve `finales/<id>.ts`
 taslak haritası + `finales/index.ts` · `art.ts` CITY + `buildLayers` case · `boss.ts` · `bossLines.ts` · `bossDraw.ts` PAINT ve `enemyDraw.ts`
-KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `features.ts` · `music.ts` SCALES · `terrainDraw.ts` LOOK · `render.ts` NEXT_CITY ·
+KEEPSAKES (son şehrin çizimini ödünç alır) · `flagMoments.ts` · `features.ts` · `music.ts` SCALES · `terrainDraw.ts` LOOK ·
 `stories/<id>.ts` (ilk iki kişinin diyaloğu) + `index.ts` · `TurkeyMap` COORDS · `customLevel.ts` CITY_CODES (sona) · `medals.ts` taslak süre ·
 `sim.test.ts` plaka · `storage.ts` MAP_VERSION + ORDERS · `cloud.test.ts` mapNews ·
 `lib/releaseNotes.ts` RELEASE_NOTES + `ui.en.ts` · `layout.tsx`, `hakkinda`, `icons.cjs` sayıları · README satırı.
@@ -80,6 +80,9 @@ yavaşlattı, Kangal bölümün sonunda yetişti; rüzgâr kaldırıldı, metinl
   Her ajan kendi geçici dizininde çalışır, kimliği, değiştirdiği dosyaları ve ölçtüğü süreleri teslim eder.
 
 ## 4. Kanıt (hepsi OK olmadan şehir bitmedi)
+
+**Kaçış denemesi:** harita bitince mekaniğin karosunu `scripts/skip-check.ts` `TOOL` tablosuna ekle ve `node scripts/run.mjs scripts/skip-check.ts <id>` koş: mekanik haritadan
+kalkınca geçilen ana yol kesiti ("kaçılıyor") kestirmedir, kapatılır (Brugge'nin değirmeninde yelkenden dash bulmacayı atlatıyordu). Ritim tabelasının söylediği anı da dene: o anda çıkan geçebilmeli.
 
 Önce çözücüsüz hızlı denetim, her turda (saniyeler): `npx tsx scripts/city-quick.ts <id ...>`: ölçüt, metin, meydan yolu, baş payı,
 erişim, **tasarım** (bayrak, ok hattı, dikenli çukur, çözücü yoğunluğu) ve **benzerlik** (başka şehrin dizilimi kopyalandı mı); uyarılar

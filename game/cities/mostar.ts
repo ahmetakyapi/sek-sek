@@ -7,7 +7,7 @@ import type { CityRoad } from './types'
  *  3. Halebija ve Tara: ters soru, köprü taşı kırılmasın (yavaş in); Tara'nın bacasında ise tırman ve bırak.
  *  4. Eski Köprü: gelgit düşüşü yumuşatır; Neretva çekilince kemerin tepesinden dal.
  *  5. Kriva Ćuprija: iki taş, biri kuyu kapağı (anahtar altında), öbürü geçilecek köprü. Koşan köprüyü yıkar.
- *  6. Buna: çengel + gelgit + taş; en sonda ritim kapağının altındaki taş.
+ *  6. Buna: çengel + gelgit + taş; en sonda ritim kapağının altındaki taş (kuyunun tek çıkışı: kapağa basan yavaş iner, taş kırılmaz, yeniden tırmanır).
  * Bilinen motor payı: düz yerde zıpla + yukarı dash ~6,1 karo yükselir ve taşı kırar; bu yüzden taşların yanına yüksek yerden varılır.
  */
 export const road: CityRoad = {
@@ -157,9 +157,9 @@ export const road: CityRoad = {
       '                           #############   ##   ##########',
       '                              ##########   ##{{{##########',
       '                              ##   #####   ##   ##########',
-      '                              ##   #####   ##             ',
-      'F  ?                         C##           ##             ',
-      '############          AAAAA#####           ##ťťť          ',
+      '                              ##   #####   ##   ##########',
+      'F  ?                         C##           ##   ##########',
+      '############          AAAAA#####           ##ťťť##########',
       '############^^^^^^^^^^AAAAA#####           ##             ',
       '######################ťťťťť#####    F      ##         E   ',
       '######################WWWWWWWWWWWWW#######################',

@@ -336,6 +336,16 @@ describe('baştan kurulan şehirler (Chicago, Hong Kong)', () => {
     expect(s.wiped).toEqual(['chicago', 'hongkong'])
   })
 
+  it('yeni oyuncunun ilk oturumda aldıkları yenilemede silinmez', () => {
+    const data = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k), get length() { return data.size }, key: () => null })
+    const first = loadSave()
+    data.set('seksek:v1', JSON.stringify({ ...first, stamps: { chicago: true }, charms: { hongkong: true } }))
+    const next = loadSave()
+    vi.unstubAllGlobals()
+    expect([next.stamps, next.charms]).toEqual([{ chicago: true }, { hongkong: true }])
+  })
+
   it('yeni haritadaki rekor silinmez, işaretli kayıt yeniden silinmez', () => {
     const fresh = { ...old(), best: { chicago: { timeMs: 120000, deaths: 0, items: [true, false, false], v: cityVersion('chicago') } } }
     expect(wipeOldCities(fresh).best.chicago?.timeMs).toBe(120000)
