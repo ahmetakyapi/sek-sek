@@ -5419,7 +5419,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     secret: { title: 'Tepa Market', text: 'Tepa has been a market since Ottoman times. In season its stalls fill with figs and pomegranates; the pomegranate is the symbol of Herzegovina.' },
     hints: [
       'Kujundžiluk: A keystone carries you when you walk, but not when you fall from high up. Climb between the shops to the roof and let go.',
-      'Tepa Market: Dash towards the hook and it swings you over the spikes. Drop to the second stone from the left edge of the hole.',
+      'Tepa Market: Dash towards the hook and it swings you over the spikes. Once through the hole, drift left: the second stone is there.',
       'Halebija and Tara: This bridge is made of keystone. Land hard and it breaks; slide down the tower wall, or dash at the last moment.',
       'The Old Bridge: High water softens your fall. Wait at the top of the arch and jump when the Neretva drops.',
       'Kriva Ćuprija: A running jump lands on the bridge and breaks it. Look at the stone right below you first; the key is under it.',
@@ -5447,8 +5447,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     secret: { title: 'The Bakers’ Mill', text: 'The Sint-Janshuis Mill on Kruisvest was built in 1770, and 26 master bakers paid for it together. After years of silence its stones turned again in 1964, and it can still grind flour today.' },
     hints: [
       'The Lace Centre: Touch one bobbin, then another, and a thread stretches between them. Walk a level one, climb an upright one.',
-      'Rozenhoedkaai: The boat stops halfway. Each new thread undoes the old one: go right, then up, then left.',
-      'The Belfry: Hop up the shaft from wall to wall. Sink one pan so the other rises, and leap off before it drops.',
+      'Rozenhoedkaai: Each new thread undoes the old one: right, up, then left. For a high bobbin, hold up and dash.',
+      'The Belfry: Hop up the shaft from wall to wall. Sink one pan so the other rises, and jump from the high one, then hold up and dash.',
       'The Pipe Underground: Do not linger on cracked stone, jump the arrow and grab the valve key. When the shaft narrows, hop up it.',
       'Kruisvest: From the top sail, jump to the high bobbin, then land on the sail below. The thread appears right in front of you.',
       'Minnewater: The thread remembers only the last two bobbins. To string it from tower to tower, do not touch the one between.',

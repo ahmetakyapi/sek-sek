@@ -183,6 +183,10 @@
   .face { gap: 0; }
 }
 
+/* Arkasında diken, hatıra, anahtar ya da düzenek var (`clearButtons`): dolgu ve yazı çekilir, çember yerini gösterir */
+.actions button[data-over]:not([aria-pressed='true']) .face { background: none; opacity: .55; color: transparent; text-shadow: none; }
+.actions button[data-over]:not([aria-pressed='true']) .face svg { opacity: .4; }
+
 /* Düğmeleri Yerleştir: sağdaki kesik çerçeve düğmelerin gezebileceği yer, kart sol yarıda (düğmeleri örtmez) */
 .placing { z-index: 60; position: fixed; pointer-events: auto; background: rgb(8 13 30 / .93); touch-action: none; }
 .placeArea { position: absolute; left: 42%; right: 4px; top: 26%; bottom: 4px; border: 2px dashed rgb(215 239 255 / .3); border-radius: 18px; }

@@ -26,7 +26,7 @@ yeniden belirmesi bitti, harita katmanlara ayrıldı (`components/RouteMap.tsx`)
 Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sönen ateş için "Yeniden Al" işareti; yolu yenilenen yarım koşu şehir kartında söylenir. Yirmi haber filmi yeni çizimlerle çekildi.
 
 **30 Aralık 2026: bosslar ve hesap ekranı.** Boss hamleleri her denemede aynı sırayla ve aynı işaret süresiyle gelir, kaçan vuruşta hamle yinelenir, öfkede yeni hamle önce oynanır. Çıkardığı yaratığa basınca boss'a fırlar ve
-onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Bogotá ve Mérida elle oynandı ve düzeltildi (`docs/progress.md`); sırada Brugge, Mostar, Selanik.
+onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Yeni on şehrin hepsi elle oynandı ve düzeltildi (`docs/progress.md`); sırada geriye doğru elle oynanmamış dünya şehirleri.
 
 **30 Aralık 2026, ikinci iş: menüler ve kullanıcı deneyimi.** Taze oyuncu turunun bulguları kapandı (kural: `.claude/rules/interface.md` "Dokununca cevap"): Geri geldiğin satıra döner, görev satırı doğru ekranı açar,
 kilitli şehir ve yetmeyen parça neden olduğunu söyler, yarım koşu listede görünür, dokunmatik düğmeler taşınır ve büyür. Açık: ilk açılışta hikâye görünmez, konuşma balonu yolcu yürüyünce okunacak süre kadar kalır (bilerek).
@@ -38,7 +38,7 @@ motor aynı oynuyor. Yeni şehir, dünya şehri, mekanik ve mod skill'leri adım
 **30 Aralık 2026:** kamera aşağı inilecek yeri atlamadan önce gösterir (bütün şehirler, ortak kamera: `descentAhead`; 186 şehirdeki 724 kenarda 3-8 karo inişin %96-100'ü koşarken de kadrajda, önce
 6-8 karoda yalnız ~%20'ydi; ölçüm `scripts/camera-drops.ts`). 9 karo ve derini yatay ekrana sığmaz: orada kenar işareti koşarken de çıkar. Çok derin inişli kenarı yeni haritada seyrek kullan.
 
-**Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 30'u oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis ve Yogyakarta yeniden oynandı ve düzeltildi, yeni ondan Mumbai, Şiraz, Nara, Paro ve Albuquerque oynandı ve düzeltildi; sırada Bogotá, Mérida, Brugge, Mostar, Selanik. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 35'i oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis ve Yogyakarta yeniden oynandı ve düzeltildi, yeni ondan hepsi oynandı ve düzeltildi; sırada geriye doğru kalanlar. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
 

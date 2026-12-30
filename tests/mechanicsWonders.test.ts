@@ -187,6 +187,23 @@ it('rüzgâr gülü her değişte döner; yelkenli taş rüzgârla gider ve yolc
   expect(w.platforms[0].x).toBe(w.platforms[0].max)
 })
 
+it('rüzgâr gülü: asılı gülün tepesindeki kuşa değmek de çevirir, yerdeki gülün üstünden atlanır (Selanik, elle oynandı)', () => {
+  const at = (up: number, air = true) => {
+    const w = mk([...Array<string>(6).fill(row({})), row(air ? { 5: 'ŵ' } : {}), row({}), row(air ? { 1: 'P', 38: 'E' } : { 1: 'P', 5: 'ŵ', 38: 'E' }), G])
+    const q = w.harika!.vanes[0]
+    Object.assign(w.player, { x: q.x - w.player.w / 2, y: q.y - up - w.player.h / 2, vx: 0, vy: 0 })
+    step(w, 1 / 120)
+    return w.harika!.vane
+  }
+  expect([at(30), at(48), at(30, false), at(10, false)]).toEqual([1, 0, 0, 1])
+  // yelkenli taşın üstünde duran, altındaki gülü çevirmez (Ushuaia'nın bulmacası)
+  const w = mk([...Array<string>(6).fill(row({})), row({ 5: '|ŴŴ   |' }), row({ 7: 'ŵ' }), row({}), row({ 1: 'P', 38: 'E' }), G])
+  const q = w.harika!.vanes[0]
+  Object.assign(w.player, { x: q.x - w.player.w / 2, y: q.y - 30 - w.player.h / 2, vx: 0, vy: 0 })
+  step(w, 1 / 120)
+  expect(w.harika!.vane).toBe(0)
+})
+
 it('kanca: dash menzildeki halkaya çeker ve öteye savurur; menzil dışında olağan dash', () => {
   const w = mk([...Array<string>(5).fill(row({})), row({ 9: 'ŝ', 15: 'ŝ' }), row({}), row({}), row({ 5: 'P', 38: 'E' }), G])
   step(w, 0.2)

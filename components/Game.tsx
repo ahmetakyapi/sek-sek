@@ -89,6 +89,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/cityMasters'
 import { BOSSES } from '@/game/boss'
 import { Coach, type CoachAct } from '@/game/coach'
+import { touchCovers } from '@/game/touchCover'
 import { briefTip, nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel, type Challenge as MapChallenge } from '@/game/challenges'
@@ -1163,8 +1164,10 @@ export default function Game() {
           renderer.topBusy = nowMs < tipUntilRef.current && !low && (window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : 'tall')
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== low) setTipLow((tipLowRef.current = low))
-          const dim = nowMs < tipUntilRef.current && !low && tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current)
+          // altta duran kart, yolcu düşerken ineceği yeri örtmesin diye soluklaşır
+          const dim = nowMs < tipUntilRef.current && (low ? !tipFightRef.current && !w.player.inv && !w.player.grounded && w.player.vy > 60 : tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current))
           if (tipDimRef.current !== dim) setTipDim((tipDimRef.current = dim))
+          if (touchOnRef.current) clearButtons(w, renderer, canvasRef.current?.style.transform ?? '', nowMs)
           // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
           const guide = coachRef.current
           const cue = saveRef.current?.keyHints === false || tutorialOnRef.current ? null : guide.step(w, 0.1, tipSeenRef.current, !touchOnRef.current && normalizeKeys(saveRef.current?.keys).jump.includes('ArrowUp'))
@@ -5401,6 +5404,18 @@ function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number;
   // yatayda kart üst sıradadır (`.tip-row`); takılana verilen ipucu bir satır daha uzun
   if (W > H) return x > W * 0.15 && x < W * 0.7 && y < (long ? 92 : 76)
   return y > 68 && y < 220
+}
+
+/** arkasında görülmesi gereken bir şey olan dokunmatik düğme saydamlaşır (`game/touchCover.ts`); geri dönüşü yarım saniye gecikir, titremez */
+function clearButtons(w: World, r: Parameters<typeof touchCovers>[1], flip: string, now: number) {
+  const { innerWidth: W, innerHeight: H } = window
+  for (const el of document.querySelectorAll<HTMLElement>('.touch-layer button[data-btn]')) {
+    const b = el.getBoundingClientRect()
+    const x = (b.left + b.width / 2) / W
+    const y = (b.top + b.height / 2) / H
+    if (touchCovers(w, r, { x: flip.includes('(-1') ? 1 - x : x, y: flip.includes(', -1') ? 1 - y : y, r: b.width / 2 / W })) el.dataset.over = String(now)
+    else if (el.dataset.over && now - Number(el.dataset.over) > 500) delete el.dataset.over
+  }
 }
 
 const GOAL_TEXT: Record<Goal, string> = { square: 'Meydana Git', boss: 'Boss’u Yen', exit: 'Çıkışa Git' }

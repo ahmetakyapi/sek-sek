@@ -1,3 +1,4 @@
+import { CITY_COURSES } from '../game/cityCourses'
 import { describe, expect, it } from 'vitest'
 import { FLOW_COURSES } from '../game/puzzles/flow'
 import { ALL_CHALLENGES, LEGEND_UNLOCK, MASTER_COURSES, RAGE_COURSES, challengeLevel, courseOpen, goldOf } from '../game/challenges'
@@ -133,5 +134,12 @@ describe('Akış Parkurları (game/puzzles/flow.ts)', () => {
       expect(w.flow, c.id).toEqual({ n: 0, kind: '', t: 0 })
       expect(c.map!.join('').includes('^'), c.id).toBe(true)
     }
+  })
+})
+
+it('şehir mücadelesinin bayrak aralığı kaymamış: haritaya bayrak eklenince kesit sessizce kısalır (Selanik)', () => {
+  // kesitin sütun sayısı: bilerek değiştirilen kesitte `par` ve `gold` yeniden ölçülür, sonra bu sayı yazılır
+  expect(Object.fromEntries(CITY_COURSES.map((c) => [c.id, challengeLevel(c).map[0].length]))).toEqual({
+    selanik: 51, mostar: 87, brugge: 35, merida: 61, bogota: 62, albuquerque: 49, paro: 51, siraz: 80, mumbai: 69, nara: 39,
   })
 })

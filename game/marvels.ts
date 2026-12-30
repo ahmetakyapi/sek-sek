@@ -22,7 +22,7 @@
  */
 import type { Input } from './types'
 import type { Box, Platform, Player, World } from './sim'
-import { EMPTY, ONEWAY, PHYS, ROPE, SOLID } from './sim'
+import { EMPTY, ONEWAY, PHYS, ROPE, SOLID, SWIM } from './sim'
 import { T } from './types'
 
 /** haritadaki bütün parçalarımızın tek karo kodu; ne olduğunu ve o anki hâlini `marvelTile` söyler */
@@ -110,7 +110,8 @@ export interface Marvel {
   goldGates: GoldGate[]
   balloons: Balloon[]
   /** kilit taşı öbekleri: karolar ve kırık mı */
-  stones: { cells: number[]; broken: boolean }[]
+  /** `wet`: altı derin su olan karolar; taş kırılınca su oraya yükselir */
+  stones: { cells: number[]; broken: boolean; wet: Set<number> }[]
   bobbins: Spot[]
   /** son değilen makara ve gerili ip (makara sıraları) */
   last: number
@@ -191,7 +192,7 @@ export function buildMarvel(map: readonly string[], cols: number, solidAt: (tx: 
       m.cells.set(k, { k: 'stone', i: m.stones.length })
       for (const n of [k - 1, k + 1, k - cols, k + cols]) if (left.delete(n)) stack.push(n)
     }
-    m.stones.push({ cells, broken: false })
+    m.stones.push({ cells, broken: false, wet: new Set(cells.filter((k) => map[Math.floor(k / cols) + 1]?.[k % cols] === 'W')) })
   }
   // yılan: baştan başlayıp yan yana karolarla uzar (geldiği yöne önce)
   const road = new Set(all('ź').map((c) => key(c.tx, c.ty)))
@@ -283,7 +284,7 @@ export function marvelTile(m: Marvel, k: number, cols: number, clock: number): n
     case 'bow':
       return SOLID
     case 'stone':
-      return m.stones[c.i].broken ? EMPTY : SOLID
+      return !m.stones[c.i].broken ? SOLID : m.stones[c.i].wet.has(k) ? SWIM : EMPTY
     case 'gold':
       return m.goldGates[c.i]?.done ? EMPTY : SOLID
     case 'stage':

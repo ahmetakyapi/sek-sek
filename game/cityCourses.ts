@@ -5,7 +5,7 @@ import type { Challenge } from './challenges'
  * `CHALLENGES`'tan ayrı durur: o havuz büyürse geçmiş günlerin ve haftaların mücadelesi değişirdi (`dailyMini`, Turnuva, Kum Saati).
  */
 export const CITY_COURSES: Challenge[] = [
-  { id: 'selanik', level: 'selanik', name: 'Kulenin İçinden Süzülüş', from: 2, to: 3, par: 17, gold: 12 },
+  { id: 'selanik', level: 'selanik', name: 'Kulenin İçinden Süzülüş', from: 2, to: 5, par: 17, gold: 12 },
   { id: 'mostar', level: 'mostar', name: 'İki Kule, Bir Dalış', from: 3, to: 5, par: 24, gold: 18 },
   { id: 'brugge', level: 'brugge', name: 'Kanattan Kanada', from: 4, to: 5, par: 17.7, gold: 10 },
   { id: 'merida', level: 'merida', name: 'İki Yılan Arası', from: 4, to: 5, par: 21, gold: 17 },

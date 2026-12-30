@@ -37,7 +37,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'crate', chars: 'p', title: 'Sandık', text: 'Üstüne doğru yürü, itilir. Duvarın dibine it, üstüne çık, oradan zıpla. Çukura da düşürebilirsin.', titleEn: 'Crate', textEn: 'Walk into it to push it. Slide it to the wall, climb on top and jump from there. You can drop it into a pit too.' },
   { id: 'foe', chars: 'e', title: 'Yolda Dolaşan Hayvan', text: 'Yandan değersen canını yakar: üstüne bas ya da dash atarak geç.', titleEn: 'Roaming Animal', textEn: 'Touching it from the side hurts: stomp it or dash through it.' },
   { id: 'spiky', chars: 'x', title: 'Dikenli Düşman', text: 'Üstüne basılmaz, dash de işlemez: yaklaşınca üstünden atla.', titleEn: 'Spiky Enemy', textEn: 'You cannot stomp it or dash through it: jump over it as it comes close.' },
-  { id: 'crumble', chars: 'X', title: 'Çatlak Taş', text: 'Üstüne basınca çöker: durmadan geç.', titleEn: 'Cracked Stone', textEn: 'It crumbles under your feet: keep moving.' },
+  { id: 'crumble', chars: 'X', title: 'Çatlak Taş', text: 'Üstüne basınca az sonra çöker.', titleEn: 'Cracked Stone', textEn: 'It crumbles soon after you step on it.' },
   { id: 'spring', chars: 'S', title: 'Yay', text: 'Üstüne in ve zıplamayı basılı tut: bırakırsan yarım fırlatır.', titleEn: 'Spring', textEn: 'Land on it and hold jump: let go and it only throws you half as high.' },
   { id: 'arrow', chars: '><', title: 'Ok Tuzağı', text: 'Oklar sırayla gelir: ritmi izle, iki okun arasında geç.', titleEn: 'Arrow Trap', textEn: 'Arrows come in a rhythm: watch it and slip through between two.' },
   { id: 'dashRing', chars: '*', title: 'Dash Halkası', text: 'Dash at, halkanın içinden geç: hakkın havada yenilenir, bir daha dash at.', titleEn: 'Dash Ring', textEn: 'Dash through the ring: it refills your dash in mid-air, so you can dash again.' },
@@ -100,7 +100,7 @@ export const MECH_TIPS: readonly MechTip[] = [
   { id: 'twin', chars: 'ĭĩĬ', title: 'İkiz Yansı', text: 'Mermer çizginin öbür yanında yansın yürür: sen yaklaşınca o da yaklaşır. Nilüferlere sen değil, yansın değmeli.', titleEn: 'Twin Reflection', textEn: 'Your reflection walks on the far side of the marble line: step closer and it does too. It must touch the lotuses, not you.' },
   { id: 'iceBlock', chars: 'Ōō', title: 'Buz Bloğu', text: 'Dash ile çarpınca bir engele dek kayar; çukuru doldurur, suda yüzer, dikeni örter. Yanlış giderse oklu taş onu geri kurar.', titleEn: 'Ice Block', textEn: 'Dash into it and it slides until something stops it. It fills gaps, floats and covers spikes. If it goes wrong, the arrow stone resets it.' },
   { id: 'lantern', chars: 'ŋŊ', title: 'Dilek Feneri', text: 'Ateşi al ve sönmeden fenere taşı: yanan fener seni yukarı kaldırır. Dash ve su ateşi söndürür.', titleEn: 'Wish Lantern', textEn: 'Take the flame and carry it to the lantern before it dies: a lit lantern lifts you up. Dashing or water puts it out.' },
-  { id: 'umbrella', chars: 'ū', title: 'Şemsiyelik', text: 'Şemsiyeyi al, düşerken zıplamayı basılı tut: yavaşça süzülürsün. Rüzgâr açık şemsiyeyi çok daha güçlü iter.', titleEn: 'Umbrella Stand', textEn: 'Take an umbrella and hold jump while falling: you drift down slowly. Wind pushes an open umbrella much harder.' },
+  { id: 'umbrella', chars: 'ū', title: 'Şemsiyelik', text: 'Şemsiyeyi al, düşerken zıplamayı basılı tut: yavaşça süzülürsün. Yanındaki halka, şemsiye kapalıyken de azalır.', titleEn: 'Umbrella Stand', textEn: 'Take an umbrella and hold jump while falling: you drift down slowly. The ring beside you runs down even while it is closed.' },
   { id: 'gold', chars: 'ġĠņŅ', title: 'Altın Yük', text: 'Altını alınca ağırlaşırsın: alçak zıplar, yavaş koşarsın ama rüzgâr seni oynatamaz. Ağır plakayı yalnız altınla çökertirsin; kâsede yükünü bırakırsın.', titleEn: 'Golden Load', textEn: 'Gold makes you heavy: lower jumps, slower steps, but no wind can move you. Only gold sinks the heavy plate; drop your load at the bowl.' },
   { id: 'hotair', chars: 'őŐ', title: 'Sıcak Hava Balonu', text: 'Zıplamayı basılı tut, alev yanar ve yükselirsin; bırak, alçalırsın. Yukarıda ve aşağıda rüzgâr ters yöne eser: yönünü yükseklikle seç, dash ile in.', titleEn: 'Hot Air Balloon', textEn: 'Hold jump to burn and rise, let go to sink. The wind blows one way up high and the other way down low: steer with your height, dash to hop off.' },
   { id: 'mochi', chars: 'ń', title: 'Mochi Taşı', text: 'Yanına ya da altına değince yapışırsın. Yanındayken hamura doğru bas ya da aşağı kay: altına dönersin. Halka bitmeden zıpla.', titleEn: 'Mochi Stone', textEn: 'Touch its side or underside and you stick. On its side, press towards it or slide down and you swing underneath. Jump before the ring runs out.' },
@@ -199,6 +199,7 @@ const LOCAL_TITLE: Partial<Record<CityKey, Record<string, readonly [string, stri
   cusco: { rail: ['Taş Kaydırak', 'Stone Slide'] },
   kito: { funi: ['Teleferik', 'Cable Car'] },
   lapaz: { funi: ['Teleferik', 'Cable Car'] },
+  brugge: { gear: ['Yel Değirmeni', 'Windmill'] },
   albuquerque: { funi: ['Teleferik', 'Aerial Tram'] },
 }
 

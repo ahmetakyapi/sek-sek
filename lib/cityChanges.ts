@@ -5,10 +5,13 @@
 export const CHANGE_MAX = 110
 export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   bern: ['Yola yeni bir bayrak geldi, iki taş set düşmanı iniş yerinden uzak tutuyor.', 'A new flag on the way, and two stone steps keep the foe off your landing.'],
+  brugge: ['Çan kulesinin terazisi alçaldı, bira borusu artık yerin altından geçiyor.', 'The belfry scales sit lower, and the beer pipe now runs truly underground.'],
   chiangmai: ['Bambu yayla nişan alırken yanına düşman sokulmuyor: araya bir taş girdi.', 'A stone now keeps the foe away while you aim the bamboo spring.'],
   harbin: ['Uzun atlayıştan önce yeni bir bayrak var: düşen buradan sürdürür.', 'A new flag before the long leap: fall and you carry on from here.'],
   kyoto: ['Bambu korusunda yayın önüne taş geldi: nişan alırken kurbağa yanına gelemiyor.', 'In the bamboo grove a stone keeps the frog away while you aim the spring.'],
+  mostar: ['Eski Köprü’den atlamadan önce suyu görüyorsun, pazarın ikinci taşı genişledi.', 'You now see the water before you dive off the Old Bridge, and the bazaar’s second stone is wider.'],
   oslo: ['Kayak rayının çıkışı güvenli, çatlak taşları artık zararsız bir yerde tanıyorsun.', 'The ski rail now ends safely, and you meet cracked stones where they do no harm.'],
+  selanik: ['Beyaz Kule’nin ve liman vincinin tepesinde bayrak var: düşen baştan tırmanmaz.', 'Flags on top of the White Tower and the harbour crane: a fall no longer means a full climb.'],
   ushuaia: ['Buzlu suyun karşı kıyısı yaklaştı, son düzlükte düşman yoldan çekildi.', 'The far shore of the icy water is closer, and the last stretch gives you more room.'],
   valletta: ['Dalgakıranın altındaki uzun yüzüş kısaldı, ardına yeni bir bayrak geldi.', 'The long swim under the breakwater is shorter, with a new flag right after it.'],
   kualalumpur: ['Hava akımları genişledi, gök köprüsünün başına ve kulelerin arasına bayrak geldi.', 'Wider updrafts, plus new flags at the sky bridge and between the towers.'],

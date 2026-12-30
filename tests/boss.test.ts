@@ -115,6 +115,19 @@ describe('boss kuralları', () => {
     expect(b.state).toBe('hurt')
   })
 
+  it('yorgun boss\'un kutu dışındaki başına inen basış sayılır, saldırırken o pay yakmaz (Bruges, elle oynandı)', () => {
+    const at = (out: number, state: Boss['state']) => {
+      const b = makeBoss(BOSSES.oslo, 300, FLOOR, 100, 400)
+      b.state = state
+      const h = host(0, b.y + 24 - 14)
+      h.player.x = b.x - h.player.w - out
+      h.player.vy = 260
+      h.prevFeet = b.y + 22
+      return touchBoss(b, h)
+    }
+    expect([at(10, 'tired'), at(20, 'tired'), at(10, 'attack')]).toEqual(['hit', null, null])
+  })
+
   it('tepesini aşıp kenarından inen basış da sayılır; yandan zıplayıp tepeye varamayan sayılmaz (Oslo, elle oynandı)', () => {
     const drop = (feet: number, vy: number) => {
       const b = makeBoss(BOSSES.oslo, 300, FLOOR, 100, 400)
@@ -1229,6 +1242,8 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
         updateBoss(b, h, DT)
         t += DT
         if (b.state === 'warn') cues = [...bossCues(b, h)]
+        // açılmamış şeridin işareti dikeni çıkana dek durur: her an işaretli + açılmış = bütün şeritler
+        if (b.state === 'attack') for (const c of cues) expect(bossCues(b, h).includes(c) || [...seen, ...h.projectiles.map((q) => q.x)].some((x) => Math.abs(x - (c - BOSS.crushW / 2)) < 1)).toBe(true)
         const fresh = h.projectiles.filter((q) => q.kind === 'quake' && !seen.has(q.x))
         fresh.forEach((q) => seen.add(q.x))
         if (fresh.length) born.push({ t, xs: fresh.map((q) => q.x) })

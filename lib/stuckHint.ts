@@ -124,6 +124,8 @@ export function fallCause(w: World, event: FallEvent = null): FallCause {
   // raydan düşene "kenara kadar koş" denmez (Oslo, elle oynandı)
   if (p.rideWas === RIDE.rail && w.harika?.rails.some((r) => p.x > r.x && p.x < r.x + r.w + RAIL_REACH)) return 'rail'
   if (w.hammers.some((h) => Math.abs(h.x + T / 2 - (p.x + p.w / 2)) < T && p.y > h.top && p.y < h.bottom + T)) return 'hammer'
+  // elinde şemsiyeyle düşene "tepede dash at" denmez (Selanik, elle oynandı)
+  if (p.brolly > 0) return 'mech:umbrella'
   const mech = mechNear(w, cx, cy)
   if (mech) return `mech:${mech}`
   for (let y = cy - 1; y <= cy + 1; y++)
@@ -159,6 +161,7 @@ const WORDS: Partial<Record<string, RegExp>> = {
   'mech:hourglass': /kum saati|zaman|dur(ur|du)|hourglass|time/i,
   'mech:memory': /hafıza|parla|gerçek|sahte|aklında|memory|glow|remember/i,
   'mech:bubble': /baloncu|bubble/i,
+  'mech:umbrella': /şemsiye|süzül|umbrella|glide/i,
   'mech:ice': /buz|ıslak|kay|ice|wet|slip/i,
 }
 /** sözcük başında arar: “arı” sözü “halatlarına”nın içinde bulunuyor, fareye çarpana halat anlatılıyordu (Buenos Aires, elle oynandı) */

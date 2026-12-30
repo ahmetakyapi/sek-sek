@@ -31,6 +31,7 @@ Yeni `?` ya da `n` eklenince metin sırası kayar. Doğru sıraya TR (`levels.ts
 |---|---|
 | Bölüm zinciri | `verify-prelude`, `verify-levels`, `verify-respawn`, `verify-items`, `verify-enemies`, `verify-chase`, `audit-difficulty`, `audit-reach`, `audit-clearance` |
 | Madalya ve hile önleme | `node scripts/run.mjs scripts/solver-time.ts <id>` → `game/medals.ts` `SOLVER_TIME` (`tests/antiCheat.test.ts` de okur) |
+| Bayrak eklendi ya da kalktı | `game/cityCourses.ts` ile `game/challenges.ts`'te o şehrin `from`/`to` sıraları, `game/flagMoments.ts` `FLAG_AT`'te sözlerin bayrakları kayar: `grep "level: '<id>'" game/*.ts`, sonra `verify-challenges <id>` (Selanik'te mücadele 17 karoya düşmüştü) |
 | Mücadele kesitleri (Zor şehirler) | `node scripts/run.mjs scripts/verify-challenges.ts`; süre çok oynadıysa `game/challenges.ts` `par` |
 | Kural listeleri | Dash'siz `NO_DASH_OK` → `scripts/verify-rules.ts` · Kaygan/Çöken/Ağır/Kısa Dash/Af Yok → `node scripts/run.mjs scripts/verify-rage.ts <kip> <id>` (listede olan şehir yeniden kanıtlanır) |
 | Harita sürümü | elle sayı artırılmaz: `lib/mapVersion.ts` haritanın özetinden üretir, oyuncuya "Yenilendi" rozeti kendiliğinden çıkar |

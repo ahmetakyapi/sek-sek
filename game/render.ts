@@ -10976,7 +10976,7 @@ export class Renderer {
 
   private drawBossHD(w: World, cx: number, cy: number) {
     // işaretin okunur hedefleri boss'un arkasında, yerde (bossFx.ts)
-    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || b.move === 'volley' || b.move === 'decoy' || b.move === 'squeeze' || b.move === 'snare' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
+    for (const b of [w.boss, w.boss2]) if (b && (b.state === 'warn' || (b.state === 'attack' && (b.move === 'hop' || b.move === 'volley' || b.move === 'crush' || b.move === 'decoy' || b.move === 'squeeze' || b.move === 'snare' || (b.move === 'teleport' && b.hidden))))) drawBossCues(this.ctx, b, bossCues(b, w), cx, cy, this.scale, this.still ? 0 : this.t)
     for (const b of [w.boss, w.boss2]) if (b) drawBossAura(this.ctx, b, cx, cy, this.scale, this.still ? 0 : this.t, false)
     this.drawOneBoss(w.boss, this.bossCity, cx, cy, true)
     // Co-op Boss Kapışması: ikinci boss kendi şehrinin çizimiyle (konuşma balonu birincinin)
@@ -11433,7 +11433,7 @@ export class Renderer {
           const at = (i: 0 | 1, rest: number) => rest + ((near[i] + far[i]) / 2 - rest) * k
           drawHeldGold(c, at(0, h.x), at(1, h.y - (h.size ?? HERO_SIZE)))
         }
-        if (p.brolly > 0 && !p.ride) drawHeldUmbrella(c, near[0], near[1], dir, a.upK, this.still ? 0 : p.vx / PHYS.run)
+        if (p.brolly > 0 && !p.ride) drawHeldUmbrella(c, near[0], near[1], dir, a.upK * a.roomK, this.still ? 0 : p.vx / PHYS.run)
         if (p.flame > 0) drawTorch(c, p, f, near[0], near[1], dir)
       })
     }
@@ -12067,7 +12067,7 @@ export class Renderer {
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, brakeT: 9, wig: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
-        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, foreK: 0, upK: 0, farK: 0, climb: 0, hopDx: 0, fxPose: newPose(),
+        pkN: 0, pkT: 9, pkKind: 0, fxK: 0, fxT: 0, fxAng: 0, fxRes: 0, fxKx: 1, fxYaw: 0, dnK: 0, dnT: 0, dnId: 'ters', dnX: 1, dnP: 'ters', dnPT: 0, front: newFront(), frontP: newFront(), spin: false, dashAge: 9, dashDx: 0, vault: 0, wr: 0, wrPh: 0, edge: 0, edgeSide: 1, push: 0, ride: 0, foreK: 0, upK: 0, roomK: 1, farK: 0, climb: 0, hopDx: 0, fxPose: newPose(),
       }
       this.anims.set(p, a)
     }
@@ -12920,6 +12920,12 @@ export class Renderer {
     a.foreK = armTo(a.foreK, held && !p.load && !p.canopy)
     a.upK = armTo(a.upK, p.canopy || p.load)
     a.farK = armTo(a.farK, p.load)
+    // tavanın ya da duvarın dibinde kubbe yarı kapanır: rafın içine çiziliyordu (elle oynanan Selanik)
+    if (a.upK > 0) {
+      const row = Math.floor((p.y - 16) / T)
+      const shut = [-13, 0, 13].some((d) => this.world!.isSolid(Math.floor((p.x + p.w / 2 + d) / T), row))
+      a.roomK += ((shut ? 0.5 : 1) - a.roomK) * ease(0.07)
+    }
     heldInto(a.out, a.foreK, a.upK, a.farK)
     this.plantFeet(p, a, flip, kx, yaw, dx, dt)
     // Çok erken kesilen hamle de ekranda görülen son pozdan açılır.
@@ -14303,6 +14309,8 @@ interface HeroAnim {
   /** elde taşınanın kolları (`heldInto`): önde, yakın kol yukarıda, uzak kol yukarıda (0..1) */
   foreK: number
   upK: number
+  /** açık şemsiyenin üstündeki yer: 1 açık gök, dar yerde yarı kapanır */
+  roomK: number
   farK: number
   wr: number
   wrPh: number

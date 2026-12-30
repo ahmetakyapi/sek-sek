@@ -1229,7 +1229,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
 
 /** parçaları eşit bölünmeyen şehirde cümlelerin bayrakları: yayılınca katranda salonun, gözlemevinde katranın sözü çıkıyordu (Los Angeles, elle oynandı) */
 const FLAG_AT: Partial<Record<CityKey, readonly number[]>> = {
-  losangeles: [0, 1, 2, 3, 4, 6, 8, 11], selanik: [0, 2, 1, 4, 5, 9, 8], yogyakarta: [0, 1, 2, 5, 6, 8, 10], bern: [0, 2, 4, 6, 8, 11],
+  losangeles: [0, 1, 2, 3, 4, 6, 8, 11], selanik: [0, 4, 2, 6, 7, 11, 10], yogyakarta: [0, 1, 2, 5, 6, 8, 10], bern: [0, 2, 4, 6, 8, 11],
 }
 
 /**

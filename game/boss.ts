@@ -343,6 +343,8 @@ export interface BossHost {
 export const BOSS = {
   /** basışın tepesini düşüş hızından hesaplayan yer çekimi (`PHYS.gravity` ile aynı; test bekler) */
   stompG: 980,
+  /** yorgun boss'un iki yanında basışın sayıldığı pay (px) */
+  stompSide: 14,
   intro: 1.3,
   hurt: 0.9,
   /** toslama yolcudan uzakta biterse: ilk `chargeNear` px bedava, ötesi yorgunluğa en çok `chargeWait` sn ekler */
@@ -551,6 +553,8 @@ export const BOSS = {
   sweepWaves: [2, 2, 3],
   sweepChain: [0.6, 0.5, 0.5],
   sweepH: 9,
+  /** savurmanın sonundaki dalganın hız katı */
+  swipeWave: 0.7,
   /** dalga doğduktan sonra boss'un çöküp kalktığı süre (saldırı; dokunmak yakar) */
   sweepHold: 0.35,
   /**
@@ -1142,8 +1146,8 @@ function planColumns(b: Boss, host: BossHost) {
 }
 
 /** yer dalgası: boss'un iki yanından yerden gider; arena kadar yol alınca yere gömülüp söner */
-function sweepWave(b: Boss, host: BossHost, only?: 1 | -1) {
-  const v = BOSS.sweepSpeed[b.def.tier - 1]
+function sweepWave(b: Boss, host: BossHost, only?: 1 | -1, k = 1) {
+  const v = BOSS.sweepSpeed[b.def.tier - 1] * k
   const life = (b.max + b.w - b.min + 2 * T) / v
   // ortası zeminden h/2 yukarıda: `life` sn'de o kadar gömülür
   const g = BOSS.sweepH / (life * life)
@@ -1226,6 +1230,8 @@ export function bossCues(b: Boss, host: BossHost): number[] {
   if (b.move === 'snare' && (b.state === 'warn' || b.state === 'attack')) return b.n === 0 ? (b.cols ?? []) : [b.tx + b.w / 2]
   // üçlü atış: mermiler havadayken de inecekleri yer belli kalır (elle oynanan Karlovy Vary: halka tam o an siliniyordu)
   if (b.move === 'volley' && b.state === 'attack' && !b.hidden) return b.cols ?? []
+  // henüz açılmamış şeridin işareti dikeni çıkana dek durur: erken silinince yer temiz sanılıyordu
+  if (b.move === 'crush' && b.state === 'attack') return (b.cols ?? []).filter((c) => Math.abs(c - b.x - b.w / 2) > b.w / 2 + BOSS.crushFirst + BOSS.crushGap * b.n - 2)
   if (b.state !== 'warn' || b.hidden) return []
   if (b.move === 'squeeze') return squeezeCurtains(b).map((c) => c.x)
   if (b.move === 'lunge') return [b.tx + b.w / 2]
@@ -1818,7 +1824,8 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
           b.timer = BOSS.swipeHold
           for (const x of sideCues(b, swipeReach(b), false)) host.events.push({ type: 'bossFx', what: 'swipe', x, y: b.floor })
           if (swipeSlam(b)) {
-            sweepWave(b, host, b.dir)
+            // savurmanın bölgesinden yeni kaçan yolcu dibinde doğan dalgayı görüp atlayabilsin (elle oynanan Bruges)
+            sweepWave(b, host, b.dir, BOSS.swipeWave)
             host.events.push({ type: 'bossSlam', x: bcx(), y: b.floor })
           }
         }
@@ -2087,7 +2094,10 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
   // gölge hamlesinde yalnız gölge yakar: boss alçakta asılı durur, altında zıplayıp yukarı dash atan gövdesine değebilir
   if (b.move === 'shadow' && b.state === 'attack') return null
-  const hit = p.x + 1 < b.x + b.w && p.x + p.w - 1 > b.x && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
+  // yorgun boss'un başı, kuyruğu kutunun dışına uzanır (kuğunun boynu, Şiraz'ın kuyruğu): tepesinden aşarak oraya inen basış da sayılır
+  const drop = b.state === 'tired' && p.vy > 0 && p.y + p.h - (p.vy * p.vy) / (2 * BOSS.stompG * (host.fallK ?? 1)) <= b.y && p.y + p.h > b.y + b.h * 0.4
+  const side = drop ? BOSS.stompSide : 0
+  const hit = p.x + 1 < b.x + b.w + side && p.x + p.w - 1 > b.x - side && p.y + 1 < b.y + b.h && p.y + p.h - 1 > b.y
   if (!hit) return null
   if (b.soft && (b.state === 'warn' || b.state === 'move')) return null
   if (b.state !== 'tired') {

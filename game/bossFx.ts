@@ -885,7 +885,7 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.restore()
     return
   }
-  if (b.state !== 'warn' || b.hidden) return
+  if ((b.state !== 'warn' && b.move !== 'crush') || b.hidden) return
   const X = (x: number) => (x - cx) * sc
   const Y = (y: number) => (y - cy) * sc
   const fy = Y(b.floor - 0.5)

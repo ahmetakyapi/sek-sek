@@ -43,7 +43,7 @@ export const BUBBLE = { reach: 15, rise: 54, sink: 8, side: 80, accel: 300, time
 /** menzil (px), çekme hızı, savurma hızı, aynı halkanın kilidi (sn), en uzun çekiş (sn) */
 export const HOOK = { range: 108, speed: 310, vx: 235, vy: 268, keep: 0.24, lock: 0.45, time: 0.5 } as const
 /** esinti (LevelDef.wind ölçeğinde; havada hedef hızı PHYS.windAir katı kadar kaydırır), yelkenli taşın hızı (px/sn) */
-export const VANE = { push: 480, sail: 64 } as const
+export const VANE = { top: 36, push: 480, sail: 64 } as const
 /** yansının nilüfere değme payı (px) */
 const TWIN = { rx: 11, ry: 15 } as const
 /** kayan blok (px/sn) ve geri kurma taşının erişimi (karo) */
@@ -495,7 +495,10 @@ export function stepHarika(w: World, h: Harika, wdt: number) {
       if (w.inSolid(p)) p.paint = was
       else emit(w, q.n ? 'paint' : 'wash', q.x, q.y, next)
     }
-    const v = h.vanes.findIndex(at)
+    // havada asılı gülün tepesindeki kuşa değmek de sayılır (elle oynanan Selanik: kuşun içinden geçildi, gül dönmedi). Yerdekinin üstünden
+    // atlanır; yelkenli taşlı şehirde (Ushuaia) güle değmeden üstünden geçmek bulmacanın kendisidir, orada pay yoktur
+    const tall = !w.platforms.some((pl) => pl.axis === 's')
+    const v = h.vanes.findIndex((q) => at(q) || (tall && Math.abs(p.x + p.w / 2 - q.x) < 13 && p.y + p.h / 2 < q.y && p.y + p.h / 2 > q.y - VANE.top && !w.isSolid(Math.floor(q.x / T), Math.floor(q.y / T) + 1)))
     if (v >= 0 && p.vaneOn !== v) {
       h.vane = (h.vane === 0 ? 1 : h.vane === 1 ? -1 : 0) as -1 | 0 | 1
       emit(w, 'vane', h.vanes[v].x, h.vanes[v].y, h.vane)

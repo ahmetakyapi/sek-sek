@@ -21,7 +21,7 @@ import { BREATH_L, BREATH_R, DOOR, ECHO_GATE, EMPTY, MEM_FAKE, MEM_REAL, SOLID, 
 import type { CityKey } from './types'
 
 type Ctx = CanvasRenderingContext2D
-type Kind = 'mirrorhall' | 'wellhouse' | 'rauzagate' | 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
+type Kind = 'beerpipe' | 'mirrorhall' | 'wellhouse' | 'rauzagate' | 'calle' | 'silvermine' | 'morisco' | 'operahouse' | 'mercado' | 'cloudforest' | 'laube' | 'zytglogge' | 'giltnave' | 'glassworks' | 'arcade' | 'metro' | 'museum' | 'brickhall' | 'station' | 'vault' | 'minster' | 'attic' | 'path' | 'distillery' | 'castle' | 'falls' | 'nave' | 'temple' | 'dungeon' | 'bazaar' | 'bigtop' | 'spina' | 'portico' | 'sgraffito' | 'baptistery' | 'campanile' | 'collider' | 'atelier' | 'cathedral' | 'globe' | 'puquio' | 'saltsalon' | 'lavacave' | 'belltower' | 'claypit' | 'afang' | 'poolhall' | 'concourse' | 'chapel' | 'orbit' | 'minibooks' | 'maiden' | 'toyhall' | 'clockshop' | 'durer' | 'deepwell' | 'flue' | 'carillon' | 'goldleaf' | 'ninjadera' | 'museum21' | 'glasspool' | 'mogaocave' | 'scrollcave' | 'apsaras' | 'courthall' | 'planetarium' | 'undercity' | 'icehall' | 'geodome' | 'hotpot' | 'watercastle' | 'batikshed' | 'bowlhall' | 'batucave' | 'cistern' | 'galleria' | 'longroom' | 'blackpool' | 'bathhouse' | 'puppetstage' | 'mercat' | 'silkhall' | 'fallas' | 'belfry'
 
 const T = 16
 const PANEL_W = 320
@@ -57,6 +57,7 @@ interface Room {
 }
 
 const ROOMS: Partial<Record<CityKey, readonly Room[]>> = {
+  brugge: [{ part: 3, kind: 'beerpipe', span: 'hall', closed: true, porch: true, deep: true }],
   guanajuato: [
     { part: 2, kind: 'calle', span: 'roofed' },
     { part: 3, kind: 'silvermine', span: 'roofed' },
@@ -465,6 +466,46 @@ const mughal = (c: Ctx, x: number, y: number, q: number, h: number, col: string)
 }
 
 const PANEL: Record<Kind, (c: Ctx) => void> = {
+  // under the cobbles of Bruges: a brick service tunnel and the brewery's long beer pipe, with sight glasses, clamps and small lamps
+  beerpipe: (c) => {
+    rect(c, 0, 0, PANEL_W, PANEL_H, '#746468')
+    for (let j = 0; j < 32; j++) for (let k = -1; k < 16; k++) {
+      const v = k < 0 || k > 13 ? 0.5 : dice(k + 3, j)
+      rect(c, k * 21.333 + (j % 2) * 10.667 + 0.6, j * 12 + 0.6, 20.1, 10.8, v < 0.36 ? '#7e6a6a' : v < 0.74 ? '#88726e' : '#927a72')
+    }
+    // vault ribs
+    for (const x of [0, 160]) {
+      rect(c, x + 66, 0, 28, 316, '#8e8684')
+      rect(c, x + 66, 0, 3, 316, '#aaa09a')
+      rect(c, x + 91, 0, 3, 316, '#665c64')
+      for (let y = 14; y < 316; y += 26) rect(c, x + 66, y, 28, 1.4, '#6e646a')
+    }
+    // the pipe and its thinner return line
+    for (const [y, h] of [[96, 26], [206, 26]] as const) {
+      rect(c, 0, y, PANEL_W, h, '#7f8e92')
+      rect(c, 0, y + 3, PANEL_W, 4, '#bccaca')
+      rect(c, 0, y + h - 6, PANEL_W, 6, '#5c686e')
+      rect(c, 0, y + h + 10, PANEL_W, 7, '#a07450')
+      rect(c, 0, y + h + 11, PANEL_W, 1.6, '#d0a478')
+      for (const x of [20, 140, 180, 300]) {
+        rect(c, x - 5, y - 3, 10, h + 6, '#66747a')
+        rect(c, x - 5, y - 3, 2, h + 6, '#a4b2b4')
+        rect(c, x - 2, y + h + 3, 4, 17, '#565e66')
+      }
+      // sight glass: amber beer with a line of foam and bubbles
+      const x = y < 150 ? 214 : 54
+      rect(c, x, y + 3, 52, h - 6, '#4e5a60')
+      rect(c, x + 3, y + 5, 46, h - 10, '#d09a48')
+      rect(c, x + 3, y + 5, 46, 3.4, '#f4e6c4')
+      for (let k = 0; k < 7; k++) rect(c, x + 7 + k * 6, y + 11 + dice(k, y) * 6, 1.8, 1.8, '#f0cc84')
+    }
+    for (const x of [40, 200]) {
+      pool(c, x, 172, 34, 28, '255,214,140', 0.09)
+      rect(c, x - 4, 160, 8, 3, '#565058')
+      rect(c, x - 3, 163, 6, 9, '#f4d694')
+    }
+    rect(c, 0, 316, PANEL_W, 70, '#5a5058')
+  },
   // the mirror palace after dusk: rosy plaster, niches with a lamp in each, faint sprays of mirror glass between them
   mirrorhall: (c) => {
     rect(c, 0, 0, PANEL_W, PANEL_H, '#7c6270')
@@ -4659,6 +4700,7 @@ const TONE: Record<Kind, readonly [string, string, string, string]> = {
   toyhall: ['#bbab9b', '#94806f', '#cdb9a2', '#74645a'],
   clockshop: ['#8c8290', '#80727c', '#a89ca0', '#645864'],
   durer: ['#c0aa8e', '#8e7060', '#b8987e', '#6c5448'],
+  beerpipe: ['#746468', '#827478', '#a89c98', '#5c5058'],
   deepwell: ['#7c7078', '#877a80', '#a89a98', '#645a66'],
   flue: ['#6c5658', '#7c6262', '#a08480', '#54424a'],
   carillon: ['#b49c9e', '#c4b0ac', '#e0d2ca', '#94808a'],

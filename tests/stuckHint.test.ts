@@ -32,6 +32,14 @@ describe('takılana ipucu', () => {
     expect(shown).toEqual([5, 10])
   })
 
+  it('elinde şemsiyeyle dikene düşene dash değil süzülmek anlatılır', () => {
+    const w = world('  P    ^^')
+    put(w, 7)
+    expect(fallCause(w)).toBe('spike')
+    w.player.brolly = 4
+    expect(fallCause(w)).toBe('mech:umbrella')
+  })
+
   it('on altıncı düşüşte Rahat Mod yalnız önerilebildiği koşuda hatırlatılır', () => {
     const tips = (calm: boolean) => {
       const w = world('  P    ^^')

@@ -6902,7 +6902,7 @@ function voyageSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, y1
       on('rgba(255,255,255,0.5)').rect(k * 64 + 2, y0, 5, H)
     }
   } else if (kind === 'lock') {
-    // poured concrete in 64 x 48 lifts; tide stains, a ladder recess every 192 px, painted draught marks beside it
+    // poured concrete in 64 x 48 lifts; tide stains, a pipe recess every 192 px (a ladder there read as climbable), painted draught marks beside it
     base(pal.tile)
     for (let j = Math.floor(y0 / 48); j * 48 < y1; j++)
       for (let k = Math.floor(x0 / 64) - 1; k * 64 < x1; k++) {
@@ -6926,8 +6926,11 @@ function voyageSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, y1
     for (let k = Math.floor(x0 / 192); k * 192 < x1; k++) {
       const x = k * 192 + 84
       on(mix(pal.tileDark, pal.tile, 0.3)).rect(x, y0, 18, H)
-      for (const d of [3, 13.4]) on(mix(pal.tileTop, pal.tileDark, 0.24)).rect(x + d, y0, 1.6, H)
-      for (let q = Math.floor(y0 / 8); q * 8 < y1; q++) on(mix(pal.tileTop, pal.tileDark, 0.24)).rect(x + 3, q * 8 + 3, 12, 1.5)
+      for (const d of [2.4, 10]) {
+        on(mix(pal.tileTop, pal.tileDark, 0.5)).rect(x + d, y0, 5.6, H)
+        on(mix(pal.tileTop, pal.tileDark, 0.22)).rect(x + d + 1, y0, 1.6, H)
+      }
+      for (let q = Math.floor(y0 / 48); q * 48 < y1; q++) on(mix(pal.tileDark, pal.tileTop, 0.24)).rect(x + 1, q * 48 + 21, 16, 5)
       for (let q = Math.floor(y0 / 16); q * 16 < y1; q++) on('rgba(255,252,236,0.62)').rect(x + 25, q * 16 + 2, q % 4 ? 5 : 11, 2)
     }
   } else {

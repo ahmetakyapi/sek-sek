@@ -121,6 +121,9 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Albuquerque | Gezgin, 956x440 | bitti 6:00.7, 10 ölüm (1'i boss), 3/3 ristra, pul, nazar | 8 · 7 · 9 · 8 · 8 · 7 · 7 · 8 · 8 |
 | Bogotá | Gezgin, 956x440 | bitti 6:37.1, 8 ölüm, 3/3 sal, pul, nazar | 9 · 7 · 8 · 9 · 7 · 7 · 9 · 9 · 8 |
 | Mérida | Gezgin, 956x440 | bitti 5:51.3, 9 ölüm, boss ilk denemede, 3/3 hatıra, pul, nazar | 9 · 7 · 9 · 7 · 8 · 7 · 5 · 8 · 8 |
+| Mostar | Gezgin, 956x440 | bitti 5:27, 7 ölüm, madalyaya 37 sn kala | 8 · 6 · 9 · 9 · 7 · 6 · 9 · 8 · 8 |
+| Brugge | Gezgin, 956x440 | bitti 6:20, 12 ölüm (4'ü terazide), pul ve nazar kaçtı | 8 · 7 · 9 · 9 · 7 · 6 · 9 · 8 · 8 |
+| Selanik | Gezgin, 956x440 | bitti 7:18.3, 20 ölüm (14'ü iki kulede), 3/3 hatıra, nazar | 7 · 6 · 9 · 8 · 7 · 6 · 9 · 8 · 7 |
 | Şiraz | Gezgin, 956x440 | bitti, 8:27, 13 ölüm, 3/3 hatıra, pul ve nazar, boss 4. denemede | 8 · 7 · 9 · 8 · 8 · 7 · 9 · 8 · 8 |
 | Mumbai | Gezgin, 956x440 | bitti, 5:39, 13 ölüm (4'ü kendi hatam dedi), 3/3 hatıra, pul ve nazar, boss 3. denemede | 8 · 7 · 9 · 8 · 7 · 6 · 9 · 9 · 8 |
 
@@ -213,7 +216,7 @@ Karar: DÜZELT. Havuz dibi düz, sarmaşığın tavanı iki karo yükseldi ve ip
 Düzeldi (29 Aralık 2026): dalıştan kalkan boss yakmaz. Açık (Tiflis): ölüm sözleri nedenle ilgisiz, pul oyuğunun çıkışı belirsiz, ilk karşılaşma kartları ok atıcısını örtüyor.
 Paket (Tiflis): check.sh hepsi geçti, üretim derlemesi temiz, beş şehirde duran yolcuda kadraj salınımı 151 noktada 0; bağımsız kod incelemesi yapılmadı (küçük fark).
 
-**Sıradaki ilk adım:** yeni on şehrin kalan elle oynayışları (`docs/roadmap.md`), sonra Tiflis'in boss'u; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
+**Sıradaki ilk adım:** yeni on şehir bitti; geriye doğru Avrupa, Amerika ve Asya'nın elle oynanmamış şehirleri, Tiflis'in boss'u; Cusco'nun kaydırağı ve boss'u bir sonraki telefon oynayışında yeniden bakılacak.
 Açık kalan: ikizler kartı havadaki ikizleri örtüyor · renk odasında kapı arkadan kapanınca menüden dönmek gerekiyor · düğmeler dikeni ve kabı örtebiliyor · füniküler ilk binişte yolcusuz kalkabiliyor.
 Düzelen (harita): Oslo'da ilk rayın çıkışındaki tilki kalktı, çarktan sonra bayrak geldi, perde sözü doğrulandı ve perde kadife çizildi; Kyoto'da kurbağa bambunun önüne varamaz.
 
@@ -240,6 +243,13 @@ Mumbai'de açık: nöbet taşlarının hangisinin dolu olduğu kıyıdan görün
 **Bogotá:** Ciclovía'da altınla banttan atlayış bir karo daraldı, ritim taşlarından sonra bayrak kondu, tilki bir taşla durduruldu; terazinin sahanlığı bir karo indi; sönen ritim taşının arasında sis artık kaldırıyor (`inLift`; Reykjavík ve Chongqing'de de); Nubia'nın sözü yere uydu, Jairo'nun baretini kasket aldı. Açık: uzak fon her bölümde aynı sokak, Monserrate'de sis yolcuyu ekranın üstüne çıkarıyor.
 
 **Mérida:** meydan yolunda dıştan çıkan kaçak yol kapandı; Homún'da karşı kıyı iki karo yükseldi, yılan yolun sonunda 5 sn bekler (`SERPENT.rest`); kancalar arasındaki ok kalktı, Uxmal'daki çift okun biri bacaya indi; tabelalar tarif değil ipucu; içine çeken boss menzil dışındaki yolcuya yürür (`pullWalk`, 14 boss'ta denendi). "Şimdi Bas!" yolcuyu örtünce saydamlaşır. Açık: yarış kaçınca dönüş uzun, düğmeler alttaki yılanı örtüyor.
+
+**Mostar, Brugge, Selanik (30 Aralık 2026):** üçü de elle oynandı (yukarıdaki puanlar düzeltmeden öncedir), bulgular düzeltildi, yeniden elle oynanmadı.
+Mostar: Eski Köprü'nün atlama sahanlığı üç karo indi (su atlamadan görünür), pazarın ikinci taşı dört karo, kırılan taşın yerini alttaki su doldurur.
+Brugge: terazinin çıkıntısı bir karo indi, yukarı dash tabelada yazıyor, Minnewater'ın asılı taşı bir karo alçak, Yeraltı Borusu artık kapalı mekân (`beerpipe`), kilit kapağının merdiveni boru oldu.
+Selanik: Beyaz Kule'nin ve vinç kulesinin tepesine bayrak, asılı gülün tepesindeki kuşa değmek de sayılır (Ushuaia'da değil: orada değmeden geçmek bulmaca), iniş yerindeki yengeç taşındı, Ladadika'nın ikinci buharı dikene dek iner, dar yerde şemsiye yarı kapanır.
+Ortak: arkasında tehlike ya da hedef olan DASH ve ZIPLA saydamlaşır (`game/touchCover.ts`) · çökme işaretleri dikene dek yerde kalır · savurmanın son dalgası yavaşladı · yorgun boss'un iki yanında 14 px basış payı · düşerken ipucu kartı solar.
+Açık: joystick de bir şeyleri örtüyor; Liman'da ve ritim kapağında karşı kıyı kalkarken görünmüyor; Selanik'te üç yazı üst üste gelebiliyor (tabela, ok kartı, bayrak sözü).
 
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.

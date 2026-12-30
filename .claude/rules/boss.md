@@ -151,6 +151,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
     Kod: `BOSS` sabitleri (`lunge*`, `pull*`, `swipe*`, `crush*`), `bossPull` (sim `moveX` ile uygular: duvar/sahanlık sığınak), `bossZone` (savurma ve ısırık bölgesi, `touchBoss`
     öldürür; `swipeReach` boyu, `swipeSlam` son vuruşu verir; ısırık `pull` hamlesinin `n` 1 evresi), `bossCues` (halka/şerit/bölge). Görünüm `bossFx.ts` (`drawBossCues`, `drawBossAura` rüzgâr çizgileri), ses `bossFx:lunge|pull|swipe|crush`.
     Tasarım: `crush` en az 8 karoluk arena ister; `pull` ile `shield` aynı listede ≤ 3 hamleyle kullanılmaz (`BOSS_TIME`). Hızlı deneme: `MOVES=lunge,swipe FURY=crush TIER=3 HP=5 node scripts/run.mjs scripts/bossbot.ts <şehir>`.
+    `crush` işareti açılmamış şeritlerde saldırı boyunca kalır. Son savurmanın dalgası `swipeWave` (0,7) katı hızlıdır: bölgeden yeni kaçan dibinde doğan dalgayı görür. Yorgun boss'a tepeden inen basış iki yanda `stompSide` (14 px) payla sayılır.
     Kanıt `tests/boss.test.ts` "boss motoru" (sıra her denemede aynı, işaret ≥ 0,6, her yeni hamlenin izi); gözle: `node scripts/art/motion.cjs <png> --ne=hamle --kim=<şehir> --hamle=swipe` (ya da `summon`).
   - **Omurga ve gövde (ortak katman, `bossDraw.ts` `paintBoss` + `paintBody`).** Şehir çizimleri değişmedi; gövde ara tuvale çizilir ve ince
     yatay şeritlerle ekrana basılır, şeritler tabandan tepeye artan kaydırılır: **omurga bükülmesi** (`Fx.a1` gövde, `a2` baş). İşarette hamleye

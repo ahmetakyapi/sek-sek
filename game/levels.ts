@@ -5644,7 +5644,7 @@ export const EUROPE: LevelDef[] = [
     secret: { title: 'Tepa Pazarı', text: 'Tepa, Osmanlı döneminden beri aynı yerde kurulan bir pazardır. Mevsiminde tezgâhları incir ve nar doldurur; nar, Hersek’in simgesi sayılır.' },
     hints: [
       'Kujundžiluk: Kilit taşı üstünde yürüyeni taşır, yüksekten düşeni taşımaz. Dükkânların arasından dama çık, kendini bırak.',
-      'Tepa Pazarı: Çengele doğru dash at, seni dikenin üstünden savurur. İkinci taşa deliğin sol kenarından in.',
+      'Tepa Pazarı: Çengele doğru dash at, seni dikenin üstünden savurur. Delikten geçince sola süzül, ikinci taş orada.',
       'Halebija ve Tara: Bu köprü kilit taşından. Hızlı inersen yıkılır; kulenin duvarına sürtün ya da son anda dash at.',
       'Eski Köprü: Su yüksekken düşüş yumuşar. Kemerin tepesinde bekle, Neretva çekilince atla.',
       'Kriva Ćuprija: Koşup atlayan köprüye düşer ve onu yıkar. Önce dibindeki taşa bak; kapının anahtarı onun altında.',
@@ -5683,8 +5683,8 @@ export const EUROPE: LevelDef[] = [
     secret: { title: 'Fırıncıların Değirmeni', text: 'Kruisvest’teki Sint-Janshuis Değirmeni 1770’te yapıldı; parasını 26 fırıncı ustası ortaklaşa verdi. Yıllarca susan taşları 1964’te yeniden döndü, bugün hâlâ un öğütebiliyor.' },
     hints: [
       'Dantel Merkezi: Bir makaraya dokun, sonra ötekine. Aralarına ip gerilir; yataysa yürü, dikeyse tırman.',
-      'Rozenhoedkaai: Tekne kanalın yarısında durur. Her yeni ip eskisini söker; önce sağa, sonra yukarı, sonra sola.',
-      'Belfort: Bacayı sekerek çık. Bir kefeyi batır, öbürü yükselsin; batmadan üstünden zıpla.',
+      'Rozenhoedkaai: Yeni ip eskisini söker; önce sağa, sonra yukarı, sonra sola. Yüksek makaraya yukarı basıp dash at.',
+      'Belfort: Bacayı sekerek çık. Bir kefeyi batır, yükselen öbüründen zıplayıp yukarı dash at.',
       'Yeraltı Borusu: Çatlak taşta oyalanma, oku atla, vananın anahtarını kap. Baca daralınca sekerek yüksel.',
       'Kruisvest: Değirmenin tepesindeyken üstteki makaraya zıpla, sonra alttaki kanada in. İp tam önüne gerilir.',
       'Minnewater: İp yalnız son iki makarayı hatırlar. Kuleden kuleye gerilsin istiyorsan aradakine hiç değme.',

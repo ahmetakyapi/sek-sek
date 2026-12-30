@@ -191,6 +191,13 @@ describe('mochi (Nara)', () => {
 })
 
 describe('kilit taşı (Mostar)', () => {
+  it('altı derin su olan taş kırılınca su oraya yükselir: iki su arasında boşluk kalmaz', () => {
+    const w = mk([row({ 1: 'P' }), ...blank(9), row({ 0: 'ťťť', 3: '#'.repeat(37) }), row({ 0: 'WWWW', 4: '#'.repeat(36) }), G])
+    expect(w.isSolid(1, 10)).toBe(true)
+    play(w, 2)
+    expect(w.tile(1, 10)).toBe(w.tile(1, 11))
+    expect(w.isSolid(1, 10)).toBe(false)
+  })
   const map = [...blank(9), row({ 1: 'P', 38: 'E' }), row({ 0: '####', 10: 'ťťť', 30: '##########' }), ...blank(4), G]
   const drop = (from: number) => {
     const w = mk(map)

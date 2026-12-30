@@ -235,6 +235,7 @@ Taze oyuncu turunda çıkan sürtünmelerin kuralı; yeni ekran da bunlara uyar.
 - **Kayan alanın altı soluklaşır** (`.overlay-scroll`, `.more-below`): devamı olduğu görülür, sonuna gelince solma kalkar.
 - **Durum adıyla yazılır.** Yarım koşu listede ve kartta "Yarım · 1/7"; oynanmamış şehir "Eksik Hatıra" sayılmaz; Mola'da Checkpoint bir düşüş yazdığını söyler.
 - **Tek hakkın kuralı oynamadan önce tam okunur** (Modlar'daki Günlük kartı). Hiç şehir bitirmemiş oyuncuya bu kart altın düğmeyle itilmez.
+- **Saydamlaşan düğme** (`game/touchCover.ts`): DASH ve ZIPLA'nın arkasında diken, düşman, hatıra ya da düzenek varken dolgu ve yazı çekilir, çember kalır; basılıyken eski hâli. Joystick'e uygulanmaz.
 - **Düğmeleri Yerleştir** (`lib/touchPlace.ts`, `components/TouchPlace.tsx`): ZIPLA ve DASH'in yeri ve boyu ekran oranıyla, dik ve yatay ayrı, cihazda saklanır.
   Düğmenin yüzü tek yerdedir (`ButtonFace`).
 
