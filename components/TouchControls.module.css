@@ -182,3 +182,21 @@
   .actions [aria-pressed='true'] .face { opacity: 1; }
   .face { gap: 0; }
 }
+
+/* Düğmeleri Yerleştir: sağdaki kesik çerçeve düğmelerin gezebileceği yer, kart sol yarıda (düğmeleri örtmez) */
+.placing { z-index: 60; position: fixed; pointer-events: auto; background: rgb(8 13 30 / .93); touch-action: none; }
+.placeArea { position: absolute; left: 42%; right: 4px; top: 26%; bottom: 4px; border: 2px dashed rgb(215 239 255 / .3); border-radius: 18px; }
+.placeCard {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: min(320px, calc(42% - max(12px, env(safe-area-inset-left)) - 8px));
+  padding: 14px;
+}
+.placing .actions button { touch-action: none; cursor: grab; }
+.placing .actions button .face { opacity: .85; }
+.placing .actions [data-picked='true'] .face { opacity: 1; box-shadow: inset 0 0 0 2px white, 0 0 0 4px rgb(var(--tint) / .55); }
+@media (orientation: portrait) {
+  .placeCard { width: calc(100% - 24px); }
+  .placeArea { top: 40%; }
+}

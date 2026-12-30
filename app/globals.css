@@ -117,6 +117,25 @@ input {
   mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 18px), transparent);
 }
 
+/* Kayan her listenin altı, aşağıda içerik kaldıysa solar; sonuna gelince netleşir (30 Aralık 2026: Görevler, Ayarlar ve Modlar'da
+   kart ortasından kesiliyor, listenin sürdüğü anlaşılmıyordu). Kaydırma yoksa zaman çizgisi çalışmaz, maske de görünmez.
+   Panelin kendisi kayıyorsa (`.pixel-panel`) çerçevesi solmasın diye dışarıda kalır. Desteklemeyen tarayıcı eskisi gibi. */
+@property --more-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --more-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes scroll-more {
+  0% { --more-top: 0px; --more-bottom: 30px; }
+  6% { --more-top: 16px; }
+  94% { --more-bottom: 30px; }
+  100% { --more-top: 16px; --more-bottom: 0px; }
+}
+@supports (animation-timeline: scroll(self)) {
+  .overlay-scroll:not(.pixel-panel, .fade-edges, .scene-shade), .more-below {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--more-top), #000 calc(100% - var(--more-bottom)), transparent);
+    animation: scroll-more linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
 /* Menülerin arkasındaki boyalı şehir: resim önce küçük kartından, sonra tam boyuyla gelir; üstü okunacak kadar koyulur */
 .menu-scene {
   position: absolute;
@@ -395,6 +414,9 @@ button.mode-card:focus-visible {
   background: rgb(12 20 43 / 0.4);
   box-shadow: none;
 }
+.task-go { cursor: pointer; }
+.task-go-arrow { transition: transform 140ms ease; }
+.task-go:is(:hover, :focus-visible) .task-go-arrow { transform: translateX(3px); }
 .mode-tile.locked .mode-art {
   opacity: 0.6;
   border-style: dashed;
@@ -1148,10 +1170,12 @@ button.mode-card:focus-visible {
   animation: title-card 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @media (max-width: 680px) {
-  .title-card { top: max(90px, 19%); }
+  .title-card { top: max(calc(var(--safe-top) + 146px), 21%); }
 }
 @media (max-height: 500px) {
   .title-card { top: max(44px, 12%); }
+  /* günün kuralı iki satır yazarken şehrin adı onun altına iner */
+  :has(> .msg-lane[data-kind='note']) > .title-card { top: calc(var(--safe-top) + 86px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .title-card { animation: card-still 2s step-end both; }
@@ -1240,6 +1264,8 @@ figcaption {
 /* dik ekranda bayrak sözü iki satıra kırılır: kart açıkken yalnız "Checkpoint" kalır, kartın başlığını örtmez */
 @media (orientation: portrait) {
   .msg-lane[data-tip][data-kind='flag'] .msg-text { display: none; }
+  /* günün kuralı üç satır sürer: sonu kesilmesin */
+  .msg-lane[data-kind='note'] .msg-body { -webkit-line-clamp: 3; }
 }
 .msg-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; font-size: 13px; line-height: 1; }
 .msg-flag { border-radius: 50%; background: #e30a17; color: #fff; font-size: 11px; }
@@ -1842,8 +1868,18 @@ html[data-parmak] :is(button, a, [tabindex]):focus-visible { outline: none; }
   background: #182340f0;
   box-shadow: inset 0 0 0 1px #ffdaa570;
 }
-.title-panel .cover-chips .menu-mini[aria-pressed=true] { background: var(--surface-chosen); color: var(--ink-chosen); }
-.title-panel .menu-mini[aria-pressed=true] svg { color: var(--color-teal); }
+/* Müzik bir açma düğmesidir, seçili sekme gibi dolu durmaz: açıkken çubuklar çalar, kapalıyken notanın üstü çizilir */
+.title-panel .cover-chips .menu-mini[aria-pressed=true] { background: transparent; box-shadow: none; }
+.menu-eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 13px; height: 12px; }
+.menu-eq i { flex: 1; height: 100%; border-radius: 1px; background: var(--color-teal); transform: scaleY(.55); transform-origin: bottom; }
+.menu-eq i:nth-child(2) { transform: scaleY(1); }
+.menu-eq i:nth-child(3) { transform: scaleY(.35); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes menu-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  .menu-eq i { animation: menu-eq 820ms ease-in-out infinite alternate; }
+  .menu-eq i:nth-child(2) { animation-duration: 640ms; animation-delay: -300ms; }
+  .menu-eq i:nth-child(3) { animation-duration: 980ms; animation-delay: -520ms; }
+}
 .title-panel .menu-mini[aria-pressed=false] { color: var(--color-muted); }
 .title-panel footer { color: #e1dfde; }
 .cover-counts > span + span { border-inline-start: 1px solid #ffffff30; padding-inline-start: 8px; }
@@ -2083,11 +2119,11 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   --btn-line: color-mix(in srgb, var(--tone) 74%, transparent);
   --btn-surface: linear-gradient(125deg, color-mix(in srgb, var(--tone) 17%, var(--color-panel-2)), var(--color-panel));
 }
-.city-row:disabled {
+.city-row[data-state=locked] {
   background: color-mix(in srgb, var(--color-panel-2) 56%, var(--color-ink));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-line) 65%, transparent);
 }
-.city-row:is(:focus-visible, :enabled:hover) { --btn-line: var(--tone); }
+.city-row:is(:focus-visible, :not([data-state=locked]):hover) { --btn-line: var(--tone); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes landscape-in {
     from { opacity: 0; transform: scale(1.028); }
@@ -2108,7 +2144,7 @@ button.story-face:is(:hover, :focus-visible, [aria-expanded=true]) { box-shadow:
   .city-intro .city-banner > img { animation: banner-in 580ms var(--ease-arrive) both; }
   .city-intro .city-banner .stamp { animation: rise 240ms 52ms var(--ease-arrive) backwards; }
   .city-row img { transition: transform .32s var(--ease-arrive); }
-  .city-row:is(:focus-visible, :enabled:hover) img { transform: scale(1.06); }
+  .city-row:is(:focus-visible, :not([data-state=locked]):hover) img { transform: scale(1.06); }
 }
 
 .route-stops {
@@ -3166,7 +3202,7 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   .mode-tile:not(.locked):hover::before,
   .mode-card:hover::before,
   .menu-tile:hover::before,
-  .city-row:not(:disabled):hover::before {
+  .city-row:not([data-state=locked]):hover::before {
     opacity: 1;
   }
 }
@@ -5284,6 +5320,8 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   .msg-lane[data-tip='long'] { top: calc(var(--safe-top) + 122px); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  /* kart hedef yazısının ("Meydana Git") üstüne geliyordu: kart açıkken hedef çekilir */
+  :has(> .tip-row) .hud-goal { display: none; }
   .tip-row { padding-inline: calc(max(12px, env(safe-area-inset-left)) + 100px) calc(max(12px, env(safe-area-inset-right)) + 282px); }
   .msg-lane[data-tip='short'] { top: calc(var(--safe-top) + 66px); }
   .msg-lane[data-tip='long'] { top: calc(var(--safe-top) + 86px); }

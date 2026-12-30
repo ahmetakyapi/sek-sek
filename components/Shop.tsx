@@ -80,6 +80,50 @@ export interface WalletParts {
   seals: number
 }
 
+/** cüzdana ya da yetmeyen fiyata dokununca: Parça'nın geldiği yerler ve Görevler'e kısayol */
+function HowToEarn({ onClose, onTasks }: { onClose: () => void; onTasks: () => void }) {
+  const t = useT()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  const rows = [
+    [t('Hatıra, pul ve nazar'), t('şehirlerde bul'), '1'],
+    [t('Boss'), t('ilk kez yen'), '2'],
+    [t('Usta Mührü'), t('ustaların sınavını geç'), '3'],
+    [t('Görevler ve Sandık'), t('her gün yenilenir'), '★'],
+  ]
+  return (
+    <div className={styles.how} onClick={onClose}>
+      <div className="rise pixel-panel no-kilim w-full max-w-sm p-4" role="dialog" aria-modal="true" aria-label={t('Parça Nasıl Kazanılır')} onClick={(e) => e.stopPropagation()}>
+        <h3 className="flex items-center gap-2 font-display text-[20px] leading-tight text-cream">
+          <Collectible name="pouch" size={28} />
+          {t('Parça Nasıl Kazanılır')}
+        </h3>
+        <ul className="mt-3 divide-y divide-line/50">
+          {rows.map(([what, where, n]) => (
+            <li key={what} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0 text-[14px] font-semibold leading-snug text-cream">
+                {what} <span className="block text-[13px] font-normal text-muted">{where}</span>
+              </span>
+              <b className="shrink-0 font-display text-[18px] font-normal tabular-nums text-gold">{n === '★' ? n : `+${n}`}</b>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button className="pixel-btn min-h-[44px] justify-center text-[14px]" onClick={onClose}><BtnIcon kind="close" />{t('Kapat')}</button>
+          <button className="pixel-btn primary min-h-[44px] justify-center text-[14px]" autoFocus onClick={onTasks}><BtnIcon kind="check" />{t('Görevler')}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /** CSS medya sorgusunu izler (dar ekran düzeni: DOM de buna göre kurulur). Mağaza yalnız tıklamadan sonra açıldığı için ilk değer doğrudan okunur. */
 function useMedia(query: string) {
   const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
@@ -216,6 +260,7 @@ export default function Shop({
   onSaveOutfit,
   onWear,
   onBack,
+  onTasks,
   onDance,
 }: {
   /** kılığı kurulan yolcu: sekmeyi değiştirmek oyundaki yolcuyu da değiştirir */
@@ -253,6 +298,8 @@ export default function Shop({
   onSaveOutfit: (hero: Hero, i: number, k: Kit | null) => void
   onWear: (hero: Hero, k: Kit) => void
   onBack: () => void
+  /** "Parça Nasıl Kazanılır" kutusundan Görevler'e */
+  onTasks: () => void
   /** sahne dans ediyor: dans müziği çalar */
   onDance: (on: boolean) => void
 }) {
@@ -294,6 +341,7 @@ export default function Shop({
   // fiyata göre sırala (ucuzdan pahalıya); kapalıyken dükkânın kendi sırası
   const [cheap, setCheap] = useState(false)
   // toplu alım onayı: 'draft' (denenen kombin) ya da setin kimliği
+  const [how, setHow] = useState(false)
   const [confirm, setConfirm] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<Hero, Kit>>(kits)
   const [mode, setMode] = useState<DemoMode>(tab === 'dance' ? 'dans' : 'dongu')
@@ -458,7 +506,7 @@ export default function Shop({
   const lockedFocus = item && !isMine(item) ? item : undefined
   const lockedLook = lookItem && focus.k === 'look' && !lookMine(focus.axis, lookItem) ? lookItem : undefined
   const buyBtn = (price: number, onClick: () => void) => (
-    <button className="pixel-btn primary w-full justify-center" disabled={wallet < price} onClick={onClick}>
+    <button className={`pixel-btn w-full justify-center ${wallet < price ? '' : 'primary'}`} onClick={wallet < price ? () => setHow(true) : onClick}>
       <BtnIcon kind="bag" />
       {wallet < price ? t('{n} Parça Daha Bul', { n: price - wallet }) : t('Al ve Giy · {n} Parça', { n: price })}
     </button>
@@ -486,10 +534,9 @@ export default function Shop({
   const bundleBtn = (key: string, st: { missing: { length: number }; price: number }, label: string, go: () => void, small = false) =>
     <div className={styles.buy}>
       <button
-        className={`pixel-btn ${small ? styles.bundle : 'primary'} w-full justify-center`}
-        disabled={wallet < st.price}
+        className={`pixel-btn ${small ? styles.bundle : wallet < st.price ? '' : 'primary'} w-full justify-center`}
         aria-expanded={confirm === key}
-        onClick={() => setConfirm(key)}
+        onClick={() => (wallet < st.price ? setHow(true) : setConfirm(key))}
       >
         <BtnIcon kind="bag" />
         {wallet < st.price ? t('{n} Parça Daha Bul · {k} Eksik', { n: st.price - wallet, k: st.missing.length }) : label}
@@ -1094,12 +1141,13 @@ export default function Shop({
   return (
     <Overlay>
       <div className={`rise pixel-panel no-kilim ${styles.shop}`}>
+        {how && <HowToEarn onClose={() => setHow(false)} onTasks={onTasks} />}
         <header className={styles.head}>
           <h2 className="font-display">{t('Mağaza')}</h2>
-          <span className={styles.wallet} title={t('Cüzdan')}>
+          <button type="button" className={styles.wallet} onClick={() => setHow(true)} title={t('Parça Nasıl Kazanılır')} aria-label={`${t('{n} Parça', { n: wallet })} · ${t('Parça Nasıl Kazanılır')}`}>
             <Collectible name="pouch" size={24} />
             {t('{n} Parça', { n: wallet })}
-          </span>
+          </button>
           {affordTotal > 0 && (
             <button onClick={showAfford} className={styles.afford} title={t('Alabileceklerini göster')} aria-label={t('{n} Öğeye Yetiyor', { n: affordTotal })}>
               <span>{t('{n} Öğeye Yetiyor', { n: affordTotal })}</span>

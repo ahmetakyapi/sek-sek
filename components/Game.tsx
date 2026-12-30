@@ -41,7 +41,8 @@ import { DNF, duelLevel, duelTerms, type DuelSetupValue } from '@/lib/duel'
 import type { ChallengeResult } from '@/components/Challenges'
 import { nextChallenge } from '@/lib/challengeGuide'
 import type { TournamentResult } from '@/components/Tournament'
-import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone } from '@/lib/quests'
+import { applyRun, dealKey, dealRefund, eventFor, markEvent, mondayOf, rewardCoins, rewardScarves, seasonPoints, taskBoard, tierOf, vitrinFor, type Deal, type RunReport, type TaskDone, type TaskPlace } from '@/lib/quests'
+import { forgetScroll, keepScroll } from '@/lib/keepScroll'
 import { CalmSetup } from '@/components/FunModes'
 import { MENU_COURSES } from '@/lib/challengeGuide'
 import type { HourglassResult } from '@/components/Hourglass'
@@ -80,6 +81,7 @@ import NewHero from '@/components/NewHero'
 const byHero = <T,>(f: (h: Hero) => T) => Object.fromEntries(HEROES.map((h) => [h, f(h)])) as Record<Hero, T>
 import { DANCE_KEY, InputManager, danceKeyFree, keyLabel, mirrorInput, normalizeDuo, normalizeKeys } from '@/game/input'
 import PhotoMode from '@/components/PhotoMode'
+import TouchPlace from '@/components/TouchPlace'
 import KeyRemap, { DuoRemap } from '@/components/KeyRemap'
 import type { CoopPlan, CoopResult } from '@/components/Coop'
 import { coopKey } from '@/lib/coopKey'
@@ -105,12 +107,12 @@ import { flagMoment } from '@/game/flagMoments'
 import { LANE_MS, laneMs, pickLane } from '@/lib/messageLane'
 import { record, type GhostRun } from '@/game/ghost'
 import { loadGhost, saveGhost } from '@/lib/ghost'
-import { yarimBul, yarimEskidi, yarimSakla, yarimSil, yarimSur, type YarimKosu } from '@/lib/pausedRun'
+import { yarimBul, yarimEskidi, yarimler, yarimSakla, yarimSil, yarimSur, type YarimKosu } from '@/lib/pausedRun'
 import { cityVersion } from '@/lib/mapVersion'
 import { freshAchievements, type Feat } from '@/lib/achievements'
 import { bookEndingDue, bookEndingOpen } from '@/lib/bookEnding'
 import { TOWER_LIVES, betterTower, seedOf, towerBoost, towerOrder } from '@/lib/tower'
-import { isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/hourglass'
+import { KUM_UNLOCK, isKumRecord, kumCourse, kumDone, kumLeft, kumMark, kumNext, kumOver, kumWeek, startKum as newKum, type KumRun } from '@/lib/hourglass'
 import { markFall, markMeet, markWin, memoOf } from '@/lib/bossMemory'
 import { adoptable, clearGhosts, clearProgress, cloudPart, defaultSave, formatSec, formatTime, yuzde, loadSave, mergeSaves, nextUnplayed, resumeFor, mapNews, ackMapNews, freshSplits, isRenewed, kitOf, scarfIdOf, titleFacts, wornLook, writeSave, beatsBest, betterRush, parseSaveText, SAVE_FAILED, SAVE_KEY, type Player, type Save } from '@/lib/storage'
 
@@ -384,12 +386,6 @@ export default function Game() {
   const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
-  /** Şehirler listesi açılınca sıradaki şehir ortada durur (yalnız liste kendi içinde kayıyorsa; dar ekranda harita yerinde kalır) */
-  const toNext = useCallback((list: HTMLUListElement | null) => {
-    const next = list?.querySelector<HTMLElement>('[data-state="next"]')?.closest('li')
-    if (list && next) list.scrollTop = Math.max(0, next.offsetTop - (list.clientHeight - next.offsetHeight) / 2)
-  }, [])
-
   /** boss girişindeki kartların gerçek alt kenarı (çentik payı, iki satıra kırılan yazı dahil) çizime bildirilir */
   const coachCards = useCallback((el: HTMLOListElement | null) => {
     if (rendererRef.current) {
@@ -471,6 +467,10 @@ export default function Game() {
   const [storyPage, setStoryPage] = useState(0)
   const [canFull, setCanFull] = useState(false)
   const [titleCard, setTitleCard] = useState(0)
+  /** Düğmeleri Yerleştir açık (dokunmatik) */
+  const [placing, setPlacing] = useState(false)
+  /** listede dokunulan kilitli şehir: satır nasıl açılacağını söyler */
+  const [lockedTap, setLockedTap] = useState(-1)
   const [resumeIdx, setResumeIdx] = useState(0)
   const langRef = useRef<'tr' | 'en'>('tr')
 
@@ -489,10 +489,12 @@ export default function Game() {
   const level = localize(ALL_LEVELS[levelIdx], lang)
   /** ana menünün götürdüğü şehir: yarım kalan koşu varsa o, yoksa sıradaki */
   const yarimIdx = useMemo(() => {
-    const y = ready && (screen === 'title' || screen === 'story') ? yarimBul(save.player?.id ?? null) : null
+    const y = ready && (screen === 'title' || screen === 'name' || screen === 'story') ? yarimBul(save.player?.id ?? null) : null
     return y ? ALL_LEVELS.findIndex((l) => l.id === y.level) : -1
   }, [ready, screen, save.player?.id])
   const yolIdx = yarimIdx < 0 ? resumeIdx : yarimIdx
+  /** şehir listesinde yarım kalan koşular: şehir → "alınan bayrak/bayrak sayısı" */
+  const halves = useMemo((): Record<string, string> => (ready && screen === 'map' ? Object.fromEntries(yarimler(save.player?.id ?? null).map((y) => [y.level, `${y.flag}/${y.flags}`])) : {}), [ready, screen, save.player?.id])
   // şehir bir yurt dışı defterindeyse defteri ve sırası (Türkiye'de null)
   const levelBook = bookPlace(level.id)
   // kilitli yolcu seçili kalmışsa (ilerleme silindi, bulut) oyuna Uktun girer; seçim kayıtta durur, açılınca geri gelir
@@ -1978,6 +1980,62 @@ export default function Game() {
   }), [save.gorev, save.odul, today])
   /** Etkinlik ekranının Geri'si: Modlar'dan mı, Görevler'den mi gelindi */
   const returnFromEvent = useRef<Screen>('modes')
+  /** Görevler satırından açılan ekranın Geri'si Görevler'e döner; koşu başlayınca ya da ana menüde bağ kopar */
+  const fromTasks = useRef(false)
+  const backFrom = (usual: Screen) => {
+    const to = fromTasks.current ? 'gorevler' : usual
+    // görevin açtığı süzgeç görevle kapanır
+    if (fromTasks.current) setCityFilter('all')
+    fromTasks.current = false
+    setScreen(to)
+  }
+  /** Skor Tablosu'nun Geri'si geldiği ekrana döner (şehir kartı, Modlar, Görevler); başka yerden açıldıysa ana menüye */
+  const lastScreen = useRef<Screen>('title')
+  const scoresFrom = useRef<Screen>('title')
+  useEffect(() => {
+    if (screen === 'scores') scoresFrom.current = ['intro', 'modes', 'gorevler'].includes(lastScreen.current) ? lastScreen.current : 'title'
+    lastScreen.current = screen
+    if (screen === 'play' || screen === 'title') {
+      if (fromTasks.current) setCityFilter('all')
+      fromTasks.current = false
+    }
+    if (screen === 'title') {
+      onWayRef.current = false
+      forgetScroll()
+    }
+  }, [screen])
+  // dar ekranda liste haritanın altında kalır: süzgeç seçilince sonuçların başı görünür
+  const filterBox = useRef<HTMLDivElement>(null)
+  const showFilter = useRef(false)
+  const pickFilter = (f: CityFilter) => {
+    showFilter.current = f !== 'all' && (f !== cityFilter || screen !== 'map')
+    setCityFilter(f)
+  }
+  useEffect(() => {
+    if (!showFilter.current || screen !== 'map') return
+    showFilter.current = false
+    filterBox.current?.scrollIntoView({ block: 'start' })
+  }, [screen, cityFilter])
+  /** bitmemiş göreve dokunuldu: görevin yapılacağı ekran, işe yarayan süzgeciyle açılır; kilitli mod yerine onu açan ekran gelir */
+  const openTask = (place: TaskPlace) => {
+    ui()
+    const mode = place === 'kural' && !Object.keys(save.best).length ? 'yeni' : place === 'kum' && [...CHALLENGES, ...MASTER_COURSES].filter((c) => save.challenges?.[c.id]).length < KUM_UNLOCK ? 'mucadele' : place
+    // Etkinlik ekranının Geri'si ayrıdır (`returnFromEvent`)
+    fromTasks.current = mode !== 'gunluk' && mode !== 'etkinlik'
+    if (mode === 'etkinlik') returnFromEvent.current = 'gorevler'
+    if (mode === 'gunluk') setScreen('modes')
+    else if (mode === 'dunya') openBook('avrupa')
+    else if (mode === 'mucadele') setScreen('challenges')
+    else if (mode === 'kural') setScreen('ruleSetup')
+    else if (mode === 'kum') setScreen('kumsaati')
+    else if (mode === 'etkinlik') setScreen('etkinlik')
+    else {
+      // bitmiş şehirlerde eksik hatıra yoksa hatıra yeni şehirde toplanır
+      const anyMissing = LEVELS.some((l) => save.best[l.id]?.items.some((got) => !got))
+      pickFilter(mode === 'eksik' && anyMissing ? 'missing' : mode === 'altinsiz' ? 'nogold' : 'new')
+      setScreen('map')
+    }
+  }
   const dailyLevel = ALL_LEVELS.find((l) => l.id === daily.levelId)!
 
   if (pauseKeys && screen !== 'pause') setPauseKeys(false)
@@ -2608,6 +2666,8 @@ export default function Game() {
     rendererRef.current.scarf = sc.id === 'al' ? null : { color: sc.color, shade: sc.shade }
   }, [save.scarf, save.scarfs, hero.id, ready])
 
+  /** ada "Yolculuğa Başla"dan gelindi: misafir sürerse ana menüye değil şehre gidilir (girişte bulut kaydı önce birleşir) */
+  const onWayRef = useRef(false)
   const startJourney = () => {
     soundRef.current?.unlock()
     ui()
@@ -2620,7 +2680,10 @@ export default function Game() {
       return firstPlay()
     }
     if (!save.character) return setScreen('character')
-    if (!save.player && !save.skippedName) return setScreen('name')
+    if (!save.player && !save.skippedName) {
+      onWayRef.current = true
+      return setScreen('name')
+    }
     if (!save.seenStory) {
       setStoryPage(0)
       return setScreen('story')
@@ -2693,7 +2756,7 @@ export default function Game() {
       }}>{ic(t('← Geri'))}</button>
       {draft?.mode !== 'login' && <Terms className="hidden text-right short:block" />}
       {!returnRef.current && (
-        <button className="pixel-btn text-[14px]" onClick={() => afterName({ skippedName: true })}>
+        <button className="pixel-btn shrink-0 whitespace-nowrap text-[14px] short:px-3 short:text-[13px]" onClick={() => afterName({ skippedName: true })}>
           <BtnIcon kind="user" />
           {t('Misafir Olarak Devam Et')}
         </button>
@@ -2715,7 +2778,8 @@ export default function Game() {
     if (!next.seenStory) {
       setStoryPage(0)
       setScreen('story')
-    } else setScreen('title')
+    } else if (onWayRef.current && !part.player) loadLevel(yolIdx)
+    else setScreen('title')
   }
 
   finishRef.current = () => {
@@ -3460,6 +3524,11 @@ export default function Game() {
           <span className="text-muted">A / Y</span> {t('Zıpla')} · <span className="text-muted">X / B / RT</span> {t('Dash')} · <span className="text-muted">Start</span> {t('Mola')} · <span className="text-muted">{t('Titreşim')}</span> {t('Destekleyen kollarda açık')}
         </dd>
       </dl>
+      {showTouch && (
+        <SetRow label={t('Düğmeleri Yerleştir')} hint={t('Zıpla ve Dash’in yerini ve boyunu parmağına göre ayarla.')}>
+          <button className="set-btn" onClick={() => setPlacing(true)}>{t('Ayarla')}</button>
+        </SetRow>
+      )}
       <p className="set-tip px-1 py-2 text-[13px] leading-snug text-muted">{t('Duvara doğru basılı tutup zıplarsan tırmanırsın. Dash yere değince ya da düşmana basınca yenilenir: atkın renkliyse hazır, griyse harcandı.')}</p>
     </SetSection>
   )
@@ -3503,9 +3572,9 @@ export default function Game() {
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {screen === 'pause' && (
-            <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={() => setPauseKeys(true)}>
-              <span className="truncate">{t('Tuşları Değiştir')}</span>
-              <span aria-hidden className="text-[18px] leading-none text-gold/80">⌨</span>
+            <button type="button" className="pixel-btn min-h-[40px] min-w-0 justify-between gap-2 px-2.5 py-2 text-left text-[13px] short:min-h-[36px] short:py-1.5" onClick={() => (showTouch ? setPlacing(true) : setPauseKeys(true))}>
+              <span className="truncate">{showTouch ? t('Düğmeleri Yerleştir') : t('Tuşları Değiştir')}</span>
+              <span aria-hidden className="text-[18px] leading-none text-gold/80">{showTouch ? '✥' : '⌨'}</span>
             </button>
           )}
           {canFull && (
@@ -3548,7 +3617,7 @@ export default function Game() {
   const pauseActs = useRef({ retry: pauseRetry, leave: leaveRun, photo: openPhoto, ghost: toggleGhost, plain: plainRun })
   pauseActs.current = { retry: pauseRetry, leave: leaveRun, photo: openPhoto, ghost: toggleGhost, plain: plainRun }
   useEffect(() => {
-    if (screen !== 'pause' || pauseKeys || resumeN !== null) return
+    if (screen !== 'pause' || pauseKeys || placing || resumeN !== null) return
     const on = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
       const el = e.target as HTMLElement | null
@@ -3565,7 +3634,7 @@ export default function Game() {
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
-  }, [screen, pauseKeys, resumeN])
+  }, [screen, pauseKeys, placing, resumeN])
   // Mola'daki mod bilgisi: kural, kalan süre, deneme
   const dailyRule = modeRef.current?.kind === 'daily' ? modeRef.current.run.rule : null
   const modeRule = dailyRule && DAILY_RULES[dailyRule]
@@ -3682,7 +3751,7 @@ export default function Game() {
             <TutorialHint key={tutStep} step={tutStep} touch={showTouch} keys={normalizeKeys(save.keys)} />
           ) : null}
           {tip && (
-            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${inRow ? 'tip-row' : ''} ${tipDim ? 'opacity-25' : hint || npc >= 0 ? 'portrait:opacity-0' : ''} ${tipLow || inRow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+108px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
+            <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 transition-opacity duration-200 ${inRow ? 'tip-row' : ''} ${tipDim ? 'opacity-25' : hint || npc >= 0 ? 'portrait:opacity-0' : ''} ${tipLow || inRow ? '' : 'landscape:justify-start landscape:pl-[max(12px,env(safe-area-inset-left))]'} ${tipLow ? (showTouch ? 'bottom-[calc(env(safe-area-inset-bottom)+212px)] [@media(max-height:500px)]:bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+28px)]') : 'top-[calc(var(--safe-top)+118px)] [@media(max-height:500px)]:top-[calc(var(--safe-top)+72px)]'}`} role="status" aria-live="polite">
               <div key={tip.at} className={`tip-card ${inRow ? 'text-center' : ''} max-w-[min(560px,92vw)] bg-ink/90 px-3 py-2 ${tip.sign ? 'landscape:max-w-[min(480px,46vw)]' : tipLow ? 'short:max-w-[min(420px,48vw)]' : 'landscape:max-w-[min(420px,42vw)]'} short:px-2.5 short:py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]`} style={{ animationDuration: `${tip.ms}ms` }}>
                 <p className={`flex items-center gap-2 text-[13px] font-bold text-gold short:text-[12px] ${inRow ? 'justify-center' : ''}`}>
                   <span className="grid h-5 w-5 shrink-0 place-items-center bg-gold text-[12px] text-ink short:h-4 short:w-4 short:text-[11px]" aria-hidden>{tip.tip.id.startsWith('boss:') ? '!' : '?'}</span>
@@ -4164,22 +4233,22 @@ export default function Game() {
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-3xl text-cream short:text-2xl">{t("Şehirler")}</h2>
               {/* yolun özeti bir bakışta: geçilen, altın, hatıra, lider olunan şehir */}
-              <CityStats save={save} ranks={cityRanks} filter={cityFilter} player={!!save.player} onFilter={setCityFilter} />
+              <CityStats save={save} ranks={cityRanks} filter={cityFilter} player={!!save.player} onFilter={pickFilter} />
               {/* yatay telefon: listenin üstünde yer yok, süzgeç başlık satırında */}
               <div data-kisa-suzgec className="hidden min-w-0 flex-1 justify-center gap-1.5 overflow-x-auto short:flex" role="group" aria-label={t('Süzgeç')}>
                 {CITY_FILTERS.map(([k, label]) => (
-                  <button key={k} type="button" className="mode-filter shrink-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => setCityFilter(k)}>
+                  <button key={k} type="button" className="mode-filter shrink-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => pickFilter(k)}>
                     {t(label)}
                   </button>
                 ))}
               </div>
-              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
+              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => backFrom('title')}>
                 {ic(t("← Geri"))}
               </button>
             </div>
             {/* geniş ekranda: solda görevler ve ekran boyunun izin verdiği en büyük harita; sağdaki liste haritanın boyunda, kendi içinde kayar */}
             {/* dar ekranda görevler, harita ve liste tek bir alanda birlikte kayar (başlık yerinde kalır); kenarlar yumuşakça solar */}
-            <div className="overlay-scroll fade-edges -mx-2 mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 side:mx-0 side:mt-3 side:grid side:grid-cols-[minmax(0,auto)_minmax(280px,1fr)] side:gap-5 side:overflow-visible side:px-0 side:pb-0 side:[mask-image:none] short:mt-2 short:gap-3">
+            <div ref={keepScroll('sehirler')} className="overlay-scroll fade-edges -mx-2 mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 side:mx-0 side:mt-3 side:grid side:grid-cols-[minmax(0,auto)_minmax(280px,1fr)] side:gap-5 side:overflow-visible side:px-0 side:pb-0 side:[mask-image:none] short:mt-2 short:gap-3">
               <div className="min-w-0 max-w-full wide:w-[min(calc((100dvh-260px)*2.08),calc(100vw-480px),1040px)] short:w-[calc((100dvh-120px)*2.08)]">
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 side:mt-0 short:hidden">
                   {challenges.map(([title, ch, done]) => {
@@ -4221,7 +4290,7 @@ export default function Game() {
                                 <span className="font-normal opacity-75">· {b.items.filter(Boolean).length}/3</span>
                               </>
                             ) : (
-                              <span className="font-normal opacity-80">{t('Oynanmadı')}</span>
+                              <span className="font-normal opacity-80">{halves[l.id] ? `${t('Yarım')} · ${halves[l.id]}` : t('Oynanmadı')}</span>
                             )}
                             <RankTag rank={cityRanks[l.id]} className="ml-auto" />
                           </p>
@@ -4233,7 +4302,7 @@ export default function Game() {
               </div>
               <div className="relative mt-4 side:mt-0 side:flex side:min-h-[160px] side:flex-1 side:flex-col">
                 {/* arama ve süzgeç: tekrar oynamaya değer şehirleri bulmak için (eksik hatıra, altın yok, lider değilim) */}
-                <div className="mb-2 flex flex-col gap-1.5 short:hidden">
+                <div ref={filterBox} className="mb-2 flex flex-col gap-1.5 short:hidden">
                   <input
                     type="search"
                     value={cityQuery}
@@ -4247,7 +4316,7 @@ export default function Game() {
                   <div className="@container">
                   <div className="grid grid-cols-2 gap-1.5 @[46rem]:grid-cols-4" role="group" aria-label={t('Süzgeç')}>
                     {CITY_FILTERS.map(([k, label]) => (
-                      <button key={k} type="button" className="mode-filter min-w-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => setCityFilter(k)}>
+                      <button key={k} type="button" className="mode-filter min-w-0 whitespace-nowrap text-center" aria-pressed={cityFilter === k} onClick={() => pickFilter(k)}>
                         {t(label)}
                       </button>
                     ))}
@@ -4257,7 +4326,7 @@ export default function Game() {
                   <FilterHint save={save} ranks={cityRanks} filter={cityFilter} onPick={(i) => loadLevel(i)} onClear={() => setCityFilter('all')} />
                 </div>
                 <div className="side:relative side:min-h-[120px] side:flex-1">
-                <ul ref={toNext} className="stagger overlay-scroll grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 side:absolute side:inset-0 side:grid-cols-1 side:overflow-y-auto side:pr-1" onPointerLeave={() => setCityPeek(null)}>
+                <ul ref={keepScroll('sehir-listesi', toNext)} className="stagger overlay-scroll grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2 side:absolute side:inset-0 side:grid-cols-1 side:overflow-y-auto side:pr-1" onPointerLeave={() => setCityPeek(null)}>
                   {LEVELS.map((l, i) => {
                     const locked = i > save.unlocked
                     const best = save.best[l.id]
@@ -4268,8 +4337,8 @@ export default function Game() {
                         <button
                           data-state={locked ? 'locked' : best ? 'done' : i === save.unlocked ? 'next' : 'open'}
                           className="city-row pixel-btn w-full items-stretch gap-0 overflow-hidden p-0 text-left"
-                          disabled={locked}
-                          onClick={() => loadLevel(i)}
+                          aria-disabled={locked}
+                          onClick={() => (locked ? setLockedTap(i) : loadLevel(i))}
                           onPointerEnter={(e) => e.pointerType === 'mouse' && setCityPeek(locked ? null : i)}
                           onFocus={(e) => e.currentTarget.matches(':focus-visible') && setCityPeek(locked ? null : i)}
                           onBlur={() => setCityPeek(null)}
@@ -4300,12 +4369,13 @@ export default function Game() {
                               <span className="block font-display text-base leading-tight break-words">{l.name}</span>
                               {l.nickname && <span className="block text-[12px] font-semibold leading-snug text-gold/90 text-pretty">{localize(l, lang).nickname}</span>}
                               <span className="block text-[12px] leading-snug text-muted">
-                                {localize(l, lang).subtitle}
+                                {locked && lockedTap === i ? <b className="text-gold" role="status">{t('Şehirler sırayla açılır. Sıradaki: {city}', { city: LEVELS[save.unlocked].name })}</b> : localize(l, lang).subtitle}
                                 <span className={`ml-2 inline-block rounded-md border px-1.5 py-px align-middle text-[12px] font-bold ${DIFF_TONE[l.difficulty]}`}>{t(l.difficulty)}</span>
                               </span>
                             </span>
                             <span className="flex shrink-0 flex-col items-end gap-1 text-[12px] text-muted">
-                              {locked ? <span className="flex items-center gap-1">🔒 {t('Kilitli')}</span> : best && !best.stale ? <span className="font-semibold text-cream">{formatTime(best.timeMs)}</span> : best ? t('Yeni Yol') : <span className="font-bold text-accent-2">{t('Oynanmadı')}</span>}
+                              {locked ? <span className="flex items-center gap-1">🔒 {t('Kilitli')}</span> : best && !best.stale ? <span className="font-semibold text-cream">{formatTime(best.timeMs)}</span> : best ? t('Yeni Yol') : halves[l.id] ? null : <span className="font-bold text-accent-2">{t('Oynanmadı')}</span>}
+                              {halves[l.id] && <span className="font-bold text-gold">{t('Yarım')} · {halves[l.id]}</span>}
                               {best && (
                                 <span className="flex items-center gap-1.5" aria-label={t('{n}/3 hatıra', { n: found })}>
                                   {!best.stale && <MedalBadge medal={medalFor(l, best.timeMs)} />}
@@ -4354,7 +4424,7 @@ export default function Game() {
                   {introBest ? (
                     <span className="rounded-md bg-teal/15 px-2 py-0.5 text-teal">{t('✓ Geçildi')}</span>
                   ) : (
-                    <span className="rounded-sm border border-dashed border-line px-2 py-0.5 text-muted">{t('Henüz Geçilmedi')}</span>
+                    <span className="rounded-sm border border-dashed border-line px-2 py-0.5 text-muted">{introYarim ? `${t('Yarım')} · ${introYarim.flag}/${introYarim.flags}` : t('Henüz Geçilmedi')}</span>
                   )}
                   {introBest && (
                     <span className="flex items-center gap-1 rounded-sm bg-ink/60 px-2 py-0.5 text-cream">
@@ -4586,7 +4656,7 @@ export default function Game() {
                     <div className="mt-3 grid grid-cols-2 gap-2.5 short:mt-2 short:gap-2">
                       {(
                         [
-                          ['flag', t('Checkpoint'), hakli ? t('Bir hak gider') : t('Son bayraktan'), 'R', t('Checkpoint’e Dön'), pauseRetry],
+                          ['flag', t('Checkpoint'), hakli ? t('Bir hak gider') : t('Son bayrak · 1 düşüş'), 'R', t('Checkpoint’e Dön'), pauseRetry],
                           ['restart', t('Baştan Başla'), hakli ? t('Bir hak gider') : t('Şehrin başından'), '⇧R', t('Baştan Başla'), pauseRestart],
                           ['map', t('Şehirler'), t('Şehir listesi'), 'S', t('Şehirler'), () => leaveRun('map')],
                           ['shop', t('Mağaza'), t('{n} parça', { n: wallet }), 'D', t('Mağaza'), () => leaveRun('shop')],
@@ -4598,7 +4668,7 @@ export default function Game() {
                             <MenuIcon kind={icon} />
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-semibold leading-tight text-cream">{label}</span>
-                              <span className="block truncate text-[12px] font-normal leading-tight text-muted short:hidden [@media(max-height:700px)]:hidden">{sub}</span>
+                              <span className={`block truncate text-[12px] font-normal leading-tight text-muted ${icon === 'flag' ? '' : 'short:hidden [@media(max-height:700px)]:hidden'}`}>{sub}</span>
                             </span>
                             <span className="key-cap shrink-0" aria-hidden>{key}</span>
                           </button>
@@ -4762,7 +4832,7 @@ export default function Game() {
               <div className="min-w-0">
                 <h2 className="font-display text-3xl leading-none text-cream short:text-2xl">{t('Skor Tablosu')}</h2>
               </div>
-              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen('title')}>
+              <button data-back className="pixel-btn back-btn shrink-0 whitespace-nowrap" onClick={() => setScreen(scoresFrom.current)}>
                 {ic(t("← Geri"))}
               </button>
             </div>
@@ -4829,6 +4899,7 @@ export default function Game() {
         </Overlay>
       )}
 
+      {placing && <TouchPlace big={save.controlSize === 'buyuk'} onClose={() => setPlacing(false)} />}
       {newHero && (
         <NewHero
           id={newHero}
@@ -4919,12 +4990,12 @@ export default function Game() {
           book={bookById(bookId)}
           save={save}
           onPlay={(idx) => (ui(), loadLevel(idx))}
-          onBack={() => setScreen('title')}
+          onBack={() => backFrom('title')}
           // defter bitince ya da sonu görülünce başlıkta "Defter Sonu" (kartpostal) düğmesi: sahneyi yeniden açar
           onEnding={bookEndingOpen(bookById(bookId), save) ? () => (ui(), setScreen('bookEnd')) : undefined}
         />
       )}
-      {screen === 'challenges' && <ChallengeList last={challengeResult?.id} best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
+      {screen === 'challenges' && <ChallengeList last={challengeResult?.id} best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => backFrom('modes')} />}
       {screen === 'rageCourses' && <ChallengeList rage best={save.challenges ?? {}} finished={new Set(Object.keys(save.best))} player={save.player?.name ?? ''} onStart={startChallenge} onBack={() => setScreen('modes')} />}
       {screen === 'calmSetup' && <CalmSetup startLevel={levelIdx} open={save.unlocked} onStart={startCalm} onBack={() => setScreen('modes')} />}
       {screen === 'storySetup' && <StorySetup startLevel={levelIdx} open={save.unlocked} story={save.story} onStart={startStory} onBack={() => setScreen('modes')} />}
@@ -4968,6 +5039,7 @@ export default function Game() {
           eventDone={eventNow.cities.filter((c) => save.etkinlik?.week === eventNow.week && save.etkinlik.best[c] !== undefined).length}
           unlocked={save.unlocked}
           best={save.best}
+          onTask={openTask}
           onEvent={() => (ui(), (returnFromEvent.current = 'gorevler'), setScreen('etkinlik'))}
           onWeekCity={startWeekCity}
           onBoard={(sub) => (ui(), setBoardTab('gunluk'), setBoardSub({ sub }), setScreen('scores'))}
@@ -5016,7 +5088,7 @@ export default function Game() {
           </div>
         </Overlay>
       )}
-      {screen === 'kumsaati' && <HourglassSetup mark={save.kumsaati} relaxed={!!save.relaxed} player={save.player?.name ?? ''} friends={save.friends ?? []} onStart={startKumRun} onBack={() => setScreen('modes')} />}
+      {screen === 'kumsaati' && <HourglassSetup mark={save.kumsaati} relaxed={!!save.relaxed} player={save.player?.name ?? ''} friends={save.friends ?? []} onStart={startKumRun} onBack={() => backFrom('modes')} />}
       {screen === 'kupa' && <CupSetup marks={save.kupa ?? {}} finished={(id) => !!save.best[id]} relaxed={!!save.relaxed} onStart={startKupa} onBack={() => setScreen('modes')} />}
       {screen === 'kupaEnd' && kupaResult && <CupEnd result={kupaResult} record={save.kupa?.[kupaResult.region]} onRetry={() => startKupa(kupaResult.region)} onSetup={() => setScreen('kupa')} onModes={() => setScreen('modes')} />}
       {screen === 'kumEnd' && kumResult && (
@@ -5040,7 +5112,7 @@ export default function Game() {
         />
       )}
 
-      {screen === 'ruleSetup' && <RuleSetup startLevel={levelIdx} finished={LEVELS.map((l, i) => (save.best[l.id] ? i : -1)).filter((i) => i >= 0)} records={save.rules ?? {}} onStart={startRule} onBack={() => setScreen('modes')} />}
+      {screen === 'ruleSetup' && <RuleSetup startLevel={levelIdx} finished={LEVELS.map((l, i) => (save.best[l.id] ? i : -1)).filter((i) => i >= 0)} records={save.rules ?? {}} onStart={startRule} onBack={() => backFrom('modes')} />}
       {screen === 'rageSetup' && <RuleSetup rage startLevel={levelIdx} startRule={rageStartRef.current} finished={LEVELS.map((l, i) => (save.best[l.id] ? i : -1)).filter((i) => i >= 0)} records={save.rules ?? {}} onStart={startRule} onBack={() => setScreen('modes')} />}
 
       {screen === 'dailyEnd' && dailyResult && (
@@ -5236,6 +5308,7 @@ export default function Game() {
           onSaveOutfit={saveOutfit}
           onWear={wearKit}
           onBack={() => setScreen(shopBackRef.current)}
+          onTasks={() => (ui(), setScreen('gorevler'))}
           onDance={(on) => soundRef.current?.setDance(on)}
         />
       )}
@@ -5310,6 +5383,12 @@ const keyHeld = (w: World) => w.hasKey && (Math.max(...w.level.map.map((r) => Ma
 const seenY = (p: { y: number }, r: { camY: number; viewH: number }, flip: string) => {
   const v = (p.y - r.camY) / r.viewH
   return flip.includes(', -1') ? 1 - v : v
+}
+
+/** Şehirler listesi ilk açılışta sıradaki şehri ortalar (yalnız liste kendi içinde kayıyorsa; dar ekranda harita yerinde kalır) */
+const toNext = (list: HTMLElement) => {
+  const next = list.querySelector<HTMLElement>('[data-state="next"]')?.closest('li')
+  if (next) list.scrollTop = Math.max(0, next.offsetTop - (list.clientHeight - next.offsetHeight) / 2)
 }
 
 /** İlk karşılaşma kartının ve ipucunun (yatayda üst sıra, dikeyde orta) alanında yolcu var mı: varsa kart soluklaşır, yolcu ve yolu görünür. */

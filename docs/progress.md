@@ -33,6 +33,9 @@ Puanlar Tur 1 ajanlarının raporlarındandır; "Şimdi" ancak düzeltme yeniden
 
 ## 3. Tur Günlüğü
 
+**UX turu (30 Aralık 2026).** Oyunu ilk kez gören hakem on beş sürtünme buldu; on ikisi düzeltildi, biri (düğmenin tehlikeyi örtmesi) düğme yerleştirme ayarıyla oyuncuya
+bırakıldı, ikisi (ilk açılışta hikâye, konuşma balonunun kalması) olduğu gibi bırakıldı. Denetim: menüler dört boyda, TR ve EN.
+
 **Tur 1 (24 Aralık 2026, d520d68 üstünde).** Yapılanlar: yarım kalan koşu son bayraktan sürer (`lib/pausedRun.ts`) · iPhone'da kesintiden sonra ses geri gelir,
 boss vuruşu hoparlörde duyulur, efektler müziğin tonuna oturur · 859 şehir insanı adına ve işine uyar (`game/folk.ts`) · 2.600'den fazla metin ve bilgi düzeltmesi ·
 Krakov'un son perdesi · iOS gizlilik bildirimi, fotoğraf izni, iOS 16.4 hedefi · yenilikler ve künye ekranı.

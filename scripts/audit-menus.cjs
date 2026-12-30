@@ -180,7 +180,7 @@ const SCREENS = {
   // Rahat Mod açık: altında "Oyun Hızı" seçenekleri çıkar (1 Aralık 2026: dar sütunda panelden taşıyordu)
   'mola-rahat': [{ ...SAVE, relaxed: true }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'opt:⚙ Ayarlar']],
   'ayarlar-rahat': [{ ...SAVE, relaxed: true }, ['Ayarlar']],
-  'mola-tuslar': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'opt:⚙ Ayarlar', 'Tuşları Değiştir']],
+  'mola-tuslar': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', 'key:ArrowRight', 'wait:400', 'key:Escape', 'wait:300', 'opt:⚙ Ayarlar', 'opt:Tuşları Değiştir', 'opt:Düğmeleri Yerleştir']],
   'bolum-sonu': [SAVE, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:900']],
   // girişli yolcu (skor gönderildi, sıra yazısı) ve Paylaş sekmesi (kartpostal + düğmeler)
   'bolum-sonu-giris': [{ ...SAVE, player: { id: '00000000-0000-4000-8000-000000000001', name: 'Deniz', token: 'x'.repeat(40) } }, ['Devam Et', 'wait:300', 'key:Enter', 'wait:600', FINISH, 'wait:1600']],
@@ -202,7 +202,7 @@ const SCREENS = {
   'turnuva-en': [{ ...SAVE, lang: 'en' }, ['Modes', 'Enter the Tournament']],
   // locked before DAILY_PLUS_FROM (2026-12-21): run with NOW=2026-12-22 until then
   'cesitler-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
-  'cesitler-hasat-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', "eval:(()=>{const k=[...document.querySelectorAll('.mode-tile')].filter(e=>/Hasat/.test(e.textContent)).pop();const b=[...k.querySelectorAll('button')];(b.find(x=>/Oyna/.test(x.textContent))||b.pop()).click()})()", 'wait:600', FINISH, 'wait:900']],
+  'cesitler-hasat-sonu': [SAVE, ['Modlar', 'Günün Çeşitleri', "eval:(()=>{const k=[...document.querySelectorAll('.mode-tile')].filter(e=>/Hasat|Harvest/.test(e.textContent)).pop();const b=[...k.querySelectorAll('button')];(b.find(x=>/Oyna|Play/.test(x.textContent))||b.pop()).click()})()", 'wait:600', FINISH, 'wait:900']],
   'cesitler-parkur': [SAVE, ['Modlar', 'Günün Çeşitleri', '▶ Oyna', 'wait:1200']],
   'skorlar-cesit': [SAVE, ['Skorlar', 'tab:Günlük', 'Hasat']],
   'turnuva-sonu': [SAVE, ['Modlar', 'Turnuvaya Gir', '▶ Oyna', 'wait:600', FINISH, 'wait:900']],
@@ -264,7 +264,7 @@ const SCREENS = {
 }
 
 /** yolcu ayrıntısının örnek profili (GET /api/players/profile) */
-const PROFILE = (name) => ({ name, since: '2026-09-14T10:00:00.000Z', hero: 'memo', kit: { head: 'yok', face: 'yok', back: 'yok' }, scarf: 'erguvan', title: 'Yolcu', cities: Object.fromEntries(LEVEL_IDS.slice(0, 31).map((id, i) => [id, { id, timeMs: 60000 + i * 1300, deaths: i % 4, items: 3 - (i % 3), plays: 2, rank: 1 + ((i * 7) % 30), medal: ['altin', 'gumus', 'bronz', null][i % 4], full: i % 4 === 0, stamp: true, charm: i % 2 === 0, boss: true }])), earned: ['firstCity'], pins: ['firstCity'], totals: { keeps: 70, stamps: 31, charms: 16, bosses: 31, golds: 8, seals: 2 }, trioDays: 3, streak: 2, podium: {}, recent: [], runs: 90, playMs: 9000000 })
+const PROFILE = (name) => ({ name, since: '2026-09-14T10:00:00.000Z', hero: 'memo', kit: { head: 'yok', face: 'yok', back: 'yok' }, scarf: 'erguvan', title: 'Yolcu', cities: Object.fromEntries(LEVEL_IDS.slice(0, 31).map((id, i) => [id, { id, timeMs: 60000 + i * 1300, deaths: i % 4, items: 3 - (i % 3), plays: 2, rank: 1 + ((i * 7) % 30), medal: ['altin', 'gumus', 'bronz', null][i % 4], full: i % 4 === 0, stamp: true, charm: i % 2 === 0, boss: true }])), world: {}, earned: ['firstCity'], pins: ['firstCity'], totals: { keeps: 70, stamps: 31, charms: 16, bosses: 31, golds: 8, seals: 2 }, trioDays: 3, streak: 2, podium: {}, recent: [], runs: 90, playMs: 9000000 })
 const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'Elif Su', 'Mert', 'Zeynep', 'Baran', 'Ada'].map((name, i) => ({ name, timeMs: 52000 + i * 4300, deaths: i % 7, items: 3 - (i % 3), minDeaths: i % 5, maxItems: 3, plays: 1 + (i % 6), cities: 28 - i * 2, keeps: 84 - i * 6, stamps: 28 - i * 2, charms: 20 - i, bosses: 28 - i * 2, found: 132 - i * 9, n: 14 - i, rank: i + 1, total: 11, me: name === 'Deniz', hero: i % 2 ? 'memo' : 'uktun' }))
 
 ;(async () => {
@@ -352,6 +352,9 @@ const rows = () => ['uzan', 'GökçeKuş', 'ahmet', 'esra', 'Deniz', 'Kaan', 'El
           await page.waitForTimeout(reflow ? 180 : 350)
         }
         await page.waitForTimeout(400)
+        at = 'çöküş'
+        // hata ekranı sığdığı için "taşma yok" sayılıyordu (30 Aralık 2026)
+        if (await page.getByText('Yolda Bir Taşa Takıldık').count()) throw new Error('hata ekranı geldi')
       } catch (e) {
         stepNote = ` (adım tamamlanamadı: ${at.slice(0, 40)} · ${String(e.message).split('\n')[0].slice(0, 60)})`
       }

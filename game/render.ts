@@ -13953,7 +13953,7 @@ function w0Indoor(w: World) {
 }
 
 /** dikey telefonda üç satırlık ipucu kartının alt kenarı (px) */
-const TALL_CARD = 200
+const TALL_CARD = 210
 
 export function placeBubble(
   o: { tipX: number; tipY: number; bw: number; bh: number; tail: number; W: number; H: number; top: number; edge: number; gap: number },

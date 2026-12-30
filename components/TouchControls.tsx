@@ -4,9 +4,31 @@ import { useT } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { InputManager } from '@/game/input'
 import { haptic } from '@/components/ui'
+import { spotStyle, usePlace, type TouchKind } from '@/lib/touchPlace'
 import styles from './TouchControls.module.css'
 
-type Kind = 'jump' | 'dash'
+type Kind = TouchKind
+
+/** ZIPLA ve DASH dairesinin yüzü (oyunda ve Düğmeleri Yerleştir'de aynı) */
+export function ButtonFace({ kind, focus = false }: { kind: Kind; focus?: boolean }) {
+  const t = useT()
+  return (
+    <span className={`${styles.face} ${focus ? 'tut-focus' : ''}`}>
+      {kind === 'dash' ? (
+        <svg viewBox="0 0 36 28" aria-hidden fill="currentColor">
+          <path d="M8 3h7l10 11-10 11H8l10-11ZM20 3h6l10 11-10 11h-6l10-11Z" />
+          <path d="M4 10h5M1 15h11m-6 5h2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.3" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 36 34" aria-hidden fill="currentColor">
+          <path d="M17 2q1-1 2 0l14 15q1 2-1 2l-10-4v13q0 2-2 2h-4q-2 0-2-2V15L4 19q-2 0-1-2Z" />
+          <path d="M8 22v5m20-5v5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.4" />
+        </svg>
+      )}
+      {kind === 'dash' ? t('DASH') : t('ZIPLA')}
+    </span>
+  )
+}
 
 /**
  * Sol yarıda yüzen joystick, sağda DASH ve ZIPLA.
@@ -16,6 +38,7 @@ type Kind = 'jump' | 'dash'
  *   Başparmak ZIPLA'dan DASH'a kayınca kaldırmadan geçiş olur.
  */
 export default function TouchControls({ input, big = false, canDash = true, focus = null }: { input: InputManager; big?: boolean; canDash?: boolean; focus?: 'stick' | 'jump' | 'dash' | null }) {
+  const place = usePlace()
   const [pressed, setPressed] = useState({ jump: false, dash: false })
   const fingers = useRef(new Map<number, Kind>())
   const dial = useRef<HTMLDivElement>(null)
@@ -169,23 +192,11 @@ export default function TouchControls({ input, big = false, canDash = true, focu
       {/* Sağ yarının alt kısmı da zıplatır. Tuşların dairesel alanları bu bölgenin önündedir. */}
       <div className={styles.jumpZone} aria-hidden {...btn('jump')} />
       <div className={styles.actions}>
-        <button type="button" aria-label={t('Dash')} aria-pressed={pressed.dash} data-ready={canDash} className={styles.dash} {...btn('dash')}>
-          <span className={`${styles.face} ${focus === 'dash' ? 'tut-focus' : ''}`}>
-            <svg viewBox="0 0 36 28" aria-hidden fill="currentColor">
-              <path d="M8 3h7l10 11-10 11H8l10-11ZM20 3h6l10 11-10 11h-6l10-11Z" />
-              <path d="M4 10h5M1 15h11m-6 5h2" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.3" />
-            </svg>
-            {t('DASH')}
-          </span>
+        <button type="button" aria-label={t('Dash')} aria-pressed={pressed.dash} data-ready={canDash} className={styles.dash} style={spotStyle(place.dash)} {...btn('dash')}>
+          <ButtonFace kind="dash" focus={focus === 'dash'} />
         </button>
-        <button type="button" aria-label={t('Zıpla')} aria-pressed={pressed.jump} className={styles.jump} {...btn('jump')}>
-          <span className={`${styles.face} ${focus === 'jump' ? 'tut-focus' : ''}`}>
-            <svg viewBox="0 0 36 34" aria-hidden fill="currentColor">
-              <path d="M17 2q1-1 2 0l14 15q1 2-1 2l-10-4v13q0 2-2 2h-4q-2 0-2-2V15L4 19q-2 0-1-2Z" />
-              <path d="M8 22v5m20-5v5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.4" />
-            </svg>
-            {t('ZIPLA')}
-          </span>
+        <button type="button" aria-label={t('Zıpla')} aria-pressed={pressed.jump} className={styles.jump} style={spotStyle(place.jump)} {...btn('jump')}>
+          <ButtonFace kind="jump" focus={focus === 'jump'} />
         </button>
       </div>
     </div>

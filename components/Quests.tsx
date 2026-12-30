@@ -5,8 +5,9 @@ import { daysLeft } from '@/components/Tournament'
 import { Overlay, ic } from '@/components/ui'
 import { ALL_LEVELS, cityOpenAt } from '@/game/levels'
 import { istanbulDay, scarfFor, type Scarf } from '@/lib/extras'
-import { COINS, PEAK_SCARF, POINTS, SCARF_TIER, SEASON_TIERS, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, WEEK_CITY_SCARF, WEEK_CITY_WEEKS, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekCityBoard, weekScarf, type Rewards, type TaskProgress } from '@/lib/quests'
+import { COINS, PEAK_SCARF, POINTS, SCARF_TIER, SEASON_TIERS, taskPlace, TAKVIM_COINS, TAKVIM_DAYS, TAKVIM_SCARF, TIER_STEP, WEEK_CITY_SCARF, WEEK_CITY_WEEKS, seasonOf, seasonPoints, seasonScarf, takvimBoard, taskBoard, tierOf, tierReward, weekCityBoard, weekScarf, type Rewards, type TaskPlace, type TaskProgress } from '@/lib/quests'
 import { useLang, useT } from '@/lib/i18n'
+import { keepScroll } from '@/lib/keepScroll'
 
 /** ayın sonuna (İstanbul) kaç gün kaldı: 1 = bugün son gün */
 const monthLeft = (today: string) => {
@@ -19,11 +20,11 @@ function Swatch({ scarf, size = 22 }: { scarf: Scarf; size?: number }) {
   return <span aria-hidden className="inline-block shrink-0 rounded-sm shadow-[0_0_0_2px_rgba(0,0,0,0.35)]" style={{ width: size, height: size * 0.55, background: `linear-gradient(180deg, ${scarf.color} 0 60%, ${scarf.shade} 60% 100%)` }} />
 }
 
-/** tek görev satırı: metin, sayaç ve ödül */
-function TaskRow({ text, have, target, done, coins, points }: { text: string; have: number; target: number; done: boolean; coins: number; points: number }) {
+/** tek görev satırı: metin, sayaç ve ödül. Bitmemiş görev düğmedir: dokununca görevin yapılacağı ekran açılır (`taskPlace`) */
+function TaskRow({ text, have, target, done, coins, points, onGo }: { text: string; have: number; target: number; done: boolean; coins: number; points: number; onGo: () => void }) {
   const t = useT()
-  return (
-    <li className={`mode-tile grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 short:py-1 ${done ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-gold)]'}`}>
+  const row = (
+    <>
       <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 font-display text-[14px] ${done ? 'text-teal shadow-[0_0_0_2px_var(--color-teal)]' : 'text-gold shadow-[0_0_0_2px_var(--color-gold)]'}`} aria-hidden>
         {done ? '✓' : '◎'}
       </span>
@@ -39,6 +40,16 @@ function TaskRow({ text, have, target, done, coins, points }: { text: string; ha
         <span className="block font-display text-[15px] tabular-nums text-cream">{target > 1 ? `${have}/${target}` : done ? '1/1' : '0/1'}</span>
         <span className="block whitespace-nowrap text-[12px] text-muted">{t('+{c} parça · +{p}', { c: coins, p: points })}</span>
       </span>
+    </>
+  )
+  const look = 'mode-tile w-full items-center gap-2.5 px-2.5 py-2 text-left short:py-1'
+  if (done) return <li className={`${look} grid grid-cols-[auto_minmax(0,1fr)_auto] [--tone:var(--color-teal)]`}>{row}</li>
+  return (
+    <li>
+      <button type="button" className={`${look} task-go grid grid-cols-[auto_minmax(0,1fr)_auto_auto] [--tone:var(--color-gold)]`} onClick={onGo}>
+        {row}
+        <span className="task-go-arrow font-display text-[20px] leading-none text-gold" aria-hidden>›</span>
+      </button>
     </li>
   )
 }
@@ -82,7 +93,7 @@ function Takvim({ odul, today }: { odul: Rewards | undefined; today: string }) {
           const now = k === day && !stamped
           const big = k === TAKVIM_DAYS
           return (
-            <li key={k} title={t('{n}. Gün: +{c} parça', { n: k, c: TAKVIM_COINS[i] })} className={`flex aspect-square flex-col items-center justify-center border-2 leading-none ${done ? 'border-teal bg-teal/20 text-cream' : now ? 'border-gold bg-gold/15 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
+            <li key={k} title={t('{n}. Gün: +{c} parça', { n: k, c: TAKVIM_COINS[i] })} className={`flex aspect-square flex-col items-center justify-center border-2 leading-none short:aspect-auto short:h-11 ${done ? 'border-teal bg-teal/20 text-cream' : now ? 'border-gold bg-gold/15 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
               <span className="text-[11px] font-bold">{done ? '✓' : big ? '★' : k}</span>
               <span className="mt-0.5 text-[10px] tabular-nums">+{TAKVIM_COINS[i]}</span>
             </li>
@@ -150,6 +161,7 @@ export function QuestsHub({
   eventDone,
   unlocked,
   best,
+  onTask,
   onEvent,
   onWeekCity,
   onBoard,
@@ -162,6 +174,8 @@ export function QuestsHub({
   unlocked: number
   /** en iyi süreler (save.best): yurt dışı defter şehri bir öncekini bitirince açılır */
   best: Record<string, unknown>
+  /** bitmemiş görev satırına dokunuldu: görevin yapılacağı ekranı aç */
+  onTask: (place: TaskPlace) => void
   onEvent: () => void
   onWeekCity: (idx: number) => void
   /** Skor Tablosu → Günlük'ün alt tablosu: s Sezon, h Haftanın Şehri, a Ayın Gezgini */
@@ -198,7 +212,7 @@ export function QuestsHub({
             {ic(t('← Geri'))}
           </button>
         </div>
-        <div className="overlay-scroll mt-4 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto pr-1 max-lg:gap-5 lg:auto-rows-auto lg:grid-cols-3 lg:overflow-visible short:mt-2">
+        <div ref={keepScroll('gorevler')} className="overlay-scroll mt-4 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto pr-1 max-lg:gap-5 lg:auto-rows-auto lg:grid-cols-3 lg:overflow-visible short:mt-2">
           {/* bugünün görevleri */}
           <section className="flex flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto" aria-label={t('Bugün')}>
             <h3 className="flex items-center justify-between gap-2 font-display text-[18px] text-gold">
@@ -207,7 +221,7 @@ export function QuestsHub({
             </h3>
             <ul className="grid gap-1.5">
               {board.daily.map((x) => (
-                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.task} points={POINTS.task} />
+                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.task} points={POINTS.task} onGo={() => onTask(taskPlace(x.def.id, false)!)} />
               ))}
             </ul>
             <Takvim odul={odul} today={today} />
@@ -227,7 +241,7 @@ export function QuestsHub({
             </h3>
             <ul className="grid gap-1.5">
               {board.weekly.map((x) => (
-                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.weekTask} points={POINTS.weekTask} />
+                <TaskRow key={x.def.id} text={t(x.def.text, { n: x.def.target })} have={x.have} target={x.def.target} done={x.done} coins={COINS.weekTask} points={POINTS.weekTask} onGo={() => onTask(taskPlace(x.def.id, true)!)} />
               ))}
             </ul>
             <div className={`mode-tile mt-auto flex items-center gap-2.5 px-2.5 py-2 short:py-1 ${board.chest ? '[--tone:var(--color-teal)]' : '[--tone:var(--color-coral)]'}`}>

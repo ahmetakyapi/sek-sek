@@ -162,6 +162,16 @@ export const WEEKLY_TASKS: TaskDef[] = [
   // seçime 21 Aralık haftasından girer (WEEKLY_GROWTH); 29 Aralık 2026'ya dek akış zinciri görevinin yeriydi
   { id: 'gumusm', text: '{n} Mücadelede Gümüş Madalya Al', target: 3, count: (r) => Number(r.kind === 'mucadele' && r.medal >= 2) },
 ]
+/** görev satırına dokununca açılan yer: görevin yapılacağı ekran (her görev kimliği burada yazar, `tests/quests.test.ts`) */
+export type TaskPlace = 'yeni' | 'altinsiz' | 'eksik' | 'mucadele' | 'gunluk' | 'kural' | 'kum' | 'dunya' | 'etkinlik'
+const TASK_PLACE: Record<string, TaskPlace> = {
+  sehir: 'yeni', temiz: 'yeni', bas: 'yeni', dashsiz: 'yeni', boss: 'yeni', zipla: 'yeni', dash: 'yeni',
+  gumus: 'altinsiz', altin: 'altinsiz', hatira: 'eksik', uchatira: 'eksik',
+  bronz: 'mucadele', mucadele: 'mucadele', temizm: 'mucadele', gumusm: 'mucadele',
+  meydan: 'gunluk', haftasehir: 'gunluk', kural: 'kural', guc: 'kural', kum: 'kum', kumtek: 'kum', defter2: 'dunya', etkinlik: 'etkinlik',
+}
+/** haftalık `haftasehir` altın madalya ister ve Günlük'ü saymaz: tek hakkı boşa harcatmasın diye Mücadeleler'e gider */
+export const taskPlace = (id: string, weekly: boolean): TaskPlace | undefined => (weekly && id === 'haftasehir' ? 'mucadele' : TASK_PLACE[id])
 export const DAILY_COUNT = 3
 export const WEEKLY_COUNT = 4
 /**

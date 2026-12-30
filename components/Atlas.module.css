@@ -414,7 +414,7 @@
   inset: 0;
   image-rendering: auto !important;
 }
-:global(.pixel-panel):has(.stats) :global(.city-row):disabled { opacity: .7; }
+:global(.pixel-panel):has(.stats) :global(.city-row[data-state=locked]) { opacity: .7; }
 :global(.pixel-panel):has(.stats) :global(.city-row) :global(.border) { border-radius: 6px; }
 :global(.pixel-panel):has(.stats) :global(.city-row) :global(.bg-gold):global(.absolute) { border-radius: 0 0 6px 0; }
 :global(.pixel-panel):has(.stats) :global(.city-search) { border-width: 1px; border-radius: 11px; }

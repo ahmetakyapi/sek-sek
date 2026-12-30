@@ -158,7 +158,7 @@ export default function TitleMenu(props: {
               <span className="ticket-foot">
               <span className="ticket-sub">{dare ? dare.rule : stopText}</span>
               <span className="ticket-go">
-                {dare ? t('Modlara Git') : everything || pick !== null ? t('Oyna') : started ? t('Devam Et') : t('Yolculuğa Başla')}
+                {dare ? t('Modlara Git') : everything || pick !== null ? t('Oyna') : started || props.half ? t('Devam Et') : t('Yolculuğa Başla')}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
               </span>
               </span>
@@ -379,7 +379,7 @@ function StopLandscape({ id }: { id: string }) {
 function BookCard({ label, book, done, total, onClick }: { label: string; book?: BookId; done: number; total: number; onClick: () => void }) {
   const t = useT()
   return (
-    <button data-book={book ?? 'turkiye'} className="menu-tile book-card" onClick={onClick} aria-label={`${label} ${t('Defteri')}: ${t('{n}/{m} şehir bitti', { n: done, m: total })}`}>
+    <button data-book={book ?? 'turkiye'} data-nav={book ?? 'turkiye'} className="menu-tile book-card" onClick={onClick} aria-label={`${label} ${t('Defteri')}: ${t('{n}/{m} şehir bitti', { n: done, m: total })}`}>
       <BookArt book={book} />
       <span className="book-label">
         <span className="font-display text-cream">{label}</span>
@@ -394,7 +394,7 @@ function BookCard({ label, book, done, total, onClick }: { label: string; book?:
 
 function Tile({ icon, hue, label, sub, onClick, tone, dot, badge, badgeLabel }: { icon: 'book' | 'modes' | 'trophy' | 'bag'; /** simgenin rengi: kutucuklar bir bakışta ayrılır */ hue: string; label: string; sub: string; onClick: () => void; tone?: 'gold'; dot?: string; /** adın yanında kısa etiket ("Yeni", "◆ 40") */ badge?: string; /** etiketin ekran okuyucu metni */ badgeLabel?: string }) {
   return (
-    <button style={{ ['--tone' as string]: hue }} className={`menu-tile group relative flex min-h-[56px] items-center gap-2.5 py-2 px-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1 ${tone === 'gold' ? 'modes-tile' : ''}`} onClick={onClick}>
+    <button data-nav={icon} style={{ ['--tone' as string]: hue }} className={`menu-tile group relative flex min-h-[56px] items-center gap-2.5 py-2 px-2.5 text-left short:gap-1.5 short:px-1.5 max-sm:min-h-[40px] max-sm:py-1 tight:min-h-[42px] tight:py-1 short:min-h-[40px] short:py-1 ${tone === 'gold' ? 'modes-tile' : ''}`} onClick={onClick}>
       <span className="tile-icon flex h-9 w-9 shrink-0 items-center justify-center max-sm:h-7 max-sm:w-7 short:h-7 short:w-7">
         <Collectible name={icon === 'modes' ? 'compass' : icon === 'trophy' ? 'cup' : icon === 'bag' ? 'scarf' : 'chest'} />
       </span>
@@ -422,9 +422,9 @@ function Tile({ icon, hue, label, sub, onClick, tone, dot, badge, badgeLabel }: 
 
 function Chip({ icon, label, aria, onClick, off }: { icon: IconName; label: string; aria?: string; onClick: () => void; off?: boolean }) {
   return (
-    <button className="menu-mini flex min-w-0 items-center justify-center gap-1.5 px-1.5 py-1.5 text-[12px] font-semibold text-cream" onClick={onClick} aria-label={aria} aria-pressed={off === undefined ? undefined : !off}>
+    <button data-nav={icon} className="menu-mini flex min-w-0 items-center justify-center gap-1.5 px-1.5 py-1.5 text-[12px] font-semibold text-cream" onClick={onClick} aria-label={aria} aria-pressed={off === undefined ? undefined : !off}>
       <span className="relative">
-        <MenuGlyph name={icon} className={`h-3.5 w-3.5 ${off ? 'text-muted' : 'text-gold'}`} />
+        {off === false ? <span className="menu-eq" aria-hidden><i /><i /><i /></span> : <MenuGlyph name={icon} className={`h-3.5 w-3.5 ${off ? 'text-muted' : 'text-gold'}`} />}
         {off && <span className="absolute left-[-2px] top-1/2 h-[2px] w-[18px] -rotate-45 bg-accent" />}
       </span>
       <span className="truncate">{label}</span>
@@ -458,6 +458,9 @@ function HopTitle() {
   )
 }
 
+/** ana menüden hangi düğmeyle çıkıldı: dönünce odak oraya gelir (klavye ve oyun kolu menüyü baştan gezmez); bilet hep ilk odaktır */
+let leftBy: string | null = null
+
 /**
  * Menü gezintisi: ok tuşları ve oyun kolunun yön tuşu/çubuğu odağı geometriye göre en yakın düğmeye taşır; Enter/Boşluk
  * ve kolun A düğmesi odaktakini tıklar. Yol çizgisi (`data-nonav`) gezintiden çıkar: Sekme ile ulaşılır.
@@ -466,6 +469,9 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current
     if (!el) return
+    if (leftBy) el.querySelector<HTMLElement>(`[data-nav="${leftBy}"]`)?.focus({ preventScroll: true })
+    const leave = (e: MouseEvent) => { leftBy = (e.target as Element).closest<HTMLElement>('button')?.dataset.nav ?? null }
+    el.addEventListener('click', leave)
     const revealFocus = () => { el.dataset.navigated = 'true' }
     const items = () => [...el.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')].filter((b) => !b.closest('[data-nonav]') && b.offsetParent !== null)
     const move = (dx: number, dy: number) => {
@@ -555,6 +561,7 @@ function useMenuNav(root: React.RefObject<HTMLElement | null>) {
     window.addEventListener('gamepadconnected', start)
     start()
     return () => {
+      el.removeEventListener('click', leave)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('gamepadconnected', start)
       cancelAnimationFrame(raf)

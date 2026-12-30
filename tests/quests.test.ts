@@ -16,6 +16,7 @@ import {
   POINTS,
   SCARF_TIER,
   SEASON_TIERS,
+  taskPlace,
   TAKVIM_COINS,
   TAKVIM_DAYS,
   TAKVIM_SCARF,
@@ -578,5 +579,14 @@ describe('Haftanın Şehri ve yeni görevler (5 Aralık 2026)', () => {
     expect(wk).toHaveLength(5)
     expect(wk[0]).toBe(weekCityKey('2026-H49', cityOfWeek('2026-11-30')))
     expect(seasonBoardPoints([wk[0]])).toBe(20)
+  })
+})
+
+describe('görev satırı', () => {
+  it('her görev, yapılacağı ekrana götürür', () => {
+    const lost = [...DAILY_TASKS.filter((x) => !taskPlace(x.id, false)), ...WEEKLY_TASKS.filter((x) => !taskPlace(x.id, true))].map((x) => x.id)
+    expect(lost).toEqual([])
+    // haftalık altın görevi Günlük'ü saymaz: oyuncuyu tek hakkına göndermez
+    expect(taskPlace('haftasehir', true)).toBe('mucadele')
   })
 })

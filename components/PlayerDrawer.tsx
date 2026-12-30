@@ -40,7 +40,7 @@ function useProfile(name: string, retry: number) {
         if (r.status === 404) return setState({ status: 'none' })
         if (!r.ok) throw new Error('x')
         const j = (await r.json()) as { profile?: ProfileData }
-        if (!j.profile || typeof j.profile !== 'object' || !j.profile.cities) throw new Error('x')
+        if (!j.profile || typeof j.profile !== 'object' || !j.profile.cities || !j.profile.world) throw new Error('x')
         cache.set(key, { at: Date.now(), data: j.profile })
         setState({ status: 'ok', data: j.profile })
       })

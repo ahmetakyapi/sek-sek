@@ -29,8 +29,8 @@ function summary(save: { best: Record<string, Best>; unlocked: number }, ranks: 
     lead,
     /** açık ama bitmemiş şehirler */
     todo: open.filter((l) => !save.best[l.id]),
-    /** hatırası eksik şehirler ve eksik sayısı */
-    missing: open.map((l) => [l, 3 - (save.best[l.id]?.items.filter(Boolean).length ?? 0)] as const).filter(([, n]) => n > 0),
+    /** bitmiş ama hatırası eksik şehirler ve eksik sayısı */
+    missing: open.map((l) => [l, save.best[l.id] ? 3 - save.best[l.id].items.filter(Boolean).length : 0] as const).filter(([, n]) => n > 0),
     nogold: open.filter((l) => !goldOf(l)),
     notlead: open.filter((l) => ranks[l.id]?.myRank !== 1),
     locked: LEVELS.length - open.length,

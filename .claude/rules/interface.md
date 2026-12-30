@@ -223,6 +223,21 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
 
 **Oyundan dışarı yönlendirme yok (1 Aralık 2026, kullanıcı).** Her iş oyun menüsünden yapılır: Bölüm Düzenleyici ve Topluluk Haritaları `Game.tsx` ekranlarıdır (`editor`, `community`; `next/dynamic`), bileşenler `InGameNavContext` (`components/InGameNav.tsx`) varken bağlantı yerine onu çağırır; profil için sayfa bağlantısı değil `ProfileLink` (bağlantıyı panoya kopyalar). `/editor`, `/maps`, `/player` sayfaları dışarıdan gelen bağlantılar için kalır. Şehirler ekranının özet sayıları (`CityStats`) süzgeç düğmesidir; seçilince `FilterHint` neyin eksik olduğunu ve nasıl tamamlanacağını söyler. Günlük sıralamada gün seçici: tarih + Bugün/Dün, son `DAY_BACK` (30) gün (`dayLabel`).
 
+## Dokununca cevap (30 Aralık 2026, kullanıcı: "ux açısından çok daha iyi hale getirelim")
+
+Taze oyuncu turunda çıkan sürtünmelerin kuralı; yeni ekran da bunlara uyar.
+
+- **Ölü dokunuş yok.** Kilitli satır nasıl açılacağını yazar (`aria-disabled`, `lockedTap`), yetmeyen fiyat ve cüzdan "Parça Nasıl Kazanılır"ı açar
+  (`Shop.tsx` `HowToEarn`). `disabled` yalnız gerçekten söylenecek bir şey yoksa.
+- **Geri geldiğin yere döner, kaldığın satıra.** Kaydırma `lib/keepScroll.ts` (`ref={keepScroll('ad')}`; ana menüde `forgetScroll`). Görevlerden açılan
+  ekran `backFrom(...)`, Skor Tablosu `scoresFrom` ile döner. "Yolculuğa Başla"dan açılan ad ekranı şehre götürür (`onWayRef`).
+- **Görev satırı yapılacağı ekranı açar** (`taskPlace`, `lib/quests.ts`; testi her görev için ister). Kilitli mod yerine onu açan ekran gelir.
+- **Kayan alanın altı soluklaşır** (`.overlay-scroll`, `.more-below`): devamı olduğu görülür, sonuna gelince solma kalkar.
+- **Durum adıyla yazılır.** Yarım koşu listede ve kartta "Yarım · 1/7"; oynanmamış şehir "Eksik Hatıra" sayılmaz; Mola'da Checkpoint bir düşüş yazdığını söyler.
+- **Tek hakkın kuralı oynamadan önce tam okunur** (Modlar'daki Günlük kartı). Hiç şehir bitirmemiş oyuncuya bu kart altın düğmeyle itilmez.
+- **Düğmeleri Yerleştir** (`lib/touchPlace.ts`, `components/TouchPlace.tsx`): ZIPLA ve DASH'in yeri ve boyu ekran oranıyla, dik ve yatay ayrı, cihazda saklanır.
+  Düğmenin yüzü tek yerdedir (`ButtonFace`).
+
 ## Oyun içi HUD ve dokunmatik düğmeler (5 Aralık 2026, kullanıcı)
 
 - **İlk karşılaşma kartı (21 Aralık 2026, kullanıcı: "ilk gördüğümüz yerlerde anlatmalı, mesela ışın çıkınca; bossdaki butonları da anlatmak lazım").**

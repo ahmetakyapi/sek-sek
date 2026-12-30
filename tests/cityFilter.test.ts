@@ -18,7 +18,8 @@ describe('Şehirler süzgeci', () => {
     const slow = { timeMs: 10_000_000, deaths: 0, items: [true, false, true] }
     expect(cityMatches(ist, 0, { ...base, filter: 'missing', best: full })).toBe(false)
     expect(cityMatches(ist, 0, { ...base, filter: 'missing', best: slow })).toBe(true)
-    expect(cityMatches(ist, 0, { ...base, filter: 'missing' })).toBe(true)
+    // oynanmamış şehir eksik sayılmaz
+    expect(cityMatches(ist, 0, { ...base, filter: 'missing' })).toBe(false)
     expect(cityMatches(ist, 0, { ...base, filter: 'nogold', best: full })).toBe(false)
     expect(cityMatches(ist, 0, { ...base, filter: 'nogold', best: slow })).toBe(true)
     // Oynanmadı: rekoru olmayan açık şehir

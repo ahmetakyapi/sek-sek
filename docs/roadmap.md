@@ -28,6 +28,9 @@ Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sö
 **30 Aralık 2026: bosslar ve hesap ekranı.** Boss hamleleri her denemede aynı sırayla ve aynı işaret süresiyle gelir, kaçan vuruşta hamle yinelenir, öfkede yeni hamle önce oynanır. Çıkardığı yaratığa basınca boss'a fırlar ve
 onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Bogotá ve Mérida elle oynandı ve düzeltildi (`docs/progress.md`); sırada Brugge, Mostar, Selanik.
 
+**30 Aralık 2026, ikinci iş: menüler ve kullanıcı deneyimi.** Taze oyuncu turunun bulguları kapandı (kural: `.claude/rules/interface.md` "Dokununca cevap"): Geri geldiğin satıra döner, görev satırı doğru ekranı açar,
+kilitli şehir ve yetmeyen parça neden olduğunu söyler, yarım koşu listede görünür, dokunmatik düğmeler taşınır ve büyür. Açık: ilk açılışta hikâye görünmez, konuşma balonu yolcu yürüyünce okunacak süre kadar kalır (bilerek).
+
 Aynı gün altıncı iş: **hız ve çalışma düzeni.** Mağaza açılışındaki donma 1,42 → 0,44 sn (Günün Vitrini yılbaşından beri her günü baştan sıralıyordu, her gün biraz daha yavaşlıyordu;
 ekran dışındaki portreler de sıraya girdi, `components/idleDraw.ts`). Mekanik testleri 107 → 58 sn (`tile`/`isSolid` boşluk ve taş kısa yolu), İstanbul'un çözümü ~4,5 kat hızlı (`BOX_SHAPE`);
 motor aynı oynuyor. Yeni şehir, dünya şehri, mekanik ve mod skill'leri adım + kapı tablosuna indi, geçmiş notlar `lessons.md`'ye taşındı.

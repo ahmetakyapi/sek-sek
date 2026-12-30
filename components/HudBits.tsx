@@ -227,7 +227,7 @@ export function TutorialHint({ step, touch, keys }: { step: TutorialStep; touch:
         jump: t('Zıpla Düğmesi'),
         collect: t('Hatırayı Topla'),
         flag: t('Bayrağa Dokun: Düşersen Buradan Başlarsın'),
-        dash: t('Dash Düğmesi'),
+        dash: t('Dash: İleri Atıl'),
       }
     : {
         walk: (
@@ -244,7 +244,7 @@ export function TutorialHint({ step, touch, keys }: { step: TutorialStep; touch:
         flag: t('Bayrağa Dokun: Düşersen Buradan Başlarsın'),
         dash: (
           <>
-            <ActionIcon kind="dash" /> <Key wide={k.dash.length > 2} tone="gold">{k.dash}</Key> {t('Dash')}
+            <ActionIcon kind="dash" /> <Key wide={k.dash.length > 2} tone="gold">{k.dash}</Key> {t('Dash: İleri Atıl')}
           </>
         ),
       }

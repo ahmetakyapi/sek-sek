@@ -569,7 +569,7 @@ export function ModesHub({
   }
   const todayShown = (id: keyof typeof todayTexts) => matchesQuery(query, todayTexts[id])
   const stripShown = !sheet && (['daily', 'trio', 'tournament', 'event'] as const).some(todayShown)
-  const dailyLine = dailyUsed && !playedToday ? t('Bugünkü koşunu yarıda bıraktın.') : playedToday ? `${t('Bugünkü Skorun')} ${formatTime(mark!.bestMs)}` : t('Günde tek hak')
+  const dailyLine = dailyUsed && !playedToday ? t('Bugünkü koşunu yarıda bıraktın.') : playedToday ? `${t('Bugünkü Skorun')} ${formatTime(mark!.bestMs)}` : rulesOpen ? t('Günde tek hak') : t('Önce ilk şehrini bitir')
   const ruleFull = `${t(rule.name)}: ${t(ruleText(daily.rule, true))}${extraMissing(daily.rule, daily.day) > 0 ? ` ${t('Eksik her hatıra +{s} sn.', { s: extraMissing(daily.rule, daily.day) })}` : dailyNet(daily.day) ? ` ${t('Her hatıra −{h} sn, pul ve nazar −{p} sn.', { h: PICKUP_SECONDS.item, p: PICKUP_SECONDS.stamp })}` : ''}`
   const sheetTile = sheet ? tileById(sheet) : null
   const familyOf = (tile: Tile) => FAMILY[tile.family]
@@ -663,7 +663,7 @@ export function ModesHub({
         {/* Dikeyde günün kartları tek şeritte, yatay telefonda ana modlar takvimin yanında. */}
         <div className={`${styles.layout} overlay-scroll -mx-1 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 short:mt-2 wide:overflow-hidden`} data-home={stripShown && !searching && todayOpen || undefined}>
           {stripShown && (
-            <section className="shrink-0" aria-label={t('Bugün')}>
+            <section className="more-below shrink-0" aria-label={t('Bugün')}>
               {/* başlık satırı: Bugün, Devam Et + Sana Önerilen şeridi, Görevler */}
               <h3 className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-gold">
                 {searching ? (
@@ -731,8 +731,10 @@ export function ModesHub({
                         </p>
                       </div>
                     </div>
+                    {/* kural koşudan önce tam okunur: tek hak yazıyı okurken yanmasın */}
+                    {!dailyUsed && <p className="relative text-[13px] leading-snug text-cream/85 [text-wrap:pretty]">{ruleFull.slice(t(rule.name).length + 2)}</p>}
                     <div className="relative mt-auto flex items-center gap-3">
-                      <button className={`pixel-btn primary hit flex-1 justify-center px-4 ${dailyUsed ? '' : 'cta'}`} onClick={onDaily} disabled={dailyUsed} autoFocus={!dailyUsed} title={dailyUsed ? undefined : ruleFull}>
+                      <button className={`pixel-btn hit flex-1 justify-center px-4 ${rulesOpen ? 'primary' : ''} ${dailyUsed || !rulesOpen ? '' : 'cta'}`} onClick={onDaily} disabled={dailyUsed} autoFocus={!dailyUsed}>
                         {dailyUsed ? t('Yarın Yeni Şehir') : ic(t('▶ Oyna'))}
                       </button>
                       <button className="pixel-btn hit hit-sq justify-center text-[14px]" onClick={onDailyBoard} aria-label={`${t('Günlük Meydan Okuma')}: ${t('Sıralama')}`} title={t('Sıralama')}>

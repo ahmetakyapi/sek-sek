@@ -113,7 +113,6 @@ span.marker { background-color: var(--color-teal); }
   background: color-mix(in srgb, var(--color-ink) 64%, transparent);
 }
 .hub :global(.mode-search:focus-within) { border-color: var(--color-teal); }
-.hub :global(.mode-grid) { mask-image: none; }
 .hub :global(.mode-card),
 .hub :global(.mode-tile) {
   border-width: 1px;

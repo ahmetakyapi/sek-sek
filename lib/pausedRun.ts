@@ -62,6 +62,9 @@ function yaz(list: YarimKosu[]) {
 export const yarimBul = (kim: string | null, level?: string): YarimKosu | null =>
   oku().find((y) => (!level || y.level === level) && (y.sahip === null || y.sahip === kim)) ?? null
 
+/** `kim`in bütün yarım koşuları (şehir listesi) */
+export const yarimler = (kim: string | null): YarimKosu[] => oku().filter((y) => y.sahip === null || y.sahip === kim)
+
 /** `kim`in bu şehirde yarım koşusu vardı ama yol yenilendi: sürdürülemez, şehir kartı nedenini söyler */
 export const yarimEskidi = (kim: string | null, level: string): boolean =>
   oku(true).some((y) => y.level === level && (y.sahip === null || y.sahip === kim))

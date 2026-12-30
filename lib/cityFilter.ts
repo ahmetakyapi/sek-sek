@@ -38,7 +38,8 @@ export function cityMatches(l: LevelDef, i: number, c: CityCtx): boolean {
   const b = c.best
   // açık ama henüz bitirilmemiş şehir (yeni eklenenler, sırada bekleyen)
   if (c.filter === 'new') return !b
-  if (c.filter === 'missing') return !b || !b.items.every(Boolean)
+  // oynanmamış şehrin hatırası "eksik" değildir: o, Oynanmadı süzgecinde
+  if (c.filter === 'missing') return !!b && !b.items.every(Boolean)
   if (c.filter === 'notlead') return c.player && c.rank?.myRank !== 1
   return !b || !!b.stale || medalFor(l, b.timeMs) !== 'altin'
 }

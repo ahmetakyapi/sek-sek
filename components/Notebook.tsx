@@ -38,7 +38,7 @@ export default function Notebook({ save, today, hero, sound, onClose, onModes, o
   const scarves = SCARVES.filter((s) => charms >= s.need).length
   const stats = save.stats ?? emptyStats()
   const [tab, setTab] = useState<'profil' | 'sehir' | 'album' | 'basarim' | 'tanis' | 'muzik'>('profil')
-  const who = save.player?.name || save.name || t('Gezgin')
+  const who = save.player?.name || save.name || t('Misafir')
   const profile = useMemo(() => profileFromSave(save, today, { name: who }), [save, today, who])
   const [awardFilter, setAwardFilter] = useState<'all' | 'earned' | 'remaining'>('all')
   const awards = useMemo(() => ACHIEVEMENTS.map((a) => {
