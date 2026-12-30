@@ -1176,7 +1176,7 @@ export class Renderer {
       case 'charm':
         this.burst(p.x + p.w / 2, p.y + p.h / 2, 26, '#4ab0e8', 110, 2)
         this.burst(p.x + p.w / 2, p.y + p.h / 2, 14, '#f4f8ff', 80, 1)
-        this.pop(p.x + p.w / 2, p.y - 8, this.lang === 'en' ? 'Evil eye, begone!' : 'Nazar değmesin!', '#7ad8ff', true)
+        this.pop(p.x + p.w / 2, p.y - 8, this.lang === 'en' ? 'Evil eye, begone!' : 'Nazar değmesin!', '#aee8ff', true)
         this.flash = 0.08
         this.glints(p.x + p.w / 2, p.y + p.h / 2, '#7ad8ff', this.toastTarget())
         break
@@ -2322,6 +2322,7 @@ export class Renderer {
     for (const p of [w.player, w.partner]) if (p?.small && !p.dead) drawSmallLight(this.ctx, (p.x + p.w / 2 - hdX) * this.scale, (p.y + p.h / 2 - hdY) * this.scale, this.scale)
     this.drawHeld(w, hdX, hdY)
     this.drawHeroes(hdX, hdY)
+    for (const say of this.bossTalk.splice(0)) say()
     this.drawDiscoHD(hdX, hdY, true)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
     if (w.hasHaller) drawHallerOver(this.ctx, w, hdX, hdY, this.scale, this.viewW, this.viewH, this.still ? 0 : this.t)
@@ -11020,6 +11021,15 @@ export class Renderer {
       c.stroke()
       c.restore()
     }
+    // söz ve etiket yolcunun üstüne çizilir: kirişte duran yolcu "Uyandı, Çekil!" yazısını örtüyordu (Paro, elle oynandı)
+    this.bossTalk.push(() => this.drawBossTalk(b, x, top, main))
+  }
+
+  private bossTalk: (() => void)[] = []
+  /** boss'un etiketi ve sözü (`x`, `top`: tuval pikseli) */
+  private drawBossTalk(b: Boss, x: number, top: number, main: boolean) {
+    const c = this.ctx
+    const sc = this.scale
     // Çifte arenada iki etiket birbirinin üzerine binebilir. Saldırıda yalnız işaret ve canlar kalır.
     const age = this.t - this.bossWoke
     const waking = age < 3 && !this.world?.boss2 && (b.state === 'intro' || b.state === 'move')

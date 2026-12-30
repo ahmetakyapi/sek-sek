@@ -151,10 +151,18 @@ describe('mochi (Nara)', () => {
     expect([v.player.ride, v.player.rideV]).toEqual([7, 1])
     play(v, 0.6, { down: true })
     expect([v.player.ride, v.player.rideV]).toEqual([7, 2])
-    // tuş bırakılıp yeniden basılınca iner
+    // aşağı düşürmez, zıplama bırakır
     play(v, 0.1)
     play(v, 0.05, { down: true })
+    expect(v.player.ride).toBe(7)
+    play(v, 1 / 120, { jump: true }, true)
     expect(v.player.ride).toBe(0)
+    // en alt karoda hamura doğru basmak da altına döndürür
+    const r = mk(map)
+    put(r, 7, 5)
+    Object.assign(r.player, { x: 8 * T - r.player.w - 0.5, y: 4 * T, vy: 0 })
+    play(r, 0.1, { right: true })
+    expect([r.player.ride, r.player.rideV]).toEqual([7, 2])
   })
   it('tavanına yapışan yürür, zıplayınca kopar', () => {
     const w = mk(map)

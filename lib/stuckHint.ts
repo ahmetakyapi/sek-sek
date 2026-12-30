@@ -71,6 +71,9 @@ const WAVE_FROM: Record<string, number> = { dive: 2, hop: 3, sweep: 1, teleport:
 const makesWave = (w: World, cause: FallCause) => [w.boss, w.boss2].some((b) => b && cause === `boss:${b.move}` && b.def.tier >= (WAVE_FROM[b.move] ?? Infinity))
 const CALM_MECH: Line = ['Güvenli yerde bir tur bekle, ne zaman değiştiğini gör, sonra yola çık.', 'Wait one full round somewhere safe, see when it changes, then go.']
 
+/** saati olmayan mekanik: "bir tur bekle" bir şey göstermez, ikinci ipucu da ne yapılacağını söyler (nöbet taşı zıplayışla değişir; Nara, elle oynandı) */
+const NO_CLOCK = new Set(['guard', 'mochi', 'rope', 'cable', 'seesaw', 'scale', 'spring', 'dashRing', 'wing', 'magnet', 'flip', 'bamboo', 'hook', 'crumble', 'ice', 'ropeBridge', 'bubble', 'umbrella', 'gold', 'keystone', 'lace', 'realm', 'bar'])
+
 /** yanında düşülünce asıl nedenin kendisi olan mekanikler (anahtar, plaka, sandık gibi duranlar değil) */
 const FALL_MECHS = new Set(['crumble', 'rhythm', 'tide', 'frost', 'falls', 'island', 'ice', 'platform', 'sema', 'balloon', 'horon', 'belt', 'gear', 'waltz', 'bamboo', 'kite', 'funi', 'swing', 'bar', 'seesaw', 'rope', 'cable', 'lift', 'spring', 'dashRing', 'wing', 'flight', 'realm', 'drawbridge', 'vehicle', 'scale', 'breath', 'guard', 'flip', 'magnet', 'echo', 'hourglass', 'memory', 'bubble', 'ropeBridge', 'cannon', 'hook', 'umbrella', 'gold', 'hotair', 'mochi', 'lace', 'serpent', 'bow', 'stained'])
 const MECH_AT = new Map<string, string>()
@@ -160,6 +163,8 @@ const WORDS: Partial<Record<string, RegExp>> = {
 }
 /** sözcük başında arar: “arı” sözü “halatlarına”nın içinde bulunuyor, fareye çarpana halat anlatılıyordu (Buenos Aires, elle oynandı) */
 const WORD_START = new Map(Object.entries(WORDS).map(([k, re]) => [k, new RegExp(`(?<!\\p{L})(?:${re!.source})`, 'iu')]))
+/** yolcuyu taşıyan ok düşman değildir: tuzak okuyla ölene "yay dosttur" denmez (Paro, elle oynandı) */
+const FRIEND_ARROW = /(?<!\p{L})(yay|taşı|bin|bow|ride|carr)/iu
 /** şeritte iki satıra sığan en uzun tabela sözü */
 export const SIGN_MAX = 120
 
@@ -167,7 +172,7 @@ export const SIGN_MAX = 120
 export function signLine(text: string, cause: FallCause): string | null {
   const sentences = text.split(/(?<=[.!?])\s+/)
   const re = WORD_START.get(cause)
-  return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX)) || null
+  return (re && sentences.find((s) => re.test(s) && s.length <= SIGN_MAX && !(cause === 'arrow' && FRIEND_ARROW.test(s)))) || null
 }
 
 /** düşülen yerden önceki en yakın tabela: son bayrağın gerisindeki, geçilmiş yerin sözüdür, sayılmaz (elle oynanan Kuala Lumpur) */
@@ -213,7 +218,8 @@ function stuckTip(w: World, cause: FallCause, step: number): StuckTip {
   }
   if (cause.startsWith('mech:')) {
     const m = MECH_TIPS.find((x) => `mech:${x.id}` === cause)
-    return { ...base, text: step || !m ? CALM_MECH[0] : m.text, textEn: step || !m ? CALM_MECH[1] : m.textEn }
+    const wait = !m || (step > 0 && !NO_CLOCK.has(m.id))
+    return { ...base, text: wait ? CALM_MECH[0] : m.text, textEn: wait ? CALM_MECH[1] : m.textEn }
   }
   const [text, textEn] = LINES[cause as OwnCause][step]
   return { ...base, text, textEn }

@@ -74,3 +74,9 @@ it('kısaltmanın noktası cümle bitirmez', () => {
   expect(splitSentences('St. Elmo: Plaka bir kapıyı açar. Önce hangisi?')).toEqual(['St. Elmo: Plaka bir kapıyı açar.', 'Önce hangisi?'])
   expect(splitSentences('Dost. Sonra Mr. Lim gelir!')).toEqual(['Dost.', 'Sonra Mr. Lim gelir!'])
 })
+
+it('insan sözü noktalı virgülde bölünmez, tabela maddesi bölünür', () => {
+  const say = 'Geyikler eğilir; sen de eğil. Sonra kraker ver, ellerini aç ve boş olduğunu göster ki rahat bıraksınlar seni.'
+  expect(talkPages(say)[0]).toBe('Geyikler eğilir; sen de eğil.')
+  expect(splitSentences('Taşı say; sonra zıpla.')).toEqual(['Taşı say;', 'sonra zıpla.'])
+})

@@ -158,11 +158,11 @@ export const SOLVER_TIME: Record<string, number> = {
   brugge: 91.1, // node scripts/run.mjs scripts/solver-time.ts brugge (road 71.7 + square road 19.4)
   merida: 103, // node scripts/run.mjs scripts/solver-time.ts merida (road 82.2 + square road 20.8)
   bogota: 117.8, // node scripts/run.mjs scripts/solver-time.ts bogota (road 95.0 + square road 22.8)
-  albuquerque: 115.3, // node scripts/run.mjs scripts/solver-time.ts albuquerque (road 95.5 + square road 19.8)
-  paro: 105.8, // node scripts/run.mjs scripts/solver-time.ts paro (road 81.4 + square road 24.5)
+  albuquerque: 123.3, // node scripts/run.mjs scripts/solver-time.ts albuquerque (road 103.5 + square road 19.8)
+  paro: 105.6, // node scripts/run.mjs scripts/solver-time.ts paro (road 81.6 + square road 24.0)
   siraz: 112.1, // node scripts/run.mjs scripts/solver-time.ts siraz (road 84.5 + square road 27.6)
   mumbai: 111.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 88.2 + square road 23.0)
-  nara: 114.6, // node scripts/run.mjs scripts/solver-time.ts nara (road 100.1 + square road 14.5)
+  nara: 110.6, // node scripts/run.mjs scripts/solver-time.ts nara (road 95.4 + square road 15.2)
 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */

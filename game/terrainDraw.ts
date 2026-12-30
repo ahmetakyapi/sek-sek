@@ -2278,13 +2278,17 @@ export class TerrainHD {
   }
 
   /**
-   * Haritanın tepesinin üstü: tepeye dayanan duvar (ilk üç satırı katı sütun) ekranın üstüne dek sürer. Kesik bitseydi
+   * Haritanın tepesinin üstü: tepeye dayanan duvar (ilk satırı katı sütun) ekranın üstüne dek sürer. Kesik bitseydi
    * "üstünden aşılır" gibi görünürdü; oysa sim onu göğe kadar katı sayar. Bant 0'da bu sütunların üst kenarı çizilmez,
    * dokusu kesintisizdir: bant 0 hücresinin iki satırı (0-1) yukarıya iki karoluk adımlarla yeniden basılır (yeni çizim yok).
+   * İnce tavanda (bir ya da iki karo) alt kenarın hattı tekrarlanmasın diye daha kısa şerit basılır (Paro, elle oynandı: ince tavanın üstü
+   * gökyüzü deliği gibi duruyordu).
    */
   private drawAbove(c: Ctx, i: number, camX: number, camY: number) {
     const w = this.w
-    const pillar = (tx: number) => tx >= 0 && tx < w.cols && [0, 1, 2].every((ty) => tileOf(w, tx, ty) === SOLID)
+    const solid = (tx: number, ty: number) => tileOf(w, tx, ty) === SOLID
+    const pillar = (tx: number) => tx >= 0 && tx < w.cols && solid(tx, 0)
+    const strip = (tx: number) => (!solid(tx, 1) ? T - 4 : solid(tx, 2) ? 2 * T : T)
     const x0 = i * CHUNK
     let tx = x0
     while (tx < x0 + CHUNK) {
@@ -2293,7 +2297,8 @@ export class TerrainHD {
         continue
       }
       let end = tx
-      while (end + 1 < x0 + CHUNK && pillar(end + 1)) end++
+      const step = strip(tx)
+      while (end + 1 < x0 + CHUNK && pillar(end + 1) && strip(end + 1) === step) end++
       const cv = this.cell(i, 0, true)
       if (cv) {
         const sc = this.scale
@@ -2304,8 +2309,8 @@ export class TerrainHD {
         const ww = (end + 1 - tx) * T + padL + padR
         const sx = (wx - (i * CHUNK * T - MARGIN)) * sc
         const sy = -this.top(0) * sc
-        for (let y = -2 * T; y + 2 * T > camY; y -= 2 * T)
-          c.drawImage(cv, sx, sy, ww * sc, 2 * T * sc, Math.round((wx - camX) * sc), Math.round((y - camY) * sc), Math.round(ww * sc), Math.round(2 * T * sc))
+        for (let y = -step; y + step > camY; y -= step)
+          c.drawImage(cv, sx, sy, ww * sc, step * sc, Math.round((wx - camX) * sc), Math.round((y - camY) * sc), Math.round(ww * sc), Math.round(step * sc))
       }
       tx = end + 1
     }

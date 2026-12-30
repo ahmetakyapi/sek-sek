@@ -428,7 +428,7 @@ function MedalTrack({ medals, best }: { medals: [number, number, number]; best?:
   const goal = best ? nextMedal(medals, best) : null
   const max = Math.max(medals[2] * 1.15, (best ?? 0) / 1000 * 1.05)
   const at = (sec: number) => `${((sec / max) * 100).toFixed(2)}%`
-  const target = goal ? (['Altına {s}', 'Gümüşe {s}', 'Bronza {s}'] as const)[goal.index] : null
+  const target = goal ? (['Altın {s} uzakta', 'Gümüş {s} uzakta', 'Bronz {s} uzakta'] as const)[goal.index] : null
   return (
     <div className="mt-2.5" aria-label={t('Madalya Çizgisi')}>
       <div className="medal-track relative h-2 rounded-full">

@@ -6,7 +6,7 @@ import { useLang, useT } from '@/lib/i18n'
 import { formatSec, formatTime } from '@/lib/storage'
 
 const ORDER = ['altin', 'gumus', 'bronz'] as const
-const GOAL = ['Altına {s}', 'Gümüşe {s}', 'Bronza {s}'] as const
+const GOAL = ['Altın {s} uzakta', 'Gümüş {s} uzakta', 'Bronz {s} uzakta'] as const
 /** çizgi altının biraz öncesinden başlar (sıfırdan başlasa üç madalya sağ yarıya sıkışırdı) ve bronzun biraz ötesinde biter */
 const LEAD = 0.72
 const TAIL = 1.1

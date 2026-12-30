@@ -111,7 +111,11 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Panama (ilk düzeltmeden sonra, taze) | Gezgin, 390x664 dik | bitti, 7:56, 8 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 7 · 6 · 9 · 9 · 7 · 6 · 8 · 8 · 7 |
 | Yogyakarta | Yeni, 956x440 | bitti, 5:56, 8 ölüm (4'ü Gölge Oyunu, 2'si boss), 3/3 hatıra, pul ve nazar | 8 · 6 · 9 · 8 · 8 · 7 · 9 · 8 · 7 |
 | Yogyakarta (düzeltilmiş, taze) | Gezgin, 956x440 | bitti, 4:32, 5 ölüm, 3/3 hatıra, pul ve nazar, boss ilk denemede | 9 · 7 · 9 · 7 · 8 · 8 · 9 · 8 · 8 |
-| Nara | Gezgin, 956x440 | bitmedi, Wakakusa'nın ilk hamurunda 8 ölüm; 4:29, 14 ölüm, 3/3 hatıra, pul (düzeltildi, yeniden oynanacak) | 7 · 5 · 8 · 5 · 7 · 3 · 8 · – · 4 |
+| Nara | Gezgin, 956x440 | bitmedi, Wakakusa'nın ilk hamurunda 8 ölüm; 4:29, 14 ölüm, 3/3 hatıra, pul (düzeltildi) | 7 · 5 · 8 · 5 · 7 · 3 · 8 · – · 4 |
+| Nara (ikinci) | Gezgin, 956x440 | bitmedi, meydanın hamurunda 8 ölüm; 5:58, 20 ölüm, 3/3 hatıra, pul, nazar (düzeltildi, yeniden oynanacak) | 8 · 6 · 9 · 6 · 7 · 5 · 9 · – · 6 |
+| Nara (düzeltilmiş, taze) | Gezgin, 956x440 | bitti 5:27.9, 10 ölüm, boss 3. denemede, 3/3 hatıra, pul, nazar | 8 · 7 · 9 · 7 · 7 · 7 · 9 · 8 · 7 |
+| Paro | Gezgin, 956x440 | bitti 7:25.8, 10 ölüm, boss'ta 0, 3/3 nişan, pul, nazar | 8 · 7 · 9 · 7 · 7 · 7 · 9 · 8 · 7 |
+| Albuquerque | Gezgin, 956x440 | bitti 6:00.7, 10 ölüm (1'i boss), 3/3 ristra, pul, nazar | 8 · 7 · 9 · 8 · 8 · 7 · 7 · 8 · 8 |
 | Şiraz | Gezgin, 956x440 | bitti, 8:27, 13 ölüm, 3/3 hatıra, pul ve nazar, boss 4. denemede | 8 · 7 · 9 · 8 · 8 · 7 · 9 · 8 · 8 |
 | Mumbai | Gezgin, 956x440 | bitti, 5:39, 13 ölüm (4'ü kendi hatam dedi), 3/3 hatıra, pul ve nazar, boss 3. denemede | 8 · 7 · 9 · 8 · 7 · 6 · 9 · 9 · 8 |
 
@@ -215,6 +219,10 @@ duvara sıyrılıyordu; artık tünelde beklerken dönmez, dönmeden 0,9 sn önc
 **Kaçış taraması** (`scripts/skip-check.ts`): şehrin mekaniği haritadan kalkınca geçilen kesit var mı. Brugge'nin değirmeninde vardı (makaraya dokunmadan 4,2 sn), Mostar'ın son kuyusunda (kilit taşını kırmadan yanından) ve Selanik'in
 Aristotelous'unda (şemsiyesiz, iki kısa zıplayış ve dash) da; üçü de kapandı. Yeni ondan kalan "kaçılıyor" satırları düz yol kesitleridir.
 **Nara:** baş hamura değmiş görünürken tutmuyordu; artık 8 piksel kala tutar, yanından aşağı kayan altına döner, ilk hamurlar bir karo yakın, Sanjo-dori'nin ortasında bayrak var, Isuien'in çarkı
+**Nara, ikinci oyun:** hamur 3,4 yerine 4,6 sn tutar, kalan süre yolcunun yanında halkayla görünür; yanındayken hamura doğru basmak da altına döndürür, aşağı tuşu artık düşürmez. Meydanın son taşına ulaşan zamanlama ölçülen 32 denemede 2 idi, taş bir karo yaklaşıp alçalınca 21 oldu. Bekleyince değişmeyen mekaniklerde "bir tur bekle", alçak tavanda "zıplamayı basılı tut" ipucu çıkmaz. Şehir insanının sözü noktalı virgülde bölünmez.
+**Nara, üçüncü oyun:** bitti. Anahtara dönen bambu rafa hiç yetişmiyordu (ölçüldü, 6 duruşta 0), iki karo sola alındı (6'da 6); Naramachi'nin fare deliği çıkışına tavansız bir karo eklendi. Esnek dal ve su çarkı ipucu yeniden yazıldı, geçilmiş fenerler geri çağırmaz, bitiş kartı "Bronz 2,9 sn uzakta" der. Mücadele altınları en hızlı koşudan ölçüldü (Nara 6,2 sn, Paro 10,6, Brugge 5,0, Şiraz 13,2).
+**Paro:** köprüde zıplayışı kesen yay kutusu geri çekildi; Chele La'da rüzgârın tavanı geçitle aynı hizada, pul oyuğu bir karo yüksek; meydan kulesinin ortasında bayrak var. İnce tavanın (bir iki karo) üstü gökyüzü deliği gibi duruyordu, 41 şehirde duvar yukarı sürer. Boss'un sözü yolcunun önünde yazılır, şehir girişinin üst satırı koyu şeritte okunur, bitiş kartı "Bronza 2:15.8 kaldı" der, tuzak okuyla ölene dost yay anlatılmaz. Açık: rehber Kinley'nin portresi uzun, sahnedeki saçı kısa; toslama kirişe ulaşmıyor.
+**Albuquerque:** Kavaklık'ta kanodan binilen balonla ters balona dokunmadan geçiliyordu; duvar indi, ters balon şart. Boss kapanının yakalama alanı baştan parlak, sözü "iki adım ötesinde dur" (yedi boss). Göstergede eldeki anahtar durur, yolcu üst yarıdayken ilk kartlar aşağıda açılır (bütün şehirler). Açık: ilk balon duvardan sekerek de geçilir (güvenli ders), sepetteyken ok değmez ama inince değer.
 Prag saatinden su değirmenine döndü.
 **Şiraz:** derin inişin dibinde ekranda görünmeyen okçu vuruyordu; beş dünya şehrinde daha aynı kuyu vardı. Okçu artık yukarıdan inecek yolcu varken ateşini tutar (`ARROW_TRAP`) · çarşının ok koridoru üç karo
 yüksek ve önünde bayrak var · Eram tabelası doğru anı söyler (ışık sola gelirken) · kalın sütunun altındaki batık geçitte su yüzeyi ve renk basamağı çizilmiyor · boss dalgasının kırmızı hattı kalınlaştı.

@@ -875,7 +875,7 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     c.save()
     for (const x of b.cols ?? []) {
       const sx = (x - cx) * sc
-      trapReach(c, sx, fy, sc, t, b.n === 0 ? 0.4 * k : 0.95)
+      trapReach(c, sx, fy, sc, t, 0.95)
       if (b.n === 0) {
         target(c, sx, fy, sc, t, k)
         trapAt(c, sx, fy, sc, t, 0, 0.25 + 0.4 * k)

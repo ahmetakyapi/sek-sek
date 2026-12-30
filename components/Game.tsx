@@ -209,8 +209,10 @@ interface HudState {
   goal: Goal
   flags: number
   reached: number
+  /** elde anahtar var, kapısı daha geçilmedi (`keyHeld`) */
+  key: boolean
 }
-const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square', flags: 0, reached: 0 }
+const EMPTY_HUD: HudState = { time: 0, deaths: 0, items: [false, false, false], canDash: true, hints: true, goal: 'square', flags: 0, reached: 0, key: false }
 
 /**
  * Rehberin şu anki adımı: sırayla yürü → zıpla → (ekranda hatıra varsa) topla → (ekrandaysa) bayrak → dash.
@@ -327,6 +329,8 @@ export default function Game() {
   const tipStuckRef = useRef(false)
   /** kart bir boss hamlesini anlatıyor: yatay telefonda aşağı, düğmelerin arasına iner (uçan boss üstteki kartın ardında kalıyordu) */
   const tipFightRef = useRef(false)
+  /** kart açıldığında yolcu ekranın üst yarısındaydı: kart aşağı iner, baktığı yeri örtmez (Nara, Paro, Albuquerque; elle oynandı). `for`: hangi kart */
+  const tipHighRef = useRef({ for: 0, high: false })
   /** meydan kapısından geçildi / boss yenildi: HUD hedefi buna göre değişir */
   const goalRef = useRef<Goal>('square')
   /** karakter seçimi bitince oyuna mı (yeni oyuncu) menüye mi dönülür */
@@ -1114,9 +1118,10 @@ export default function Game() {
           const shown = w.time + clockRef.current.extra
           const hints = w.time < 5 || idleRef.current > 4
           const reached = w.checkpointIndex + 1
+          const key = keyHeld(w)
           const itemsChanged = w.pickups.length !== ph.items.length || w.pickups.some((p, i) => p.taken !== ph.items[i])
-          if (Math.floor(shown) !== Math.floor(ph.time) || (shown < 0.05) !== (ph.time < 0.05) || w.deaths !== ph.deaths || canDash !== ph.canDash || hints !== ph.hints || goalRef.current !== ph.goal || reached !== ph.reached || itemsChanged) {
-            hudRef.current = { time: shown, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached }
+          if (Math.floor(shown) !== Math.floor(ph.time) || (shown < 0.05) !== (ph.time < 0.05) || w.deaths !== ph.deaths || canDash !== ph.canDash || hints !== ph.hints || goalRef.current !== ph.goal || reached !== ph.reached || key !== ph.key || itemsChanged) {
+            hudRef.current = { time: shown, deaths: w.deaths, items: itemsChanged ? w.pickups.map((p) => p.taken) : ph.items, canDash, hints, goal: goalRef.current, flags: w.checkpoints.length, reached, key }
             setHud(hudRef.current)
           }
           if (tutorialOnRef.current && !rushRef.current && !modeRef.current && !challengeRef.current) {
@@ -1146,7 +1151,8 @@ export default function Game() {
               })
             }
           }
-          const low = w.player.inv || (tipFightRef.current && nowMs < tipUntilRef.current && window.innerHeight <= LOW_SCREEN && window.innerWidth > window.innerHeight)
+          if (tipHighRef.current.for !== tipUntilRef.current) tipHighRef.current = { for: tipUntilRef.current, high: seenY(w.player, renderer, canvasRef.current?.style.transform ?? '') < 0.45 }
+          const low = w.player.inv || ((tipFightRef.current || tipHighRef.current.high) && nowMs < tipUntilRef.current && window.innerHeight <= LOW_SCREEN && window.innerWidth > window.innerHeight)
           renderer.topBusy = nowMs < tipUntilRef.current && !low && (window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : 'tall')
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== low) setTipLow((tipLowRef.current = low))
@@ -3647,7 +3653,7 @@ export default function Game() {
           {titleCard > 0 && hud.time < 0.05 && (
             <div key={titleCard} className={`title-card ${save.tutorial ? 'slow' : ''} pointer-events-none absolute inset-x-0 top-[30%] z-10 flex flex-col items-center`}>
               <div className="kilim w-[min(520px,80vw)]" />
-              <p className="mt-3 max-w-[min(560px,92vw)] px-4 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
+              <p className="mt-3 max-w-[min(560px,92vw)] rounded-md bg-ink/70 px-4 py-1 text-center text-[12px] font-bold tracking-[0.16em] text-accent-2 [text-shadow:0_2px_0_#0c142b] [text-wrap:balance] sm:text-[13px] sm:tracking-[0.4em]">
                 {/* mücadelede şehrin değil mücadelenin adı (11 Aralık 2026, kullanıcı: baştan başlayınca şehrin girişi gibi görünüyor, ana ekrana dönmüş sanılıyordu) */}
                 {challengeRef.current?.daily ? `▲ ${t('Günün Parkurları').toLocaleUpperCase(lang)}` : challengeRef.current ? `▲ ${t('Mücadele')} · ${capsName(level.name, lang)}` : `${level.book ? ((lang === 'en' ? level.book && bookPlace(level.id)?.book.plan.find((p) => p.id === level.id)?.countryEn : level.country) ?? '').toLocaleUpperCase(lang) : String(level.plate).padStart(2, '0')} · ${level.subtitle.toLocaleUpperCase(lang)}`}
               </p>
@@ -5271,14 +5277,22 @@ export default function Game() {
 
 /* ── Parçalar ───────────────────────────────────────────────── */
 
+/** elde anahtar var ve kilitli kapısı (ya da sandığı) daha geçilmedi: göstergede anahtar durur (Albuquerque: ölünce anahtar kayboldu sanıldı) */
+const keyHeld = (w: World) => w.hasKey && (Math.max(...w.level.map.map((r) => Math.max(...['D', '5', 'K'].map((c) => r.lastIndexOf(c))))) + 2) * 16 > w.player.x
+
+/** yolcu ekranda ne kadar aşağıda (0 üst, 1 alt); Baş Aşağı tuvali çevirir */
+const seenY = (p: { y: number }, r: { camY: number; viewH: number }, flip: string) => {
+  const v = (p.y - r.camY) / r.viewH
+  return flip.includes(', -1') ? 1 - v : v
+}
+
 /** İlk karşılaşma kartının ve ipucunun (yatayda üst sıra, dikeyde orta) alanında yolcu var mı: varsa kart soluklaşır, yolcu ve yolu görünür. */
 function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number; viewW: number; viewH: number }, flip: string, long: boolean): boolean {
   const { innerWidth: W, innerHeight: H } = window
   // Ayna Ekran ve Baş Aşağı tuvali çevirir (scale(-1, …)), kart yerinde kalır
   const u = (p.x - r.camX) / r.viewW
-  const v = (p.y - r.camY) / r.viewH
   const x = (flip.includes('(-1') ? 1 - u : u) * W
-  const y = (flip.includes(', -1') ? 1 - v : v) * H
+  const y = seenY(p, r, flip) * H
   // yatayda kart üst sıradadır (`.tip-row`); takılana verilen ipucu bir satır daha uzun
   if (W > H) return x > W * 0.15 && x < W * 0.7 && y < (long ? 92 : 76)
   return y > 68 && y < 220
@@ -5336,6 +5350,12 @@ function Hud({ me, lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, la
               <ItemIcon key={i} city={level.city} taken={v} />
             ))}
           </span>
+          {hud.key && (
+            <svg className="rise shrink-0" width="18" height="18" viewBox="0 0 20 20" role="img" aria-label={t('Anahtar Sende')}>
+              <g fill="none" stroke="#5a3a10" strokeWidth="4.6" strokeLinecap="round"><circle cx="6" cy="10" r="3.4" /><path d="M9.5 10H18M14.6 10v3.4M17.6 10v2.6" /></g>
+              <g fill="none" stroke="#ffcc66" strokeWidth="2.2" strokeLinecap="round"><circle cx="6" cy="10" r="3.4" /><path d="M9.5 10H18M14.6 10v3.4M17.6 10v2.6" /></g>
+            </svg>
+          )}
           {lives !== null && <span role="img" aria-label={t('{n} canın kaldı', { n: lives })} className="whitespace-nowrap text-coral">{'♥'.repeat(lives)}</span>}
           <span aria-label={t("Düşüş")} className="whitespace-nowrap text-cream/90"><span aria-hidden className="text-cream/60">✕</span> {hud.deaths}</span>
           {/* süre başlık fontunda (net rakamlar); yanındaki nokta şu an hangi madalya süresinin içinde olduğunu gösterir */}

@@ -45,7 +45,9 @@ const PAGE = { fit: 90, max: 112, stub: 24 }
  */
 export function talkPages(text: string): string[] {
   const cut = (s: string, at: RegExp) => (s.length > PAGE.max ? s.split(at) : [s])
-  const parts = splitSentences(text).flatMap((s) => cut(s, /(?<=:)\s+/)).flatMap((s) => cut(s, /(?<=,)\s+/))
+  // tabelada `;` yeni maddedir; insan sözünde cümle bölünmez, sayfa küçük harfle başlamasın (Nara, elle oynandı)
+  const whole = splitSentences(text).reduce<string[]>((all, s) => (all.at(-1)?.endsWith(';') ? [...all.slice(0, -1), `${all.at(-1)} ${s}`] : [...all, s]), [])
+  const parts = whole.flatMap((s) => cut(s, /(?<=;)\s+/)).flatMap((s) => cut(s, /(?<=:)\s+/)).flatMap((s) => cut(s, /(?<=,)\s+/))
   const pages: string[] = []
   for (const s of parts) {
     const last = pages.at(-1)

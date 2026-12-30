@@ -186,7 +186,9 @@ export class Coach {
 
     if (this.doused > 0 && !knows('flame') && w.harika?.fires.length) {
       const q = w.harika.fires.reduce((a, b) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a))
-      if (Math.abs(q.x - p.x) < 40 * T) return { id: 'flame', act: 'go', dir: q.x < p.x ? -1 : 1, text: 'Ateş Söndü, Yeniden Al', textEn: 'The Flame Went Out, Get It Again' }
+      // fenerler geçilip arkada kalınca geri çağırmaz (Nara, elle oynandı)
+      const near = [q, ...w.platforms.filter((b) => b.axis === 'l')].some((b) => Math.abs(b.x - p.x) < 14 * T)
+      if (near && Math.abs(q.x - p.x) < 40 * T) return { id: 'flame', act: 'go', dir: q.x < p.x ? -1 : 1, text: 'Ateş Söndü, Yeniden Al', textEn: 'The Flame Went Out, Get It Again' }
     }
 
     // duran yolcuyla duran saatte (Bern) beklemek hiçbir şeyi değiştirmez: zaman zıpladıkça akar

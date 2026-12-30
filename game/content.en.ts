@@ -5535,7 +5535,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Petroglyph Canyon: Hold your height, clear of roof and thorns alike. The pictures on these rocks are centuries old: look, don’t touch.',
       'Sandia: Take the cabin up to the station. Rise before you reach the overhang, and when the wind pushes you back, dash off the balloon.',
       'Route 66: The spring throws you to the balloon. If a neon curtain is lit, sink and drift back; when it goes dark, cross up high.',
-      'Rio Grande Bosque: The canoe stops halfway, so rise over the dam by balloon. The planks crack: jump straight to the balloon with the opposite arrow.',
+      'Rio Grande Bosque: The canoe stops halfway, so rise at the dam. The planks crack: jump to the balloon with the opposite arrow, sink and pass under the wall.',
     ],
     npcs: [
       { name: 'Ramona the Balloon Pilot', text: 'Good morning! We take off at dawn, when the air is cool and well behaved. Three of my little ristras blew out of the basket: one landed on that ledge to the left, one at the very top of the tall shaft in Old Town, and one in a shady garage on Route 66.' },
@@ -5560,14 +5560,14 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'The Archery Ground: The bow on the ground is a friend, and its arrow carries you. The trap in the wall is not; dodge its arrows.',
       'Nyamai Zam: Do not jump under the beams, just ride. Then board the sliding plank and hop onto the arrow passing overhead.',
-      'Ta Dzong: The door is up high, the key on the ledge in the middle. Climb, wait at the doorstep, drop onto the arrow going left.',
+      'Ta Dzong: The door is up high, the key on the ledge in the middle. Climb, wait in the nook under the door, drop onto the arrow going left.',
       'Paro Market: The plate wipes out the lower road and builds one on the roofs. It opens the door too; think before you cross.',
       'Chele La Pass: Let the warm air lift you and wait up there for the arrow. The far updraught will pick you off it.',
       'The Waterfall Trail: You cannot cling to wet rock. Wait on the stuck arrow; the one coming towards you carries you back and up.',
     ],
     npcs: [
       { name: 'Ugyen the Archer', text: 'Our target stands a hundred and forty-five metres away. The team that hits it dances; the team that misses sings louder. I have lost three badges: one on top of the first target, one behind the locked door of the watchtower, and one in the hollow across from the waterfall.' },
-      { name: 'Dechen the Weaver', text: 'The windows of this market are carved and painted wood, and I steal my patterns from them. On Sundays everyone comes for chillies; here a chilli is not a spice but a vegetable! Do not worry if the door is shut. Look under the stairs first, then up at the roofs.' },
+      { name: 'Dechen the Weaver', text: 'The windows of this market are carved and painted wood, and I steal my patterns from them. On Sundays everyone comes for chillies; here a chilli is not a spice but a vegetable! Do not worry if the door is shut. Go down under the market first, then look up at the roofs.' },
       { name: 'Namgay the Herder', text: 'In summer I take my yaks up to the pass. The wind there speaks before anyone else does. When the warm air lifts you, your eyes will go straight to the arrow, I know. I look at the rock on the left first: it has a dark mouth, and there is no wind inside.' },
       { name: 'Kinley the Trail Guide', text: 'Nobody hurries on this path; even the horses stop for tea halfway. You are past the waterfall, and the rest is silence. I greet the monastery up there from a distance every time. The archers have gathered on the square, and they are waiting for you.' },
     ],
@@ -5646,8 +5646,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Naramachi: Walk through the gate to shrink, walk through again to grow. Mouse holes and leaves are only for the small.',
       'Sarusawa Pond: Your reflection stays across the line, always at your height. For the low lotus, slide down the side of the dough.',
       'Isuien Garden: Only the stones that glow are real; wait and memorise them. Then ride the mill’s bucket and jump at the top.',
-      'Mount Wakakusa: A dash puts the flame out. Stick to the side of the dough and slide down to swing under it; you pick up the second flame while hanging.',
-      'Kasugayama Forest: Wait on the bamboo and it flings you to the branch. The key is in the hollow; fly back to it from the far bank.',
+      'Mount Wakakusa: A dash puts the flame out. If you stick to the side of the dough, press towards it to swing under; you pick up the second flame while hanging.',
+      'Kasugayama Forest: Jump once the bamboo is bent low and it flings you to the branch. The key is in the hollow; fly back to it from the far bank.',
     ],
     npcs: [
       { name: 'Haruki the Mochi Maker', text: 'Pound the rice while it is hot; cold dough sulks. The undersides of these stones are still warm: they will hold you, but not for long. I have lost three parcels. One is in the yard of this shop, one in a kitchen in Naramachi, one above the watermill at Isuien.' },
@@ -5655,7 +5655,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Shigeru the Gardener', text: 'Some of the stepping stones in this pond used to be millstones. They gave up grinding flour and now they carry people. Those hills across the way are not ours, yet they are the best part of the garden. You need no permission to borrow something beautiful.' },
       { name: 'Koharu the Forest Ranger', text: 'No tree has been felled and no animal hunted in this forest since 841. At night flying squirrels glide from branch to branch; we call them musasabi. One of them took the key to its hollow. The hollow does not face you, so cross over first and then turn back.' },
     ],
-    quips: ['The dough let go of you. Don’t let go of it.', 'The deer bowed, you dropped. Close enough.', 'The mallet does not knock twice.', 'Flour everywhere. Let’s knead you again.'],
+    quips: ['The deer saw it. They won’t tell.', 'The deer bowed, you dropped. Close enough.', 'The mallet does not knock twice.', 'Flour everywhere. Let’s knead you again.'],
   },
 }
 

@@ -759,6 +759,14 @@ export function drawMarvel(c: C, w: World, f: Frame, sc: number) {
   for (const p of crew) if (p.ride === LIFTED.balloon) drawLayer(c, m, p, f.t)
 }
 
+/** kalan süre: incelen yay (`left` 0-1), son anlarda turuncu */
+function timeRing(c: C, x: number, y: number, left: number, late: boolean) {
+  c.beginPath()
+  c.arc(x, y, 4, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left))
+  stroke(c, INK, 3)
+  stroke(c, late ? cbc('#ff9a4a') : CREAM, 1.7)
+}
+
 /** Yolcuların önünde: binilen balon, şemsiyenin kalan süresi, tutan hamur, kırıcı düşüşün izi */
 export function drawMarvelOver(c: C, w: World, f: Frame) {
   const m = w.marvel!
@@ -782,13 +790,11 @@ export function drawMarvelOver(c: C, w: World, f: Frame) {
       if (side === 2) c.ellipse(hx + warn, hy, 7, sag, 0, 0, Math.PI)
       else c.ellipse(hx + warn, hy, sag, 7, 0, side > 0 ? Math.PI / 2 : -Math.PI / 2, side > 0 ? Math.PI * 1.5 : Math.PI / 2)
       fill(c, RICE.base, RICE.deep, 1)
+      if (!(p.rideT < MOCHI.warn && f.t % 0.3 > 0.18)) timeRing(c, side === 2 ? x - p.facing * 13 : x - side * 13, p.y + (side === 2 ? 8 : -4), p.rideT / MOCHI.time, p.rideT < MOCHI.warn)
     }
     if (p.brolly > 0 && !(p.brolly < UMBRELLA.warn && f.t % 0.3 > 0.18)) {
       // kalan süre: yolcunun yanında incelen yay
-      c.beginPath()
-      c.arc(x - p.facing * 13, p.y - 8, 4, -Math.PI / 2, -Math.PI / 2 + (TAU * p.brolly) / UMBRELLA.time)
-      stroke(c, INK, 3)
-      stroke(c, p.brolly < UMBRELLA.warn ? cbc('#ff9a4a') : CREAM, 1.7)
+      timeRing(c, x - p.facing * 13, p.y - 8, p.brolly / UMBRELLA.time, p.brolly < UMBRELLA.warn)
     }
     if (p.drop > 0 && m.stones.length) drawPlunge(c, p, clamp(p.drop / KEYSTONE.need))
   }
