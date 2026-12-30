@@ -10,7 +10,7 @@ Depodaki hiçbir dosyayı (şehir haritası, `docs/`, testler, kaynak) okuma; `g
 ## Araç
 
 ```sh
-E="node /Users/ahmet/Desktop/Projects/sek-sek/scripts/hand-play.mjs"     # depo yolu
+E="node $(git rev-parse --show-toplevel)/scripts/hand-play.mjs"     # depo kökünden çalıştır
 $E ac <dizin> --sehir=<id> --ekran=promax|yatay|dikey|masaustu --kayit=yeni|gezgin --port=<kapı>
 $E <dizin> "<komutlar>" --resim --gor="ne görüyorum" --yap="ne yapacağım"
 $E kapat <dizin>                                                     # en sonda, mutlaka

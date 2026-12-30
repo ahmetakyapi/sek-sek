@@ -139,6 +139,20 @@ export const CAM = {
   underHold: 1.2,
   /** derinleşen kadraj, yolcu bu kadar (dünya pikseli) uzaklaşana dek sığlaşmaz */
   underStay: 3 * T,
+  /** Aşağı inen yol (30 Aralık 2026, kullanıcı: "aşağıya atlanan şeylerde kamera aşağıyı tam göstermiyor, kalıcı düzelt"): önündeki kenardan
+   *  atlayınca en az `dropFrom` karo aşağı iniliyorsa kadraj kenara `dropFar` karo kala açılmaya başlar, `dropNear` karoda tamdır. Pay zamana
+   *  değil yere bağlıdır: koşan da duran da iniş yerini atlamadan önce görür, kadraj havada fırlamaz. Ölçüm: `scripts/camera-drops.ts` */
+  dropFrom: 3,
+  dropFar: 11,
+  dropNear: 5,
+  /** iniş yerinin ekrandaki en alçak çizgisi ve yolcunun bunun için çıkabileceği en yüksek çizgi (sığmayanı `edgeHints.ts` gösterir) */
+  dropLine: 0.953,
+  dropMin: 0.32,
+  /** aşağı atlayışın tepesinde yolcu bu çizgiye dek yükselebilir: kadraj onunla yukarı gitmez, iniş yeri havada da görünür */
+  dropAir: 0.11,
+  /** açılışın ve kapanışın yumuşaklığı (sn başına kalan oran) */
+  dropOpen: 0.0005,
+  dropShut: 0.1,
 } as const
 
 /** Kameranın kare arası durumu: konum ve yumuşatılmış takip payları */
@@ -240,6 +254,10 @@ export interface CamState {
   /** alttaki yolun derinliği (dünya pikseli): hedef fizik adımında yerdeyken ölçülür, gösterilen yumuşatılmış */
   underWant?: number
   under?: number
+  /** önündeki aşağı inişin derinliği (dünya pikseli, yaklaşma payıyla; `descentAhead`), fizik adımında yumuşar */
+  descent?: number
+  /** iniş derinliğinin ölçüldüğü ayak yüksekliği */
+  dropFeet?: number
   /** alttaki yolun en son görüldüğü dünya saati */
   underAt?: number
 }
@@ -353,6 +371,73 @@ function lookDown(w: World, vh: number, floorY?: number, peek?: number): number 
   // kenarda durup bekleyince (peek ~1, ~0,7 sn) sınır açılır: derin çukurun dibi ya da ineceği yer görünür
   const open = Math.max(0, Math.min(1, (k - 0.8) / 0.18))
   return Math.min(vh * (0.25 + 0.22 * open), Math.max(ahead, falling))
+}
+
+/** Kenardan koşarak atlayanın (ya da `jump` yoksa yürüyüp düşenin) değeceği ilk yüzey: [satır, tehlike mi]; dibi yoksa null */
+function arcLanding(w: World, x: number, y: number, dir: number, jump: boolean): [number, boolean] | null {
+  const dt = 1 / 60
+  let vy = jump ? -PHYS.jumpV : 0
+  for (let i = 0; i < 240; i++) {
+    vy = Math.min(PHYS.fallMax, vy + PHYS.gravity * dt)
+    const ny = y + vy * dt
+    const nx = x + dir * PHYS.run * dt
+    // yandaki duvar yatay yolu keser, düşüş sürer
+    if (!w.isSolid(Math.floor(nx / T), Math.floor((y - 2) / T))) x = nx
+    const tx = Math.floor(x / T)
+    if (vy > 0)
+      for (let ty = Math.floor(y / T); ty <= Math.floor(ny / T); ty++) {
+        if (ty >= w.rows) return null
+        const t = w.tile(tx, ty)
+        if (t === SPIKE_UP || t === SPIKE_DOWN || t === WATER) return [ty, true]
+        if (ty * T >= y - 1 && (w.isSolid(tx, ty) || t === ONEWAY || t === SWIM || t === MEM_FAKE)) return [ty, false]
+      }
+    y = ny
+  }
+  return null
+}
+
+/**
+ * Önündeki aşağı iniş (dünya pikseli, yaklaşma payıyla; 0 = yok): bakış yönünde basılan yol `CAM.dropFar` karo içinde bitiyor ve oradan
+ * atlayan en az `CAM.dropFrom` karo aşağıya iniyorsa inişin derinliği. Karşıya geçilen çukurda (aynı hizada basılacak yer ya da tahta)
+ * 0: kadraj boşluğa inip çıkmaz, dibindeki diken `underPath` ile görünür.
+ */
+export function descentAhead(w: World, dir: number): number {
+  const p = w.player
+  if (p.inv || p.ride) return 0
+  const pcx = p.x + p.w / 2
+  const cx = Math.floor(pcx / T)
+  // hafıza taşının sahtesi de basılacak yer sayılır: kadraj bulmacanın cevabını vermez
+  const surface = (tx: number, ty: number) => w.isSolid(tx, ty) || w.tile(tx, ty) === ONEWAY || w.tile(tx, ty) === MEM_FAKE
+  let row = Math.floor((p.y + p.h + 1) / T)
+  // gövdenin ortası kenarı geçmişse yol geride biter
+  let edge = surface(cx, row) ? cx : cx - dir
+  for (let d = 0; ; d++) {
+    if (Math.abs(edge - cx) > CAM.dropFar) return 0
+    const nx = edge + dir
+    // bir karoluk basamak yolun devamıdır, daha yükseği duvardır
+    if (surface(nx, row - 1) && !w.isSolid(nx, row - 2)) row--
+    else if (w.isSolid(nx, row - 1)) return 0
+    else if (!surface(nx, row)) {
+      if (!surface(nx, row + 1)) break
+      row++
+    }
+    edge = nx
+  }
+  const y = row * T
+  const x = (edge + (dir > 0 ? 1 : 0)) * T - dir * 3
+  // gidip gelen tahta boşluğu geçirir (hattının tamamına bakılır, anlık yerine değil); inip çıkan asansör ise aşağı yoldur
+  const lo = Math.min(x, x + dir * 8 * T)
+  if (w.platforms.some((b) => b.axis === 'x' && Math.abs(b.y - y) < 4 * T && b.max + b.w > lo && b.min < lo + 8 * T)) return 0
+  const jump = arcLanding(w, x, y, dir, true)
+  const walk = arcLanding(w, x, y, dir, false)
+  if (jump && jump[0] - row < CAM.dropFrom) return 0
+  // dibi tehlikeyse ve karşıda basılacak yer varsa çukur atlanır
+  if (!jump || jump[1]) for (let k = 2; k <= 8; k++) for (let r = -4; r <= 2; r++) if (surface(edge + dir * k, row + r) && !w.isSolid(edge + dir * k, row + r - 1)) return 0
+  const deep = Math.max(jump ? jump[0] - row : 0, walk && !walk[1] ? walk[0] - row : 0)
+  if (deep < CAM.dropFrom) return 0
+  const dist = Math.max(0, ((edge + (dir > 0 ? 1 : 0)) * T - pcx) * dir) / T
+  const k = Math.max(0, Math.min(1, (CAM.dropFar - dist) / (CAM.dropFar - CAM.dropNear)))
+  return deep * T * k * k * (3 - 2 * k)
 }
 
 /**
@@ -643,6 +728,13 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     // derinleşme daha çabuk (21 Aralık 2026: çukura koşarken dikenler ancak atlayış anında kadraja giriyordu), sığlaşma yavaş
     const uw = cam.underWant ?? 0
     cam.under = cam.under === undefined ? uw : approach(cam.under, uw, sdt, uw > cam.under ? CAM.underDeepen : CAM.underKeep)
+    // Aşağı inen yol: yerdeyken ölçülür, atlayışta korunur (kadraj zaten iniş yerini gösteriyor), yeni yüksekliğe inince biter
+    if (p.dead || rail || p.swim || !!p.hang || (p.grounded && Math.abs(feet - (cam.dropFeet ?? feet)) > 2 * T)) cam.descent = 0
+    if (p.grounded && !p.dead) {
+      cam.dropFeet = feet
+      const deep = descentAhead(w, cam.dir ?? p.facing)
+      cam.descent = approach(cam.descent ?? 0, deep, sdt, deep > (cam.descent ?? 0) ? CAM.dropOpen : CAM.dropShut)
+    }
     // İniş kuralının çekiş payı (followTarget) zamana bağlı yumuşak girer: iki kademeli rampa ~0,18 sn. Eskiden pay `vy/150`
     // ve zıplayıştan sonra basılan yüksekliğin altına inişle (`below0`, 300 px/sn düşüşte ~0,1 sn) birden kalkıyordu; hedef
     // 0,1 sn'de 120 px kayıyor, Şırnak masaüstünde düşüş sarsıntısı 17 → 33 bin px/sn³ (inceleme). Kural bitince (iniş) hemen
@@ -848,7 +940,11 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // 30 Hz'de kadrajı 960 Hz'dekinden ayırıyordu). Dikey ekranda çizgi zaten ortada: çizgi hiçbir zaman aşağı inmez
   const under = cam?.under ?? 0
   const rel = Math.min(cam?.rel ?? relWant, under > 0 ? Math.max(p.inv ? CAM.invMin : CAM.underMin, CAM.underLine - (under + T * 0.5) / vh) : 1)
-  let ty = base - p.h / 2 - vh * rel + (cam?.look ?? look)
+  // önünde aşağı inen yol varsa kadraj, iniş yeri ekranın dibinden içeride kalacak kadar iner (tırmanışta kapalı)
+  const drop = cam?.descent ?? 0
+  const dive = drop > 0 ? Math.max(0, rel - Math.max(CAM.dropMin, CAM.dropLine - (drop + T * 0.8) / vh)) * vh * Math.min(1, drop / (CAM.dropFrom * T)) * (1 - climb) : 0
+  const seen = cam?.look ?? look
+  let ty = base - p.h / 2 - vh * rel + seen + Math.max(0, dive - Math.max(0, seen))
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
   const pc = p.y + p.h / 2
   // The pull only applies once the fall is really below the last standing height (a jump that lands back on the same
@@ -868,7 +964,9 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // kenarda durup aşağı bakarken üst bant da açılır (yolcu göstergenin altında kalır)
   const open = p.grounded && !p.inv ? Math.max(0, Math.min(1, ((cam?.look ?? 0) / vh - 0.2) / 0.1)) : 0
   // kısa ekranda gösterge üst %11'i kaplar: gevşeyen iki sınır da onun altında kalır (Oslo'nun çark tepesinde yolcu ve hatıra örtülüyordu)
-  const top = top0 + (Math.min(top0, 0.2 + 0.16 * shape.short) - top0) * open
+  const top1 = top0 + (Math.min(top0, 0.2 + 0.16 * shape.short) - top0) * open
+  // aşağı inen yolun kenarında yolcu ekranın `dropMin` çizgisine dek çıkabilir: iniş yeri ancak öyle sığar, yerinde zıplayan da göstergenin altında kalır
+  const top = top1 + (Math.min(top1, !p.grounded && (cam?.restLand ?? 0) > anchor + T ? CAM.dropAir : CAM.dropMin) - top1) * Math.min(1, dive / (0.12 * vh))
   const maxTy = pc - vh * (top + (0.1 + 0.1 * shape.short - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))

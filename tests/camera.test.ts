@@ -7,7 +7,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/camera-scenes'
-import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
+import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, descentAhead, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
+import { drops, summary } from '../scripts/camera-drops'
 import { dropHints, edgeHints, targetHint } from '../game/edgeHints'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
@@ -122,7 +123,8 @@ describe('kamera kare hızından bağımsız', () => {
     }
     expect(most).toBeLessThan(2)
     // yüksek bir taşa çıkınca (ayak hizası 6 karo yukarı) kamera da yukarı kayar
-    const map = [...Array(14)].map(() => ' '.repeat(40)).concat(['                 ##########      ', '                 ##########      ', '                 ##########      ', '                 ##########      ', '                 ##########      ', '                 ##########      ', ' P               ##########      ', '########################', '########################', '########################'].map((r) => r.padEnd(40, '#')))
+    // (taşın üstünde inilecek kenar yok: kenara yaklaşan yolcuya kadraj aşağıyı gösterir, o ayrı ölçülür)
+    const map = Array.from({ length: 24 }, (_, y) => (y >= 20 ? '#' : y === 18 ? ' P'.padEnd(17) : ' '.repeat(17)).padEnd(40, y >= 14 ? '#' : ' '))
     const h = new World({ ...LEVELS[0], map })
     const hc: { x: number; y: number; feet?: number } = { x: 0, y: 0 }
     for (let i = 0; i < 240; i++) {
@@ -1482,6 +1484,8 @@ describe('ters yerçekiminde kadraj', () => {
     expect(dropHints(deadly, 0, 24 * T)).toEqual([])
     deadly.player.vx = 150
     expect(dropHints(deadly, 0, 180)).toEqual([])
+    // kadraja sığmayan derin inişe koşarken işaret vardır
+    expect(dropHints(deadly, 0, 180, 0, 14 * T).some((r) => r.danger)).toBe(true)
     // düşerken altındaki sütunlar; sıradan zıplayışta (son basılan yerin üstünde) işaret yok
     Object.assign(deadly.player, { x: 8 * T, y: 9 * T, vx: 0, vy: 200, grounded: false })
     expect(dropHints(deadly, 0, 180, 7 * T).some((r) => r.danger)).toBe(true)
@@ -1573,5 +1577,50 @@ describe('yolun gittiği yer kadrajda', () => {
       return w.player.y - cam.y
     }
     expect(at(true) - at(false)).toBeGreaterThan(T)
+  })
+})
+
+/**
+ * Aşağı atlayış (30 Aralık 2026, kullanıcı: "aşağıya atlanan şeylerde kamera aşağıyı tam göstermiyor, bunu artık kalıcı olarak düzeltmeliyiz").
+ * Gerçek şehirlerin kenarlarına koşulur; iniş yeri ayak yerden kesilmeden kadrajdadır. Bütün şehirler: `scripts/camera-drops.ts`.
+ */
+describe('aşağı atlanacak yer atlamadan önce görünür', () => {
+  it('3-8 karo inişte koşan ve duran yolcu iniş yerini üç ekranda da görür', () => {
+    const all = ['osmaniye', 'toronto'].flatMap((id) => drops(ALL_LEVELS.find((l) => l.id === id)!))
+    for (const screen of ['dikey', 'yatay', 'masaustu'] as const) {
+      const s = summary(all.filter((d) => d.screen === screen && d.deep <= 8))
+      expect(s.kenar, screen).toBeGreaterThan(8)
+      expect(s.kosarken, screen).toBeLessThan(12)
+      expect(s.dururken, screen).toBeLessThan(5)
+    }
+  })
+  const map = (rows: Record<number, string>) => Array.from({ length: 30 }, (_, y) => (rows[y] ?? '').padEnd(80, y >= 28 ? '#' : ' '))
+  const ahead = (rows: Record<number, string>) => {
+    const w = new World({ ...LEVELS[0], map: map(rows), wind: 0 })
+    for (let i = 0; i < 30; i++) w.step(STEP, emptyInput())
+    return descentAhead(w, 1)
+  }
+  const ledge = '#'.repeat(10)
+  it('karşıya geçilen çukurda, duvar dibinde ve düz yolda kadraj aşağı bakmaz', () => {
+    expect(ahead({ 19: '      P', 20: ledge })).toBeCloseTo(8 * T)
+    expect(ahead({ 19: '      P', 20: `${ledge}   ${ledge}` })).toBe(0)
+    expect(ahead({ 18: `${' '.repeat(10)}#`, 19: `      P   #`, 20: ledge })).toBe(0)
+    expect(ahead({ 19: '      P', 20: '#'.repeat(80) })).toBe(0)
+  })
+  it('hafıza taşının sahtesi önünde de gerçeği önünde de aynı kadraj', () => {
+    const level = ALL_LEVELS.find((l) => l.id === 'dunhuang')!
+    const w = new World(level)
+    const real = new World({ ...level, map: level.map.map((r) => r.replaceAll('Ê', 'ê')) })
+    let fakes = 0
+    for (let ty = 1; ty < w.rows; ty++) for (let tx = 1; tx < w.cols - 5; tx++) {
+      if (w.tile(tx + 1, ty) !== MEM_FAKE || !w.isSolid(tx, ty) || w.isSolid(tx, ty - 1)) continue
+      fakes++
+      const at = [w, real].map((v) => {
+        Object.assign(v.player, { x: tx * T + 2, y: ty * T - v.player.h, grounded: true, facing: 1 })
+        return descentAhead(v, 1)
+      })
+      expect(at[0], `${tx},${ty}`).toBe(at[1])
+    }
+    expect(fakes).toBeGreaterThan(0)
   })
 })

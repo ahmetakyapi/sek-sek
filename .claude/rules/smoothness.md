@@ -96,6 +96,12 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   atlayışta kadraj hiç oynamaz). Alttaki engel derinliği `underDeepen` ile daha çabuk açılır (dikene yaklaşırken gizli kalma %53 → %13). Bacada ve duvarda
   tırmanırken çapa tırmanışın tepesiyle yükselir (`cam.peak`): başın üstünde 1,8 → 5,9 karo görünür. Ölçüm aracı `npx tsx scripts/camera-scenes.ts [--hz 60]`
   (yapay sahneler: merdiven inişi/çıkışı, çukur, baca; `camera-framing.ts` gerçek yollarda dolgu, gizli iniş, baş üstü) ve `tests/camera.test.ts` "atlayış kadrajı".
+- **Aşağı inilecek yer atlamadan önce görünür (30 Aralık 2026, kullanıcı: "aşağıya atlanan şeylerde kamera aşağıyı tam göstermiyor, bunu artık kalıcı olarak düzeltmeliyiz").**
+  Eski `lookDown` yalnız durunca bakıyordu; koşarak gelen, 6-8 karo inişte %80 görmeden atlıyordu. `descentAhead` önündeki kenarı ve oradan atlayanın ineceği yeri bulur; 3 karo ve
+  derinse kadraj kenara 11 karo kala inmeye başlar, 5 karoda tamdır (pay zamana değil **yere** bağlı: hızlı kamera gerekmez), atlayışta korunur (`cam.descent`). Karşıya geçilen
+  dikenli çukurda, `x` ekseninde gidip gelen tahtada ve duvar dibinde kadraj oynamaz; hafıza taşının sahtesi de basılacak yer sayılır. Yolcu en çok `dropMin` çizgisine çıkar
+  (yerinde zıplayan göstergenin altına girmesin), o yüzden yatay ekrana en çok 8 karo sığar; 9 ve derininde `dropHints` işareti koşarken ve havada da çıkar.
+  Ölçüm bütün gerçek haritalarda: `node scripts/run.mjs scripts/camera-drops.ts [şehir…] [--her 8] [--ayrinti --derin 8]`; kamera sabiti değişince koş (8 karoya dek koşarken görünmez ≤ %5 kalmalı).
 - **Kare içinde kayan hedef (21 Aralık 2026, baca fiziği turu).** Kadraj yayı ve yatay yaklaşım hedefi kare boyunca doğrusal ilerler sayar
   (`springRamp`, `approachRamp`; sabit hedefte `spring`/`approach` ile aynı). Eskiden hedef kare sonundaki değerde sabit sayılıyor, kenardan
   derin düşüşte 30 Hz kadraj 960 Hz'den bir kare önde gidiyordu (Şırnak masaüstü 17 px; şimdi 14 / 7,7 / 4,2, telefon 8,7 / 5,2 / 3,1). Ön süzgeç

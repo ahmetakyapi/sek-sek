@@ -2352,7 +2352,7 @@ export class Renderer {
     // Görünmez Dikenler ve Hayalet Zemin'de kuralın sakladığını göstermez
     if (!this.hiddenSpikes && !this.ghostGround && !this.photo) {
       const flips = w.stateGates.length ? edgeHints(w, hdX, hdY, this.viewW, this.viewH) : []
-      const hints = flips.length ? flips : dropHints(w, hdY, this.viewH, this.cam.feet)
+      const hints = flips.length ? flips : dropHints(w, hdY, this.viewH, this.cam.feet, this.cam.descent)
       if (hints.length) this.edgeRuns = hints
       this.edgeK = approach(this.edgeK, hints.length ? 1 : 0, dt, 0.0005)
       if (this.edgeK > 0.02) drawEdgeHints(this.ctx, this.edgeRuns, hdX, this.scale, this.canvas.height, this.edgeK)

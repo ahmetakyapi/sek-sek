@@ -41,28 +41,31 @@ export function edgeHints(w: World, camX: number, camY: number, vw: number, vh: 
 }
 
 /** uçurum işaretinin genişliği (sütun) ve kenarın aranacağı uzaklık (karo) */
-const DROP = { width: 8, reach: 3 }
+const DROP = { width: 8, reach: 3, run: 6 }
 
 /**
  * Uçurumun kadraja sığmayan dibi: kenarda durup bakınca önündeki sütunlar, düşerken (`feet`: son basılan yükseklik, px) altındakiler.
- * Koşarken ve sıradan zıplayışta işaret yoktur; dibi görünen çukurda da.
+ * Koşarken ve sıradan zıplayışta işaret yoktur; dibi görünen çukurda da. Önündeki iniş hiçbir kadraja sığmayacak kadar derinse
+ * (`deep`, px: kameranın ölçtüğü `CamState.descent`) koşarken ve havada da vardır: kör atlanmaz (30 Aralık 2026).
  */
-export function dropHints(w: World, camY: number, vh: number, feet = 0): EdgeRun[] {
+export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0): EdgeRun[] {
   const p = w.player
   if (p.dead || p.inv || p.hang || p.ride || p.swim) return []
   const cx = Math.floor((p.x + p.w / 2) / T)
   const row = Math.floor((p.y + p.h + 1) / T)
   const edge = Math.floor((camY + vh - 1) / T)
   const cols: number[] = []
+  const blind = deep > vh * 0.6
   if (p.grounded) {
-    if (Math.abs(p.vx) > PHYS.run * 0.5) return []
+    const fast = Math.abs(p.vx) > PHYS.run * 0.5
+    if (fast && !blind) return []
     const mem = (tx: number) => w.tile(tx, row) === MEM_REAL || w.tile(tx, row) === MEM_FAKE
     const open = (tx: number) => !mem(tx) && tx >= 0 && tx < w.cols && !w.isSolid(tx, row) && !w.isSolid(tx, row - 1) && w.tile(tx, row) !== ONEWAY
     // kenarın ucunda gövdenin ortası boşluğun üstüne geçmiş olabilir: o sütun da sayılır
     let tx = open(cx) ? cx : cx + p.facing
-    while (!open(tx) && Math.abs(tx - cx) < DROP.reach && !w.isSolid(tx, row - 1) && !mem(tx)) tx += p.facing
+    while (!open(tx) && Math.abs(tx - cx) < (fast ? DROP.run : DROP.reach) && !w.isSolid(tx, row - 1) && !mem(tx)) tx += p.facing
     for (; open(tx) && cols.length < DROP.width; tx += p.facing) cols.push(tx)
-  } else if (p.vy > 0 && p.y + p.h > feet + T) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
+  } else if (blind || (p.vy > 0 && p.y + p.h > feet + T)) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
   const out: EdgeRun[] = []
   for (const tx of cols.sort((a, b) => a - b)) {
     const danger = beyond(w, tx, row, edge, 1)

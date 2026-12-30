@@ -207,7 +207,9 @@ export function lint(l: LevelDef, starts: number[] = [0]): Finding[] {
       // only an open pit: anything between the rim and the spikes (crumbling stones, tide, blocks) is a bridge to read
       let open = true
       for (let cx = x; cx <= x1 && open; cx++) for (let cy = rim; cy < y; cy++) if (ch(cx, cy) !== ' ') open = false
-      if (width >= 3 && stand >= 4 && head <= 3 && open && solid(x - 1, y)) add('uyari', 'alcak-cukur', x, y, `${width} karo dikenli çukur ${head} karo yüksek bir koridorda: alçak tavanda zıplama kısalır, çukur en çok 2 karo; tavanı yükselt ya da çukuru daralt`)
+      // ters yerçekimi kapısının (`à`) ardı tavandan yürünür: altta uzun diken orada kuraldır (levels.md), çukur atlanmaz
+      const flipped = Array.from({ length: 10 }, (_, k) => ch(x - 5 + k, stand)).includes('à')
+      if (width >= 3 && stand >= 4 && head <= 3 && open && !flipped && solid(x - 1, y)) add('uyari', 'alcak-cukur', x, y, `${width} karo dikenli çukur ${head} karo yüksek bir koridorda: alçak tavanda zıplama kısalır, çukur en çok 2 karo; tavanı yükselt ya da çukuru daralt`)
       x = x1 + 1
     }
   }

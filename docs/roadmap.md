@@ -29,6 +29,9 @@ Aynı gün altıncı iş: **hız ve çalışma düzeni.** Mağaza açılışınd
 ekran dışındaki portreler de sıraya girdi, `components/idleDraw.ts`). Mekanik testleri 107 → 58 sn (`tile`/`isSolid` boşluk ve taş kısa yolu), İstanbul'un çözümü ~4,5 kat hızlı (`BOX_SHAPE`);
 motor aynı oynuyor. Yeni şehir, dünya şehri, mekanik ve mod skill'leri adım + kapı tablosuna indi, geçmiş notlar `lessons.md`'ye taşındı.
 
+**30 Aralık 2026:** kamera aşağı inilecek yeri atlamadan önce gösterir (bütün şehirler, ortak kamera: `descentAhead`; 186 şehirdeki 724 kenarda 3-8 karo inişin %96-100'ü koşarken de kadrajda, önce
+6-8 karoda yalnız ~%20'ydi; ölçüm `scripts/camera-drops.ts`). 9 karo ve derini yatay ekrana sığmaz: orada kenar işareti koşarken de çıkar. Çok derin inişli kenarı yeni haritada seyrek kullan.
+
 **Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 25'i oynandı (yeni on şehir yalnız otomatik oynatıldı), Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis yeniden oynandı ve düzeltildi; sırada Yogyakarta'nın yeniden oynanması. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
