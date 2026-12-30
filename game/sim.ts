@@ -1,4 +1,4 @@
-import { BOSSES, bossPull, bounceOrb, makeBoss, popTwin, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
+import { BOSSES, bossPull, bounceOrb, kickMinion, makeBoss, popTwin, resetBoss, touchBoss, updateBoss, type Boss, type BossDef } from './boss'
 import { T as TILE, type GameEvent, type Input, type LevelDef } from './types'
 import { chimeGroups, type ChimeCell } from './chimes'
 import { BAR, barGap, PILLAR, POOL, SLACK, buildBuoys, buildDuzenek, buoyBeside, buoyY, packDuzenek, plankOn, resetDuzenek, saveDuzenek, stepDuzenek, climbPillar, strikePillar, treadBridge, unpackDuzenek, type Duzenek, type DuzenekSave } from './contraptions'
@@ -1022,7 +1022,7 @@ export interface Projectile extends Box {
   land?: number
   floor?: number
   /** boss'un yer dalgası (`sweep`) ya da gökten düşen yağmur nesnesi (`rain`): yalnız çizim için (fizik aynı mermi) */
-  kind?: 'wave' | 'rain' | 'minion' | 'quake' | 'low' | 'high' | 'trap' | 'orb' | 'back'
+  kind?: 'wave' | 'rain' | 'minion' | 'quake' | 'low' | 'high' | 'trap' | 'orb' | 'back' | 'thrown'
   /** kalan ömür (sn): bitince silinir (boss yardımcısı, sarsıntı dikeni) */
   life?: number
 }
@@ -5562,7 +5562,7 @@ export class World {
       if (!overlap(shrink(p, 2), pr)) continue
       // boss yardımcısı: üstten basılır ya da dash ile ezilir; yandan değmek yakar
       if (pr.kind === 'minion' && (dash0 || (this.prevFeet <= pr.y + 4 && vy0 > -150))) {
-        pr.life = 0
+        kickMinion(pr, this.boss2?.move === 'summon' && this.boss2.state === 'attack' ? this.boss2 : this.boss, this)
         p.vy = -PHYS.stompV
         p.canDash = true
         if (p.dashTime > 0) p.dashTime = 0
@@ -5571,7 +5571,7 @@ export class World {
         continue
       }
       // boss topu (`rally`): dash onu geri sektirir; dönen top oyuncuyu yakmaz
-      if (pr.kind === 'back') continue
+      if (pr.kind === 'back' || pr.kind === 'thrown') continue
       if (pr.kind === 'orb' && dash0) {
         bounceOrb(pr, this)
         this.flowMove('bounce')

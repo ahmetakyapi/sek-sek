@@ -31,11 +31,11 @@ describe('ilk karşılaşma kartları', () => {
     for (const t of MECH_TIPS) expect([...t.chars].some((c) => used.has(c)), t.id).toBe(true)
   })
 
-  it('boss kartları kuralı söyler: kalkan tek plakayı, yürüyüş üstünden atlamayı anlatır', () => {
+  it('boss kartları kuralı söyler: kalkan tek plakayı, yürüyüş boss’a fırlatmayı anlatır', () => {
     expect(BOSS_TIPS.shield.text).toMatch(/plakaya bas/)
     expect(BOSS_TIPS.shield.textEn).toMatch(/plate/)
-    expect(BOSS_TIPS.summon.text).toMatch(/üstlerinden atla/)
-    expect(BOSS_TIPS.summon.textEn).toMatch(/jump over them/)
+    expect(BOSS_TIPS.summon.text).toMatch(/boss’a fırlar/)
+    expect(BOSS_TIPS.summon.textEn).toMatch(/flies at the boss/)
     expect(BOSS_TIPS.decoy.text).toMatch(/gölgelinin üstüne bas/)
     expect(BOSS_TIPS.decoy.textEn).toMatch(/shadow/)
     expect(BOSS_TIPS.squeeze.text).toMatch(/üstünden atla.*yerde kal/)

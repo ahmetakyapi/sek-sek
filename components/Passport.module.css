@@ -1,0 +1,120 @@
+/* Yolcu belgesi: hesap ekranının canlı yarısı. Menünün lacivert-altın dilinde, varak çizgili bir pasaport sayfası */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 18px 14px;
+  border-radius: 18px;
+  background: radial-gradient(120% 90% at 12% 0%, #2c4470 0%, #1a2a4c 46%, #111c37 100%);
+  box-shadow: inset 0 0 0 1px #ffcf7059, inset 0 0 0 5px #111c37, inset 0 0 0 6px #ffcf702e, 0 18px 34px -18px #03071a;
+}
+/* para ve pasaport kâğıdının ince dalgalı deseni */
+.rosette {
+  position: absolute;
+  z-index: -1;
+  right: -92px;
+  top: -92px;
+  width: 290px;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: #ffcf70;
+  stroke-width: 0.5;
+  opacity: 0.17;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--color-gold);
+}
+.head img { width: 26px; height: 26px; }
+.body {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  gap: 20px;
+  align-items: end;
+}
+.photo {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #7fb0d6 0%, #f3c99a 66%, #c98a62 67%, #8a5648 100%);
+  box-shadow: inset 0 0 0 1px #fff6, 0 6px 14px -6px #03071acc;
+}
+.figure { position: absolute; inset: 6px 0 4px; width: 100%; height: calc(100% - 10px); }
+.lines { display: grid; gap: 14px; min-width: 0; }
+.lines dt { font-size: 13px; line-height: 1.1; color: var(--color-muted); }
+.lines dd { font-family: var(--font-display); font-size: 17px; line-height: 1.2; color: var(--color-cream); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lines .name { font-size: 28px; line-height: 1.15; }
+.lines .blank { color: #becfe58c; }
+.pages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.pul { position: relative; padding: 3px; background: var(--color-cream); outline: 3px dotted var(--color-cream); outline-offset: 0; box-shadow: 0 6px 12px -4px #03071acc; }
+.pul:nth-child(odd) { rotate: -2.5deg; }
+.pul:nth-child(even) { rotate: 1.8deg; }
+.pul img { display: block; width: 100%; height: 44px; object-fit: cover; }
+.pul span { display: block; overflow: hidden; padding-top: 2px; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; line-height: 1.2; color: #23304d; }
+.bos { padding: 3px; border-radius: 4px; outline: 1.5px dashed #ffcf7080; }
+.bos img { display: block; width: 100%; height: 44px; object-fit: cover; opacity: 0.32; filter: grayscale(1); }
+.bos span { display: block; overflow: hidden; padding-top: 2px; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.2; color: var(--color-muted); }
+/* pasaportun okunur satırı: yazılan adla dolar */
+.mrz { overflow: hidden; border-top: 1px solid #ffcf7033; padding-top: 9px; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 13px; line-height: 1.2; letter-spacing: 0.06em; white-space: nowrap; color: #becfe5b3; }
+/* ad uygun çıkınca vurulan mühür */
+.seal {
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  padding: 5px 12px;
+  border: 2.5px solid var(--color-teal);
+  border-radius: 8px;
+  outline: 1px solid var(--color-teal);
+  outline-offset: -6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--color-teal);
+  rotate: -9deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seal { animation: vur 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  @keyframes vur { from { opacity: 0; scale: 1.9; } }
+}
+/* dikey telefon: belge formun üstünde alçak bir şerit */
+@media (max-width: 899px) and (min-height: 501px) {
+  .page { gap: 0; padding: 12px 14px; }
+  .head, .pages, .mrz { display: none; }
+  .body { grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .photo { height: 92px; }
+  .lines { gap: 6px; }
+  .lines .name { font-size: 22px; }
+  .seal { top: 12px; right: 14px; font-size: 14px; }
+}
+/* yatay telefon */
+@media (max-height: 500px) {
+  .page { gap: 8px; padding: 12px 14px 12px; }
+  .head { display: none; }
+  .body { grid-template-columns: 116px minmax(0, 1fr); gap: 14px; }
+  .photo { height: 150px; }
+  .lines { gap: 9px; }
+  .lines dd { font-size: 15px; }
+  .lines .name { font-size: 21px; }
+  .pul img, .bos img { height: 30px; }
+  .mrz { display: none; }
+  .seal { top: 10px; right: 12px; padding: 4px 9px; font-size: 14px; }
+}
+@media (max-height: 380px) {
+  .body { grid-template-columns: 96px minmax(0, 1fr); }
+  .photo { height: 128px; }
+  .lines { gap: 6px; }
+}

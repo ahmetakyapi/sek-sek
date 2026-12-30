@@ -116,6 +116,8 @@ Gerçek cihazda denenmedi: 120 Hz ekranda kamera ve netlik hissi, Düşük Güç
 | Nara (düzeltilmiş, taze) | Gezgin, 956x440 | bitti 5:27.9, 10 ölüm, boss 3. denemede, 3/3 hatıra, pul, nazar | 8 · 7 · 9 · 7 · 7 · 7 · 9 · 8 · 7 |
 | Paro | Gezgin, 956x440 | bitti 7:25.8, 10 ölüm, boss'ta 0, 3/3 nişan, pul, nazar | 8 · 7 · 9 · 7 · 7 · 7 · 9 · 8 · 7 |
 | Albuquerque | Gezgin, 956x440 | bitti 6:00.7, 10 ölüm (1'i boss), 3/3 ristra, pul, nazar | 8 · 7 · 9 · 8 · 8 · 7 · 7 · 8 · 8 |
+| Bogotá | Gezgin, 956x440 | bitti 6:37.1, 8 ölüm, 3/3 sal, pul, nazar | 9 · 7 · 8 · 9 · 7 · 7 · 9 · 9 · 8 |
+| Mérida | Gezgin, 956x440 | bitti 5:51.3, 9 ölüm, boss ilk denemede, 3/3 hatıra, pul, nazar | 9 · 7 · 9 · 7 · 8 · 7 · 5 · 8 · 8 |
 | Şiraz | Gezgin, 956x440 | bitti, 8:27, 13 ölüm, 3/3 hatıra, pul ve nazar, boss 4. denemede | 8 · 7 · 9 · 8 · 8 · 7 · 9 · 8 · 8 |
 | Mumbai | Gezgin, 956x440 | bitti, 5:39, 13 ölüm (4'ü kendi hatam dedi), 3/3 hatıra, pul ve nazar, boss 3. denemede | 8 · 7 · 9 · 8 · 7 · 6 · 9 · 9 · 8 |
 
@@ -231,6 +233,10 @@ yüksek ve önünde bayrak var · Eram tabelası doğru anı söyler (ışık so
 **Kayıt:** ilk gününde Chicago ya da Hong Kong'da ilerleyen yeni yolcunun ilerlemesi siliniyordu, düzeldi · ileri tarihli cihaz görevleri kabul edilmez · uzun yola ara başarımlar (yedi bölge, defterde on şehir, 25-150 şehir).
 **Ses:** şehir başına kuş ötüşü ve rüzgâr, su tonu. Dinlenerek denenmedi.
 Mumbai'de açık: nöbet taşlarının hangisinin dolu olduğu kıyıdan görünmüyor (2 ölüm), tuşların altında kalan taşlar, meydanda yıldızı kaçırınca 20 sn dönüş.
+
+**Bogotá (düzeltilecek):** Ciclovía'da altınla banttan atlayış dar (3 ölüm) ve ritim taşında, tilkide ölünce baştan; sis kapağında asılı kalınca söz yok, gövde yanan taşın içinde görünüyor; tilki dubayı geçip boşluğa kadar geliyor; terazinin sahanlığı yarım karo yüksek; Nubia'nın gösterdiği frailejón yanında değil, bisikletçinin bisikleti yok; fon her bölümde aynı sokak.
+
+**Mérida (düzeltilecek):** meydan yolunda dış basamaklardan ışık kapılarına girmeden çıkılıyor; Homún'da adadan dash ile yılansız geçiliyor ve yılan kıyıda beklemeden kayboluyor (tabela "bekler" diyor); iki kanca arasındaki ok ve Uxmal sütununda iki ok birden yarı haksız; tabelalar çözümü sırasıyla söylüyor ("anladım" anı 5); boss çekimi uzakta boş geçiyor.
 
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.

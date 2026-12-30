@@ -176,7 +176,8 @@ export function LevelComplete({
 
   // görevler, hayalet yarışı ve %100: sonuç şeridinin altında kısa çipler (yatay telefonda Bu Koşu'nun başında)
   // dar ve alçak ekranda çipler tek satırda kalır: hayalet ve %100 çipi ödüllerin yerinden yer (ikinci satır puan kutularını kesiyordu)
-  const chips = Math.max(1, CHIPS - (result.rival ? 1 : 0) - (result.full ? 1 : 0))
+  const wide = t(result.earned[0] ?? '').length + t(result.earned[1] ?? '').length > 40
+  const chips = Math.max(1, CHIPS - (result.rival ? 1 : 0) - (result.full ? 1 : 0) - (wide ? 1 : 0))
   const extras =
     result.earned.length > 0 || result.rival || result.full ? (
       <>
@@ -186,7 +187,7 @@ export function LevelComplete({
           </span>
         ))}
         {result.earned.length > chips && (
-          <span className="hidden border-2 border-gold/80 bg-gold/10 px-2 py-0.5 text-[12px] font-bold text-gold max-sm:inline short:inline max-[1100px]:inline">{t('+{n} Ödül Daha', { n: result.earned.length - chips })}</span>
+          <span className="hidden border-2 border-gold/80 bg-gold/10 px-2 py-0.5 text-[12px] font-bold text-gold max-sm:inline short:inline max-[1100px]:inline">{t('+{n} Ödül', { n: result.earned.length - chips })}</span>
         )}
         {result.rival && (
           <span className={`border-2 px-2.5 py-1 text-[13px] font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-[12px] short:px-2 short:py-0.5 short:text-[12px] ${result.rival.beaten ? 'border-gold/80 bg-gold/10 text-gold' : 'border-line bg-ink/40 text-muted'}`}>
@@ -247,7 +248,7 @@ export function LevelComplete({
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 [text-shadow:0_1px_0_#0e0d22]">
                 <span className="font-display text-[26px] leading-none text-cream short:text-[20px]">{level.name}</span>
-                <span className="text-[14px] font-semibold text-accent-2">{pieces === 5 ? t('Eksiksiz Tamamlandı') : t('Geçildi')}</span>
+                <span className={`text-[14px] font-semibold text-accent-2 ${result.newBest && pieces < 5 ? 'max-sm:hidden' : ''}`}>{pieces === 5 ? t('Eksiksiz Tamamlandı') : t('Geçildi')}</span>
                 {result.newBest ? (
                   <span className="lc-record self-center px-2 py-0.5 text-[13px] font-bold [text-shadow:none]">
                     <span className="shine-text">★ {t('Yeni Rekor')}</span>
@@ -353,7 +354,6 @@ export function LevelComplete({
                 level={level}
                 relaxed={result.relaxed}
                 player={player}
-                heroName={heroName}
                 name={name}
                 authOpen={authOpen}
                 onAuth={() => setAuthOpen(true)}
@@ -494,7 +494,6 @@ function Ranking({
   level,
   relaxed,
   player,
-  heroName,
   name,
   authOpen,
   onAuth,
@@ -510,7 +509,6 @@ function Ranking({
   level: LevelDef
   relaxed: boolean
   player: Player | null | undefined
-  heroName: string
   name: string
   authOpen: boolean
   onAuth: () => void
@@ -532,7 +530,7 @@ function Ranking({
         <div>
           {/* hesap formu istenince açılır: bölüm sonu sonuçla dolsun, form kalabalığıyla değil */}
           {authOpen ? (
-            <AuthForm suggestion={heroName} autoFocus onDone={(p) => onPlayer(p)} />
+            <AuthForm autoFocus onDone={(p) => onPlayer(p)} />
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-line px-3 py-2.5">
               <span className="text-[14px] leading-snug text-cream/85">{t('Süren tabloya yazılsın mı?')}</span>

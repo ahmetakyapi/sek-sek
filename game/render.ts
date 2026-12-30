@@ -1128,7 +1128,12 @@ export class Renderer {
         } else if (e.what === 'summon') {
           // yürüyüşün her yaratığı yerden çıkarken toz; yazı yalnız ilkinde (sıra başı)
           this.burst(e.x, e.y - 4, 10, 'rgba(255,240,200,0.9)', 50, 1)
-          if (!this.world?.projectiles.some((q) => q.kind === 'minion' && Math.abs(q.x + q.w / 2 - e.x) > 8)) this.pop(e.x, e.y - 30, en ? 'Jump Over Them!' : 'Üstlerinden Atla!', '#ffe6a8')
+          if (!this.world?.projectiles.some((q) => q.kind === 'minion' && Math.abs(q.x + q.w / 2 - e.x) > 8)) this.pop(e.x, e.y - 30, en ? 'Stomp One, Launch It!' : 'Birine Bas, Boss’a Fırlat!', '#ffe6a8')
+        } else if (e.what === 'summonKick') this.burst(e.x, e.y, 12, 'rgba(255,230,160,0.95)', 90, 2)
+        else if (e.what === 'summonHit') {
+          this.shake = Math.max(this.shake, 5)
+          this.burst(e.x, e.y + 8, 26, 'rgba(255,222,130,0.95)', 120, 2)
+          this.pop(e.x, e.y - 18, en ? 'Bullseye!' : 'Tam İsabet!', '#ffe08a', true)
         } else if (e.what === 'quake') this.shake = Math.max(this.shake, 4.5)
         else if (e.what === 'crush') {
           this.shake = Math.max(this.shake, 5)
@@ -11046,9 +11051,9 @@ export class Renderer {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
       // inişin dalgası daha yoldayken "Şimdi Bas!" demek oyuncuyu dalganın üstüne yolluyordu (26 Aralık 2026, elle oynanan Atina)
-      const wave = tired && !b.twinFrom && !!this.world?.projectiles.some((q) => !q.kind && q.g === BOSS.waveG)
+      const wave = tired && !b.twinFrom && !!this.world?.projectiles.some((q) => (q.kind === 'wave' && (this.world!.player.x - q.x) * q.vx > 0) || (!q.kind && q.g === BOSS.waveG))
       // havada kalan top da öyle: yazıya güvenip koşan oyuncu gölgesindeki topa değdi (Guanajuato, 27 Aralık 2026)
-      const ball = tired && !wave && !!this.world?.projectiles.some((q) => q.land !== undefined && q.kind !== 'minion' && q.kind !== 'back')
+      const ball = tired && !wave && !!this.world?.projectiles.some((q) => q.land !== undefined && q.kind !== 'minion' && q.kind !== 'back' && q.kind !== 'thrown')
       const label = rising ? (en ? 'It’s Up, Move!' : 'Uyandı, Çekil!') : ball ? (en ? 'Mind the Ball!' : 'Topa Dikkat!') : wave ? (en ? 'Jump the Wave!' : 'Dalgayı Atla!') : tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
       const badge = waking ? memoBadge(this.bossMemo, en) : null
       const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null

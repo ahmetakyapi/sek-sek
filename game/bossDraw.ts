@@ -14,7 +14,7 @@
  *   yenilmiş çarpı göz + sallanan beyaz bayrak
  *   uyku     kapalı göz + burun balonu + Zzz
  */
-import { BOSS, swipeDouble, type Boss } from './boss'
+import { BOSS, type Boss } from './boss'
 import type { Facing } from './facing'
 import { INK, blob as inkBlob, setInkWidth, setSoft, stroke } from './heroDraw'
 import type { CityKey } from './types'
@@ -22890,7 +22890,6 @@ const PAINT: Record<CityKey, Painter> = {
     const fury = !!b.furious
     const cock = on('swipe', 'warn')
     const lash = on('swipe', 'attack')
-    const both = lash && swipeDouble(b)
     const bowl = on('rally')
     const haul = on('pull')
     const SK = out ? '#7ca0a4' : fury ? '#e0485c' : '#2ca098'
@@ -22926,7 +22925,7 @@ const PAINT: Record<CityKey, Painter> = {
       arm([[6, -8], [17, -2.4], [25, -1.8], [27, -4]], 3)
     } else {
       for (const s of [-1, 1]) {
-        if (!(s > 0 && (lash || cock || bowl)) && !(s < 0 && both)) {
+        if (!(s > 0 && (lash || cock || bowl))) {
           const d = wv(s)
           if (haul) arm([[s * 8, -12], [s * 17, -11], [s * 24, -15 + d], [s * 27, -23 + d], [s * 21, -26 + d]], 4)
           else arm([[s * 8, -11], [s * 14, -7 - Math.max(0, d) * 1.6], [s * 19, -2.2 - Math.max(0, d) * 1.6], [s * 24, -2.6], [s * 24.6, -7 + d * 0.6], [s * 21.6, -7.4]], 4)
@@ -22942,8 +22941,7 @@ const PAINT: Record<CityKey, Painter> = {
       arm([[6, -11], [17, -12], [24, -22], [21, -34 + q], [12, -40 + q], [5, -38 + q]], 4.8)
     } else if (lash) {
       arm([[5, -10], [19, -8], [33, -4.6], [45, -4], [52, -6.6], [50, -9]], 4.8)
-      if (both) arm([[-5, -10], [-19, -8], [-33, -4.6], [-45, -4], [-52, -6.6], [-50, -9]], 4.8)
-      for (const s of both ? [-1, 1] : [1]) for (let k = 0; k < 3; k++) hair(c, [s * (22 + k * 9), -11 - k * 1.4, s * (30 + k * 9), -10 - k], 1, 'rgba(255,255,255,0.7)')
+      for (let k = 0; k < 3; k++) hair(c, [22 + k * 9, -11 - k * 1.4, 30 + k * 9, -10 - k], 1, 'rgba(255,255,255,0.7)')
     } else if (bowl && !out) {
       const w = b.state === 'warn'
       arm(w ? [[5, -11], [17, -10], [23, -16], [21, -23]] : [[5, -11], [18, -9], [27, -5], [31, -8]], 4.6)
@@ -23160,7 +23158,6 @@ const PAINT: Record<CityKey, Painter> = {
     const fury = !!b.furious
     const cock = on('swipe', 'warn')
     const sweep = on('swipe', 'attack')
-    const both = sweep && swipeDouble(b)
     const fly = on('shadow')
     const beatUp = on('squeeze')
     const W = out ? '#d8d4dc' : fury ? '#54506c' : '#fffcf4'
@@ -23237,11 +23234,6 @@ const PAINT: Record<CityKey, Painter> = {
             ? [[9, -12], [17, -18], [22, -25], [27, -31]]
             : [[9, -12], [17.4, -15], [18.4, -21], [15, -26.4], [15.6, -31.4], [21 + nod * 0.4, -33.6 + nod * 0.4]]
     const T = tubeOf(N.map(([x, y]) => [x, y + y0 * (out ? 0 : 1)]), N.map((_, i) => 4.8 - (i / (N.length - 1)) * 1.9), 7)
-    if (both) {
-      // the other half of the last double sweep: a long low wing the other way
-      poly(c, [-8, -13, -26, -11, -46, -5, -52, -3, -38, -2, -14, -5], W, W_D)
-      for (const x of [-20, -29, -38]) hair(c, [x, -9 - (x + 38) * 0.1, x - 6, -4], 0.9, EDGE)
-    }
     blob(c, () => tubePath(c, T), W, shade(W_D, 1.2, -1))
     // lace collar: a scalloped fan with picots and little holes
     {

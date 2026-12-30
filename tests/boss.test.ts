@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOSS, BOSSES, bossCues, bossPull, bossShadow, bossTwins, bossZone, bounceOrb, popTwin, skipBeats, skipRope, squeezeCurtains, swipeDouble, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
+import { BOSS, BOSSES, bossCues, bossPull, bossShadow, bossTwins, bossZone, bounceOrb, popTwin, skipBeats, skipRope, kickMinion, squeezeCurtains, swipeReach, burrowHoles, makeBoss, platePoints, resetBoss, touchBoss, updateBoss, type Boss, type BossDef, type BossHost } from '../game/boss'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { PHYS, World, restore, snapshot, type Projectile } from '../game/sim'
 import { emptyInput, type CityKey } from '../game/types'
@@ -838,6 +838,22 @@ describe('yeni hamleler (18 Aralık 2026): kalkan, yardımcılar, yer sarsıntı
     expect(b.state).toBe('tired')
   })
 
+  it('yürüyüş: basılan yaratık boss’a fırlar, yolcuyu yakmaz; değince öbürleri kaçar ve boss uzun yorulur', () => {
+    const b = fresh(['summon'], 3)
+    const h = hostAt(200, FLOOR - 14)
+    wake(b, h)
+    play(b, h, () => h.projectiles.filter((q) => q.kind === 'minion').length === 2, 5)
+    const q = h.projectiles.find((q) => q.kind === 'minion')!
+    kickMinion(q, b, h)
+    expect(q.kind).toBe('thrown')
+    expect(Math.sign(q.vx)).toBe(Math.sign(b.x + b.w / 2 - q.x))
+    const t = play(b, h, () => b.state === 'tired', 3)
+    expect(b.state).toBe('tired')
+    expect(t).toBeLessThan(2)
+    expect(b.timer).toBeGreaterThan(BOSS.summonDazed - 0.1)
+    expect(h.projectiles.some((q) => q.kind === 'minion' && (q.life ?? 1) > 0)).toBe(false)
+  })
+
   it('yer sarsıntısı: işaret ≥ 0,6 sn, parçalar arası boşluk var, tehlike işaretlenen yere iner; sahanlıktaki oyuncu değmez', () => {
     for (const tier of [1, 2, 3] as const) {
       const b = fresh(['quake'], tier)
@@ -1006,68 +1022,54 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     return names
   }
 
-  it('hamle seçimi tohumlu: aynı girdi aynı sırayı verir, deneme sayısı (rot) sırayı değiştirir', () => {
-    const list: BossDef['moves'] = ['charge', 'hop', 'sweep', 'volley']
-    const a = rounds(mk(list), 250, 12)
-    expect(rounds(mk(list), 250, 12)).toEqual(a)
-    expect(a[0]).toBe('charge')
-    // oyuncu arenanın öbür ucunda (uzak): sıra bağlayıcı değil, tohum seçer
-    const seqs = new Set([0, 1, 2, 3, 4, 5].map((r) => { const b = mk(list, 3, r); b.x = 410; b.farT = 3; return rounds(b, 100, 8).join() }))
-    expect(seqs.size).toBeGreaterThan(1)
+  it('hamle sırası her denemede aynıdır: her can için sıradaki hamle; uzakta duran ya da kıpırdamayan oyuncu sırayı bozmaz', () => {
+    const list: BossDef['moves'] = ['charge', 'hop', 'throw', 'sweep', 'rain']
+    const want = ['charge', 'hop', 'throw', 'sweep', 'rain']
+    for (const rot of [0, 1, 5]) for (const px of [120, 250, 400]) expect(rounds(mk(list, 3, rot), px, 5), `deneme ${rot}, x ${px}`).toEqual(want)
   })
 
-  it('listedeki her hamle oynanır; aynı hamle art arda üçüncü kez gelmez', () => {
-    const list: BossDef['moves'] = ['charge', 'hop', 'sweep', 'volley', 'rain']
-    for (let r = 0; r < 4; r++) {
-      const seq = rounds(mk(list, 3, r), 250, 15)
-      expect(new Set(seq), `rot ${r}: ${seq.join()}`).toEqual(new Set(list))
-      for (let i = 2; i < seq.length; i++) expect(seq[i] === seq[i - 1] && seq[i] === seq[i - 2], seq.join()).toBe(false)
+  it('kaçırılan vuruşta aynı hamle yinelenir; öfkelenen boss önce yeni hamlesini oynar', () => {
+    const b = mk(['charge', 'hop', 'sweep'], 3)
+    b.def = { ...b.def, hp: 4, fury: 'rain' }
+    const next = (hp: number, furious: boolean) => {
+      b.hp = hp
+      b.furious = furious
+      b.state = 'hurt'
+      b.timer = 0
+      updateBoss(b, hostAt(250, FLOOR - 14), DT)
+      return b.move
     }
+    expect([next(4, false), next(4, false), next(3, false), next(2, true), next(2, true), next(1, true)]).toEqual(['charge', 'charge', 'hop', 'rain', 'rain', 'sweep'])
   })
 
-  it('oyuncuya duyarlı: uzaktaki oyuncuda menzilli hamleler öne çıkar; olağan hareketle kayıttaki sıra baskın', () => {
-    const list: BossDef['moves'] = ['charge', 'hop', 'throw', 'sweep']
-    const second = (px: number, idle: number) => {
-      const c: Record<string, number> = {}
-      for (let r = 0; r < 80; r++) {
-        const b = mk(list, 3, r)
-        b.x = 410
-        b.hp = b.def.hp - 1
-        b.farT = px < 200 ? 3 : 0
-        const h = hostAt(px, FLOOR - 14)
-        b.picks = 1
-        b.idle = idle
+  it('hiçbir boss kayıttaki bir hamlesini atlamaz (can 3 ve dörtten çok hamle dışında)', () => {
+    for (const [id, d] of Object.entries(BOSSES)) {
+      if (!d.fury || d.moves.length + 1 > 4) continue
+      const b = mk(d.moves, d.tier)
+      b.def = d
+      const seen = new Set<string>()
+      for (let hp = d.hp; hp > 0; hp--) {
+        b.hp = hp
+        b.furious = hp <= Math.ceil(d.hp / 2)
         b.state = 'hurt'
         b.timer = 0
-        updateBoss(b, h, DT)
-        c[b.move] = (c[b.move] ?? 0) + 1
+        updateBoss(b, hostAt(250, FLOOR - 14), DT)
+        seen.add(b.move)
       }
-      return c
+      expect([...new Set([...d.moves, d.fury])].filter((m) => !seen.has(m)), id).toEqual([])
     }
-    const far = second(100, 0)
-    const near = second(400, 0)
-    expect((far.throw ?? 0) + (far.sweep ?? 0)).toBeGreaterThan((near.throw ?? 0) + (near.sweep ?? 0))
-    // olağan hareket eden oyuncuda tasarımcının sırası (ikinci hamle = listenin ikincisi) baskındır
-    expect(near.hop ?? 0).toBeGreaterThan(70)
   })
 
-  it('duran oyuncu cezalandırılır: cezalandıran hamle (rain) oyuncu kıpırdamadığında daha sık gelir', () => {
-    const list: BossDef['moves'] = ['charge', 'hop', 'rain', 'sweep']
-    const count = (idle: number) => {
-      let n = 0
-      for (let r = 0; r < 120; r++) {
-        const b = mk(list, 3, r)
-        const h = hostAt(250, FLOOR - 14)
-        b.picks = 1
-        b.idle = idle
-        b.state = 'hurt'
-        b.timer = 0
-        updateBoss(b, h, DT)
-        if (b.move === 'rain') n++
-      }
-      return n
+  it('dibinde sağa sola oynayan yolcuda yüz çevirip titremez', () => {
+    const b = mk(['sweep'], 3)
+    const h = hostAt(b.x + b.w / 2, FLOOR - 80)
+    updateBoss(b, h, DT)
+    const was = b.dir
+    for (let i = 0; i < 60; i++) {
+      h.player.x = b.x + b.w / 2 - h.player.w / 2 + (i % 2 ? 6 : -6)
+      updateBoss(b, h, DT)
+      expect(b.dir).toBe(was)
     }
-    expect(count(3)).toBeGreaterThan(count(0))
   })
 
   it('işaret hiçbir zaman kısalmaz ve yorgunluk alt sınırı korunur (yeni hamleler dahil)', () => {
@@ -1177,41 +1179,39 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     }
   })
 
-  it('savurma (swipe): bölge işarette yerde belli, saldırıda yakar, sırayla iki yana, 2/2/4 kez, kademe 3 iki yana birden biter; bölge dışı ve üstü güvenli', () => {
+  it('savurma (swipe): hep oyuncuya vurur, bir adım yaklaşır; vuracağı yer işarette bellidir; kademe 3 son vuruşta o yana tek dalga yollar', () => {
     for (const tier of [2, 3] as const) {
       const b = mk(['swipe'], tier)
       const h = hostAt(150, FLOOR - 14)
       updateBoss(b, h, DT)
-      const sides: number[] = []
-      const doubles: boolean[] = []
       let was = ''
+      let hits = 0
+      let cue = 0
+      let waves = 0
       for (let i = 0; i < 20 * 120 && b.state !== 'tired'; i++) {
         updateBoss(b, h, DT)
-        if (b.state === 'warn' && was !== 'warn') expect(bossCues(b, h)).toHaveLength(swipeDouble(b) ? 2 : 1)
+        if (b.state === 'warn' && was !== 'warn') cue = bossCues(b, h)[0]
+        if (b.state === 'warn') expect(bossCues(b, h)).toEqual([cue])
         if (b.state === 'attack' && was !== 'attack') {
+          hits++
           const z = bossZone(b)!
-          const two = swipeDouble(b)
-          doubles.push(two)
-          if (two) {
-            expect(z.w).toBe(b.w + 2 * swipeReach(b))
-            for (const x of [z.x + 4, z.x + z.w - 16]) expect(touchBoss(b, { ...h, player: { ...h.player, x, y: FLOOR - 14 } })).toBe('kill')
-            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 4, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
-          } else {
-            sides.push(b.dir)
-            expect(z.w).toBe(swipeReach(b))
-            expect(z.x + z.w / 2).toBeCloseTo(b.x + b.w / 2 + b.dir * (b.w / 2 + swipeReach(b) / 2), 3)
-            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 } })).toBe('kill')
-            expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
-            expect(touchBoss(b, { ...h, player: { ...h.player, x: b.dir > 0 ? z.x + z.w + 60 : z.x - 72, y: FLOOR - 14 } })).toBeNull()
-          }
+          expect(z.w).toBe(swipeReach(b))
+          expect(z.x + z.w / 2).toBeCloseTo(cue, 3)
+          // vuruş oyuncunun yanındadır, boş yana gitmez
+          expect(b.dir).toBe(Math.sign(h.player.x + h.player.w / 2 - (b.x + b.w / 2)))
+          expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 } })).toBe('kill')
+          expect(touchBoss(b, { ...h, player: { ...h.player, x: z.x + 8, y: FLOOR - 14 - 2 * BOSS.swipeH } })).toBeNull()
+          expect(touchBoss(b, { ...h, player: { ...h.player, x: b.dir > 0 ? z.x + z.w + 4 : z.x - 18, y: FLOOR - 14 } })).toBeNull()
+          const live = h.projectiles.filter((q) => q.kind === 'wave')
+          waves = live.length
+          for (const q of live) expect(Math.sign(q.vx)).toBe(b.dir)
+          // yolcu boss'un üstünden aşıp öbür yana geçer: sıradaki vuruş oraya döner
+          h.player.x = b.dir > 0 ? b.x - 60 : b.x + b.w + 50
         }
         was = b.state
       }
-      expect(doubles).toHaveLength(BOSS.swipeCount[tier - 1])
-      expect(doubles.filter(Boolean)).toHaveLength(tier >= BOSS.swipeBoth ? 1 : 0)
-      if (tier >= BOSS.swipeBoth) expect(doubles[doubles.length - 1]).toBe(true)
-      expect(swipeReach(b)).toBeGreaterThanOrEqual(BOSS.swipeReach[0])
-      for (let i = 1; i < sides.length; i++) expect(sides[i]).toBe(-sides[i - 1])
+      expect(hits).toBe(BOSS.swipeCount[tier - 1])
+      expect(waves).toBe(tier === 3 ? 1 : 0)
       expect(bossZone(b)).toBeNull()
     }
   })
@@ -1250,13 +1250,12 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     }
   })
 
-  it('deneme sayısı ölünce artar ve tohuma karışır; sayaçlar sıfırlanır', () => {
+  it('deneme sayısı ölünce artar ve tohuma karışır (İkizler)', () => {
     const b = mk(['hop', 'charge', 'sweep'], 3, 0)
     const s0 = b.seed
     resetBoss(b)
     expect(b.rot).toBe(1)
     expect(b.seed).not.toBe(s0)
-    expect(b.picks).toBe(0)
   })
 
   it('ikizler: iniş yerleri baştan belli ve sabit, gerçek tek; sahte zararsızca dağılır, gerçeğe basınca can gider', () => {

@@ -76,7 +76,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   'boss:sweep': ['Dalga birkaç kez gelir: her birinin üstünden atla.', 'The wave comes more than once: jump each one.'],
   'boss:rain': ['Parlayan işaretlerin arasında dur.', 'Stand between the glowing marks.'],
   'boss:shield': ['Uzak uçta yanan plakaya bas, kalkan kırılır.', 'Step on the plate glowing at the far end to break the shield.'],
-  'boss:summon': ['Yardımcıların üstünden atla.', 'Jump over its minions.'],
+  'boss:summon': ['Birinin üstüne bas, boss’a fırlasın.', 'Stomp one and it flies at the boss.'],
   'boss:quake': ['Çatlayan yerden çekil, boşlukta dur.', 'Leave the cracked floor and stand in the gaps.'],
   'boss:teleport': ['İşaretli halkadan çekil, dalgayı atla.', 'Leave the marked ring, then jump the wave.'],
   'boss:lunge': ['Kesik halka seni izler. Dolunca çekil!', 'The dashed ring follows you. Move when it fills!'],

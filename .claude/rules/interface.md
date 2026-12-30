@@ -158,6 +158,9 @@ Oyun kolu titreşimi `haptic()` içinde (`vibrationActuator`). **Kolaylıklar** 
   Kâğıt kararması SVG'de değil kutunun kenarında (`Atlas.module.css` `.map::after`): harita oranı kutudan farklıyken sınırda çizgi bırakmaz.
   Her defterde deniz adları (`labels`, `t()` + `ui.en.ts`) ve pusula gülü (`compass`) olur; yerini koyduktan sonra ekran görüntüsünde
   yazının denizde kaldığına bak. Türkiye haritasında kilitli durak boş halka değil, ortası mürekkep noktalı küçük mühürdür (lejantta da).
+- **Üye ol / giriş yap (30 Aralık 2026, kullanıcı: "çok daha premium ve iyi").** Solda canlı yolcu belgesi (`Passport.tsx`): yazılan ad belgeye geçer, ad boşta çıkınca "Uygun" mührü vurulur, altta biten
+  şehirlerin pulları, boş yerde sıradaki şehirler soluk durur. Sağda `AuthForm`: alanın içinde durum işareti ve göz, şifre dolarken altı çentik. Ana düğme hiç sönük durmaz; eksik varsa o alana gider ve
+  ne istediğini söyler. Alınmış ad "Bu Benim, Giriş Yap" önerir. 342 px boyda en kalabalık durum (ad alınmış + şifre yazılı) da sığar: yeni satır eklemeden önce onu ölç.
 - **Yazı dili.** Başlıklar Rubik, gövde Figtree (5 Aralık 2026: Grandstander'ın zıplayan harfleri "büyüklü küçüklü, tam okunmuyor"
   dendiği için bırakıldı; Fredoka'da İ, Ş, Ğ yok, Baloo 2'nin satırı çok yüksek) (`app/layout.tsx` `--font-title` / `--font-body`; tuvalde
   `render.ts` popFont / textFont; kartpostalda `assets/fonts/*.ttf`). Piksel font kullanılmaz: küçük boyda yoruyor,

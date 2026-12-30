@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, bossShadow, platePoints, skipRope, squeezeCurtains, swipeReach, type Boss } from './boss'
+import { BOSS, airFor, bossShadow, bossZone, platePoints, skipRope, squeezeCurtains, swipeReach, swipeSlam, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -945,18 +945,20 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     return
   }
   if (b.move === 'swipe' || b.move === 'pull') {
-    // savurma ve ısırık bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kolun/çenenin geçeceği yer; çift savuruşta iki yan)
+    // savurma ve ısırık bölgesi: yerde kırmızı şerit ve dışa bakan üç şevron (kolun/çenenin geçeceği yer)
     const hw = ((b.move === 'pull' ? BOSS.pullBite : swipeReach(b)) / 2) * sc
     const hh = BOSS.swipeH * sc
     const mid = b.x + b.w / 2
     for (const x of cues) {
-      const dir = x >= mid ? 1 : -1
+      const dir = b.move === 'swipe' ? b.dir : x >= mid ? 1 : -1
       c.fillStyle = rgba(cbc('#e5484d'), 0.16 + 0.2 * k)
       c.fillRect(X(x) - hw, fy - hh, hw * 2, hh + 1.2 * sc)
       c.strokeStyle = rgba(cbc('#e5484d'), 0.45 + 0.4 * k)
       c.lineWidth = Math.max(1, sc * 0.8)
       c.beginPath()
-      for (let i = 0; i < 3; i++) {
+      // son vuruş yere saplanıp dalga yollar: şevronlar bölgenin dışına da akar
+      const n = b.move === 'swipe' && swipeSlam(b) ? 7 : 3
+      for (let i = 0; i < n; i++) {
         const ax = X(x) + dir * (-hw * 0.5 + i * hw * 0.5) + dir * ((t * 18) % 1) * sc
         c.moveTo(ax - dir * 2 * sc, fy - hh * 0.8)
         c.lineTo(ax, fy - hh * 0.45)
@@ -1080,6 +1082,25 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       orbAt(c, X(px), Y(py), Y(q.y + q.h + 2.5), sc, t, Math.sign(q.vx) || 1, fill, detail, q.kind === 'back')
       continue
     }
+    if (q.kind === 'thrown') {
+      // ezilip boss'a fırlayan yaratık: döne döne uçar, ardında üç altın iz (yolcuyu yakmaz: kırmızı hale yok)
+      const d = Math.sign(q.vx) || 1
+      const my = Y(q.y - 5)
+      for (let i = 1; i <= 3; i++) {
+        c.fillStyle = rgba('#ffd870', 0.5 - i * 0.12)
+        c.beginPath()
+        c.arc(X(px - d * i * 8), my, (4.4 - i) * sc, 0, Math.PI * 2)
+        c.fill()
+      }
+      c.save()
+      c.translate(X(px), my)
+      c.rotate(d * t * 16)
+      c.scale(sc, sc)
+      c.translate(0, q.h / 2)
+      drawMinion(c, city, d, t, fill, 1)
+      c.restore()
+      continue
+    }
     if (q.kind === 'minion') {
       // Yardımcı (21 Aralık 2026, kullanıcı: "yerden çıkardığı iki yaratık"): tabelada ne çağrılıyorsa o çizilir (Kurşun Asker
       // oyuncak asker, Dev Seta yavru mantar…; `drawMinion`). Çağrıldığı an yerden yükselir (yalnız görünüm, kutu aynı), yürüdükçe
@@ -1114,14 +1135,17 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       c.scale(sc, sc)
       drawMinion(c, city, d, t + seed, fill, age)
       c.restore()
-      // üstünde "bas" oku: ezilebileceği okunur
+      // üstünde "bas" oku: altın, koyu hatlı; yaratık boss'a fırlatılacak cephanedir
       if (rise >= 1) {
-        const ay = my - (q.h + 6 + Math.sin(t * 8) * 0.8) * sc
-        c.fillStyle = rgba('#fff4dc', 0.9)
+        const ay = my - (q.h + 8 + Math.sin(t * 8) * 1.4) * sc
         c.beginPath()
-        c.moveTo(mx, ay + 3 * sc)
-        c.lineTo(mx - 2 * sc, ay)
-        c.lineTo(mx + 2 * sc, ay)
+        for (const [ox, oy] of [[-1.5, -5], [1.5, -5], [1.5, -1], [4, -1], [0, 3.6], [-4, -1], [-1.5, -1]] as const) c.lineTo(mx + ox * sc, ay + oy * sc)
+        c.closePath()
+        c.fillStyle = '#ffd34d'
+        c.strokeStyle = '#4a3010'
+        c.lineWidth = Math.max(1, sc * 0.9)
+        c.lineJoin = 'round'
+        c.stroke()
         c.fill()
       }
       continue
@@ -1332,6 +1356,51 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
       c.lineTo(mx + Math.cos(a) * (r0 + 7 * (1 - u) * sc), my + Math.sin(a) * (r0 + 7 * (1 - u) * sc))
     }
     c.stroke()
+  }
+  const cut = front && b.move === 'swipe' && b.state === 'attack' ? bossZone(b) : null
+  if (cut) {
+    // savurmanın kendisi: vuracağı şeridi baştan sona süpüren hilal; ucu parlak, ardı sönen üç iz, yerden kalkan toz.
+    // Gövde kısa kalsa da kolun, kuyruğun ya da boynuzun nereye uzandığı görünür; son vuruş ucunda yere saplanır
+    const u = Math.min(1, Math.max(0, 1 - b.timer / BOSS.swipeHold))
+    const go = 1 - (1 - Math.min(1, u * 2.2)) ** 3
+    const fade = 1 - Math.max(0, (u - 0.45) / 0.55)
+    const d = b.dir
+    const root = d > 0 ? cut.x : cut.x + cut.w
+    const floor = cut.y + cut.h
+    const slam = swipeSlam(b)
+    for (let i = 2; i >= 0; i--) {
+      const tip = root + d * cut.w * Math.max(0.12, go - i * 0.16)
+      const top = floor - cut.h * (1.5 - i * 0.22)
+      const g = c.createLinearGradient(X(root), 0, X(tip), 0)
+      g.addColorStop(0, rgba('#ffd9a0', 0))
+      g.addColorStop(1, rgba(i ? '#ffd9a0' : '#fff6e2', fade * (i ? 0.4 - i * 0.1 : 0.95)))
+      c.fillStyle = g
+      c.beginPath()
+      c.moveTo(X(root), Y(top + 2))
+      c.bezierCurveTo(X(root + (tip - root) * 0.6), Y(top - 3), X(tip), Y(top + 1), X(tip), Y(floor - 1))
+      c.bezierCurveTo(X(tip - d * 6), Y(top + 7), X(root + (tip - root) * 0.55), Y(top + 2.5), X(root), Y(top + 2))
+      c.fill()
+    }
+    const tx = root + d * cut.w * go
+    c.fillStyle = rgba('#efe0c4', 0.6 * fade)
+    for (let i = 0; i < 4; i++) {
+      c.beginPath()
+      c.arc(X(tx - d * (4 + i * 8)), Y(floor - 2 - i * 0.6 - u * 5), (3.6 - i * 0.6) * (0.7 + u) * sc, 0, Math.PI * 2)
+      c.fill()
+    }
+    if (slam) {
+      c.strokeStyle = rgba('#fff6e2', fade)
+      c.lineWidth = Math.max(1, 1.5 * sc)
+      c.lineCap = 'round'
+      c.beginPath()
+      for (let i = -2; i <= 2; i++) {
+        const a = -Math.PI / 2 + i * 0.5
+        const r0 = 5 + 9 * u
+        c.moveTo(X(tx + Math.cos(a) * r0), Y(floor - 1 + Math.sin(a) * r0))
+        c.lineTo(X(tx + Math.cos(a) * (r0 + 8 * fade)), Y(floor - 1 + Math.sin(a) * (r0 + 8 * fade)))
+      }
+      c.stroke()
+    }
   }
   if (!front && b.move === 'decoy' && b.state === 'warn') {
     // ayrılmadan önce gövde ışıldar: iki yana kayan soluk izler ve kıvılcımlar

@@ -253,13 +253,13 @@ export const BOSS_TIME: Record<string, number> = {
   kathmandu: 32,
   petra: 37,
   kopenhag: 28, // bossbot "insan paylı"
-  dubrovnik: 28,
+  dubrovnik: 34,
   sevilla: 28, // npx tsx scripts/bossbot.ts sevilla ("insan paylı")
   krakov: 30, // npx tsx scripts/bossbot.ts krakov ("insan paylı"; 21 Aralık 2026 kalkan tek plakaya indi: 41 → 30)
   quebec: 29, // npx tsx scripts/bossbot.ts quebec ("insan paylı")
   cartagena: 41, // npx tsx scripts/bossbot.ts cartagena ("insan paylı")
-  valparaiso: 27, // npx tsx scripts/bossbot.ts valparaiso ("insan paylı")
-  hanoi: 22, // npx tsx scripts/bossbot.ts hanoi ("insan paylı")
+  valparaiso: 35, // npx tsx scripts/bossbot.ts valparaiso ("insan paylı")
+  hanoi: 27, // npx tsx scripts/bossbot.ts hanoi ("insan paylı")
   isfahan: 30,
   dubai: 38,
   floransa: 21, // npx tsx scripts/bossbot.ts floransa ("insan paylı")

@@ -10,7 +10,7 @@
  *     ters (yerçekimi döner: takla, tavanda koşu, geri) · kucuk (küçülür, büyür)
  *     canli (boss ya da düşman dönüşü: --kim=istanbul,rize,ram,hedgehog; şehir kimliği boss'u, tür adı düşmanı seçer)
  *     hamle (boss hamleleri: her satır bir hamle, gerçek `updateBoss` ile işaret → saldırı → yorgunluk → vuruş; --kim=roma,taipei [--hamle=crush,pull];
- *     arenayı kullanan hamleler (skip, shadow, snare, rally) dokuz geniş karede, zemin işaretleri ve cevabı oynayan yolcuyla çizilir)
+ *     arenayı kullanan hamleler (skip, shadow, snare, rally, swipe, summon) dokuz geniş karede, zemin işaretleri ve cevabı oynayan yolcuyla çizilir)
  *     kos (tam koşuda bir adım çevrimi) · yuru (şehir insanının ve sahnenin yürüyüşü: gaitInto 0,45) · dans (her dans bir satır: --dans=ters,robot; ilk 8 vuruştan 14 an; ters:16 bütün döngü)
  *     set (Mağaza setleri, her set bir satır: yan, üç çeyrek, ön, arka, koşu, zıplama, dash, dans; --set=korsan,opera --kare=10; sahibi olan set kendi yolcusunda)
  *     arka (arkadan: her sırt eşyası, her saç başlıksız ve bereyle; --boy=150 --kare=14)
@@ -35,7 +35,7 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
   const DANCES = fs.readFileSync(path.join(root, 'game', 'dances.ts'), 'utf8').match(/DANCE_IDS = \[(.*?)\]/)[1].replace(/[' ]/g, '')
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seksek-hareket-'))
   const g = (f) => JSON.stringify(path.join(root, 'game', f))
-  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { danceInto, danceYaw, newFront } from ${g('dances')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss, bossCues, bossShadow, skipRope, bounceOrb } from ${g('boss')}\nexport { drawBossAura, drawBossCues, drawBossShots } from ${g('bossFx')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHeroRear } from ${g('heroTurn')}\nexport { drawHero, POSES, newPose, copyPose, gaitInto, soarInto, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT, ACCESSORIES } from ${g('accessories')}\nexport { HAIR_STYLES } from ${g('looks')}\nexport { OUTFIT_SETS } from ${g('sets')}\n`)
+  fs.writeFileSync(path.join(dir, 'entry.ts'), `export { Renderer } from ${g('render')}\nexport { World, ROPE, SWIM } from ${g('sim')}\nexport { ALL_LEVELS } from ${g('levels')}\nexport { danceInto, danceYaw, newFront } from ${g('dances')}\nexport { emptyInput } from ${g('types')}\nexport { CHARACTERS } from ${g('characters')}\nexport { drawBoss } from ${g('bossDraw')}\nexport { BOSSES, makeBoss, updateBoss, touchBoss, bossCues, bossShadow, skipRope, bounceOrb, kickMinion } from ${g('boss')}\nexport { drawBossAura, drawBossCues, drawBossShots } from ${g('bossFx')}\nexport { drawEnemy } from ${g('enemyDraw')}\nexport { facingOf, TURN_SEC } from ${g('facing')}\nexport { drawHeroRear } from ${g('heroTurn')}\nexport { drawHero, POSES, newPose, copyPose, gaitInto, soarInto, LOOKS } from ${g('heroDraw')}\nexport { NO_KIT, ACCESSORIES } from ${g('accessories')}\nexport { HAIR_STYLES } from ${g('looks')}\nexport { OUTFIT_SETS } from ${g('sets')}\n`)
   await esbuild.build({ entryPoints: [path.join(dir, 'entry.ts')], bundle: true, format: 'iife', globalName: 'S', outfile: path.join(dir, 's.js'), logLevel: 'error', alias: { '@': root }, define: { 'process.env.NODE_ENV': '"production"' } })
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><body style="margin:0;background:#4a5a70"><canvas id="c"></canvas><script src="s.js"></script>')
   const b = await chromium.launch()
@@ -73,6 +73,17 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
       // sahneli hamle: çizilecek kareler [durum, hamle içi sayaç (n; null: fark etmez), o durumda geçen sn] ve oyuncunun cevabı (dir, zıpla, dash)
       const SCENE = {
         skip: { at: [['warn', 0, 0.3], ['warn', 0, 0.95], ['attack', 0, 0.45], ['attack', 0, 0.74], ['attack', 1, 0.02], ['attack', 1, 0.5], ['tired', null, 0.1], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 250, act: (b) => ({ dir: 0, jump: (S.skipRope(b)?.next ?? 9) < 0.27 }) },
+        // savurma, kademe 3: iki vuruştan çekilir, son vuruşun dalgasını atlar
+        swipe: { tier: 3, x: 130, at: [['warn', 0, 0.2], ['warn', 0, 0.8], ['attack', 1, 0.08], ['warn', 1, 0.4], ['attack', 2, 0.08], ['warn', 2, 0.5], ['attack', 3, 0.05], ['attack', 3, 0.17], ['tired', null, 0.5]], act: (b, p, m, host) => {
+          const w = host.projectiles.find((q) => q.kind === 'wave')
+          return { dir: p.x > 4 && b.state === 'warn' ? -1 : 0, jump: !!w && Math.abs(w.x - p.x) < 50 }
+        } },
+        // yürüyüş: gelen ilk yaratığa basar, boss'a fırlatır
+        summon: { x: 90, at: [['warn', null, 0.3], ['warn', null, 0.6], ['attack', null, 0.05], ['attack', null, 0.3], ['tired', null, 0.04], ['tired', null, 0.4], ['tired', null, 1], ['hurt', null, 0.1]], act: (b, p, m, host) => {
+          const q = host.projectiles.find((q) => q.kind === 'minion')
+          if (q && p.vy > 0 && p.x < q.x + q.w && p.x + 12 > q.x && p.y + 14 > q.y - 2) { S.kickMinion(q, b, host); p.vy = -260 }
+          return { dir: 0, jump: !!q && q.kind === 'minion' && Math.abs(q.x - p.x) < Math.abs(q.vx) * 0.52 && Math.sign(p.x - q.x) === Math.sign(q.vx) }
+        } },
         shadow: { top: 200, at: [['warn', 0, 0.25], ['warn', 0, 0.9], ['attack', 0, 0.5], ['attack', 0, 1.3], ['attack', 0, 2], ['attack', 0, 2.8], ['tired', null, 0.12], ['tired', null, 0.9], ['hurt', null, 0.1]], x: 120, act: (b, p, m) => {
           if (p.x > 300) m.dir = -1
           if (p.x < 30) m.dir = 1
@@ -160,9 +171,9 @@ const what = val('ne', 'donus,yavas,dur,zipla').split(',')
             const AT = { warn: [0.05, 0.4, 0.7], attack: [0.03, 0.12, 0.3, 0.6], tired: [0.05, 0.4, 1.1], hurt: [0.02, 0.12, 0.3, 0.6] }
             for (const mv of movesOf(id)) {
               if (SCENE[mv]) {
-                const { at, x: x0, act, top = 150 } = SCENE[mv]
+                const { at, x: x0, act, top = 150, tier = 2 } = SCENE[mv]
                 const wide = W / 3, tall = size * 1.25, L = 336, sc = Math.min(wide / L, tall / top)
-                const boss = S.makeBoss({ ...S.BOSSES[id], moves: [mv], tier: 2 }, 210, 100, 0, L - S.BOSSES[id].w)
+                const boss = S.makeBoss({ ...S.BOSSES[id], moves: [mv], tier }, 210, 100, 0, L - S.BOSSES[id].w)
                 const player = { x: x0, y: 86, w: 12, h: 14, vx: 0, vy: 0, dead: false, dashTime: 0 }
                 const host = { player, projectiles: [], events: [] }
                 const mem = {}

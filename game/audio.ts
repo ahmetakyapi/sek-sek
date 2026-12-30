@@ -1274,6 +1274,7 @@ export class Sound {
       case 'bossFx:rally':
         return this.tone(170, 0.2, 'sine', 0.06, 70, now)
       case 'bossFx:rallyBack':
+      case 'bossFx:summonKick':
         this.noise(0.1, 0.03, 1500, now, 0.4, 'bandpass')
         return this.chime(this.scaleNote(7, 2), 0.055, now, 0.5)
       case 'bossFx:crush':

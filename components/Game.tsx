@@ -23,7 +23,8 @@ import DaytimePicker from '@/components/DaytimePicker'
 import NameForm from '@/components/NameForm'
 import PasswordForm from '@/components/PasswordForm'
 import SyncStatus from '@/components/SyncStatus'
-import AuthForm from '@/components/AuthForm'
+import AuthForm, { Terms, type Draft } from '@/components/AuthForm'
+import Passport from '@/components/Passport'
 import TitleMenu from '@/components/TitleMenu'
 import { ActionIcon, ItemIcon, Key, keyNames, KeyHints, MenuIcon, ThingIcon, TutorialHint, type TutorialStep } from '@/components/HudBits'
 import { About, Bestiary, BestiaryStrip, BookEnding, BookMapScreen, WheelScreen, ChallengeEnd, ChallengeList, Coop, CoopEnd, CoopSetup, DailyEnd, DuelEnd, DuelSetup, DuelTurn, Editor, EventHub, QuestsHub, HourglassEnd, HourglassSetup, CupEnd, CupSetup, MapGallery, ModesHub, Notebook, QuizScreen, Race, RuleSetup, Shop, StorySetup, StoryTalk, TournamentEnd, TournamentHub, loadCourses, warmScreens } from '@/components/lazyScreens'
@@ -364,6 +365,8 @@ export default function Game() {
   /** Tek Can / Bayraksız / süre sınırı: koşu şehrin başına dönünce ekranın ortasında nedenini söyleyen kart */
   const [resetCard, setResetCard] = useState<{ at: number; title: string; text: string } | null>(null)
   // hesap ekranı: üye ol / giriş sekmesi (başlık ona göre) ve çıkış onayı
+  /** hesap formunda yazılan ad ve kip: yolcu belgesi canlı dolar */
+  const [draft, setDraft] = useState<Draft | null>(null)
   const [logout, setLogout] = useState<'idle' | 'ask' | 'syncing' | 'leaving' | 'unsynced' | 'offline'>('idle')
   const loggingOut = logout === 'syncing' || logout === 'leaving'
   const logoutRequest = useRef<symbol | null>(null)
@@ -504,7 +507,7 @@ export default function Game() {
   }), [save])
   const scarfOfHero = (id: CharacterId) => looks[id].scarf
   const { scarf: heroScarf, kit: heroAcc } = looks[hero.id]
-  const { bossCount, charmCount, stampCount, totalFound, sum, ustaCount, quizPool } = useMemo(() => {
+  const { bossCount, charmCount, stampCount, totalFound, beaten, sum, ustaCount, quizPool } = useMemo(() => {
     // bossCount ve totalFound Türkiye defterinindir (Boss Rush seçimi, yol sonu); `sum` ile pul ve nazar bütün defterlerden sayılır:
     // cüzdan, atkılar ve hesap özeti hangi defterde toplandığına bakmaz
     let bossCount = 0, totalFound = 0
@@ -520,9 +523,11 @@ export default function Game() {
     const have = (rec: Record<string, boolean>) => ALL_LEVELS.filter((l) => rec[l.id]).length
     const charmCount = have(save.charms), stampCount = have(save.stamps)
     const keeps = ALL_LEVELS.reduce((a, l) => a + (save.best[l.id]?.items.filter(Boolean).length ?? 0), 0)
+    /** bitirilen şehirler, defter sırasıyla: yolcu belgesinin pulları */
+    const beaten = ALL_LEVELS.filter((l) => save.best[l.id])
     const sum = { keeps, bosses: have(save.bosses), found: keeps + stampCount + charmCount }
     const ustaCount = Object.values(save.ustalar ?? {}).filter(Boolean).length
-    return { bossCount, charmCount, stampCount, totalFound, sum, ustaCount, quizPool }
+    return { bossCount, charmCount, stampCount, totalFound, beaten, sum, ustaCount, quizPool }
   }, [save])
   const modeCoins = carkCoins(save.cark) + quizCoins(save.quiz)
   /** yolcunun cüzdanı: kazanç + mod parçaları + görev ve sezon ödülleri; vitrinden indirimli alınanın farkı geri eklenir */
@@ -2679,13 +2684,14 @@ export default function Game() {
   }
 
   // Sonuç ekranından gelen misafir geri dönünce aynı sonucunu görür.
-  const guestFooter = (cls: string) => (
-    <div className={`${cls} items-center justify-between gap-3 border-t border-line pt-3`}>
+  const guestFooter = (
+    <div className="flex items-center justify-between gap-3 border-t border-line pt-3 short:pt-2">
       <button data-back className="pixel-btn back-btn shrink-0" onClick={() => {
         const target = returnRef.current ?? 'title'
         returnRef.current = null
         setScreen(target)
       }}>{ic(t('← Geri'))}</button>
+      {draft?.mode !== 'login' && <Terms className="hidden text-right short:block" />}
       {!returnRef.current && (
         <button className="pixel-btn text-[14px]" onClick={() => afterName({ skippedName: true })}>
           <BtnIcon kind="user" />
@@ -3965,7 +3971,47 @@ export default function Game() {
         </Overlay>
       )}
 
-      {screen === 'name' && (
+      {screen === 'name' && !save.player && (
+        <Overlay>
+          <div className="rise pixel-panel account-gate w-full">
+            <Passport
+              name={draft?.name ?? ''}
+              approved={!!draft?.free}
+              hero={hero.id}
+              scarf={heroScarf}
+              kit={heroAcc}
+              cities={beaten}
+              ahead={LEVELS.filter((l) => !save.best[l.id])}
+              keeps={sum.keeps}
+            />
+            <div className="grid min-w-0 content-between gap-4 short:gap-2">
+              <div>
+                <div className="mb-3 short:hidden">
+                  <h2 className="font-display text-[26px] leading-tight text-cream">{draft?.mode === 'login' ? t('Tekrar Hoş Geldin') : t('Defterin Hep Seninle')}</h2>
+                  <p className="mt-1 text-[14px] leading-snug text-muted max-sm:hidden">
+                    {draft?.mode === 'login' ? t('Kaldığın şehir ve topladıkların hesabından gelir.') : t('Üye olunca ilerlemen saklanır, sürelerin sıralamaya girer.')}
+                  </p>
+                </div>
+                <AuthForm
+                  initialMode={returnRef.current ? 'login' : 'signup'}
+                  autoFocus={!coarse}
+                  onDraft={setDraft}
+                  terms={false}
+                  onDone={(p: Player) => {
+                    if (screenRef.current !== 'name' || saveRef.current?.player) return
+                    ui()
+                    afterName({ player: p, skippedName: false })
+                  }}
+                />
+                {draft?.mode !== 'login' && <Terms className="mt-3 text-center short:hidden" />}
+              </div>
+              {guestFooter}
+            </div>
+          </div>
+        </Overlay>
+      )}
+
+      {screen === 'name' && save.player && (
         <Overlay>
           <div className="rise pixel-panel max-h-[calc(100dvh-32px)] w-full max-w-md overflow-y-auto px-6 pb-5 short:max-w-[min(760px,100%)] short:px-5">
             <div className="short:grid short:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] short:gap-6">
@@ -3977,15 +4023,14 @@ export default function Game() {
                     <figcaption>{hero.short}</figcaption>
                   </figure>
                   <div className="min-w-0 pb-1">
-                    {save.player && <p className="text-[14px] font-semibold text-accent-2">{t('Hesabım')}</p>}
+                    <p className="text-[14px] font-semibold text-accent-2">{t('Hesabım')}</p>
                     <h2 className="mt-1 font-display text-[26px] leading-tight text-cream [overflow-wrap:anywhere]">
-                      {save.player ? save.player.name : t('Oyuncu Hesabı')}
+                      {save.player.name}
                     </h2>
-                    {save.player ? <SyncStatus /> : <p className="mt-1 text-[14px] leading-snug text-muted">{t('Hesabınla diğer cihazlarda da kaldığın yerden devam edebilirsin.')}</p>}
+                    <SyncStatus />
                   </div>
                 </div>
-                {save.player ? (
-                  // hesabın özeti: neyi taşıdığı bir bakışta
+                {/* hesabın özeti: neyi taşıdığı bir bakışta */}
                   <div className="mt-4 grid grid-cols-4 gap-1.5 text-center">
                     {([
                       [Math.min(save.unlocked + 1, LEVELS.length), t('Açık Şehir')],
@@ -3999,12 +4044,8 @@ export default function Game() {
                       </div>
                     ))}
                   </div>
-                ) : null}
-                {/* yatay telefonda alt şerit sol sütunda: sağdaki form ekrana sığsın */}
-                {!save.player && guestFooter('mt-4 hidden short:flex')}
               </div>
               <div className="mt-4 sm:mt-5 short:mt-0">
-                {save.player ? (
                   <div className="grid gap-4">
                     {logout === 'idle' ? (
                       <>
@@ -4065,21 +4106,6 @@ export default function Game() {
                       </div>
                     )}
                   </div>
-                ) : (
-                  <>
-                    <AuthForm
-                      suggestion={hero.short}
-                      initialMode={returnRef.current ? 'login' : 'signup'}
-                      autoFocus={!coarse}
-                      onDone={(p: Player) => {
-                        if (screenRef.current !== 'name' || saveRef.current?.player) return
-                        ui()
-                        afterName({ player: p, skippedName: false })
-                      }}
-                    />
-                    {guestFooter('mt-4 flex short:hidden')}
-                  </>
-                )}
               </div>
             </div>
           </div>
