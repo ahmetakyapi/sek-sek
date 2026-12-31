@@ -4285,7 +4285,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Intramuros: the raft on the bamboo flings you to the right. Watch the shell window first and step on when it opens; the ditch is safe.',
       'The rampart walk: the roof tiles crumble under you, so keep moving. The guard’s arrow flies past the last bamboo; see it go by, then step on.',
-      'Fort Santiago: walk through the low passage when the tide leaves, then let the rising water lift you. The moment the shaft closes in, keep jumping.',
+      'Fort Santiago: walk through the low passage when the tide leaves, then swim up with the rising water. The moment the shaft closes in, keep jumping.',
       'Binondo: the red chest’s key is on the roof above it. Climb the shaft and cross the lanterns as they light; the cracked tiles drop you beside the chest.',
       'Divisoria: hop on the jeepney and it takes you to the stop across. The arrows come at foot height, so jump while you ride.',
       'The market scales: sink the left pan all the way, then cross to the raised right one. Do not linger there: jump, then dash up and right to the hanging board.',
@@ -4322,7 +4322,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Ta Prohm: climbing a root does not count, jumping off it does. If the stone ahead would be an outline, jump off the root and catch it again.',
       'The Hall of Echoes: ring the bells in the board’s order and jump over the others. The guard stone above must turn into an outline as you jump.',
       'Banteay Srei: landing on the mirror turns the light, every jump swaps the guard stones. Light on the receiver opens the gate; set both before leaving the island.',
-      'Tonle Sap: the raft sinks while you stand on it, and the house ladder comes down when you are beneath it. Wait on the raft, then jump and grab the ladder the moment it drops.',
+      'Tonle Sap: the raft sinks slowly, but the house ladder comes down as soon as you are beneath it. Jump and grab it the moment it drops.',
       'The boat takes you to the ladder of the second house. The ladder drops as you pass beneath it: jump and grab on.',
       'Phare Circus: while the stones are outlines, drop onto the raised side of the seesaw and hold right. Once through the wing ring, jump in the air to fill them, then dash.',
       'Trapeze: jump to the swinging rope, then jump off as it swings forward. That makes two jumps; look at the mark on the stone beyond and fix your count here.',

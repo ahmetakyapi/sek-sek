@@ -271,11 +271,13 @@ Nazca: örümcek kulesinin oku son sıçrayışın katında, kule çıkışında
 Ortak: bırakılan sarkaç halat 0,6 sn yeniden tutmaz (`SWING.lock`) · ters ölen doğuşta düz durur · ters yerçekimi kapısının üstüne dip işareti binmez · tepedeki yolcunun tuş işareti ayağının altına iner · halatta ve uçurtmada ipucu kartı soluklaşır.
 Açık: Uyuni'de Incahuasi asansörü ~7 sn bekletiyor, boss'un buharı orta tahtaya ulaşmıyor, yankı plakasının değme payı dar; Nazca'da Büyük Piramit her ölümde aynı üç işi yineletiyor, boss'ta gerçek kuş hep ortaya indi, merdiven tepesinde zıplamak gerektiği belli değil.
 
-**Siem Reap, Manila (31 Aralık 2026):** ikisi de elle oynandı, ikisi de bitirilemedi (Siem Reap 14 ölümle sirkteki kanat halkasında, Manila 16 ölümle pazar terazisinde kaldı); o iki yer düzeltildi, yeniden elle oynanmadı. İki şehrin meydan yolu ve boss'u elle hiç görülmedi.
+**Siem Reap, Manila (31 Aralık 2026):** ikişer kez elle oynandı. İlk turda ikisi de bitirilemedi (sirkteki halka, pazar terazisi); düzeltmeden sonra ikisi de bitti: Siem Reap 4:21, 2 ölüm, %100 koşu (boss 9, meydan 7); Manila 8:29, 26 ölüm (12'si körfez terazisinde; boss 9, meydan 9). İkinci turun bulguları da düzeltildi, o düzeltmeler yeniden elle oynanmadı.
 Siem Reap: kanat halkası tahterevallinin fırlattığı yolun dışındaydı (dash'siz hiçbir basış yetmiyordu), şimdi yolun üstünde ve taşlar beş karo; Ta Prohm'un ilk kökü iki karo uzadı.
 Manila: asma tahta bir karo alçaldı ve bir karo genişledi (yalnız yükselen kefeden varılır, 40 denemede çapraz dash'le 23 yerine 40); jeepney durağındaki ve faytonun önündeki diken kalktı.
 Ortak: halatın ve merdivenin alt ucuna ucu ucuna tutunan yolcu yukarı basınca kımıldamıyordu, düzeldi · ok 28 karo uçup söner (`ARROW_TRAP.run`; yüz karo öteden gelip konuşan yolcuyu vuruyordu) · "Yangın Merdiveni" kartı "İnen Merdiven" oldu · çatlak taşta inecek yolcuya "tırman" denmez.
-Açık: üç satırlık ipucu kutusu sirkte taşları örtüyor, Manila'da terazi bayrağının dibindeki ok topu yakın, "Esnek Dal" kartı bambu salı anlatmıyor.
+`city-check` artık bir parçanın satırları eşit değilse düşer (Siem Reap’te fazladan bir karakter zeminde görünmez yarık açmıştı).
+İkinci tur, Siem Reap: bacadaki ok tuzağı görünen yere, bacanın içine indi; sirk kapısının lentosu yükseldi; dev taşları bir karo alçak ve dört karo, tabela yukarı dash'i söyler. Manila: pazar terazisinin bayrağı ve tabelası ok hattından bloğun üstüne çıktı; körfezde üst tahta bir karo alçak ve üç karo; parkta kapının ardındaki diken kalktı; fener, kale ve boss sözleri düzeldi.
+Açık: ipucu kutuları sirkte ve körfezde oynanan yeri örtüyor, trapez inişinde yarasa yakın, Manila'da vapur ~8 sn bekletiyor, "Esnek Dal" kartı bambu salı anlatmıyor, Valletta 1. parçada bir tabela boşlukta duruyor, erken atlayana "çok yakından zıplıyorsun" denebiliyor.
 
 **Pisa (31 Aralık 2026):** elle oynandı (5:24, 11 ölüm, bronz), bulgular düzeltildi, yeniden elle oynanmadı.
 Haksız ölüm: tam gerilen bambu atışı tavan dikenine çarpıyordu, noktalı yay ise temiz geçiyor gösteriyordu; o dikenler kalktı ve yay artık gerçek kalkış yerinden, tam zamanında basışın hızıyla ve gövdeyle ölçülür, dikene değecek yol kırmızı çarpıyla biter (bütün bambulu şehirler).
@@ -382,8 +384,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 38 | Cenevre (Avrupa, Çok Zor) `cenevre` | - | - | - | 544 sütun · bayrak 15 (en uzun ara 55) · düz 16 · düşman 1, ok 1 · zamanlama 263/11 tür · çözücü 130.9 sn · boss 25 sn |
 | 39 | Nürnberg (Avrupa, Çok Zor) `nurnberg` | - | - | - | 481 sütun · bayrak 14 (en uzun ara 49) · düz 16 · düşman 4, ok 1 · zamanlama 157/12 tür · çözücü 135.5 sn · boss 28 sn |
 | 40 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 128.9 sn · boss 25 sn |
-| 41 | Siem Reap (Asya, Çok Zor) `siemreap` | - | - | - | 512 sütun · bayrak 13 (en uzun ara 55) · düz 16 · düşman 4, ok 1 · zamanlama 134/9 tür · çözücü 110.1 sn · boss 30 sn |
-| 42 | Manila (Asya, Çok Zor) `manila` | - | - | - | 569 sütun · bayrak 16 (en uzun ara 60) · düz 15 · düşman 6, ok 4 · zamanlama 130/13 tür · çözücü 130.1 sn · boss 23 sn |
+| 41 | Siem Reap (Asya, Çok Zor) `siemreap` | - | - | - | 512 sütun · bayrak 13 (en uzun ara 55) · düz 16 · düşman 4, ok 1 · zamanlama 134/9 tür · çözücü 111.7 sn · boss 30 sn |
+| 42 | Manila (Asya, Çok Zor) `manila` | - | - | - | 569 sütun · bayrak 16 (en uzun ara 60) · düz 15 · düşman 6, ok 4 · zamanlama 130/13 tür · çözücü 124.5 sn · boss 23 sn |
 | 43 | Ulan Batur (Asya, Çok Zor) `ulanbator` | - | - | - | 552 sütun · bayrak 14 (en uzun ara 61) · düz 14 · düşman 6, ok 2 · zamanlama 53/8 tür · çözücü 132.5 sn · boss 35 sn |
 | 44 | Osaka (Asya, Çok Zor) `osaka` | - | - | - | 686 sütun · bayrak 15 (en uzun ara 70) · düz 16 · düşman 2, ok 1 · zamanlama 312/8 tür · çözücü 119.1 sn · boss 29 sn |
 | 45 | La Paz (Amerika, Çok Zor) `lapaz` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 60) · düz 16 · düşman 3, ok 1 · zamanlama 109/10 tür · çözücü 125.4 sn · boss 26 sn |

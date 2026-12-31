@@ -7749,7 +7749,7 @@ export const ASIA: LevelDef[] = [
     hints: [
       'Intramuros: bambunun tepesindeki sal seni sağa fırlatır. Önce sedef pencereyi izle, açılınca bambuya bas; hendek güvenli.',
       'Sur yolu: kiremitler basınca kopar, durma. Son bambunun önünde nöbetçinin oku geçer; oku gör, sonra bambuya bas.',
-      'Fort Santiago: su çekilince alttaki geçitten yürü, yükselince seni kaldırmasını bekle. Bacanın duvarları kapandığı an üst üste zıpla.',
+      'Fort Santiago: su çekilince alttaki geçitten yürü, yükselince suyla birlikte yukarı yüz. Bacanın duvarları kapandığı an üst üste zıpla.',
       'Binondo: kırmızı sandığın anahtarı üstündeki çatıda. Bacadan çık, yanan fenerlerden çatıya geç; çatlak kiremit seni sandığa indirir.',
       'Divisoria: jeepney’e bin, seni karşı durağa götürür. Oklar yolcunun ayak hizasından gelir; üstünde giderken zıpla.',
       'Pazar terazisi: sol kefeyi dibe indir, yükselen sağdakine geç. Orada oyalanma: zıpla, sonra sağ yukarı dash’le asma tahtaya çık.',
@@ -7796,7 +7796,7 @@ export const ASIA: LevelDef[] = [
       'Ta Prohm: köke tırmanmak sayılmaz, kökten zıplamak sayılır. Karşıdaki taş çerçeve kalıyorsa kökten zıplayıp yeniden tutun.',
       'Yankı Salonu: çanları panodaki sırayla çal, sırası gelmeyenin üstünden atla. Zıplamadan önce üstündeki taş dolu olsun: zıplayınca çerçeveye döner.',
       'Banteay Srei: aynaya her inişin ışığı, her zıplayışın nöbet taşlarını değiştirir. Işık alıcıya vurunca kapı açılır; adadan ayrılmadan ikisini de ayarla.',
-      'Tonle Sap: sal üstünde durunca batar, evin merdiveni altına gelince iner. Salda bekle, merdiven iner inmez zıplayıp tutun.',
+      'Tonle Sap: sal yavaş batar, evin merdiveni ise sen altına gelince hemen iner. İner inmez zıpla ve tutun.',
       'Kayık seni ikinci evin merdivenine götürür. Altından geçerken merdiven iner: zıpla ve tutun.',
       'Phare sirki: taşlar çerçeveyken tahterevallinin yüksek yanına düş, sağa basılı tut. Kanat halkasından geçince havada zıpla, taşlar dolar; sonra dash at.',
       'Trapez: sallanan halata zıplayıp tutun, ileri giderken zıplayıp bırak. İki zıplayış sayılır; karşıdaki taşın işaretine göre sayını burada düzelt.',

@@ -67,6 +67,16 @@ for (const l of list) {
   need(count('$') === 1, `gizli pul $: ${count('$')}`)
   need(count('!') === 1, `nazar boncuğu !: ${count('!')}`)
   need(count('Q') === 1, `boss Q: ${count('Q')}`)
+  // bir satırı uzun kalan parçayı `chunk` boşlukla tamamlar: zeminde tek karoluk, gözden kaçan bir yarık açılır (Siem Reap)
+  for (const dir of ['cities', 'finales']) {
+    const file = `game/${dir}/${dir === 'cities' ? l.id : l.city}.ts`
+    if (!existsSync(join(root, file))) continue
+    read(file).split(/^ {4}\[$/m).slice(1).forEach((part, i) => {
+      const rows = [...part.split(/^ {4}\],?$/m)[0].matchAll(/^ {6}(['"])(.*)\1,/gm)].map((m) => m[2].replace(/\\(.)/g, '$1').length)
+      const odd = rows.findIndex((n) => n !== rows[0])
+      need(odd < 0, `${file} ${i + 1}. parça, satır ${odd}: ${rows[odd]} karakter, ilk satır ${rows[0]}`)
+    })
+  }
   // metin sayıları: haritadaki tabela/kişi kadar metin; boş metin yok
   need(count('?') === l.hints.length, `tabela ? ${count('?')} ama hints ${l.hints.length}`)
   need(l.hints.every((h) => h.trim().length > 0), 'boş tabela metni var')
