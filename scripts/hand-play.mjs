@@ -148,6 +148,7 @@ async function serve(dir) {
     const seen = new WeakSet()
     window.__css = (ms) => {
       for (const an of document.getAnimations()) {
+        if (an.timeline !== document.timeline) continue
         if (!seen.has(an)) {
           seen.add(an)
           an.pause()
@@ -155,6 +156,8 @@ async function serve(dir) {
         }
         if (an.playState !== 'paused') continue
         const end = Number(an.effect?.getComputedTiming().endTime ?? 0)
+        // kaydırmaya bağlı animasyonun saati yoktur; ona süre yazmak hata verip oyunun saatini de durduruyordu (bitiş ekranı 0:00.0 kaldı)
+        if (!Number.isFinite(end)) continue
         const at = Number(an.currentTime ?? 0) + ms
         if (at >= end) an.finish()
         else an.currentTime = at

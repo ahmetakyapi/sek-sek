@@ -33,8 +33,8 @@ export const readSeconds = (text: string) => Math.min(5, 1 + text.length * 0.045
  */
 export const turnPage = (page: number, pages: number, shut: boolean) => (shut ? { page: 0, shut: false } : page < pages - 1 ? { page: page + 1, shut: false } : { page: 0, shut: true })
 
-/** cümle sonu: "St. Elmo" ve "Mr. Lim" gibi kısaltmanın noktası bölmez (27 Aralık 2026: Valletta tabelası "1 St." diye başlıyordu) */
-export const splitSentences = (text: string) => text.split(/(?<=[.;!?…])(?<!(?<!\p{L})(?:St|Mr|Mrs|Dr|Mt)\.)\s+/u)
+/** cümle sonu: "St. Elmo" ve "Mr. Lim" gibi kısaltmanın noktası bölmez (27 Aralık 2026: Valletta tabelası "1 St." diye başlıyordu); "21. Yüzyıl" sıra sayısı da bölünmez (elle oynanan Kanazawa) */
+export const splitSentences = (text: string) => text.split(/(?<=[.;!?…])(?<!(?<!\p{L})(?:St|Mr|Mrs|Dr|Mt)\.)(?<!(?<!\d)\d{1,2}\.)\s+/u)
 
 /** sayfanın aranan boyu, bölünen cümlenin sınırı ve tek başına sayfa olmayacak kadar kısa söz (harf) */
 const PAGE = { fit: 90, max: 112, stub: 24 }

@@ -72,6 +72,7 @@ describe('konuşma sayfaları', () => {
 
 it('kısaltmanın noktası cümle bitirmez', () => {
   expect(splitSentences('St. Elmo: Plaka bir kapıyı açar. Önce hangisi?')).toEqual(['St. Elmo: Plaka bir kapıyı açar.', 'Önce hangisi?'])
+  expect(splitSentences('21. Yüzyıl Müzesi: Bekle. Sonra 1985. Bitti.')).toEqual(['21. Yüzyıl Müzesi: Bekle.', 'Sonra 1985.', 'Bitti.'])
   expect(splitSentences('Dost. Sonra Mr. Lim gelir!')).toEqual(['Dost.', 'Sonra Mr. Lim gelir!'])
 })
 

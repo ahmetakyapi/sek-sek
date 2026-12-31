@@ -831,7 +831,15 @@ button.mode-card:focus-visible {
   .hud-root .hud-extra {
     display: none;
   }
+  /* altında bulmaca taşı ya da çan panosu varken kart çekilir (`cardCovers`) */
+  .hud-root .hud-card[data-over],
+  .hud-root .pixel-btn[data-over] {
+    background: none;
+    box-shadow: none;
+    opacity: 0.4;
+  }
   .hud-root .hud-card {
+    transition: opacity 0.2s ease, background-color 0.2s ease;
     height: 32px;
     padding: 0 8px;
     gap: 6px;

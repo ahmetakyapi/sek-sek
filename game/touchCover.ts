@@ -1,4 +1,4 @@
-import { CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, TURRET, type World } from './sim'
+import { BREATH_L, BREATH_R, CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, TURRET, type World } from './sim'
 import { T } from './types'
 import { MARVEL } from './marvels'
 
@@ -8,6 +8,19 @@ type View = { camX: number; camY: number; viewW: number; viewH: number }
 
 /** saati ya da sırrı olan taşlar da görünmeli: hafıza taşının gözü, ritim ve nöbet taşının sırası, ok kutusu (elle oynanan Dublin) */
 const WATCH: ReadonlySet<number> = new Set([SPIKE_UP, SPIKE_DOWN, CRUMBLE, MARVEL, TURRET, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, MEM_REAL, MEM_FAKE])
+
+/** üstteki kart için yalnız okunacak bulmaca: saatli, hafızalı ve soluk alan taş (düşman, diken ve ok kartı titretmesin) */
+const PUZZLE: ReadonlySet<number> = new Set([RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, MEM_REAL, MEM_FAKE, BREATH_L, BREATH_R])
+
+/** kart bir bulmaca taşını ya da çözülmemiş çan panosunu örtüyor mu (elle oynanan Dunhuang: pano tam sayacın altındaydı); kart ekran oranıyla */
+export function cardCovers(w: World, v: View, c: { x0: number; y0: number; x1: number; y1: number }): boolean {
+  const [x0, x1] = [v.camX + c.x0 * v.viewW, v.camX + c.x1 * v.viewW]
+  const [y0, y1] = [v.camY + c.y0 * v.viewH, v.camY + c.y1 * v.viewH]
+  if (w.chimes.some((g) => !g.solved && g.x0 * T < x1 && (g.x1 + 1) * T > x0 && (g.ty - 1) * T < y1 && (g.ty + 2) * T > y0)) return true
+  for (let ty = Math.floor(y0 / T); ty <= Math.floor(y1 / T); ty++)
+    for (let tx = Math.floor(x0 / T); tx <= Math.floor(x1 / T); tx++) if (PUZZLE.has(w.raw(tx, ty))) return true
+  return false
+}
 
 /**
  * Düğmenin arkasında oyuncunun görmesi gereken bir şey var mı: diken, çatlak taş, saatli taş, ok, şehrin düzeneği, düşman ya da alınmamış

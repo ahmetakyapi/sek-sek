@@ -3316,12 +3316,12 @@ export const CITY: Record<CityKey, CityStyle> = {
     animal: 'swan',
   },
   dunhuang: {
-    // Dunhuang: a clear desert night, navy overhead and moon-blue along the dunes; pale cliff conglomerate over a malachite band
+    // Dunhuang: a clear desert night, navy overhead and moonlit sand on the dunes (blue-white dunes read as snow); pale cliff conglomerate over a malachite band
     sky: ['#0c1642', '#2c4688', '#8ea4d0'],
     sun: { x: 0.72, y: 0.2, r: 15, color: '#fdf6e0', glow: 'rgba(200,216,255,0.3)' },
-    far: '#7c84b0',
-    mid: '#8880a4',
-    near: '#8486ae',
+    far: '#c08a54',
+    mid: '#ac7458',
+    near: '#c08c58',
     tileTop: '#f4e8c8',
     tile: '#9a8478',
     tileDark: '#2a2342',
@@ -35873,23 +35873,23 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
           const lees = [...body.slice(40)]
           for (let k = 16; k >= 0; k--) lees.push(edge[k * 2], edge[k * 2 + 1])
           area(c, lees, lee)
-          strand(c, body.slice(16, 42), 0.8, 'rgba(236,236,240,0.5)')
-          strand(c, edge.slice(0, 26), 0.8, 'rgba(236,236,240,0.42)')
+          strand(c, body.slice(16, 42), 0.8, 'rgba(255,214,150,0.5)')
+          strand(c, edge.slice(0, 26), 0.8, 'rgba(255,214,150,0.42)')
         }
       }
-      dune(110, 170, 40, '#7c84b0', '#46548c')
-      dune(500, 190, 48, '#7c84b0', '#46548c')
-      dune(330, 180, 66, '#9a98b8', '#4c588e')
-      dune(26, 130, 26, '#a8a4bc', '#5a6496')
-      dune(604, 120, 22, '#a8a4bc', '#5a6496')
+      dune(110, 170, 40, '#c08a54', '#744858')
+      dune(500, 190, 48, '#c08a54', '#744858')
+      dune(330, 180, 66, '#d09c5c', '#7c4c58')
+      dune(26, 130, 26, '#dcac68', '#865460')
+      dune(604, 120, 22, '#dcac68', '#865460')
       // the caravan on a low crest
-      for (let x = 0; x < LAYER_W; x++) rect(c, x, hz - 9 - Math.sin((x / LAYER_W) * Math.PI * 4 + 2.2) * 6, 1, 30, '#8c8cb0')
+      for (let x = 0; x < LAYER_W; x++) rect(c, x, hz - 9 - Math.sin((x / LAYER_W) * Math.PI * 4 + 2.2) * 6, 1, 30, '#c0905c')
       for (let k = 0; k < 5; k++) {
         const x = 178 + k * 25
         laden(c, x, hz - 8.4 - Math.sin((x / LAYER_W) * Math.PI * 4 + 2.2) * 6, 0.74, '#3c4478', '#b4b4d0', k % 2 ? '#7a5c7c' : '#4c6c8c')
         if (k < 4) strand(c, [x + 12, hz - 22 - Math.sin((x / LAYER_W) * Math.PI * 4 + 2.2) * 6, x + 18, hz - 17 - Math.sin((x / LAYER_W) * Math.PI * 4 + 2.2) * 6], 0.5, '#3c4478')
       }
-      rect(c, 0, hz + 18, LAYER_W, B - hz, '#7c80a8')
+      rect(c, 0, hz + 18, LAYER_W, B - hz, '#b0845c')
       mist(c, hz - 20, hz + 24, '168,180,220', 0.0, 0.34)
     }),
     mid: layer((c) => {
@@ -35901,8 +35901,8 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
       }
       for (let x = 0; x < LAYER_W; x++) {
         const h = top(x)
-        rect(c, x, base - h, 1, h + 2, '#8880a4')
-        rect(c, x, base - h, 1, 2.2, '#ccc4cc')
+        rect(c, x, base - h, 1, h + 2, '#ac7458')
+        rect(c, x, base - h, 1, 2.2, '#dcac70')
         if (Math.sin(x * 0.36) + Math.sin(x * 0.147) > 0.9) rect(c, x, base - h + 2, 1, h, 'rgba(60,58,108,0.22)')
       }
       for (let j = 0; j < 4; j++) rect(c, 0, base - 9 - j * 10, LAYER_W, 1, 'rgba(60,58,108,0.16)')
@@ -35939,13 +35939,13 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
             rect(c, px, y - h + 2.4, (w * 2 - 8) / 5 - 2, h - 4, q === 2 || (q + k) % 3 === 0 ? LAMP : '#6c4a68')
           }
           area(c, [x - w - 7, y - h - 1.4, x - w, y - h - 3.4, x + w, y - h - 3.4, x + w + 7, y - h - 1.4, x + w + 3, y - h + 1.6, x - w - 3, y - h + 1.6], '#4c5078')
-          strand(c, [x - w - 6, y - h - 1.6, x - w, y - h - 3.4, x + w, y - h - 3.4], 0.9, '#c4c8dc')
+          strand(c, [x - w - 6, y - h - 1.6, x - w, y - h - 3.4, x + w, y - h - 3.4], 0.9, '#e0b878')
           y -= h
         }
         area(c, [x - 15, y - 2, x - 5, y - 9, x, y - 14, x + 5, y - 9, x + 15, y - 2], '#4c5078')
         disc(c, x, y - 14, 1.6, '#f0c870')
       }
-      rect(c, 0, base, LAYER_W, B - base, '#7c7aa2')
+      rect(c, 0, base, LAYER_W, B - base, '#9c6c5c')
       veil(c, '92,100,160', 0.36)
       mist(c, base - 26, base + 8, '176,182,216', 0.0, 0.26)
     }),
@@ -35954,8 +35954,8 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
       const r = rng(8951)
       for (let x = 0; x < LAYER_W; x++) {
         const h = 13 + Math.sin((x / LAYER_W) * Math.PI * 4 + 0.4) * 7 + Math.sin((x / LAYER_W) * Math.PI * 10) * 1.6
-        rect(c, x, base - h, 1, h + 2, '#8486ae')
-        rect(c, x, base - h, 1, 1.4, '#d2d0dc')
+        rect(c, x, base - h, 1, h + 2, '#c08c58')
+        rect(c, x, base - h, 1, 1.4, '#e8bc78')
       }
       const hall = () => {
         // pavilion beside the water: a two-tier hall and a small tower
@@ -35968,7 +35968,7 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
             const ww = w * (1 - k * 0.22)
             rect(c, x - ww, y - 13, ww * 2, 13, '#905866')
             for (let q = 0; q < 5; q++) rect(c, x - ww + 3 + (q * (ww * 2 - 4)) / 5, y - 11, (ww * 2 - 4) / 5 - 2.4, 9, q % 2 ? LAMP : '#e8a468')
-            sweptRoof(c, x, y - 13, ww * 1.26, 8, E, '#ccd0e0', '#3c4270')
+            sweptRoof(c, x, y - 13, ww * 1.26, 8, E, '#d8b888', '#3c4270')
             y -= 21
           }
           if (n > 1) disc(c, x, y - 1, 1.8, '#f0c870')
@@ -35976,7 +35976,7 @@ function dunhuangLayers(_s: CityStyle, B: number): LayerPlan {
       }
       hall()
       // the lake: a long bent sickle, the hall upside down in it
-      rect(c, 0, base, LAYER_W, B - base, '#9694b4')
+      rect(c, 0, base, LAYER_W, B - base, '#c89a64')
       c.save()
       c.beginPath()
       c.moveTo(216, base + 7)

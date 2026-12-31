@@ -89,7 +89,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/cityMasters'
 import { BOSSES } from '@/game/boss'
 import { Coach, type CoachAct } from '@/game/coach'
-import { touchCovers } from '@/game/touchCover'
+import { cardCovers, touchCovers } from '@/game/touchCover'
 import { briefTip, nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel, type Challenge as MapChallenge } from '@/game/challenges'
@@ -1159,7 +1159,7 @@ export default function Game() {
               })
             }
           }
-          if (tipHighRef.current.for !== tipUntilRef.current) tipHighRef.current = { for: tipUntilRef.current, high: seenY(w.player, renderer, canvasRef.current?.style.transform ?? '') < 0.45 }
+          if (tipHighRef.current.for !== tipUntilRef.current) tipHighRef.current = { for: tipUntilRef.current, high: seenY(w.player, renderer, canvasRef.current?.style.transform ?? '') < 0.45 && !cardCovers(w, renderer, TIP_LOW) }
           const low = w.player.inv || ((tipFightRef.current || tipHighRef.current.high) && nowMs < tipUntilRef.current && window.innerHeight <= LOW_SCREEN && window.innerWidth > window.innerHeight)
           renderer.topBusy = nowMs < tipUntilRef.current && !low && (window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : 'tall')
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
@@ -5384,6 +5384,9 @@ export default function Game() {
 /** elde anahtar var ve kilitli kapısı (ya da sandığı) daha geçilmedi: göstergede anahtar durur (Albuquerque: ölünce anahtar kayboldu sanıldı) */
 const keyHeld = (w: World) => w.hasKey && (Math.max(...w.level.map.map((r) => Math.max(...['D', '5', 'K'].map((c) => r.lastIndexOf(c))))) + 2) * 16 > w.player.x
 
+/** altta duran ipucu kartının yeri (ekran oranı); ezberlenecek taş oradaysa kart üstte kalır (elle oynanan Kanazawa) */
+const TIP_LOW = { x0: 0.27, x1: 0.73, y0: 0.8, y1: 0.98 }
+
 /** yolcu ekranda ne kadar aşağıda (0 üst, 1 alt); Baş Aşağı tuvali çevirir */
 const seenY = (p: { y: number }, r: { camY: number; viewH: number }, flip: string) => {
   const v = (p.y - r.camY) / r.viewH
@@ -5408,7 +5411,7 @@ function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number;
   return y > 68 && y < 220
 }
 
-/** arkasında görülmesi gereken bir şey olan dokunmatik düğme ve joystick saydamlaşır (`game/touchCover.ts`); geri dönüşü yarım saniye gecikir, titremez */
+/** arkasında görülmesi gereken bir şey olan dokunmatik düğme, joystick ve üst kart saydamlaşır (`game/touchCover.ts`); geri dönüşü yarım saniye gecikir, titremez */
 function clearButtons(w: World, r: Parameters<typeof touchCovers>[1], flip: string, now: number) {
   const { innerWidth: W, innerHeight: H } = window
   for (const el of document.querySelectorAll<HTMLElement>('.touch-layer button[data-btn], .touch-layer [data-dial]')) {
@@ -5416,6 +5419,13 @@ function clearButtons(w: World, r: Parameters<typeof touchCovers>[1], flip: stri
     const x = (b.left + b.width / 2) / W
     const y = (b.top + b.height / 2) / H
     if (touchCovers(w, r, { x: flip.includes('(-1') ? 1 - x : x, y: flip.includes(', -1') ? 1 - y : y, r: b.width / 2 / W })) el.dataset.over = String(now)
+    else if (el.dataset.over && now - Number(el.dataset.over) > 500) delete el.dataset.over
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('.hud-root .hud-card, .hud-root .pixel-btn')) {
+    const b = el.getBoundingClientRect()
+    const [x0, x1] = flip.includes('(-1') ? [1 - b.right / W, 1 - b.left / W] : [b.left / W, b.right / W]
+    const [y0, y1] = flip.includes(', -1') ? [1 - b.bottom / H, 1 - b.top / H] : [b.top / H, b.bottom / H]
+    if (cardCovers(w, r, { x0, x1, y0, y1 })) el.dataset.over = String(now)
     else if (el.dataset.over && now - Number(el.dataset.over) > 500) delete el.dataset.over
   }
 }

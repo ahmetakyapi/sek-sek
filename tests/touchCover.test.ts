@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { touchCovers } from '../game/touchCover'
+import { cardCovers, touchCovers } from '../game/touchCover'
 import { mk } from './helpers/world'
 
 const T = 16
@@ -24,5 +24,12 @@ describe('saydamlaşan dokunmatik düğme', () => {
     expect(touchCovers(q, view, at(25, 6))).toBe(false)
     q.projectiles.push({ x: 25 * T, y: 6 * T, w: 8, h: 4, vx: -50 })
     expect(touchCovers(q, view, at(25, 6))).toBe(true)
+  })
+
+  it('üst kart yalnız bulmaca taşının üstünde saydamlaşır, dikende durur', () => {
+    const q = mk([...Array<string>(6).fill(row('')), row('        ê     ^'), row('  P'), '#'.repeat(40)])
+    const card = (tx: number) => ({ x0: tx / 40, x1: (tx + 1) / 40, y0: 6 / 9, y1: 6.9 / 9 })
+    expect(cardCovers(q, view, card(8))).toBe(true)
+    expect(cardCovers(q, view, card(14))).toBe(false)
   })
 })

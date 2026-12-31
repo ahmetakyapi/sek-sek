@@ -54,7 +54,8 @@ export function moodOf(s: CityStyle): Mood {
   const sunCol = s.sun ? hex(s.sun.color) : horizon
   const cold = s.weather === 'snow' || s.weather === 'storm'
   const wet = s.weather === 'rain'
-  const key = cold ? mix(sunCol, [230, 236, 255], 0.5) : wet ? mix(horizon, golden, 0.25) : mix(sunCol, golden, 0.55)
+  // çölde süzülen toz kum rengidir; beyaz toz kar gibi okunuyordu (elle oynanan Dunhuang)
+  const key = s.weather === 'dust' ? mix(sunCol, [226, 152, 72], 0.9) : cold ? mix(sunCol, [230, 236, 255], 0.5) : wet ? mix(horizon, golden, 0.25) : mix(sunCol, golden, 0.55)
   const shade = mix(top, [40, 22, 48], 0.6)
   const drift: Kind[] =
     s.weather === 'snow' || s.weather === 'storm'
@@ -65,6 +66,8 @@ export function moodOf(s: CityStyle): Mood {
           ? ['leaf', 'mote']
           : s.weather === 'rain'
             ? ['mote']
+            : s.weather === 'dust'
+              ? ['mote']
             : s.weather === 'gulls'
               ? ['mote', 'leaf']
               : ['mote', 'mote', 'leaf']
