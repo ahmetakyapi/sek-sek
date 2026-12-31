@@ -37,6 +37,21 @@ describe('geri doğuş', () => {
 })
 
 describe('halat', () => {
+  it('halatın alt ucuna ucu ucuna tutunan da yukarı tırmanır (elle oynanan Siem Reap: tuşa basılıyken asılı kalıyordu)', () => {
+    const short = ['          ', '    L     ', '    L     ', '    L     ', '          ', ' P        ', '##########']
+    let held = 0
+    for (let y = 4 * T - 4; y < 4 * T; y += 0.25) {
+      const w = mk(short)
+      Object.assign(w.player, { x: 4 * T + 2, y, vx: 0, vy: 0, grounded: false })
+      step(w, 1 / 60)
+      if (w.player.hang !== 1) continue
+      held++
+      const y0 = w.player.y
+      step(w, 0.4, { up: true })
+      expect(y0 - w.player.y, `y ${y}`).toBeGreaterThan(8)
+    }
+    expect(held).toBeGreaterThan(4)
+  })
   const map = ['          ', '    L     ', '    L     ', '    L     ', '    L     ', ' P  L     ', '##########']
   it('havadayken değince tutunulur, yukarı tırmanılır, zıplayınca bırakılır', () => {
     const w = mk(map)

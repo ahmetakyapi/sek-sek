@@ -39,4 +39,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   meksiko: ['Güneş Piramidi’ne balonla çıkıyor, Ay Piramidi’nin gizli basamaklarını ortaya çıkarıyorsun.', 'Ride a balloon up the Pyramid of the Sun and reveal the hidden steps of the Moon.'],
   baku: ['Üçüncü bayrakta beklerken artık kimse üstüne yürümüyor.', 'Nothing walks into you anymore while you wait at the third flag.'],
   valparaiso: ['Meydana çıkmadan önceki bayrakta beklerken artık kimse üstüne yürümüyor.', 'Nothing walks into you anymore while you wait at the last flag before the square.'],
+  manila: ['Pazar terazisinin asma tahtasına daha kolay çıkılıyor, jeepney durağındaki diken kalktı.', 'The hanging board above the market scales is easier to reach, and the spike at the jeepney stop is gone.'],
+  siemreap: ['Sirkteki kanat halkası artık tam fırladığın yolda, Ta Prohm’un ilk kökü daha aşağı uzanıyor.', 'The circus wing ring now hangs right on your flight path, and the first Ta Prohm root reaches lower.'],
 }

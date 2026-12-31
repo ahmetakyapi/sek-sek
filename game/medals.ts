@@ -121,8 +121,8 @@ export const SOLVER_TIME: Record<string, number> = {
   lapaz: 125.4, // npx tsx scripts/solver-time.ts lapaz (road 104.0 + square road 21.4)
   osaka: 119.1, // npx tsx scripts/solver-time.ts osaka
   ulanbator: 132.5, // npx tsx scripts/solver-time.ts ulanbator (road 99.0 + square road 33.4)
-  manila: 124.4, // npx tsx scripts/solver-time.ts manila (road 101.9 + square road 22.5)
-  siemreap: 106, // npx tsx scripts/solver-time.ts siemreap (road 89.2 + square road 16.7)
+  manila: 130.1, // npx tsx scripts/solver-time.ts manila (road 107.6 + square road 22.5)
+  siemreap: 110.1, // npx tsx scripts/solver-time.ts siemreap (road 93.3 + square road 16.8)
   pisa: 128.9, // npx tsx scripts/solver-time.ts pisa (road 104.2 + square road 24.7)
   nurnberg: 135.5, // npx tsx scripts/solver-time.ts nurnberg (road 113.2 + square road 22.3)
   cenevre: 130.9, // npx tsx scripts/solver-time.ts cenevre (yol 98.7 + meydan yolu 32.2)

@@ -350,7 +350,7 @@ export const UI_EN: Record<string, string> = {
     'Two tiles side by side make one gear (the hub). Its four trays turn clockwise on a four-tile radius and pause briefly at 12, 3, 6 and 9; a bell rings before it turns. A tray carries whoever rides it. Leave four tiles of space around it.',
   'Taş gibi katı; üstünde duranı bant gibi taşır ama yönü vals ölçüsüyle döner: üç vuruş sağa, üç vuruş sola. Üçüncü vuruşta lambalar yanıp söner, yön değişecek demektir.':
     'Solid as stone; carries whoever stands on it like a belt, but its direction turns with the waltz: three beats right, three beats left. On the third beat the lamps blink: the direction is about to change.',
-  'Yangın Merdiveni': 'Fire Escape',
+  'İnen Merdiven': 'Drop Ladder',
   'Bambu Yayı (Sağa)': 'Bamboo Spring (Right)',
   'Bambu Yayı (Sola)': 'Bamboo Spring (Left)',
   'Uçurtma': 'Kite',

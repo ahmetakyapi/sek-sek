@@ -226,7 +226,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   zorunlu yolda bantla da 3 karo üstü boşluk yok. Banda karşı uzun yürüyüş sıkıcıdır: kısa tut. Çizim `enemyDraw.ts` `drawBelt`.
 - `9` kanat halkası (`sim.ts` WING): içinden geçilir, bir kez **havada zıplama** hakkı verir (`Player.wing`); yere, halata, suya değince
   söner, hak birikmez (eldeyken başka halka alınmaz). Zıplama basılınca önce yer/coyote, sonra duvar sekmesi, yoksa havadaki zıplama
-  (yerdekiyle aynı hız, ~3 karo). Halka 2,5 sn'de dolar. Çözücü halkadan havada geçince makroyu keser ve dal açar (`canBranch`).
+  (yerdekiyle aynı hız, ~3 karo). Halka 2,5 sn'de dolar. Tahterevalliden sonraki halka, sağa basılı fırlatışın gerçek yolunda durur (çözücü dash'le bulur, insan bulamaz; Siem Reap). Çözücü halkadan havada geçince makroyu keser ve dal açar (`canBranch`).
   Ölçü: aynı yükseklikte halkadan halkaya en çok **4 karo** yatay (ikinci halka alçaksa 5; temel hareketle 5 her zaman geçilmiyor), **3 karo** yukarı; zincir en çok 4 halka, başı ve sonu güvenli zeminde.
 - `0` evren kapısı, `(` güneş taşı, `)` gölge taşı (`sim.ts` REALM_SUN / REALM_SHADE, `tryRealm`): iki evren, Gün (realm 0, harita
   bunda başlar) ve Gölge (realm 1). Güneş taşı yalnız Gün'de, gölge taşı yalnız Gölge'de katıdır; öbür evrende hayalettir. Gövde ortası
@@ -655,7 +655,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   oyuncu 30 saniye bekler (test bekler: en çok 9 sn).
 - **Aynı satırda araları açık iki ok tuzağı olmaz** (18 Aralık 2026, kullanıcı; `tests/sim.test.ts` "ok tuzakları aynı hizada karşılıklı durmaz"): bacanın iki duvarına karşılıklı silah koyma, biri iki satır kayık dursun.
 - **Kuyunun dibindeki okçu bekler** (`ARROW_TRAP`, 30 Aralık 2026): hattının ilk 7 karosuna 5-18 karo yukarıdan inecek yolcu varken atmaz, inene 0,9 sn tanır. Derin inişin dibine yine de önce düz zemin koy.
-- Ok, katı bir karoya çarpana dek uçar: ok tuzağının hattında bayrak, tabela, şehir insanı ya da başlangıç olmasın
+- Ok, katı bir karoya çarpana dek, en çok 28 karo (`ARROW_TRAP.run`) uçar: ok tuzağının hattında bayrak, tabela, şehir insanı ya da başlangıç olmasın
   (test bekler); gerekiyorsa araya oku durduran bir taş koy.
 - `audit-difficulty` zayıf oyuncu takılırsa çıkış kodu 1 verir; Malatya'da bu yüzden bir diken tarlası gözden kaçmıştı.
 - Boss ve düşmanlar çözücüde yoktur (zamanlama engeli); boss’un yenilebilirliğini `tests/boss.test.ts` kanıtlar.

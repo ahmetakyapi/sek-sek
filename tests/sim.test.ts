@@ -4,7 +4,7 @@ import { BOSSES } from '../game/boss'
 import { POSES, gait, groundBob } from '../game/heroDraw'
 import { ALL_LEVELS, LEVELS } from '../game/levels'
 import { draftCity } from '../lib/draft'
-import { FAKE, PERFECT_SPRING, PHYS, POWER_PULSE, ROPE, SOLID, SWIM, World, restore, snapshot } from '../game/sim'
+import { ARROW_TRAP, FAKE, PERFECT_SPRING, PHYS, POWER_PULSE, ROPE, SOLID, SWIM, World, restore, snapshot } from '../game/sim'
 import { T, emptyInput, type Input, type LevelDef } from '../game/types'
 
 // Turkey + world books; TASLAK skeleton cities are skipped until their maps are designed (lib/draft.ts)
@@ -724,6 +724,26 @@ describe('ok tuzakları adil', () => {
           expect('?nPF&'.includes(l.map[t.ty][x]), `${l.id}: ${t.tx},${t.ty} oku ${x},${t.ty} (${l.map[t.ty][x]}) üstünden geçiyor`).toBe(false)
         }
       }
+    }
+  })
+})
+
+describe('ok menzili', () => {
+  it('ok `run` karo uçup söner, sönerken dokunmak yakmaz (elle oynanan Manila)', () => {
+    const w = new World({ ...LEVELS[0], wind: 0, map: ['P', '#', '>', '#'].map((r) => r.padEnd(60, r === '#' ? '#' : ' ')) })
+    let far = 0
+    for (let i = 0; i < 120 * 8; i++) {
+      w.step(1 / 120, emptyInput())
+      for (const q of w.projectiles) far = Math.max(far, q.x / 16)
+    }
+    expect(far).toBeGreaterThan(ARROW_TRAP.run - 1)
+    expect(far).toBeLessThan(ARROW_TRAP.run + 2)
+    for (const [life, dead] of [[2, true], [0.2, false]] as const) {
+      w.projectiles.length = 0
+      w.player.dead = false
+      w.projectiles.push({ x: w.player.x, y: w.player.y + 4, w: 6, h: 4, vx: 92, life })
+      w.step(1 / 120, emptyInput())
+      expect(w.player.dead, `ömür ${life}`).toBe(dead)
     }
   })
 })

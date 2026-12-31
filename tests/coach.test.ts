@@ -4,7 +4,7 @@ import { emptyInput } from '../game/types'
 import { isTipId, nextTip } from '../game/tips'
 import { ALL_LEVELS } from '../game/levels'
 import { BOSS } from '../game/boss'
-import { BREATH, RHYTHM, World } from '../game/sim'
+import { BREATH, CRUMBLE, EMPTY, RHYTHM, World } from '../game/sim'
 
 const T = 16
 const stokholm = ALL_LEVELS.find((l) => l.id === 'stokholm')!
@@ -86,6 +86,10 @@ describe('tuş işareti (game/coach.ts)', () => {
     }
     expect(at(19, 0, true)).toMatchObject({ id: 'chimney', act: 'mash' })
     expect(at(10, 280, false)).toBeNull()
+    // çatlak taşın üstündeki de aşağı inecektir (Siem Reap)
+    w.set(5, 20, CRUMBLE)
+    expect(at(19, 0, true)).toBeNull()
+    w.set(5, 20, EMPTY)
     // the wall slide down is still the way down; from the floor the hint returns
     const c = new Coach()
     put(w, 5, 8)

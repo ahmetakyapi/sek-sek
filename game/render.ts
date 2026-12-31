@@ -54,7 +54,7 @@ import { GHOST_HZ, type GhostRun } from './ghost'
 import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
 import { launchPath } from './launchPath'
-import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
+import { ARROW_TRAP, BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages, turnPage } from './signGate'
 
@@ -9868,6 +9868,7 @@ export class Renderer {
       c.save()
       c.translate(pr.x + pr.w / 2, pr.y + pr.h / 2)
       if (pr.vx < 0) c.scale(-1, 1)
+      if (pr.life !== undefined) c.globalAlpha = Math.min(1, pr.life / ARROW_TRAP.fade) // yolunun sonunda söner
       c.strokeStyle = '#251627'
       c.lineWidth = 0.8
       if (pr.towel) {

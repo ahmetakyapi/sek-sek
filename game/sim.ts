@@ -558,8 +558,9 @@ export interface Seesaw {
 /**
  * Ok tuzağı: atış aralığı (sn). Hattının ilk `reach` karosuna, `high`-`far` karo yukarıdan inecek yolcu varken `hold`dan önce atmaz:
  * dibi görünmeyen kuyunun sonunda ok karşılıyordu (Şiraz, elle oynandı; altı şehirde aynı iniş var).
+ * Ok `run` karo uçup söner: Manila'da yüz karo öteden, ekranda görünmeyen tuzağın oku konuşan yolcuyu vuruyordu.
  */
-export const ARROW_TRAP = { every: 2.1, hold: 0.9, reach: 7, high: 5, far: 18 }
+export const ARROW_TRAP = { every: 2.1, hold: 0.9, reach: 7, high: 5, far: 18, run: 28, fade: 0.3 }
 const aboveLine = (t: Turret, b: Box) => {
   const ahead = ((b.x + b.w / 2) / T - t.tx - 0.5) * t.dir
   const up = t.ty + 1 - (b.y + b.h) / T
@@ -4723,7 +4724,9 @@ export class World {
       if (iy !== 0) {
         const ny = p.y + iy * PHYS.ropeClimb * dt
         const probe = iy < 0 ? Math.floor((ny + 3) / T) : Math.floor((ny + p.h - 2) / T)
-        if (this.tile(cx, probe) === ROPE && !this.boxHitsSolid(p.x, ny, p.w, p.h)) p.y = ny
+        // alt ucundan parmak ucuyla tutunan da tırmanır: tutunma `p.y + 2`ye, tırmanış `p.y + 3`e bakıyordu, aradaki pikselde asılı kalınıyordu
+        const tip = iy < 0 && this.tile(cx, Math.floor((p.y + 2) / T)) === ROPE
+        if ((tip || this.tile(cx, probe) === ROPE) && !this.boxHitsSolid(p.x, ny, p.w, p.h)) p.y = ny
         else if (iy > 0) {
           release(0, 0)
           return false
@@ -5461,7 +5464,7 @@ export class World {
       if (t.timer <= 0) {
         t.timer = ARROW_TRAP.every
         const x = t.dir > 0 ? (t.tx + 1) * T : t.tx * T - 6
-        this.projectiles.push({ x, y: t.ty * T + 6, w: 6, h: 4, vx: t.dir * 92 })
+        this.projectiles.push({ x, y: t.ty * T + 6, w: 6, h: 4, vx: t.dir * 92, life: (ARROW_TRAP.run * T) / 92 })
         // yalnız ekrandaki tuzak duyulur: uzaktakiler sürekli ses yapıp müziği kısıyordu
         if (Math.abs(x - this.player.x) < 18 * T && Math.abs(t.ty * T - this.player.y) < 10 * T) this.events.push({ type: 'shoot' })
       }
@@ -5579,6 +5582,8 @@ export class World {
 
     for (const pr of this.projectiles) {
       if (!overlap(shrink(p, 2), pr)) continue
+      // yolunun sonunda sönen ok yakmaz
+      if (!pr.kind && pr.life !== undefined && pr.life < ARROW_TRAP.fade) continue
       // boss yardımcısı: üstten basılır ya da dash ile ezilir; yandan değmek yakar
       if (pr.kind === 'minion' && (dash0 || (this.prevFeet <= pr.y + 4 && vy0 > -150))) {
         kickMinion(pr, this.boss2?.move === 'summon' && this.boss2.state === 'attack' ? this.boss2 : this.boss, this)
