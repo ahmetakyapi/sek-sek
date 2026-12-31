@@ -192,6 +192,20 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(isTipId('do:yok')).toBe(false)
   })
 
+  it('Cenevre: alçak duvarın üstündeki sahanlığa çıkan yolcuyu bacaya geri çağırmaz (elle oynandı)', () => {
+    const lv = ALL_LEVELS.find((l) => l.id === 'cenevre')!
+    const y = lv.map.findIndex((r) => /û   Û#/.test(r))
+    const x = lv.map[y].search(/û   Û#/)
+    expect(lv.map[y - 1][x]).toBe('û')
+    const w = new World(lv)
+    w.started = true
+    for (const shut of [false, true]) {
+      until(w, x, y, shut)
+      put(w, x + 6, y - 1)
+      expect(new Coach().step(w, 0.1, none)).toBeNull()
+    }
+  })
+
   it('Bern: saatli kapıda bekletmez, "yerinde zıpla" der; açılınca "geç" der, iki kapıda öğrenilir (oyuncu kapının nasıl açıldığını anlamadı)', () => {
     const bern = ALL_LEVELS.find((l) => l.id === 'bern')!
     const w = new World(bern)

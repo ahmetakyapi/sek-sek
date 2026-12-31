@@ -1492,6 +1492,14 @@ describe('ters yerçekiminde kadraj', () => {
     expect(dropHints(deadly, 0, 180, 12 * T)).toEqual([])
   })
 
+  it('ters yerçekimi kapısının üstüne dip işareti binmez: kapıdan geçen aşağı değil yukarı düşer (elle oynanan Uyuni)', () => {
+    const map = [...Array(6).fill(' '.repeat(30)), '   P' + ' '.repeat(26), ...Array(6).fill('#####' + ' '.repeat(25)), '#####   ààà' + ' '.repeat(19), ...Array(9).fill('#####' + ' '.repeat(25)), '#####' + '^'.repeat(25), '#'.repeat(30)]
+    const w = new World({ ...LEVELS[0], map })
+    for (let i = 0; i < 60; i++) w.step(STEP, emptyInput())
+    Object.assign(w.player, { facing: 1, vx: 0 })
+    expect(dropHints(w, 0, 180).map((r) => [r.a, r.b])).toEqual([[5, 7], [11, 12]])
+  })
+
   it('hafıza taşının sahtesini ele vermez: Dunhuang ve Kanazawa taşlarının önünde durunca işaret yok', () => {
     const seen = new Set<string>()
     for (const id of ['dunhuang', 'kanazawa']) {

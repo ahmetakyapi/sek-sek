@@ -43,7 +43,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   seesaw: ['Yüksek ucuna sert in, karşıya fırlarsın.', 'Drop hard onto the high end to fly across.'],
   scale: ['Bir kefe inince öbürü yükselir.', 'When one pan sinks, the other rises.'],
   breath: ['Duvarlar açıkken içine gir. Kapanınca üst üste zıpla.', 'Get in while the walls are open. Once closed, keep jumping.'],
-  flip: ['Ok, düşeceğin yönü gösterir. Tavanda da koşarsın.', 'The arrow shows which way you fall. Ceilings are floors too.'],
+  flip: ['Geçerken yana git: geri dönersen yine çevirir.', 'Keep moving sideways: touch it again and it turns you back.'],
   size: ['İçe bakan oklar küçültür, dışa bakanlar büyütür.', 'Arrows in shrink you, arrows out grow you.'],
   magnet: ['Aynı işaret iter, zıt işaret çeker. Aşağı bas, bırak.', 'Same sign pushes, opposite pulls. Press down to let go.'],
   echo: ['Yankın seni geriden izler: plakada bekle, sonra koş.', 'Your echo follows you: wait on the plate, then run.'],

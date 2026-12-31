@@ -127,7 +127,7 @@ export const SOLVER_TIME: Record<string, number> = {
   nurnberg: 135.5, // npx tsx scripts/solver-time.ts nurnberg (road 113.2 + square road 22.3)
   cenevre: 130.9, // npx tsx scripts/solver-time.ts cenevre (yol 98.7 + meydan yolu 32.2)
   houston: 137.3, // npx tsx scripts/solver-time.ts houston (road 114.9 + square road 22.4)
-  uyuni: 122.7, // npx tsx scripts/solver-time.ts uyuni (road 104.8 + square road 17.9)
+  uyuni: 126.7, // npx tsx scripts/solver-time.ts uyuni (road 108.8 + square road 17.9)
   nazca: 116, // npx tsx scripts/solver-time.ts nazca (road 99.3 + square road 16.7)
   baku: 135, // npx tsx scripts/solver-time.ts baku (road 111.5 + square road 23.9)
   sian: 124, // npx tsx scripts/solver-time.ts sian (road 100.6 + square road 23.4)

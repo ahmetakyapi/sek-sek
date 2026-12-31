@@ -265,6 +265,18 @@ Ortak: üst kart, Dans ve Menü bulmaca taşının ve çan panosunun önünden �
 Araç: `hand-play` kaydırmaya bağlı animasyonda duruyordu, bitiş ekranı bu yüzden "0:00.0" görünüyordu (oyunda yoktu).
 Açık: Kanazawa'da bayraktan hemen önceki iki diken ve oklu baca yineleniyor, tilki dar damda; boss'un ikinci ışınlanması daha çabuk; Haruno'nun portresi ile sahnedeki saçı farklı.
 
+**Uyuni, Nazca (31 Aralık 2026):** ikisi de elle oynandı (Uyuni 7:31 ve 19 ölüm; Nazca 8:12 ve 13 ölüm; ikisinde de madalya yok), bulgular düzeltildi, yeniden elle oynanmadı.
+Uyuni: tabela ve ipucu "aynaya geri dönersen yine çevirir" der, dörtlü diken dizileri ikişere indi, Tuz Oteli'nin basamağı ve taş sanılan tuz duvarı kalktı, boss tabelası öfkenin ilk vuruştan sonra geldiğini söyler.
+Nazca: örümcek kulesinin oku son sıçrayışın katında, kule çıkışındaki dikenin yerine hafıza taşlı kuyu, bacanın ağzındaki kertenkele kalktı; uçurtma, kum ve halat tabelaları dipteki dikeni ve yön tuşunu söyler.
+Ortak: bırakılan sarkaç halat 0,6 sn yeniden tutmaz (`SWING.lock`) · ters ölen doğuşta düz durur · ters yerçekimi kapısının üstüne dip işareti binmez · tepedeki yolcunun tuş işareti ayağının altına iner · halatta ve uçurtmada ipucu kartı soluklaşır.
+Açık: Uyuni'de Incahuasi asansörü ~7 sn bekletiyor, boss'un buharı orta tahtaya ulaşmıyor, yankı plakasının değme payı dar; Nazca'da Büyük Piramit her ölümde aynı üç işi yineletiyor, boss'ta gerçek kuş hep ortaya indi, merdiven tepesinde zıplamak gerektiği belli değil.
+
+**Houston, Cenevre (31 Aralık 2026):** ikisi de elle oynandı (Houston 6:30 ve 16 ölüm, madalya yok; Cenevre 5:05 ve 11 ölüm, bronz), bulgular düzeltildi, yeniden elle oynanmadı.
+Houston: üç baca çıkışındaki diken kalktı (ilki ritim taşlı kuyu, ikisi çatlak taş), tabelanın dibindeki kurbağa gitti, feribot suya oturdu, tabelalar dash'i ve vinçlerdeki taşların sırasını söyler.
+Cenevre: vapurların önündeki sahanlık iki karo alçaldı (ok bayrağın ve tabelanın üstünden geçiyordu); tabelalar duran okun da yaktığını, tramvaya üstten binildiğini söyler.
+Ortak: son kademe boss'un ışınlanması "1/2, 2/2" diye sayılır ve kaybolunca canları havada kalmaz · tırmanılan bacaya "Şimdi İçine Gir" diye geri çağrılmaz · Valletta ve Ushuaia boss tabelası öfkenin ilk vuruşta geldiğini söyler.
+Açık: Cenevre'de mıknatıs kapıları düğmelerin ve üst kartın altında kalıyor, iki vapurun süresi farklı; Houston'da üst kart tavan taşlarını örtüyor, "Aşağı bas, bırak" ipucu anlaşılmadı, kişinin balonu tabelanın önüne geçiyor.
+
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.
 Eski haritalardan yalnız Bakü ile Valparaíso değişti (doğuş yanına basamak), ikisi yeniden doğrulandı, çözücü süreleri aynı.
@@ -341,9 +353,9 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 32 | Kanazawa (Asya, Çok Zor) `kanazawa` | - | - | - | 681 sütun · bayrak 23 (en uzun ara 42) · düz 16 · düşman 4, ok 3 · zamanlama 280/11 tür · çözücü 139.4 sn · boss 24 sn |
 | 33 | Şian (Asya, Çok Zor) `sian` | - | - | - | 556 sütun · bayrak 17 (en uzun ara 57) · düz 16 · düşman 3, ok 3 · zamanlama 256/13 tür · çözücü 124 sn · boss 26 sn |
 | 34 | Bakü (Asya, Çok Zor) `baku` | - | - | - | 503 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 3, ok 3 · zamanlama 139/11 tür · çözücü 135 sn · boss 26 sn |
-| 35 | Nazca (Amerika, Çok Zor) `nazca` | - | - | - | 593 sütun · bayrak 14 (en uzun ara 58) · düz 16 · düşman 2, ok 2 · zamanlama 295/13 tür · çözücü 116 sn · boss 25 sn |
-| 36 | Uyuni (Amerika, Çok Zor) `uyuni` | - | - | - | 548 sütun · bayrak 15 (en uzun ara 52) · düz 16 · düşman 1, ok 2 · zamanlama 234/7 tür · çözücü 122.7 sn · boss 21 sn |
-| 37 | Houston (Amerika, Çok Zor) `houston` | - | - | - | 668 sütun · bayrak 12 (en uzun ara 73) · düz 14 · düşman 4, ok 0 · zamanlama 475/7 tür · çözücü 137.3 sn · boss 24 sn |
+| 35 | Nazca (Amerika, Çok Zor) `nazca` | - | - | - | 593 sütun · bayrak 14 (en uzun ara 58) · düz 16 · düşman 1, ok 2 · zamanlama 295/13 tür · çözücü 116 sn · boss 25 sn |
+| 36 | Uyuni (Amerika, Çok Zor) `uyuni` | - | - | - | 548 sütun · bayrak 15 (en uzun ara 52) · düz 16 · düşman 1, ok 2 · zamanlama 234/7 tür · çözücü 126.7 sn · boss 21 sn |
+| 37 | Houston (Amerika, Çok Zor) `houston` | - | - | - | 668 sütun · bayrak 12 (en uzun ara 73) · düz 14 · düşman 3, ok 0 · zamanlama 475/7 tür · çözücü 137.3 sn · boss 24 sn |
 | 38 | Cenevre (Avrupa, Çok Zor) `cenevre` | - | - | - | 544 sütun · bayrak 15 (en uzun ara 55) · düz 16 · düşman 1, ok 1 · zamanlama 263/11 tür · çözücü 130.9 sn · boss 25 sn |
 | 39 | Nürnberg (Avrupa, Çok Zor) `nurnberg` | - | - | - | 481 sütun · bayrak 14 (en uzun ara 49) · düz 16 · düşman 4, ok 1 · zamanlama 157/12 tür · çözücü 135.5 sn · boss 28 sn |
 | 40 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 120.3 sn · boss 25 sn |

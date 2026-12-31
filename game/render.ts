@@ -363,6 +363,8 @@ export class Renderer {
   zoom = 1
   /** boss girişindeki "İşareti Gör" kartlarının alt kenarı (sayfa yüksekliğine oran, 0: kart yok): ad etiketi altlarında başlar */
   coachBottom = 0
+  /** tuş işareti bu ekranda çıkıyor mu (yalnız tek kişilik oyun, Ayarlar "Tuş İşaretleri" açıkken): çıkmıyorsa yerine kısa yazı yazılır */
+  coachOn = false
   /** fotoğraf kipi: kamera oyuncuyu bırakır, oyuncunun kaydırdığı yere bakar (dünya pikseli) */
   photo: { x: number; y: number } | null = null
   /** sahnedeki yazıların dili */
@@ -1227,6 +1229,11 @@ export class Renderer {
       case 'respawn': {
         // uzaktan doğuşta kamera bölümü boydan boya taramaz: yeni yere sıçrar (yakınsa yumuşakça kayar)
         this.cutCamera(w, 0.6)
+        // düşerken doğan yazı yeni doğana takılıp gelmez
+        this.pops = this.pops.filter((n) => n.follow !== p)
+        // ters ölen düz başlar: doğuşta takla olmaz
+        const anim = this.anims.get(p)
+        if (anim && !p.inv) anim.inv = 0
         this.stompChain = 0
         this.wallChain = 0
         break
@@ -1262,7 +1269,8 @@ export class Renderer {
         const y = owner.y + owner.h / 2
         this.addFx({ kind: 'ring', x, y, life: 0.4, dir: 0, size: 16, color: '143,212,255' })
         this.addFx({ kind: 'ring', x, y, life: 0.6, dir: 0, size: 26, color: '74,166,236' })
-        this.pop(e.x, e.y, this.lang === 'en' ? 'Hold jump to rise' : 'Yükselmek için Zıpla’yı basılı tut', '#9fd8ff', false, owner)
+        // tuş işareti (coach.ts 'fly') oyuncuya aynı sözü başının üstünde söyler: iki yazı üst üste binmez
+        if (owner !== p || !this.coachOn) this.pop(e.x, e.y, this.lang === 'en' ? 'Hold jump to rise' : 'Yükselmek için Zıpla’yı basılı tut', '#9fd8ff', false, owner)
         // alınca hemen havalanır (sim): kollar bir kanat vuruşuyla açılır, ardından çırpışa akar
         this.flapAt.set(owner, this.t)
         break
@@ -1276,6 +1284,8 @@ export class Renderer {
         const q = this.world?.partner
         const me = this.world?.player
         const who = me && q && Math.hypot(q.x - e.x, q.y - e.y) < Math.hypot(me.x - e.x, me.y - e.y) ? q : me
+        // üst üste iki kapı: eski yazı yenisinin altında kalmaz
+        if (who) this.pops = this.pops.filter((n) => n.follow !== who)
         this.pop(e.x, e.y - 14, name, e.kind === 'flip' ? '#efe8ff' : col, !e.blocked, who, 1.5)
         break
       }
@@ -1951,6 +1961,7 @@ export class Renderer {
   /** işaretin belirme payı (0-1) ve son çizilen kimliği */
   private coachIn = 0
   private coachKey = ''
+  private coachUnder = false
   private coachLast = 0
   private dlgKey = ''
   /** konuşma baloncuğunun satır düzeni ve kelime genişlikleri: söz ve yazı ölçüsü değişmedikçe bir kez ölçülür (`drawDialog`) */
@@ -11007,7 +11018,8 @@ export class Renderer {
     // canlar: dolu kalp kırmızı, giden kalp boş; ikizler varken çizilmez (ortadakinin sanılıyordu)
     // ikizlerde ortadaki eşin başına yapışmasın, üçünün ortak yazısı gibi dursun (elle oynanan Bern: sahte, gerçek sanıldı)
     const top = b.hidden ? (b.floor - 16 - cy) * sc : (b.y - (twins.length ? 21 : 12) - cy) * sc
-    const n = twins.length ? 0 : b.def.hp
+    // ışınlanıp kaybolan boss'un canları boşlukta asılı kalmaz (elle oynanan Cenevre)
+    const n = twins.length || (b.hidden && b.move === 'teleport') ? 0 : b.def.hp
     for (let i = 0; i < n; i++) {
       const hx = x + (i - (n - 1) / 2) * 7 * sc
       c.save()
@@ -11044,18 +11056,20 @@ export class Renderer {
     // anlamıyorum"): boss plakanın yanında asılıdır; basılınca yere çöker ve "Şimdi Bas!" gelir
     const guard = !waking && !tired && b.shield && b.move === 'shield' && !b.hidden
     // ayılırken yanında duran yolcu uyarılır; gövde `soft` bitince yakar
+    // son kademe iki kez ışınlanır: kaçıncısı olduğu yazar, ilkinden sonra üstüne koşulmaz (elle oynanan Kanazawa, Cenevre)
+    const port = !waking && b.move === 'teleport' && b.def.tier === 3 && !b.hidden && (b.state === 'warn' || b.state === 'attack')
     const rising = !waking && !b.hidden && !b.twinFrom && ((b.state === 'hurt' && b.timer < 0.4) || !!b.soft)
     // "Uyandı, Çekil!" kaçma anıdır: vuruşun kutlaması altında kalmaz (elle oynanan Agra)
     if (rising && this.pops.length) this.pops = this.pops.filter((q) => !q.big || q.follow)
     let up = sc * 6
-    if ((waking || tired || guard || rising) && x >= 0 && x <= this.canvas.width) {
+    if ((waking || tired || guard || rising || port) && x >= 0 && x <= this.canvas.width) {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
       // inişin dalgası daha yoldayken "Şimdi Bas!" demek oyuncuyu dalganın üstüne yolluyordu (26 Aralık 2026, elle oynanan Atina)
       const wave = tired && !b.twinFrom && !!this.world?.projectiles.some((q) => (q.kind === 'wave' && (this.world!.player.x - q.x) * q.vx > 0) || (!q.kind && q.g === BOSS.waveG))
       // havada kalan top da öyle: yazıya güvenip koşan oyuncu gölgesindeki topa değdi (Guanajuato, 27 Aralık 2026)
       const ball = tired && !wave && !!this.world?.projectiles.some((q) => q.land !== undefined && q.kind !== 'minion' && q.kind !== 'back' && q.kind !== 'thrown')
-      const label = rising ? (en ? 'It’s Up, Move!' : 'Uyandı, Çekil!') : ball ? (en ? 'Mind the Ball!' : 'Topa Dikkat!') : wave ? (en ? 'Jump the Wave!' : 'Dalgayı Atla!') : tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : en ? b.def.nameEn : b.def.name
+      const label = rising ? (en ? 'It’s Up, Move!' : 'Uyandı, Çekil!') : ball ? (en ? 'Mind the Ball!' : 'Topa Dikkat!') : wave ? (en ? 'Jump the Wave!' : 'Dalgayı Atla!') : tired ? (b.twinFrom ? (en ? 'Find the Shadow!' : 'Gölgesi Olana Bas!') : en ? 'Stomp Now!' : 'Şimdi Bas!') : guard ? (en ? 'Step on the Plate!' : 'Plakaya Bas!') : port ? (b.state === 'attack' ? `${en ? 'Jump the Wave!' : 'Dalgayı Atla!'} ${b.n}/2` : `${en ? 'Leave the Ring!' : 'Halkadan Çekil!'} ${Math.min(2, b.n + 1)}/2`) : en ? b.def.nameEn : b.def.name
       const badge = waking ? memoBadge(this.bossMemo, en) : null
       const portrait = waking && this.bossPortrait?.ready ? this.bossPortrait.image : null
       const ls = this.labelScale()
@@ -13396,8 +13410,10 @@ export class Renderer {
     const px = (p.x + p.w / 2 - cx) * this.scale
     const top = (p.y + p.h - HERO_SIZE - 6 - cy) * this.scale
     const x = Math.round(Math.max(8 * u, Math.min(this.canvas.width - W - 8 * u, px - W / 2)))
-    // kısa ekranda ipucu kartı yolcunun başına dek iner: işaret o sırada ayağının altında durur
-    const under = small && k.card
+    // kısa ekranda ipucu kartı yolcunun başına dek iner; ekranın tepesindeki yolcunun üstünde de yer yoktur: işaret o sırada ayağının altında durur
+    // (yer değiştirmesi için 24 px pay: üst üste zıplarken bir üste bir alta atlamaz)
+    this.coachUnder = (small && k.card) || top - H - 4 * u < (this.coachUnder && this.coachIn > 0.2 ? 88 : 64) * u
+    const under = this.coachUnder
     const y0 = under ? Math.min(this.canvas.height - H - 8 * u, (p.y + p.h - cy) * this.scale + 6 * u) : Math.max(64 * u, top - H - 4 * u)
     const y = Math.round(y0 + (1 - this.coachIn) * 6 * u)
     c.globalAlpha = this.coachIn

@@ -196,6 +196,20 @@ describe('swinging rope (ö Ö; Kopenhag, Cartagena)', () => {
     expect(Math.abs(w.player.vy - (w.swings[0].vy - SWING.boost))).toBeLessThan(25)
     expect(w.player.fling).toBeGreaterThan(0)
   })
+  it('the rope just let go of never catches the rider again on the way out (Nazca, played by hand: four regrabs in a row)', () => {
+    for (let k = 0; k < 24; k++) {
+      const w = new World(map())
+      hold(w)
+      step(w, 0.4 + k * 0.1)
+      if (w.player.hang !== 4) continue
+      step(w, 1 / 120, { jump: true }, true)
+      expect(w.player.hang).toBe(0)
+      for (let i = 0; i < 60; i++) {
+        step(w, 1 / 120)
+        expect(w.player.hang, `let go at ${k}, step ${i}`).toBe(0)
+      }
+    }
+  })
   it('down lets go without the boost; dash lets go without speed', () => {
     const w = new World(map())
     hold(w)

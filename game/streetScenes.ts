@@ -3833,7 +3833,7 @@ const uyuni: CityScenes = {
       orb(c, 0, -0.6, 6, 2, SALT, 0.4)
     },
   ],
-  // by part: salt cones, rug wall (hotel), wheel set (cemetery), pennants (salar), coral rock (Incahuasi), jars (cave), cairn; square: water eye
+  // by part: salt cones, rug on a rack (hotel), wheel set (cemetery), pennants (salar), coral rock (Incahuasi), jars (cave), cairn; square: water eye
   z: [
     // raked salt cones, a shovel standing in the largest
     (c) => {
@@ -3846,9 +3846,10 @@ const uyuni: CityScenes = {
       rod(c, [13.6, -57, 20, -55], 1.8, '#a87850')
       for (const [x, y] of [[-12, -3], [10, -5], [-30, -6], [31, -4]] as const) flat(c, x, y, 1.4, 1.4, '#ffffff')
     },
-    // salt hotel: a long rug airing over a wall of cut salt, a round salt table beside it
+    // salt hotel: a long rug airing on a thin wooden rack (a salt wall behind it read as a block to climb), a round salt table beside it
     (c) => {
-      for (let j = 0; j < 5; j++) for (let k = 0; k < 4; k++) box(c, -40 + k * 14 - (j % 2) * 3, -7 - j * 7, 13.6, 6.8, (j + k) % 2 ? '#ecdfe8' : SALT, 0.5)
+      for (const x of [-38, 7]) rod(c, [x - 4, 0, x, -42, x + 4, 0], 1.4, '#8e5c44')
+      rod(c, [-43, -38, 12, -38], 1.8, '#a87850')
       poly(c, [-36, -37, 4, -37, 5, -8, -37, -8], '#c0344e')
       for (const [y, h, col] of [[-35, 2, '#ffc84a'], [-31.6, 1.2, '#3a9cc0'], [-13, 2, '#ffc84a'], [-15.6, 1.2, '#6ab05e']] as const) flat(c, -36, y, 40.4, h, col)
       for (let k = 0; k < 4; k++) {

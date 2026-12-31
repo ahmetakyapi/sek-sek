@@ -44,6 +44,8 @@ interface Shaft {
   l: number
   r: number
   top: number
+  /** sağ duvarın tepesi: çıkış sahanlığı soldakinden alçak olabilir (elle oynanan Cenevre) */
+  topR: number
   bottom: number
   /** üstü taşla kapalı: tırmanılmaz, açılınca içinden geçilir */
   gate: boolean
@@ -64,11 +66,13 @@ function shaftNear(w: World, cx: number, cy: number): Shaft | null {
       score = d
       let top = ty
       while (top > 0 && w.raw(l, top - 1) === BREATH_L) top--
+      let topR = ty
+      while (topR > 0 && w.raw(r, topR - 1) === BREATH_R) topR--
       let bottom = ty
       while (bottom < w.rows - 1 && w.raw(l, bottom + 1) === BREATH_L) bottom++
       const mid = (l + r) >> 1
       const above = top > 0 ? w.raw(mid, top - 1) : EMPTY
-      best = { l, r, top, bottom, gate: above !== BREATH_L && above !== BREATH_R && w.isSolid(mid, top - 1) && top > 0 }
+      best = { l, r, top, topR, bottom, gate: above !== BREATH_L && above !== BREATH_R && w.isSolid(mid, top - 1) && top > 0 }
     }
   return best
 }
@@ -218,7 +222,7 @@ export class Coach {
         return { id: 'gate', act: 'go', dir, text: 'Şimdi Geç', textEn: 'Go Now' }
       }
       // tepesine çıkılmış baca geride kaldı: ok yolcuyu ona geri çağırmaz (elle oynanan Bern, 27 Aralık 2026)
-      if (knows('shaft') || (!within && cy < s.top)) return null
+      if (knows('shaft') || (!within && cy < (cx > s.r ? s.topR : s.top))) return null
       const dir = cx < s.l ? 1 : -1
       const wait = (text: string, textEn: string): CoachCue =>
         frozen ? { id: 'shaft', act: 'mash', ...HOP } : { id: 'shaft', act: 'wait', off, text, textEn }

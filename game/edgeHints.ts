@@ -71,6 +71,9 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
   } else if (blind || (p.vy > 0 && p.y + p.h > feet + T)) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
   const out: EdgeRun[] = []
   for (const tx of cols.sort((a, b) => a - b)) {
+    // ters yerçekimi kapısının üstüne işaret binmez: kapının kendi oku söyler, düşülen yer de artık orası değildir (elle oynanan Uyuni)
+    const px = tx * T + T / 2
+    if (w.stateGates.some((g) => g.kind === 'flip' && px >= g.x && px < g.x + g.w && g.y >= row * T)) continue
     const hit = beyond(w, tx, row, edge, 1)
     if (!hit) continue
     const { danger, crack } = hit

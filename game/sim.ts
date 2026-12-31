@@ -473,9 +473,9 @@ export const SEESAW = { hard: 280, creak: 0.6, launchX: 125, launchY: 330, popY:
  * saatten: θ = `amp` · sin(ω · clock + evre), ω = √(`grav` / uzunluk) (gerçek sarkaç gibi uzun halat yavaş). Havadaki oyuncunun gövdesinin
  * üstü tutamağa değince (`reachX/reachUp/reachDown`, uçurtmadan cömert) tutunur (`Player.hang` 4) ve altında asılı sallanır. Zıplayınca
  * (ya da ↓) halatın o anki teğetsel hızını (L · θ' · (cosθ, -sinθ)) alarak bırakır; zıplamada ayrıca `boost` px/sn yukarı itilir ve
- * `keep` sn havada az döner (FLING_CONTROL), basılan yön ±40 px/sn. Dash da bırakır (hızsız). Taşırken taşa girecekse elinden kayar.
+ * `keep` sn havada az döner (FLING_CONTROL), basılan yön ±40 px/sn. Dash da bırakır (hızsız). Bırakılan halat `lock` sn yeniden tutmaz (Nazca'da dört kez geri yakaladı). Taşırken taşa girecekse elinden kayar.
  */
-export const SWING = { amp: 0.95, grav: 560, minLen: 3, maxLen: 12, reachX: 14, reachUp: 18, reachDown: 16, hang: 1, boost: 140, keep: 0.45 }
+export const SWING = { amp: 0.95, grav: 560, minLen: 3, maxLen: 12, reachX: 14, reachUp: 18, reachDown: 16, hang: 1, boost: 140, keep: 0.45, lock: 0.6 }
 
 /** sarkaç halat: askı noktası, uzunluk, ω, evre, işaret; anlık açı ve tutamağın yeri / hızı (saatten türer, anlık görüntüye girmez) */
 export interface Swing {
@@ -792,8 +792,9 @@ export interface Player extends Box {
   hang: 0 | 1 | 2 | 3 | 4 | 5
   /** tutunulan uçurtmanın sırası (World.kites); -1 yok */
   kite: number
-  /** tutunulan sarkaç halatın sırası (World.swings); -1 yok */
+  /** tutunulan ya da son bırakılan sarkaç halatın sırası (World.swings; -1 yok) ve aynı halatın kilidi (sn) */
   swing: number
+  swingLock: number
   /** tutunulan ya da son bırakılan jimnastik çubuğu (Duzenek.bars; -1 yok), çevresindeki açı (0 altında, + sağa), dönüş yönü ve aynı çubuğun kilidi (sn) */
   bar: number
   barAng: number
@@ -2987,6 +2988,7 @@ export class World {
       realmLock: -1,
       kite: -1,
       swing: -1,
+      swingLock: 0,
       bar: -1,
       barAng: 0,
       barSpin: 1,
@@ -4135,6 +4137,7 @@ export class World {
 
     // halat ve teleferik: tutunurken yerçekimi yok, kendi hareketi var
     p.regrab = Math.max(0, p.regrab - dt)
+    if (p.swingLock > 0) p.swingLock = Math.max(0, p.swingLock - dt)
     if (p.barLock > 0) p.barLock = Math.max(0, p.barLock - dt)
     p.strokeCool = Math.max(0, p.strokeCool - dt)
     if (p.hang === 0 && p.regrab <= 0 && !p.grounded && p.dashTime <= 0 && !this.flip) this.tryGrab()
@@ -4548,7 +4551,7 @@ export class World {
     // swinging rope: the top of the body touches the moving handle; hangs below it
     if (!p.hang && this.hasSwing) {
       const cx = p.x + p.w / 2
-      const i = this.swings.findIndex((s) => Math.abs(s.hx - cx) <= SWING.reachX && p.y >= s.hy - SWING.reachUp && p.y <= s.hy + SWING.reachDown)
+      const i = this.swings.findIndex((s, k) => !(k === p.swing && p.swingLock > 0) && Math.abs(s.hx - cx) <= SWING.reachX && p.y >= s.hy - SWING.reachUp && p.y <= s.hy + SWING.reachDown)
       if (i >= 0) {
         const s = this.swings[i]
         const nx = s.hx - p.w / 2
@@ -4598,9 +4601,9 @@ export class World {
     }
     if (input.dashPressed) {
       // dash atınca bırakır, dash normal yoldan atılır
+      if (p.hang === 4) p.swingLock = SWING.lock
       p.hang = 0
       p.kite = -1
-      p.swing = -1
       p.regrab = PHYS.regrab
       p.barLock = BAR.lock
       return false
@@ -4642,7 +4645,7 @@ export class World {
       const s = this.swings[p.swing]
       const letGo = (vy: number) => {
         release(vy, s.vx)
-        p.swing = -1
+        p.swingLock = SWING.lock
         p.fling = SWING.keep
       }
       if (p.buffer > 0) {

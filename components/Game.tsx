@@ -1165,11 +1165,13 @@ export default function Game() {
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
           if (tipLowRef.current !== low) setTipLow((tipLowRef.current = low))
           // altta duran kart, yolcu düşerken ineceği yeri örtmesin diye soluklaşır
-          const dim = nowMs < tipUntilRef.current && (low ? !tipFightRef.current && !w.player.inv && !w.player.grounded && w.player.vy > 60 : tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current))
+          // halatta ve uçurtmada bırakılacak an okunur: kart orada da soluklaşır
+          const dim = nowMs < tipUntilRef.current && (w.player.hang >= 3 || (low ? !tipFightRef.current && !w.player.inv && !w.player.grounded && w.player.vy > 60 : tipCovers(w.player, renderer, canvasRef.current?.style.transform ?? '', tipStuckRef.current)))
           if (tipDimRef.current !== dim) setTipDim((tipDimRef.current = dim))
           if (touchOnRef.current) clearButtons(w, renderer, canvasRef.current?.style.transform ?? '', nowMs)
           // tuş işareti: mekaniğin yanında yolcunun üstünde basılacak tuş; bir kez başarılınca öğrenilmiş sayılır
           const guide = coachRef.current
+          renderer.coachOn = !w.partner && saveRef.current?.keyHints !== false
           const cue = saveRef.current?.keyHints === false || tutorialOnRef.current ? null : guide.step(w, 0.1, tipSeenRef.current, !touchOnRef.current && normalizeKeys(saveRef.current?.keys).jump.includes('ArrowUp'))
           if (cue || renderer.coach) renderer.coach = cue ? { cue, keys: touchOnRef.current ? null : keyNames(saveRef.current?.keys, langRef.current), card: performance.now() < tipUntilRef.current } : null
           setCueAct(cue?.act ?? null)
