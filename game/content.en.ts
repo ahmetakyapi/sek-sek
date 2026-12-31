@@ -4798,7 +4798,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'The City of Arts and Sciences: Shield stones and diamond stones trade places every time you jump. Try it safely above the water.',
       'The White Curtain: Jumping off the bar counts too, and it changes the curtain. If the curtain is shut while you circle the bar, you are right; if not, fix your count back on the bank.',
       'The Mirror Pool: Between the two stones the guard must change once, yet you jump twice. Think of a place to walk off instead of jumping.',
-      'The Albufera Sluice: Touch the valve of the rice field and the float rises with the water. From there you can reach the bar.',
+      'The Albufera Sluice: Touch the valve of the rice field and the float rises with the water. Jump for the bar from there; if you fall short, dash upward.',
       'The Lake Boat: The boat takes you beneath the bar in front of the reed wall. Jump to the bar, let go on the upswing and fly over the wall to the far side.',
       'Sunset: The rhythm stone lights up and fades. Circle the second bar and wait, drop onto the stone once it lights, then leap to the last bar before it fades.',
     ],

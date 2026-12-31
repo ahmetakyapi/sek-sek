@@ -28,6 +28,8 @@ Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sö
 **30 Aralık 2026: bosslar ve hesap ekranı.** Boss hamleleri her denemede aynı sırayla ve aynı işaret süresiyle gelir, kaçan vuruşta hamle yinelenir, öfkede yeni hamle önce oynanır. Çıkardığı yaratığa basınca boss'a fırlar ve
 onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Yeni on şehrin hepsi elle oynandı ve düzeltildi (`docs/progress.md`); sırada geriye doğru elle oynanmamış dünya şehirleri.
 
+**31 Aralık 2026:** Valencia, Dublin ve Napoli elle oynandı ve düzeltildi; sıradaki elle oynanacaklar geriye doğru: Kanazawa, Dunhuang, Nazca, Uyuni, Houston, Cenevre.
+
 **30 Aralık 2026, ikinci iş: menüler ve kullanıcı deneyimi.** Taze oyuncu turunun bulguları kapandı (kural: `.claude/rules/interface.md` "Dokununca cevap"): Geri geldiğin satıra döner, görev satırı doğru ekranı açar,
 kilitli şehir ve yetmeyen parça neden olduğunu söyler, yarım koşu listede görünür, dokunmatik düğmeler taşınır ve büyür. Açık: ilk açılışta hikâye görünmez, konuşma balonu yolcu yürüyünce okunacak süre kadar kalır (bilerek).
 

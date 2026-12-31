@@ -177,7 +177,7 @@ export default function TouchControls({ input, big = false, canDash = true, focu
         onPointerCancel={end}
         onLostPointerCapture={end}
       >
-        <div ref={dial} className={`${styles.dial} ${focus === 'stick' ? 'tut-focus' : ''}`}>
+        <div ref={dial} data-dial className={`${styles.dial} ${focus === 'stick' ? 'tut-focus' : ''}`}>
           <svg viewBox="0 0 120 120" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="60" cy="60" r="39" stroke="currentColor" opacity=".23" strokeDasharray="1 8.42" />
             <path className={styles.left} d="m18 52-8 8 8 8" />

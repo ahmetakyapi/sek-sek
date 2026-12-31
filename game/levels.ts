@@ -5401,7 +5401,7 @@ export const EUROPE: LevelDef[] = [
       'Bilim ve Sanat Şehri: Kalkanlı taş ile baklavalı taş her zıplayışında yer değiştirir. Suyun üstünde rahatça dene.',
       'Beyaz Perde: Çubuktan zıplayarak ayrılmak da sayılır ve perdeyi değiştirir. Çubukta dönerken perde kapalıysa doğru yoldasın; değilse sayını kıyıda düzelt.',
       'Yansıma Havuzu: İki taş arasında nöbet bir kez dönmeli, sen ise iki kez zıplıyorsun. Bir yerden zıplamadan, yürüyerek inmeyi düşün.',
-      'Albufera Kapağı: Pirinç tarlasının su vanasına dokun, şamandıra suyla birlikte yükselir. Çubuğa oradan uzanırsın.',
+      'Albufera Kapağı: Pirinç tarlasının su vanasına dokun, şamandıra suyla birlikte yükselir. Çubuğa oradan zıpla; yetmezse havada yukarı dash at.',
       'Göl Kayığı: Kayık seni sazlık duvarın önüne, çubuğun altına götürür. Çubuğa zıpla, yukarı savrulurken bırak ve duvarın üstünden karşıya geç.',
       'Gün Batımı: Ritim taşı yanıp söner. İkinci çubukta dönerek bekle, taş yanınca üstüne in ve sönmeden son çubuğa atla.',
     ],

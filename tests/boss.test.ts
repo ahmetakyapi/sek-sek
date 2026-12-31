@@ -1273,6 +1273,37 @@ describe('boss motoru (18 Aralık 2026): tohumlu yapay zekâ ve mermisiz hamlele
     expect(b.seed).not.toBe(s0)
   })
 
+  it('ikizler sahanlığın altına inmez: iki yanına iner, tepeleri açık kalır', () => {
+    const worlds = ALL_LEVELS.filter((l) => [...BOSSES[l.city].moves, BOSSES[l.city].fury].includes('decoy')).map((l) => new World(l).boss!)
+    const decked = worlds.filter((b) => b.perch)
+    expect(decked.length).toBeGreaterThan(2)
+    for (const real of decked)
+      for (let rot = 0; rot < 6; rot++) {
+        const b: Boss = { ...makeBoss({ ...real.def, moves: ['decoy'], fury: undefined }, real.x, real.floor, real.min, real.max, rot), perch: real.perch }
+        const h = hostAt(real.min + 10, real.floor - 14)
+        for (let i = 0; i < 600 && b.state !== 'warn'; i++) updateBoss(b, h, DT)
+        const spots = bossCues(b, h).map((c) => c - b.w / 2)
+        expect(spots).toHaveLength(3)
+        for (const x of spots) {
+          expect(x + b.w <= b.perch![0] || x >= b.perch![1], real.def.name).toBe(true)
+          expect(x >= b.min && x <= b.max, real.def.name).toBe(true)
+        }
+      }
+  })
+
+  it('ikizler geniş sahanlıkta da kaybolmaz: boss hep arenada kalır (düzenleyici haritası)', () => {
+    for (const wide of [4, 6, 8])
+      for (let rot = 0; rot < 20; rot++) {
+        const def: BossDef = { ...BOSSES.valensiya, moves: ['decoy'], fury: undefined }
+        const b = makeBoss(def, 300, FLOOR, 0, 352 - def.w, rot)
+        const mid = (b.min + b.max + b.w) / 2
+        b.perch = [mid - wide * 8, mid + wide * 8]
+        const h = hostAt(b.min + 10, FLOOR - 14)
+        for (let i = 0; i < 2400; i++) updateBoss(b, h, DT)
+        expect(b.x >= b.min && b.x <= b.max, `${wide} karo, ${rot}: ${b.x}`).toBe(true)
+      }
+  })
+
   it('ikizler: iniş yerleri baştan belli ve sabit, gerçek tek; sahte zararsızca dağılır, gerçeğe basınca can gider', () => {
     for (const tier of [2, 3] as const)
       for (let rot = 0; rot < 6; rot++) {

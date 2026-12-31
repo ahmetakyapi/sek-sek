@@ -249,7 +249,14 @@ Mostar: Eski Köprü'nün atlama sahanlığı üç karo indi (su atlamadan gör�
 Brugge: terazinin çıkıntısı bir karo indi, yukarı dash tabelada yazıyor, Minnewater'ın asılı taşı bir karo alçak, Yeraltı Borusu artık kapalı mekân (`beerpipe`), kilit kapağının merdiveni boru oldu.
 Selanik: Beyaz Kule'nin ve vinç kulesinin tepesine bayrak, asılı gülün tepesindeki kuşa değmek de sayılır (Ushuaia'da değil: orada değmeden geçmek bulmaca), iniş yerindeki yengeç taşındı, Ladadika'nın ikinci buharı dikene dek iner, dar yerde şemsiye yarı kapanır.
 Ortak: arkasında tehlike ya da hedef olan DASH ve ZIPLA saydamlaşır (`game/touchCover.ts`) · çökme işaretleri dikene dek yerde kalır · savurmanın son dalgası yavaşladı · yorgun boss'un iki yanında 14 px basış payı · düşerken ipucu kartı solar.
-Açık: joystick de bir şeyleri örtüyor; Liman'da ve ritim kapağında karşı kıyı kalkarken görünmüyor; Selanik'te üç yazı üst üste gelebiliyor (tabela, ok kartı, bayrak sözü).
+Açık: Liman'da ve ritim kapağında karşı kıyı kalkarken görünmüyor (uçuş ekrandan uzun; yolu tabela anlatır).
+
+**Valencia, Dublin, Napoli (31 Aralık 2026):** üçü de elle oynandı (Valencia 7:41 ve 19 ölüm, Dublin 7:26 ve 15, Napoli 6:24 ve 12; üçünde de madalya çıkmadı), bulgular düzeltildi, yeniden elle oynanmadı.
+Valencia: boss'un İkizler'i arenadaki sahanlığın altına inmez (`Boss.perch`; Manisa, Brüksel ve Paro'da da), ilk dikenli çubuk bir karo yakın, kuleden atlarken ineceği taş görünür, yukarı dash tabelada.
+Dublin: bar mahzenine ve kanal kuyusunun dibine bayrak, son bacanın ağzındaki ok yuvası iki karo geri. Napoli: İspanyol Mahallesi'nin oklu bacasının tepesine bayrak, Mozaik Zemin'in basamağı üç karo.
+Ortak: joystick de saydamlaşır; saatli ve hafızalı taş ile uçan ok da düğmeyi saydamlaştırır · tabela, kart ya da kişi konuşurken bayrakta yalnız "Checkpoint" yazar · halatta ve atışta kalan tur noktayla,
+düz gelen topta "zıpla" oku · kapan ipucu ayracı söyler.
+Açık: Dublin'de boss'un halatı her ölümde baştan (~12 sn); Napoli'de bacanın dibinden ok yuvası görünmüyor; Mozaik Zemin'de camı yanarken önizleme sola devirmeyi gösteriyor; "Dikene çok yakın" ipucu tavana çarpana da çıkıyor.
 
 **On yeni şehir (28 Aralık 2026, 613c609 üstünde).** Selanik, Mostar, Brugge, Mérida, Bogotá, Albuquerque, Paro, Şiraz, Mumbai, Nara: hepsi Çok Zor, her biri kendi mekaniği
 (`game/marvels.ts`), özelliği ve mücadelesiyle. Kanıt: onu da `verify-all` altı adımından geçti (L Y B E T D); otomatik oynatmanın kareleri okundu, hiçbiri elle oynanmadı.
@@ -320,9 +327,9 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 25 | Montreal (Amerika, Çok Zor) `montreal` | - | gözle oynandı (27 Aralık 2026) | - | 541 sütun · bayrak 14 (en uzun ara 55) · düz 16 · düşman 1, ok 2 · zamanlama 109/9 tür · çözücü 124.9 sn · boss 29 sn |
 | 26 | Panama (Amerika, Çok Zor) `panama` | - | gözle oynandı (27 Aralık 2026) | - | 566 sütun · bayrak 16 (en uzun ara 53) · düz 16 · düşman 5, ok 4 · zamanlama 67/12 tür · çözücü 135.1 sn · boss 26 sn |
 | 27 | Los Angeles (Amerika, Çok Zor) `losangeles` | - | gözle oynandı (27 Aralık 2026) | - | 610 sütun · bayrak 16 (en uzun ara 60) · düz 16 · düşman 2, ok 2 · zamanlama 96/11 tür · çözücü 136.8 sn · boss 25 sn |
-| 28 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 127.7 sn · boss 40 sn |
-| 29 | Dublin (Avrupa, Çok Zor) `dublin` | - | - | - | 487 sütun · bayrak 13 (en uzun ara 53) · düz 15 · düşman 3, ok 5 · zamanlama 83/14 tür · çözücü 121.4 sn · boss 30 sn |
-| 30 | Napoli (Avrupa, Çok Zor) `napoli` | - | - | - | 515 sütun · bayrak 15 (en uzun ara 54) · düz 16 · düşman 2, ok 5 · zamanlama 75/9 tür · çözücü 123.3 sn · boss 35 sn |
+| 28 | Valensiya (Avrupa, Çok Zor) `valensiya` | - | - | - | 687 sütun · bayrak 19 (en uzun ara 52) · düz 16 · düşman 1, ok 0 · zamanlama 211/13 tür · çözücü 130.4 sn · boss 40 sn |
+| 29 | Dublin (Avrupa, Çok Zor) `dublin` | - | - | - | 487 sütun · bayrak 15 (en uzun ara 53) · düz 15 · düşman 3, ok 5 · zamanlama 83/14 tür · çözücü 121.4 sn · boss 30 sn |
+| 30 | Napoli (Avrupa, Çok Zor) `napoli` | - | - | - | 515 sütun · bayrak 16 (en uzun ara 54) · düz 16 · düşman 2, ok 5 · zamanlama 75/9 tür · çözücü 127.9 sn · boss 35 sn |
 | 31 | Dunhuang (Asya, Çok Zor) `dunhuang` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 71) · düz 15 · düşman 2, ok 2 · zamanlama 226/12 tür · çözücü 130.5 sn · boss 32 sn |
 | 32 | Kanazawa (Asya, Çok Zor) `kanazawa` | - | - | - | 681 sütun · bayrak 23 (en uzun ara 42) · düz 16 · düşman 4, ok 3 · zamanlama 280/11 tür · çözücü 138 sn · boss 24 sn |
 | 33 | Şian (Asya, Çok Zor) `sian` | - | - | - | 556 sütun · bayrak 17 (en uzun ara 57) · düz 16 · düşman 3, ok 3 · zamanlama 256/13 tür · çözücü 124 sn · boss 26 sn |

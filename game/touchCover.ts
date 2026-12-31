@@ -1,4 +1,4 @@
-import { CRUMBLE, SPIKE_DOWN, SPIKE_UP, type World } from './sim'
+import { CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, TURRET, type World } from './sim'
 import { T } from './types'
 import { MARVEL } from './marvels'
 
@@ -6,8 +6,11 @@ import { MARVEL } from './marvels'
 export interface Disc { x: number; y: number; r: number }
 type View = { camX: number; camY: number; viewW: number; viewH: number }
 
+/** saati ya da sırrı olan taşlar da görünmeli: hafıza taşının gözü, ritim ve nöbet taşının sırası, ok kutusu (elle oynanan Dublin) */
+const WATCH: ReadonlySet<number> = new Set([SPIKE_UP, SPIKE_DOWN, CRUMBLE, MARVEL, TURRET, RHYTHM_A, RHYTHM_B, GUARD_A, GUARD_B, MEM_REAL, MEM_FAKE])
+
 /**
- * Düğmenin arkasında oyuncunun görmesi gereken bir şey var mı: diken, çatlak taş, şehrin düzeneği, düşman ya da alınmamış
+ * Düğmenin arkasında oyuncunun görmesi gereken bir şey var mı: diken, çatlak taş, saatli taş, ok, şehrin düzeneği, düşman ya da alınmamış
  * hatıra, anahtar, pul, nazar. Varsa düğme saydamlaşır (elle oynanan altı şehirde düğmeler hedefi örtüyordu).
  */
 export function touchCovers(w: World, v: View, d: Disc): boolean {
@@ -15,13 +18,12 @@ export function touchCovers(w: World, v: View, d: Disc): boolean {
   const y = v.camY + d.y * v.viewH
   const r = d.r * v.viewW
   const near = (b: { x: number; y: number; w: number; h: number }) => Math.hypot(b.x + b.w / 2 - x, b.y + b.h / 2 - y) < r + 4
-  if (w.pickups.some((p) => !p.taken && near(p)) || w.enemies.some((e) => e.alive && near(e))) return true
+  if (w.pickups.some((p) => !p.taken && near(p)) || w.enemies.some((e) => e.alive && near(e)) || w.projectiles.some(near)) return true
   if ((w.keyBox && !w.hasKey && !w.keySpent && near(w.keyBox)) || (w.stampBox && !w.stampTaken && near(w.stampBox)) || (w.charmBox && !w.charmTaken && near(w.charmBox))) return true
   for (let ty = Math.floor((y - r) / T); ty <= Math.floor((y + r) / T); ty++)
     for (let tx = Math.floor((x - r) / T); tx <= Math.floor((x + r) / T); tx++) {
       if (Math.hypot(tx * T + T / 2 - x, ty * T + T / 2 - y) > r) continue
-      const k = w.raw(tx, ty)
-      if (k === SPIKE_UP || k === SPIKE_DOWN || k === CRUMBLE || k === MARVEL) return true
+      if (WATCH.has(w.raw(tx, ty))) return true
     }
   return false
 }

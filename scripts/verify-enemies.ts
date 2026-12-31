@@ -60,9 +60,11 @@ const ESCAPES = MACROS.filter((m) => m.wait > 0 || (m.wait === 0 && m.dashAt ===
 
 /** karşılaştırma koşusu: aynı bot, düşmansız ve oksuz. Burada da görülen dar pencere ya da ölüm düşmandan değil zeminden gelir. */
 const BASELINE = process.argv.includes('--dusmansiz')
+/** bütün parçalar tek tek, oklular dahil (tam tur süre sınırına takılan şehirde): `PARCA` ve `TOHUM` ile bölünüp paralel koşar */
+const ALL_LEGS = process.argv.includes('--parcali')
 /** yalnız düşmanlı parçalar: her biri çözücünün o bayrağa vardığı durumdan başlar */
-const ONLY_ENEMY = process.argv.includes('--dusmanli')
-/** `PARCA=3,5`: `--dusmanli` içinde yalnız bu parçalar */
+const ONLY_ENEMY = ALL_LEGS || process.argv.includes('--dusmanli')
+/** `PARCA=3,5`: `--dusmanli` ve `--parcali` içinde yalnız bu parçalar */
 const PARTS = process.env.PARCA?.split(',').map(Number)
 const WAIT = MACROS.find((m) => m.wait === 0.5)!
 /** çıkışa kadar yeniden aranan yoldan harfiyen oynanan en çok makro (ize kavuşan kısa yol baştan sona oynanır) */
@@ -344,7 +346,7 @@ function enemyLegs(level: LevelDef): Leg[] {
     met = false
     seg++
   }
-  return out.filter((l) => (l.met || near.some((n) => n.seg === l.seg)) && (!PARTS || PARTS.includes(l.seg + 1)))
+  return out.filter((l) => (ALL_LEGS || l.met || near.some((n) => n.seg === l.seg)) && (!PARTS || PARTS.includes(l.seg + 1)))
 }
 
 function play(level: LevelDef, tag: 'full' | 'weak', seed: number, log: (s: string) => void, leg?: Leg): RunResult {

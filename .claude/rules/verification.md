@@ -195,6 +195,8 @@ yoksa 3101 (ortak sunucu) sonra 3100 denenir. Kopyalanan kare boşsa (düz renk)
 
 - Denetimi süreyle sınırlarken `timeout <sn> node --import tsx scripts/<ad>.ts` yaz: `timeout … npx tsx` yalnız sarmalayıcıyı durdurur, asıl süreç çalışmayı sürdürür. Uzun `verify-all`ı `ADIMLAR` ile bölerek koş (ENEMIES ayrı): kap yeniden başlarsa yalnız o parça yinelenir.
 - **Yalnız düşman eklenen şehir** (26 Aralık 2026; harita, ok ve platform aynı): `TOHUM=7 node scripts/run.mjs scripts/verify-enemies.ts <id> --dusmanli --ayrinti`.
+- **ENEMIES süre sınırına takılırsa** (Dublin, Ushuaia; 31 Aralık 2026): `--parcali` her parçayı kendi bayrağından dener, oklular dahil. Önce `--parcali --ayrinti --liste` parçaları yazar,
+  sonra `PARCA=<n> TOHUM=7 … --parcali` işleri üçer üçer yan yana koşar; her biri saniyeler sürer.
   Bot yalnız bir düşmanın bir dakikada gezdiği yerden geçen parçaları oynar; `--liste` seçimi yazar, `PARCA=3,5` daraltır (Manisa 28 sn; bütün şehir yük altında 15 dakikayı aşıyordu). Çözücü düşmanı görmez, öbür adımlar yinelenmez.
 - Çözücü testi boş makinede 20 sn'yi aşıyorsa kendi süre sınırını taşır (`}, 90_000)`); genel 30 sn yükte rastgele düşürür (28 Aralık 2026, beş test).
 - Mekanik değişince `verify-enemies` botu takılırsa önce eski sürümde aynı tohumla koş (`TOHUM=7 --ayrinti`): ölüm yoksa neden çoğu kez botun izi kaybetmesidir

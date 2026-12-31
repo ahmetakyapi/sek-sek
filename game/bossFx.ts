@@ -8,7 +8,7 @@
  * hale (şehir rengi ne olursa olsun tehlike kırmızısı halka: düşmandaki kırmızı haleyle aynı dil) ve çekirdek (hacimli, dönen
  * ayrıntı). Yerdeki hedefte dıştan içe daralan halka "buraya düşecek" der; yağmur sütununda aşağı akan oklar.
  */
-import { BOSS, airFor, bossShadow, bossZone, platePoints, skipRope, squeezeCurtains, swipeReach, swipeSlam, type Boss } from './boss'
+import { BOSS, airFor, bossRounds, bossShadow, bossZone, platePoints, skipRope, squeezeCurtains, swipeReach, swipeSlam, type Boss } from './boss'
 import { cbc } from './colorBlind'
 import type { Projectile } from './sim'
 import type { CityKey } from './types'
@@ -534,13 +534,19 @@ function skipAt(c: Ctx, b: Boss, X: (x: number) => number, Y: (y: number) => num
     c.setLineDash([])
   }
   c.restore()
-  // kaç vuruş kaldığı: boss'un üstünde noktalar
-  for (let i = 0; i < r.left; i++) {
-    c.fillStyle = '#fff4dc'
-    c.strokeStyle = 'rgba(58,26,32,0.85)'
-    c.lineWidth = Math.max(1, sc * 0.6)
+}
+
+/** Kaç tur kaldığı: canların üstünde noktalar, geçen turun içi boş (canların hizasındayken görünmüyordu; elle oynanan Dublin, Valensiya) */
+function roundDots(c: Ctx, b: Boss, X: (x: number) => number, Y: (y: number) => number, sc: number) {
+  const r = bossRounds(b)
+  if (!r) return
+  const [all, left] = r
+  c.strokeStyle = 'rgba(58,26,32,0.85)'
+  c.lineWidth = Math.max(1, sc * 0.6)
+  for (let i = 0; i < all; i++) {
+    c.fillStyle = i < all - left ? 'rgba(58,26,32,0.45)' : '#fff4dc'
     c.beginPath()
-    c.arc(X(b.x + b.w / 2 + (i - (r.left - 1) / 2) * 6), Y(b.y - 12), 1.9 * sc, 0, Math.PI * 2)
+    c.arc(X(b.x + b.w / 2 + (i - (all - 1) / 2) * 8), Y(b.y - 27), 2.7 * sc, 0, Math.PI * 2)
     c.fill()
     c.stroke()
   }
@@ -938,6 +944,22 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     }
     c.fill()
     c.stroke()
+    // düz gelen top: hedefin üstünde yukarı ok, "zıpla" (kavisli topla aynı halkayı taşıyor, ayırt edilmiyordu)
+    if (low) {
+      for (const [w, col] of [[2.6, '#3a1a20'], [1.3, '#fff4dc']] as const) {
+        c.strokeStyle = col
+        c.lineWidth = Math.max(1, sc * w)
+        c.beginPath()
+        for (const x of cues)
+          for (const up of [34, 39]) {
+            const y = Y(b.floor - up - 1.5 * Math.sin(t * 12))
+            c.moveTo(X(x - 4), y)
+            c.lineTo(X(x), y - 4 * sc)
+            c.lineTo(X(x + 4), y)
+          }
+        c.stroke()
+      }
+    }
   }
   if (b.move === 'quake' || b.move === 'crush') {
     for (const x of cues) crackZone(c, X(x), fy, (b.move === 'quake' ? BOSS.quakeW : BOSS.crushW) / 2, sc, t, k)
@@ -1442,6 +1464,7 @@ export function drawBossAura(c: Ctx, b: Boss, cx: number, cy: number, sc: number
     for (const side of [-1, 1]) c.fillRect(mx + side * BOSS.pullReach * sc - 0.6 * sc, fy - 5 * sc, 1.2 * sc, 6 * sc)
   }
   if (b.move === 'skip') skipAt(c, b, X, Y, sc, t, front)
+  if (front) roundDots(c, b, X, Y, sc)
   if (front && b.move === 'shadow') shadowAt(c, b, X, Y, sc, t)
   if (front && b.move === 'snare' && b.state === 'tired' && b.cols) {
     // yakalandı: kapan kapanır, zinciri boss'a dolanır

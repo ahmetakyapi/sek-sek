@@ -43,6 +43,7 @@
   opacity: .55;
 }
 .dial[data-held] { top: 0; left: 0; bottom: auto; opacity: 1; background: radial-gradient(circle, #171c43a6 25%, #1116305c 56%, #23284580); }
+.dial[data-over], .dial[data-over][data-held] { background: none; opacity: .5; }
 .dial:global(.tut-focus) { opacity: 1; }
 @media (max-height: 420px) {
   .dial { bottom: max(12px, env(safe-area-inset-bottom)); }

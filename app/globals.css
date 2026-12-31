@@ -1261,9 +1261,7 @@ figcaption {
 @media (max-height: 500px) {
   .msg-pill { max-width: min(100%, 600px); }
 }
-/* dik ekranda bayrak sözü iki satıra kırılır: kart açıkken yalnız "Checkpoint" kalır, kartın başlığını örtmez */
 @media (orientation: portrait) {
-  .msg-lane[data-tip][data-kind='flag'] .msg-text { display: none; }
   /* günün kuralı üç satır sürer: sonu kesilmesin */
   .msg-lane[data-kind='note'] .msg-body { -webkit-line-clamp: 3; }
 }
@@ -5319,6 +5317,8 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
 @media (orientation: landscape) and (min-height: 501px) {
   .msg-lane[data-tip='long'] { top: calc(var(--safe-top) + 122px); }
 }
+/* başlık bandı şehir bilgisinin üstüne geliyordu: bilgi bant kalkınca okunur */
+:has(> .title-card) .hud-fact { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 500px) {
   /* kart hedef yazısının ("Meydana Git") üstüne geliyordu: kart açıkken hedef çekilir */
   :has(> .tip-row) .hud-goal { display: none; }

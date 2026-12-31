@@ -384,7 +384,7 @@ export default function Game() {
   const talkRef = useRef(-1)
   /** bulunan şeyin bildirimi: tür (simge ve başlık), alt yazı (bilginin başlığı), hatırada kaçıncı olduğu */
   const [toast, setToast] = useState<{ kind: 'item' | 'stamp' | 'charm'; head: string; sub: string; count?: string; key: number } | null>(null)
-  const [quip, setQuip] = useState<{ text: string; key: number } | null>(null)
+  const [quip, setQuip] = useState<{ text: string; key: number; aside?: boolean } | null>(null)
   /** boss uyandı, henüz vurulmadı: nasıl yenileceği üç adımda görünür */
   const [coach, setCoach] = useState(false)
   /** boss girişindeki kartların gerçek alt kenarı (çentik payı, iki satıra kırılan yazı dahil) çizime bildirilir */
@@ -905,7 +905,7 @@ export default function Game() {
               // küçük ekranda ok gözden kaçar: şehrin rastgele sözü başka bir neden sandırıyordu (elle oynanan Montreal)
               else if (shot) setQuip({ text: t('Ok çarptı: geçmesini bekle ya da üstünden zıpla.'), key: Date.now() })
               // ipucu kartı açıkken laf atılmaz: iki yazı üst üste biniyordu (elle oynanan Buenos Aires)
-              else if (!shrieked && performance.now() >= tipUntilRef.current && Math.random() < 0.4) setQuip({ text: q[Math.floor(Math.random() * q.length)], key: Date.now() })
+              else if (!shrieked && performance.now() >= tipUntilRef.current && Math.random() < 0.4) setQuip({ text: q[Math.floor(Math.random() * q.length)], key: Date.now(), aside: true })
               break
             }
             case 'checkpoint': {
@@ -3788,12 +3788,14 @@ export default function Game() {
           {(() => {
             // one message lane (lib/messageLane.ts): the highest-priority message shows, the rest are dropped; never in the action area
             const cpHidden = !!cpToast && titleCard && hud.time < 0.05 && !!challengeRef.current?.power
+            // kart, tabela ya da kişi konuşurken süs sözü yazılmaz (nefes, ok ve klavye uyarısı yazılır): üçü üst üste biniyordu (Selanik ve Napoli, elle oynandı)
+            const reading = !!tip || !!hint || npc >= 0
             const kind = pickLane({
               reset: !!resetCard,
               item: !!toast,
               flag: !!cpToast?.flag && !cpHidden,
               note: !!cpToast && !cpToast.flag && !cpHidden,
-              quip: !!quip,
+              quip: !!quip && !(quip.aside && reading),
             })
             if (!kind) return null
             const ms = laneMs(kind, kind === 'quip' ? quip!.text : kind === 'reset' ? resetCard!.text : kind === 'note' ? cpToast!.text : '')
@@ -3817,7 +3819,7 @@ export default function Game() {
                   {kind === 'flag' && (
                     <>
                       <span className="msg-ico msg-flag" aria-hidden>⚑</span>
-                      <span className="msg-body"><b className="msg-head">{t('Checkpoint')}</b> <span className="msg-text">{cpToast!.text}</span></span>
+                      <span className="msg-body"><b className="msg-head">{t('Checkpoint')}</b>{!reading && <span className="msg-text"> {cpToast!.text}</span>}</span>
                       {cpToast!.delta != null && (
                         <span className={`msg-chip ${cpToast!.delta <= 0 ? 'text-teal' : 'text-coral'}`} title={t('Rekor Koşuya Göre')}>
                           {cpToast!.delta <= 0 ? '−' : '+'}
@@ -5406,10 +5408,10 @@ function tipCovers(p: { x: number; y: number }, r: { camX: number; camY: number;
   return y > 68 && y < 220
 }
 
-/** arkasında görülmesi gereken bir şey olan dokunmatik düğme saydamlaşır (`game/touchCover.ts`); geri dönüşü yarım saniye gecikir, titremez */
+/** arkasında görülmesi gereken bir şey olan dokunmatik düğme ve joystick saydamlaşır (`game/touchCover.ts`); geri dönüşü yarım saniye gecikir, titremez */
 function clearButtons(w: World, r: Parameters<typeof touchCovers>[1], flip: string, now: number) {
   const { innerWidth: W, innerHeight: H } = window
-  for (const el of document.querySelectorAll<HTMLElement>('.touch-layer button[data-btn]')) {
+  for (const el of document.querySelectorAll<HTMLElement>('.touch-layer button[data-btn], .touch-layer [data-dial]')) {
     const b = el.getBoundingClientRect()
     const x = (b.left + b.width / 2) / W
     const y = (b.top + b.height / 2) / H

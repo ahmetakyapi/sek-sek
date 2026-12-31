@@ -1690,11 +1690,14 @@ export class World {
             let r = tx + 1
             while (r < this.cols && !stop(row[r])) r++
             this.boss = makeBoss(def, px, (ty + 1) * T, (l + 1) * T, r * T - def.w)
+            const deck = (map[ty - 2] ?? '').slice(l + 1, r)
+            if (deck.includes('=')) this.boss.perch = [(l + 1 + deck.indexOf('=')) * T, (l + 2 + deck.lastIndexOf('=')) * T]
             if (level.bossOf2) {
               // ikinci boss arenanın öbür ucundan: birinin aynası
               const def2 = boost(BOSSES[level.bossOf2])
               this.boss2 = makeBoss(def2, (l + 1) * T + (r * T - def2.w) - px, (ty + 1) * T, (l + 1) * T, r * T - def2.w)
               this.boss2.dir = 1
+              this.boss2.perch = this.boss.perch
             }
             break
           }

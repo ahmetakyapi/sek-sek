@@ -16,4 +16,13 @@ describe('saydamlaşan dokunmatik düğme', () => {
     w.pickups[0].taken = true
     expect(touchCovers(w, view, at(8, 7))).toBe(false)
   })
+
+  it('hafıza ve ritim taşında, uçan okta da saydamlaşır', () => {
+    const q = mk([...Array<string>(6).fill(row('')), row('        ê     {'), row('  P'), '#'.repeat(40)])
+    expect(touchCovers(q, view, at(8, 6))).toBe(true)
+    expect(touchCovers(q, view, at(14, 6))).toBe(true)
+    expect(touchCovers(q, view, at(25, 6))).toBe(false)
+    q.projectiles.push({ x: 25 * T, y: 6 * T, w: 8, h: 4, vx: -50 })
+    expect(touchCovers(q, view, at(25, 6))).toBe(true)
+  })
 })

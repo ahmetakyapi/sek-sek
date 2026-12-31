@@ -302,6 +302,8 @@ export interface Boss extends Box {
   rot?: number
   /** hamle başındaki x (atılma) */
   ox?: number
+  /** arenadaki tahta sahanlığın iki ucu (dünya x'i): İkizler altına inmez, tepeleri kapanırdı */
+  perch?: readonly [number, number]
   /** İkizler (`decoy`): bu süzülüşte üç eşin gövde sol x'leri [gerçek, sahte, sahte] (diziler yerinde değişmez; anlık görüntü paylaşır) */
   twinFrom?: readonly number[]
   twinTo?: readonly number[]
@@ -859,8 +861,18 @@ function crushSpots(b: Boss): number[] {
   return out
 }
 
-/** `decoy` iniş yerleri (gövde sol x): arenanın ortasında eşit aralıklı üç yer */
+/**
+ * `decoy` iniş yerleri (gövde sol x): arenanın ortasında eşit aralıklı üç yer. Sahanlık varsa ikisi onun iki yanında, üçüncüsü
+ * kurayla sol ya da sağ dışta: sahanlığın altına inince doğru gölgeyi bulan bile tepesine basamıyordu (Valensiya, elle oynandı).
+ */
 function decoySpots(b: Boss): number[] {
+  if (b.perch) {
+    const l = b.perch[0] - 2 - b.w
+    const r = b.perch[1] + 2
+    const out = roll(b) < 0.5 ? [l - BOSS.decoyGap, l, r] : [l, r, r + BOSS.decoyGap]
+    // geniş sahanlıkta (düzenleyici haritası) iki yan birbirine komşu sayılmaz, yer değiştirecek eş kalmaz: eski dizilim
+    if (out[0] >= b.min && out[2] <= b.max && r - l < BOSS.decoyGap * 1.5) return out
+  }
   const gap = Math.min(BOSS.decoyGap, (b.max - b.min) / 2.2)
   const mid = (b.min + b.max) / 2
   return [mid - gap, mid, mid + gap]
@@ -928,6 +940,17 @@ export function skipBeats(b: Boss): number[] {
   const out: number[] = [BOSS.skipFirst]
   for (const g of BOSS.skipGap[b.def.tier - 1]) out.push(out[out.length - 1] + g)
   return out
+}
+
+/** `throw`: hamledeki salvo sayısı */
+const throwRounds = (b: Boss) => (b.def.tier > 1 ? 4 : 3)
+
+/** Tur sayan hamlede [bütün turlar, kalan]: halatın vuruşları, atışın salvoları (boss'un üstünde noktalar); yoksa null */
+export function bossRounds(b: Boss): [number, number] | null {
+  if (b.hidden || (b.state !== 'warn' && b.state !== 'attack')) return null
+  const rope = skipRope(b)
+  if (rope) return [skipBeats(b).length, rope.left]
+  return b.move === 'throw' ? [throwRounds(b), Math.max(0, throwRounds(b) - b.n)] : null
 }
 
 /** `skip`: halatın şu anki yüksekliği (0 yerde, 1 başların üstünde), iniyor mu ve kaç vuruş kaldı; işarette yukarıdadır */
@@ -1538,7 +1561,7 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       } else {
         b.timer -= dt
         if (b.timer <= 0) {
-          if (b.n >= (tier > 1 ? 4 : 3)) tire(b)
+          if (b.n >= throwRounds(b)) tire(b)
           else {
             b.state = 'warn'
             b.timer = tier === 1 ? 0.4 : BOSS.chainMin
