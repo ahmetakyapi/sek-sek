@@ -1604,9 +1604,9 @@ describe('yolun gittiği yer kadrajda', () => {
  */
 describe('aşağı atlanacak yer atlamadan önce görünür', () => {
   it('3-8 karo inişte koşan ve duran yolcu iniş yerini üç ekranda da görür', () => {
-    const all = ['osmaniye', 'toronto'].flatMap((id) => drops(ALL_LEVELS.find((l) => l.id === id)!))
+    const all = ['osmaniye', 'toronto'].flatMap((id) => drops(ALL_LEVELS.find((l) => l.id === id)!, undefined, 8))
     for (const screen of ['dikey', 'yatay', 'masaustu'] as const) {
-      const s = summary(all.filter((d) => d.screen === screen && d.deep <= 8))
+      const s = summary(all.filter((d) => d.screen === screen))
       expect(s.kenar, screen).toBeGreaterThan(8)
       expect(s.kosarken, screen).toBeLessThan(12)
       expect(s.dururken, screen).toBeLessThan(5)

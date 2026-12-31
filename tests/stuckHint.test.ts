@@ -96,6 +96,38 @@ describe('takılana ipucu', () => {
     expect(fallCause(at('  P    ^^'), 'drown')).toBe('breath')
   })
 
+  it('çukurun dibindeki dikene düşene geriden koş demez; küçükse dash der (elle oynanan Nürnberg)', () => {
+    const map = [row(''), row(''), row('  P'), '######    ' + '#'.repeat(50), '######    ' + '#'.repeat(50), '######^^^^' + '#'.repeat(50), '#'.repeat(60)]
+    const w = new World({ ...LEVELS[0], map, wind: 0 })
+    Object.assign(w.player, { x: 7 * 16, y: 5 * 16 - w.player.h + 8, dead: true })
+    expect(fallCause(w)).toBe('pit')
+    const text = (small: boolean) => {
+      w.player.small = small
+      let state = null, tip = null
+      for (let i = 0; i < 12 && !tip; i++) ({ state, tip } = noteFall(state, w))
+      return tip!.text
+    }
+    expect(text(false)).toContain('Kenara kadar koş')
+    expect(text(true)).toContain('Küçükken')
+  })
+
+  it('yanında basamak olan düz zemin dikeni çukur sayılmaz', () => {
+    const map = [row(''), row(''), row('###'), row('###  P  ^^     ##'), '#'.repeat(60)]
+    const w = new World({ ...LEVELS[0], map, wind: 0 })
+    Object.assign(w.player, { x: 8 * 16, y: 3 * 16 - 6, dead: true })
+    expect(fallCause(w)).toBe('spike')
+  })
+
+  it('tavanda koşarken dikene değene kapıyı değil dikeni anlatır (elle oynanan Pisa)', () => {
+    const map = ['#'.repeat(60), row('  à  vv'), row('  à'), row('  à'), row('P à'), '#'.repeat(60)]
+    const w = new World({ ...LEVELS[0], map, wind: 0 })
+    Object.assign(w.player, { x: 5 * 16, y: 1 * 16, dead: true, inv: true })
+    expect(fallCause(w)).toBe('spike')
+    // kapıyı kaçırıp aşağı düşen kapıyı bilmek ister
+    w.player.inv = false
+    expect(fallCause(w)).toBe('mech:flip')
+  })
+
   it('sarmaşıktan dibe düşene dikeni değil sarmaşığı anlatır', () => {
     const air = Array.from({ length: 18 }, () => row(''))
     const map = [row('  P'), row('#####  L'), row('       L'), ...air.slice(0, 12), '^'.repeat(60), '#'.repeat(60)]

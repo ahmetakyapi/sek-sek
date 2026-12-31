@@ -47,7 +47,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
 
   | Hareket | İşaret | Saldırı | Kademe 1 / 2 / 3 | Güvenli cevap |
   |---|---|---|---|---|
-  | `sweep` | ilk 0,75 sn (`sweepWarn`), zincirde 0,6 / 0,5 / 0,5; iki yana dışa kayan kırmızı oklar, yerde çatlak ışığı | iki yana yerden dalga (9 px boy, `kind: 'wave'`), 0,35 sn çöker | dalga 2 / 2 / 3, hız 110 / 140 / 155 px/sn | üstünden atla (dalgalar arası ≥ 0,85 sn, zıplama ~0,64 sn havada) |
+  | `sweep` | ilk 0,75 sn (`sweepWarn`; basılınca uyandıysa +0,35 `sweepAfterHit`), zincirde 0,6 / 0,5 / 0,5; iki yana dışa kayan kırmızı oklar, yerde çatlak ışığı | iki yana yerden dalga (9 px boy, `kind: 'wave'`), 0,35 sn çöker | dalga 2 / 2 / 3, hız 110 / 140 / 155 px/sn | üstünden atla (dalgalar arası ≥ 0,85 sn, zıplama ~0,64 sn havada) |
   | `rain` | ilk 0,8 sn, zincirde 0,55; sütunlar yerde halka + tepeden inen ışık şeridi | nesne 130 px yukarıdan düşer (~0,67 sn), gölgesi büyür, `kind: 'rain'` | yağmur 1 / 2 / 3, sütun 3 / 3 / 4, aralık 64 / 56 / 56 px | sütunların arasına çekil (aralık ≥ 46 px, oyuncu 14 px) |
   | `volley` | ilk 0,7 sn, zincirde 0,5; üç düşüş yeri yerde halka | üç yüksek kavisli mermi aynı anda | salvo 1 / 2 / 3, aralık 64 / 56 / 56 px | halkaların arasında dur ya da uzaklaş |
 

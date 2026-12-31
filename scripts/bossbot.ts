@@ -178,11 +178,14 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
     let last: Act = { dir: 1, jump: false }
     /** insan payı: şimdi uygulanan karar bir dilim önce verilmişti */
     let pending: Act = last
+    /** tam görüşlü bot bir önceki dilimde seçtiği planın kalanını da dener: bulduğu güvenli cevabı unutup rastgele aramaya kalmaz (Pisa) */
+    let plan: Act[] | undefined
     const limit = opts.limit ?? 150
     let t = 0
     const down = () => allDown(w)
     while (t < limit && !down()) {
       if (p.dead) {
+        plan = undefined
         w.step(DT, emptyInput())
         t += DT
         continue
@@ -191,17 +194,17 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
       const hp0 = hpSum(w)
       const deaths0 = w.deaths
       let best = -Infinity
-      let bestAct = last
+      let bestSeq: Act[] = [last]
       const b = target(w)!
       const toBoss: -1 | 1 = b.x + b.w / 2 > p.x + p.w / 2 ? 1 : -1
       const orb = b.state === 'tired' ? undefined : orbNear(w)
       const rope = skipRope(b)
       const tries = b.state === 'tired' && !b.hidden ? TRIES + STOMPS : orb ? TRIES + DASHES : rope ? TRIES + HOPS : TRIES
       const lag = human ? SEG : 0
-      for (let k = 0; k < tries; k++) {
-        const seq: Act[] = []
+      for (let k = plan ? -1 : 0; k < tries; k++) {
+        const seq: Act[] = k < 0 ? [...plan!] : []
         let a: Act = k < 6 ? { dir: ([-1, 0, 1] as const)[k % 3], jump: k >= 3 } : last
-        for (let i = 0; i < HORIZON; i++) {
+        for (let i = seq.length; i < HORIZON; i++) {
           if (k >= TRIES && orb) {
             const at = -Math.sign(orb.vx) as -1 | 1
             a = i === k - TRIES ? { dir: at, jump: false, dash: true } : { dir: i < k - TRIES ? 0 : (-at as -1 | 1), jump: false }
@@ -226,13 +229,15 @@ export function fightBoss(level: LevelDef, opts: { seed?: number; limit?: number
         const sc = score(w, hp0, deaths0)
         if (sc > best) {
           best = sc
-          bestAct = seq[0]
+          bestSeq = seq
         }
       }
       restore(w, s0)
       w.deaths = deaths0
+      const bestAct = bestSeq[0]
       stepFor(w, human ? pending : bestAct, SEG, prevJump)
       pending = bestAct
+      if (!human) plan = bestSeq.slice(1)
       w.events.length = 0
       last = bestAct
       t += SEG

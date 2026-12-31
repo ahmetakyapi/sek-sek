@@ -47,7 +47,8 @@ function edges(w: World): [number, number, 1 | -1][] {
   return out
 }
 
-export function drops(level: LevelDef, screens: (keyof typeof SCREENS)[] = ['dikey', 'yatay', 'masaustu']): Drop[] {
+/** `deepest`: bundan derin inişler ölçülmez */
+export function drops(level: LevelDef, screens: (keyof typeof SCREENS)[] = ['dikey', 'yatay', 'masaustu'], deepest = 99): Drop[] {
   const w = new World(level)
   const zero = snapshot(w)
   const out: Drop[] = []
@@ -105,8 +106,10 @@ export function drops(level: LevelDef, screens: (keyof typeof SCREENS)[] = ['dik
         return { deep: (land - feet) / T, miss: need - ys[0], air: (2 * hid) / ys.length, at: 1 - (ys[0] - ys[1]) / vh }
       }
       const r = shot(false)
-      const s = shot(true)
-      if (r && s) out.push({ city: level.id, tx, ty, dir, screen, deep: Math.round(r.deep), run: r.miss > 0, still: s.miss > 0, air: r.air, miss: r.miss, at: r.at })
+      const s = r && Math.round(r.deep) <= deepest && shot(true)
+      // yolcunun yolu kadraja bağlı değildir: bir ekranda elenen kenar öbürlerinde de elenir
+      if (!r || !s) break
+      out.push({ city: level.id, tx, ty, dir, screen, deep: Math.round(r.deep), run: r.miss > 0, still: s.miss > 0, air: r.air, miss: r.miss, at: r.at })
     }
   }
   return out

@@ -36,7 +36,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   bamboo: ['Üstünde bekle, dal eğilir. Zıpla, fırlatır.', 'Stand still and it bends. Jump and it launches you.'],
   kite: ['Tutamağa zıpla, rüzgâr taşır. Zıplayınca bırakırsın.', 'Jump to the handle and fly. Jump again to let go.'],
   funi: ['Bin ve bekle, kendisi yola çıkar.', 'Step in and wait, it sets off by itself.'],
-  swing: ['Ucuna tutun. Sallanırken zıpla, o yöne fırlarsın.', 'Grab the end. Jump mid-swing to fly that way.'],
+  swing: ['Dash atmadan ucuna değ. Sallanırken zıpla, o yöne fırlarsın.', 'Touch the end without a dash. Jump mid-swing to fly that way.'],
   beam: ['Aynaya zıpla, döner. Işını alıcıya ulaştır.', 'Jump on a mirror to turn it. Aim the beam at the receiver.'],
   guard: ['Her zıplayışında taşlar değişir: dolu olan taşır.', 'Stones swap on every jump: only the filled ones hold you.'],
   chime: ['Panodaki sırayla çanlara dokun.', 'Touch the bells in the order shown on the board.'],

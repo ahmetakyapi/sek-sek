@@ -55,6 +55,19 @@ describe('boss kuralları', () => {
     expect(b.state).toBe('tired')
   })
 
+  it('basılınca uyanan boss yer dalgasını geç yollar: basan yolcu dibindedir (elle oynanan Pisa)', () => {
+    const wait = (state: 'hurt' | 'tired') => {
+      const b = makeBoss(BOSSES.pisa, 300, 320, 100, 500)
+      Object.assign(b, { state, timer: DT / 2, hp: 3, move: 'crush', moveIndex: 0 })
+      const h = host(200, 306)
+      let t = 0
+      for (; t < 4 && !h.projectiles.some((q) => q.kind === 'wave'); t += DT) updateBoss(b, h, DT)
+      expect(b.move).toBe('sweep')
+      return t
+    }
+    expect(wait('hurt') - wait('tired')).toBeCloseTo(BOSS.sweepAfterHit, 1)
+  })
+
   it('boş köşe yakmaz; işaret bir kez duyulur; uzakta biten toslamada yorgunluk uzar', () => {
     const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
     b.state = 'attack'

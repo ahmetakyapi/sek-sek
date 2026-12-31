@@ -551,6 +551,8 @@ export const BOSS = {
    * Kademeye göre [1, 2, 3] sırasıyla: hız, dalga sayısı, zincirdeki dalgadan önceki işaret (ilk işaret `sweepWarn`).
    */
   sweepWarn: 0.75,
+  /** basılınca uyanan boss'un ilk dalgası bu kadar geç gelir: basan yolcu onun dibindedir (Pisa, elle oynandı) */
+  sweepAfterHit: 0.35,
   sweepSpeed: [110, 140, 155],
   sweepWaves: [2, 2, 3],
   sweepChain: [0.6, 0.5, 0.5],
@@ -1315,6 +1317,7 @@ export function updateBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | n
   }
   if ((was === 'hurt' || was === 'tired') && (b.state === 'warn' || b.state === 'move')) b.soft = BOSS.wakeSoft
   else if (b.soft) b.soft = Math.max(0, b.soft - dt)
+  if (was === 'hurt' && b.state === 'warn' && b.move === 'sweep') b.timer += BOSS.sweepAfterHit
   // yalnız görünüm: yere iniş ve duvara tosma anı (gövde ezilip yaylanır), öfkelenme anı
   const slam = (up && b.y >= b.floor - b.h - 0.01) || (b.move === 'charge' && was === 'attack' && b.state !== 'attack')
   b.landT = slam ? 0 : b.landT === undefined ? undefined : b.landT + dt

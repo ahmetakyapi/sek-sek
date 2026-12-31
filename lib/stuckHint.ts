@@ -94,6 +94,19 @@ function fellDeep(w: World, cx: number, cy: number): boolean {
   return true
 }
 
+/** Bu diken bir çukurun dibinde mi: sıranın iki ucu da duvar, en az birinin üstünde bir zıplayış boyunda basılacak kenar var */
+function inPit(w: World, sx: number, sy: number): boolean {
+  let ledge = false
+  for (const d of [-1, 1]) {
+    let x = sx
+    while (w.level.map[sy][x] === '^') x += d
+    // yanında aynı düzeyde yürünen yer olan düz zemin dikenidir (Edinburgh)
+    if (!w.isSolid(x, sy)) return false
+    for (let y = sy; y > sy - 3; y--) ledge ||= w.isSolid(x, y) && !w.isSolid(x, y - 1) && !w.isSolid(x, y - 2)
+  }
+  return ledge
+}
+
 /** düştüğü yere en yakın mekanik (yatay uzaklık önce) */
 function mechNear(w: World, cx: number, cy: number): string | null {
   let best: string | null = null
@@ -127,11 +140,14 @@ export function fallCause(w: World, event: FallEvent = null): FallCause {
   // elinde şemsiyeyle düşene "tepede dash at" denmez (Selanik, elle oynandı)
   if (p.brolly > 0) return 'mech:umbrella'
   const mech = mechNear(w, cx, cy)
+  // tavanda koşarken dikene değen kapıyı değil dikeni bilmek ister (Pisa, elle oynandı)
+  if (mech === 'flip' && p.inv && [cx - 1, cx, cx + 1].some((x) => [cy - 1, cy].some((y) => w.level.map[y]?.[x] === 'v'))) return 'spike'
   if (mech) return `mech:${mech}`
   for (let y = cy - 1; y <= cy + 1; y++)
     for (let x = cx - 1; x <= cx + 1; x++) {
       const c = w.level.map[y]?.[x]
-      if (c === '^' || c === 'v') return 'spike'
+      // çukurun dibindeki dikene düşen erken zıplamıştır: ona "bir adım geriden" denmez (Nürnberg, elle oynandı)
+      if (c === '^' || c === 'v') return c === '^' && inPit(w, x, y) ? 'pit' : 'spike'
       if (c === '~') return 'water'
     }
   return 'pit'
@@ -200,6 +216,9 @@ export interface StuckTip extends Tip {
   cause: FallCause
 }
 
+/** küçülmüş yolcu daha alçak zıplar: büyükken yetişen boşluk ona yetmez (Nürnberg, elle oynandı) */
+const SMALL_JUMP: Line = ['Küçükken zıplayışın kısadır. Kenardan zıpla, tepede dash at.', 'You jump shorter when tiny. Jump from the edge and dash at the top.']
+
 const CALM_MODE: StuckTip = { id: 'stuck:rahat', title: 'Bir İpucu', titleEn: 'A Tip', sign: -1, cause: 'pit', text: 'Mola’da Ayarlar’dan Rahat Mod’u açarsan oyun yavaşlar. İlerlemen sayılır, rekor yazılmaz.', textEn: 'Turn on Relaxed Mode in Settings on the pause screen to slow the game down. Your progress counts, records do not.' }
 
 /** Bir düşüşü sayar; sırası geldiyse ipucunu da verir (`calm`: bu koşuda Rahat Mod önerilebilir; `rookie`: hiç şehir bitirmemiş). Yeni bayrak ya da yeni koşu sayacı sıfırlar. */
@@ -224,6 +243,6 @@ function stuckTip(w: World, cause: FallCause, step: number): StuckTip {
     const wait = !m || (step > 0 && !NO_CLOCK.has(m.id))
     return { ...base, text: wait ? CALM_MECH[0] : m.text, textEn: wait ? CALM_MECH[1] : m.textEn }
   }
-  const [text, textEn] = LINES[cause as OwnCause][step]
+  const [text, textEn] = w.player.small && !step && !w.player.inv && (cause === 'pit' || cause === 'spike') ? SMALL_JUMP : LINES[cause as OwnCause][step]
   return { ...base, text, textEn }
 }

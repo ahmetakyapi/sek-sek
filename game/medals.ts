@@ -123,7 +123,7 @@ export const SOLVER_TIME: Record<string, number> = {
   ulanbator: 132.5, // npx tsx scripts/solver-time.ts ulanbator (road 99.0 + square road 33.4)
   manila: 124.4, // npx tsx scripts/solver-time.ts manila (road 101.9 + square road 22.5)
   siemreap: 106, // npx tsx scripts/solver-time.ts siemreap (road 89.2 + square road 16.7)
-  pisa: 120.3, // npx tsx scripts/solver-time.ts pisa (road 98.5 + square road 21.8)
+  pisa: 128.9, // npx tsx scripts/solver-time.ts pisa (road 104.2 + square road 24.7)
   nurnberg: 135.5, // npx tsx scripts/solver-time.ts nurnberg (road 113.2 + square road 22.3)
   cenevre: 130.9, // npx tsx scripts/solver-time.ts cenevre (yol 98.7 + meydan yolu 32.2)
   houston: 137.3, // npx tsx scripts/solver-time.ts houston (road 114.9 + square road 22.4)
@@ -282,7 +282,7 @@ export const BOSS_TIME: Record<string, number> = {
   ulanbator: 35, // npx tsx scripts/bossbot.ts ulanbator
   manila: 23, // npx tsx scripts/bossbot.ts manila
   siemreap: 30, // npx tsx scripts/bossbot.ts siemreap
-  pisa: 25, // npx tsx scripts/bossbot.ts pisa: seeds 1-4 give 24-25; seed 7 dies once and restarts (51)
+  pisa: 25, // npx tsx scripts/bossbot.ts pisa
   nurnberg: 28, // npx tsx scripts/bossbot.ts nurnberg (11 of 12 seeds 25-39 s without a fall; seed 7 falls three times, 103 s)
   cenevre: 25, // npx tsx scripts/bossbot.ts cenevre
   houston: 24, // npx tsx scripts/bossbot.ts houston (24.0, 0 falls)

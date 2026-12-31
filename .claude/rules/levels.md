@@ -718,7 +718,8 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   durakta yaklaşana "buraya in" oku ve gidiş yönünde akan oklar gösterir, kalkış sayacı güvertede dolan ışık çizgisidir
   (`render.ts` `drawBoardCue`). Uçurtma (`ü`): tutunma alanı `KITE.reachX/reachUp/reachDown` (13/16/14 px; eskiden 7/8/9), alan nabız atan
   halka olarak çizilir, içine girince parlar, yaklaşırken yukarı oklar belirir (`drawKiteCue`). Bambu yayı (`ı ğ`): üstündeyken iki
-  nokta yayı çizilir, parlak olan "şimdi zıplarsan", soluk olan "dolunca kendiliğinden" yolu, iniş yerinde halka (`drawLaunchArc`); boş
+  nokta yayı çizilir, parlak olan "şimdi zıplarsan", soluk olan "dolunca kendiliğinden" yolu, iniş yerinde halka; yol gerçek atıştan
+  hesaplanır (`game/launchPath.ts`), tavan dikenine değecekse kırmızı çarpıyla biter; boş
   bambuda yakındayken tam-dolu yay soluk görünür. Yeni binilen/fırlatan mekanik de aynı üç ipucunu verir (alan, yön, iniş).
 - **Çözücü ve Çok Zor tasarımın öğrendikleri (17 Aralık 2026: Reykjavik, New Orleans, Singapur).** Harita başına tek `K`/`D` ve tek düğme
   durumu vardır: iki anahtarlı harita çözülmez; anahtarı yolun üstüne, kapıya yakın ve araç/köprü zincirinden SONRA koy (anahtarı araçta

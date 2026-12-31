@@ -271,6 +271,17 @@ Nazca: örümcek kulesinin oku son sıçrayışın katında, kule çıkışında
 Ortak: bırakılan sarkaç halat 0,6 sn yeniden tutmaz (`SWING.lock`) · ters ölen doğuşta düz durur · ters yerçekimi kapısının üstüne dip işareti binmez · tepedeki yolcunun tuş işareti ayağının altına iner · halatta ve uçurtmada ipucu kartı soluklaşır.
 Açık: Uyuni'de Incahuasi asansörü ~7 sn bekletiyor, boss'un buharı orta tahtaya ulaşmıyor, yankı plakasının değme payı dar; Nazca'da Büyük Piramit her ölümde aynı üç işi yineletiyor, boss'ta gerçek kuş hep ortaya indi, merdiven tepesinde zıplamak gerektiği belli değil.
 
+**Pisa (31 Aralık 2026):** elle oynandı (5:24, 11 ölüm, bronz), bulgular düzeltildi, yeniden elle oynanmadı.
+Haksız ölüm: tam gerilen bambu atışı tavan dikenine çarpıyordu, noktalı yay ise temiz geçiyor gösteriyordu; o dikenler kalktı ve yay artık gerçek kalkış yerinden, tam zamanında basışın hızıyla ve gövdeyle ölçülür, dikene değecek yol kırmızı çarpıyla biter (bütün bambulu şehirler).
+Bahçedeki tavan dikeni iki karo ileride, kulenin orta katındaki tek karo oldu. Tavanda dikene değene ipucu kapıyı değil dikeni anlatır; sarkaç ipucu dash'siz tutunmayı söyler; boss'un üç adım kartında üçüncü adım "şimdi" gibi sarı yanmaz.
+Vaftizhane'de yankı plakası kapıya üç karo yaklaştı (yavaş oyuncuya 0,4 sn kalıyordu), kapının ardındaki hücum eden düşman yürüyen oldu. Yer dalgası kullanan bütün boss'lar basıldıktan sonra ilk dalgayı 0,35 sn geç yollar. Boss botu bulduğu güvenli planı bir sonraki dilimde de dener (unutup düşüyordu).
+Açık: baca ağzında son sekme 2-3 piksel kısa kalabiliyor (üç baca aynı biçimde bitiyor).
+
+**Nürnberg (31 Aralık 2026):** elle oynandı (4:37, 5 ölüm, gümüş, %100 koşu), bulgular düzeltildi, yeniden elle oynanmadı.
+Oyuncak Rafı'nda inişler genişledi, vagondaki pasta bir karo alçaldı, saatçideki ikinci pastanın önündeki diken kalktı, bacadaki ok tuzağı ekrana girdi; tabelalar plakanın her basışta çevirdiğini ve kuyuda kapıya değip geri çekilmeyi söyler.
+Ortak: takılınca çıkan ipucu çukurun dibindeki dikene düşene "bir adım geriden koş" demez, küçük yolcuya dash'i söyler · madalya temposu noktası renk değiştirince bir an büyür (altının sessizce gümüşe dönmesi).
+Açık: DASH ve ZIPLA dört yerde bulmacanın parçasını örtüyor (fare delikleri, Dürer Evi'nin alt katları, kuyudaki plaka).
+
 **Şian, Bakü (31 Aralık 2026):** ikisi de elle oynandı (Şian 4:36 ve 7 ölüm, bronz; Bakü 3:58 ve 0 ölüm, gümüş), bulgular düzeltildi, yeniden elle oynanmadı.
 Şian: ilk plakanın üstündeki alçak tavan kalktı, Çan Kulesi'nin sekme bacası iki karo aşağı uzadı, Mıknatıslı Kapı'nın taşları iki karo alçaldı (düz zıplayış yetişir).
 Bakü: harita aynı; tabelalar ince havadan aşağı basarak inildiğini ve Son Kule'nin plakasının yerini söyler.
@@ -364,7 +375,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 37 | Houston (Amerika, Çok Zor) `houston` | - | - | - | 668 sütun · bayrak 12 (en uzun ara 73) · düz 14 · düşman 3, ok 0 · zamanlama 475/7 tür · çözücü 137.3 sn · boss 24 sn |
 | 38 | Cenevre (Avrupa, Çok Zor) `cenevre` | - | - | - | 544 sütun · bayrak 15 (en uzun ara 55) · düz 16 · düşman 1, ok 1 · zamanlama 263/11 tür · çözücü 130.9 sn · boss 25 sn |
 | 39 | Nürnberg (Avrupa, Çok Zor) `nurnberg` | - | - | - | 481 sütun · bayrak 14 (en uzun ara 49) · düz 16 · düşman 4, ok 1 · zamanlama 157/12 tür · çözücü 135.5 sn · boss 28 sn |
-| 40 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 120.3 sn · boss 25 sn |
+| 40 | Pisa (Avrupa, Çok Zor) `pisa` | - | - | - | 619 sütun · bayrak 15 (en uzun ara 63) · düz 16 · düşman 4, ok 0 · zamanlama 244/10 tür · çözücü 128.9 sn · boss 25 sn |
 | 41 | Siem Reap (Asya, Çok Zor) `siemreap` | - | - | - | 512 sütun · bayrak 13 (en uzun ara 55) · düz 16 · düşman 4, ok 1 · zamanlama 134/9 tür · çözücü 106 sn · boss 30 sn |
 | 42 | Manila (Asya, Çok Zor) `manila` | - | - | - | 569 sütun · bayrak 16 (en uzun ara 60) · düz 15 · düşman 6, ok 4 · zamanlama 130/13 tür · çözücü 124.4 sn · boss 23 sn |
 | 43 | Ulan Batur (Asya, Çok Zor) `ulanbator` | - | - | - | 552 sütun · bayrak 14 (en uzun ara 61) · düz 14 · düşman 6, ok 2 · zamanlama 53/8 tür · çözücü 132.5 sn · boss 35 sn |

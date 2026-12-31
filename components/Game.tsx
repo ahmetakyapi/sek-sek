@@ -3779,8 +3779,8 @@ export default function Game() {
               {/* yatay telefonda kartlar iki tuş takımının arasında, zeminin üstündedir: üstte uçan boss'u ve işaretini örtüyordu */}
               <ol ref={coachCards} className="flex max-w-[96vw] items-stretch gap-1.5 [@media(max-height:500px)]:max-w-[calc(100vw-370px)] [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:justify-center text-[13px] font-bold text-cream sm:gap-2 sm:text-[13px]">
                 {[t('İşareti Gör'), t('Saldırıdan Kaç'), t('Yorulunca Üstüne Bas')].map((s, i) => (
-                  <li key={s} className={`flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a] ${i === 2 ? 'text-gold' : ''}`}>
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center text-[12px] ${i === 2 ? 'bg-gold text-ink' : 'bg-accent-deep text-white'}`}>{i + 1}</span>
+                  <li key={s} className="flex items-center gap-1.5 bg-ink/85 px-2 py-1.5 [box-shadow:0_-2px_0_0_#37337a,0_2px_0_0_#37337a,-2px_0_0_0_#37337a,2px_0_0_0_#37337a]">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center bg-accent-deep text-[12px] text-white">{i + 1}</span>
                     {s}
                   </li>
                 ))}
@@ -5494,7 +5494,8 @@ function Hud({ me, lives, level, hud, hero, scarf, kit, showGoal, penaltyFor, la
           <span aria-label={t("Düşüş")} className="whitespace-nowrap text-cream/90"><span aria-hidden className="text-cream/60">✕</span> {hud.deaths}</span>
           {/* süre başlık fontunda (net rakamlar); yanındaki nokta şu an hangi madalya süresinin içinde olduğunu gösterir */}
           <span aria-label={t("Süre")} className="hud-time hidden items-center justify-end gap-1.5 font-display text-[19px] leading-none min-[380px]:flex sm:min-w-[3.6em] sm:border-l sm:border-white/15 sm:pl-3 sm:text-[22px]">
-            {pace && <span className="h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_0_1.5px_rgba(14,13,34,0.9)]" style={{ background: pace }} title={t('Madalya Temposu')} />}
+            {/* renk değişince nokta bir an büyür: altın sessizce gümüşe dönmez */}
+            {pace && <span key={pace} data-drop={pace !== '#ffcc66' || undefined} className="pace-dot h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_0_1.5px_rgba(14,13,34,0.9)]" style={{ background: pace }} title={t('Madalya Temposu')} />}
             {countdown !== undefined ? <span className={countdown < 10_000 ? 'text-coral' : 'text-gold'} title={t('Kum Saati')}>⧗ {formatTime(countdown).slice(0, -2)}</span> : formatTime(shown).slice(0, -2)}
           </span>
           {penalty > 0 && <span className="hidden font-display text-[14px] leading-none text-accent-2 min-[380px]:inline">+{Math.round(penalty / 1000)}</span>}

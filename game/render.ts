@@ -53,7 +53,8 @@ import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { CoachCue } from './coach'
 import type { Player, Portal } from './sim'
-import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BAMBOO, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
+import { launchPath } from './launchPath'
+import { BREATH, BREATH_L, SCALE, breathPhase, CHIMNEY, AIR, AUNT, BELT, FUNI, SEESAW, SWING, swingAt, FLIGHT, GLIDE, WING, CABLE, CRUMBLE, CRYSTAL_RECHARGE, ONEWAY, DRAW_CYCLE, EMPTY, FALLS, FIRE_ESCAPE, GEAR, HAMMER, HAMMER_CYCLE, HEAVY, KITE, GUARD_A, GUARD_B, MOUSE_HOLE, SKY_ROWS, LADDER, MOON, NITRO, NO_MERCY, PHYS, POWER_PULSE, REALM_SHADE, REALM_SUN, ROPE, SPIKE_DOWN, SPIKE_UP, SWIM, VEHICLE, WATER, auntFacing, drawPhase, gearPhase, waltzPhase, hammerState, tideFill, type World } from './sim'
 import { T, type CityKey, type GameEvent, type Vakit } from './types'
 import { SIGN_GATE, readSeconds, signGate, splitSentences, talkPages, turnPage } from './signGate'
 
@@ -10216,7 +10217,8 @@ export class Renderer {
    * Fırlatma yayı (17 Aralık 2026, kullanıcı: "bir şeyle başka yere fırlatma daha anlaşılır olsun"): bambunun üstündeyken iki nokta
    * dizisi çizilir: parlak olan "şimdi zıplarsan" (o anki eğilmeyle), soluk olan "dolunca kendiliğinden" yolu; ikisinin de iniş
    * yeri bir halkayla işaretlenir. Yakındaki boş bambuda yalnız soluk tam-dolu yay görünür (nereye attığı önceden okunur).
-   * Hava denetimi ve çarpmasız, düz atış (BAMBOO ile aynı denklem): ipucu, fizik değil.
+   * Yol gerçek atıştan hesaplanır (`launchPath`); tavan dikenine değecekse orada kırmızı çarpıyla biter (Pisa, elle oynandı: tam
+   * gerilen atış dikene çarpıyordu, noktalar temiz geçiyor gösteriyordu).
    */
   private drawLaunchArc(w: World, pl: World['platforms'][number], cx: number, cy: number) {
     const p = w.player
@@ -10224,32 +10226,33 @@ export class Renderer {
     if (!standing && (Math.abs(p.x - pl.x) > 14 * T || Math.abs(p.y - pl.y) > 9 * T)) return
     const c = this.ctx
     const sc = this.scale
-    const trace = (k: number, alpha: number, mark: boolean) => {
-      const vx = pl.dir * (BAMBOO.sideLo + (BAMBOO.sideHi - BAMBOO.sideLo) * k)
-      const vy = -(BAMBOO.upLo + (BAMBOO.upHi - BAMBOO.upLo) * k)
-      let x = pl.x + pl.w / 2
-      let y = pl.y - p.h / 2
-      let last: [number, number] | null = null
-      c.fillStyle = `rgba(255,244,190,${alpha})`
-      for (let i = 1; i <= 90; i++) {
-        const t = i / 40
-        x = pl.x + pl.w / 2 + vx * t
-        y = pl.y - p.h / 2 + vy * t + 0.5 * PHYS.gravity * t * t
-        if (w.isSolid(Math.floor(x / T), Math.floor((y + p.h / 2) / T))) break
-        last = [x, y]
-        if (i % 2 === 0) {
-          const r = sc * (1.5 - i / 150)
-          c.fillStyle = `rgba(40,30,20,${alpha * 0.55})`
-          c.beginPath()
-          c.arc((x - cx) * sc, (y - cy) * sc, r + sc * 0.5, 0, Math.PI * 2)
-          c.fill()
-          c.fillStyle = `rgba(255,244,190,${alpha})`
-          c.beginPath()
-          c.arc((x - cx) * sc, (y - cy) * sc, r, 0, Math.PI * 2)
-          c.fill()
-        }
-      }
-      if (mark && last) {
+    const trace = (k: number, alpha: number, mark: boolean, perfect = false) => {
+      const { points, hit } = launchPath(w, pl, k, perfect)
+      const last = points.at(-1)
+      points.forEach(([x, y], i) => {
+        // yol 1/120 sn adımlıdır: altı adımda bir nokta
+        if (i % 6 !== 5) return
+        const r = sc * (1.5 - i / 450)
+        c.fillStyle = `rgba(40,30,20,${alpha * 0.55})`
+        c.beginPath()
+        c.arc((x - cx) * sc, (y - cy) * sc, r + sc * 0.5, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = `rgba(255,244,190,${alpha})`
+        c.beginPath()
+        c.arc((x - cx) * sc, (y - cy) * sc, r, 0, Math.PI * 2)
+        c.fill()
+      })
+      if (hit && last) {
+        const [hx, hy, r] = [(last[0] - cx) * sc, (last[1] - p.h / 2 - cy) * sc, sc * 3]
+        c.strokeStyle = `rgba(255,90,80,${Math.min(1, alpha + 0.3)})`
+        c.lineWidth = Math.max(2, sc * 1.6)
+        c.beginPath()
+        c.moveTo(hx - r, hy - r)
+        c.lineTo(hx + r, hy + r)
+        c.moveTo(hx + r, hy - r)
+        c.lineTo(hx - r, hy + r)
+        c.stroke()
+      } else if (mark && last) {
         c.strokeStyle = `rgba(255,244,190,${Math.min(1, alpha + 0.15)})`
         c.lineWidth = Math.max(1.5, sc * 1.2)
         c.beginPath()
@@ -10260,7 +10263,7 @@ export class Renderer {
     c.save()
     if (standing) {
       trace(1, 0.4, true)
-      trace(Math.min(1, pl.bend ?? 0), 0.95, true)
+      trace(Math.min(1, pl.bend ?? 0), 0.95, true, (pl.bt ?? 0) > 0)
     } else trace(1, 0.55, false)
     c.restore()
   }
