@@ -3803,7 +3803,7 @@ export default function Game() {
             const ms = laneMs(kind, kind === 'quip' ? quip!.text : kind === 'reset' ? resetCard!.text : kind === 'note' ? cpToast!.text : '')
             const key = kind === 'reset' ? resetCard!.at : kind === 'item' ? toast!.key : kind === 'quip' ? quip!.key : cpToast!.at
             return (
-              <div className="msg-lane pointer-events-none" data-kind={kind} data-tip={tip ? (tip.tip.id.startsWith('stuck:') ? 'long' : 'short') : undefined}>
+              <div className="msg-lane pointer-events-none" data-kind={kind} data-tip={tip && !tipLow ? (tip.tip.id.startsWith('stuck:') ? 'long' : 'short') : undefined}>
                 <div key={`${kind}:${key}`} className="msg-pill" style={{ animationDuration: `${ms}ms` }} role="status" aria-live={kind === 'reset' ? 'assertive' : 'polite'}>
                   {kind === 'reset' && (
                     <>

@@ -6,6 +6,7 @@ export const CHANGE_MAX = 110
 export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   bern: ['Yola yeni bir bayrak geldi, iki taş set düşmanı iniş yerinden uzak tutuyor.', 'A new flag on the way, and two stone steps keep the foe off your landing.'],
   brugge: ['Çan kulesinin terazisi alçaldı, bira borusu artık yerin altından geçiyor.', 'The belfry scales sit lower, and the beer pipe now runs truly underground.'],
+  sian: ['İlk plakanın üstü açıldı, Çan Kulesi’nde sekme yolu uzadı, Mıknatıslı Kapı’nın taşı alçaldı.', 'More room above the first plate, a longer climb in the Bell Tower, and lower stones at the Magnet Gate.'],
   cenevre: ['Göl vapurlarının önündeki sahanlık alçaldı: bayrakta beklerken ok artık sana değmiyor.', 'The ledge before the lake boats sits lower: arrows no longer reach you at the flag.'],
   chiangmai: ['Bambu yayla nişan alırken yanına düşman sokulmuyor: araya bir taş girdi.', 'A stone now keeps the foe away while you aim the bamboo spring.'],
   dublin: ['Barın mahzenine ve kanalın kuyusuna bayrak geldi; baca ağzındaki ok seni erken vurmuyor.', 'New flags in the pub cellar and the canal well, and the arrow by the shaft gives you time.'],

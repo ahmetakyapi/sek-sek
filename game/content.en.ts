@@ -4560,7 +4560,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     secret: { title: 'The Rock That Plays', text: 'Tap the Gaval Stone at Gobustan with a small stone and it rings like a tambourine. People long ago are thought to have danced to its sound.' },
     hints: [
-      'The Boulevard: The green gate changes how big you are, and every touch is one change. A thin layer of air carries only the light; the heavy fall straight through.',
+      'The Boulevard: The green gate changes how big you are, and every touch is one change. Thin air carries the light and lets the heavy fall; if you hang there, press down.',
       'The Boulevard Pier: The light hang halfway down the shaft, the heavy reach the bottom. To change your size, touch the gate once more.',
       'Museum of Miniature Books: The small fit through a mouse hole, the big press a plate. Each press swaps the coloured doors; while small you can walk over a plate without a trace.',
       'The Old City: Where a lane has two walls, the way is up. Climb to the roof once the arrow has passed.',
@@ -4573,7 +4573,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'The Mud Volcanoes: The drying crust gives way, so don’t linger. Air rising from the crater leaves you to the thin layers; glide from one to the next.',
       'The Baku Funicular: Step into the cabin and it takes you to the top of the slope.',
       'The Flame Towers: There is no way round the plate at the bottom of the shaft. Look at the glass bridge first: if it is there now, pass without pressing; if not, press.',
-      'The Last Tower: The last door opens only if you press, and the leaf path holds only the small. Both belong to the same journey.',
+      'The Last Tower: The plate for the last door lies in the pit under the first leaf path, and only the big can press it. The leaves hold only the small.',
     ],
     npcs: [
       { name: 'Sevinc the Pastry Cook', text: 'Welcome! I fold the dough into a half moon and twist the edge like a plait; it is called shekerbura. I made three trays and the air snatched all three: one is behind the mouse hole in the book museum, one at the end of the last awning in the Old City, and one hangs above the mud crust at Gobustan.' },

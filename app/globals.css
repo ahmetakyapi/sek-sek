@@ -5326,7 +5326,8 @@ html[data-lang-wait] body :is(*, *::before, *::after, *::placeholder) { color: t
   .msg-lane[data-tip='long'] { top: calc(var(--safe-top) + 122px); }
 }
 /* başlık bandı şehir bilgisinin üstüne geliyordu: bilgi bant kalkınca okunur */
-:has(> .title-card) .hud-fact { visibility: hidden; }
+:has(> .title-card) .hud-fact,
+:has(> .tip-row) .hud-fact { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 500px) {
   /* kart hedef yazısının ("Meydana Git") üstüne geliyordu: kart açıkken hedef çekilir */
   :has(> .tip-row) .hud-goal { display: none; }

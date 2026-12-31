@@ -81,7 +81,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   'boss:teleport': ['İşaretli halkadan çekil, dalgayı atla.', 'Leave the marked ring, then jump the wave.'],
   'boss:lunge': ['Kesik halka seni izler. Dolunca çekil!', 'The dashed ring follows you. Move when it fills!'],
   'boss:pull': ['Seni çeker: ters yöne koş. Bitince iki yanını ısırır.', 'It drags you in: run away. Then it bites both sides.'],
-  'boss:swipe': ['Kırmızı bölgeden çekil ya da üstünden atla.', 'Leave the red zone or jump over it.'],
+  'boss:swipe': ['Peş peşe savurur: her seferinde kırmızı bölgeden çekil.', 'It swings again and again: leave the red zone each time.'],
   'boss:decoy': ['Gölgesi olan gerçektir: ona bas.', 'The one with a shadow is real: stomp that one.'],
   'boss:squeeze': ['Kısa perdeyi atla, uzun perdede yerde kal.', 'Jump the low curtain, stay down for the tall one.'],
   'boss:skip': ['Halat ya da kuyruk ayağına varırken zıpla. Tur tur hızlanır.', 'Jump just as the rope or tail reaches your feet. It speeds up.'],

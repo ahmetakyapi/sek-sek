@@ -1500,6 +1500,16 @@ describe('ters yerçekiminde kadraj', () => {
     expect(dropHints(w, 0, 180).map((r) => [r.a, r.b])).toEqual([[5, 7], [11, 12]])
   })
 
+  it('küçükken ince havanın altındaki dikeni göstermez, büyükken gösterir (elle oynanan Bakü)', () => {
+    const map = [...Array(6).fill(' '.repeat(30)), '   P' + ' '.repeat(26), ...Array(6).fill('#####' + ' '.repeat(25)), '#####' + 'V'.repeat(25), ...Array(9).fill('#####' + ' '.repeat(25)), '#####' + '^'.repeat(25), '#'.repeat(30)]
+    const w = new World({ ...LEVELS[0], map })
+    for (let i = 0; i < 60; i++) w.step(STEP, emptyInput())
+    Object.assign(w.player, { facing: 1, vx: 0 })
+    expect(dropHints(w, 0, 180).some((r) => r.danger)).toBe(true)
+    w.player.small = true
+    expect(dropHints(w, 0, 180)).toEqual([])
+  })
+
   it('hafıza taşının sahtesini ele vermez: Dunhuang ve Kanazawa taşlarının önünde durunca işaret yok', () => {
     const seen = new Set<string>()
     for (const id of ['dunhuang', 'kanazawa']) {

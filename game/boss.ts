@@ -950,6 +950,8 @@ export function bossRounds(b: Boss): [number, number] | null {
   if (b.hidden || (b.state !== 'warn' && b.state !== 'attack')) return null
   const rope = skipRope(b)
   if (rope) return [skipBeats(b).length, rope.left]
+  // savurma peş peşe gelir: kaçıncısı olduğu görünür (elle oynanan Şian)
+  if (b.move === 'swipe') return [BOSS.swipeCount[b.def.tier - 1], Math.max(0, BOSS.swipeCount[b.def.tier - 1] - b.n)]
   return b.move === 'throw' ? [throwRounds(b), Math.max(0, throwRounds(b) - b.n)] : null
 }
 

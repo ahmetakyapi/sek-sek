@@ -7835,7 +7835,7 @@ export const ASIA: LevelDef[] = [
     ],
     secret: { title: 'Çalan Kaya', text: 'Kobustan’daki Gaval Taşı’na küçük bir taşla vurulunca tef gibi ses çıkar. Eski insanların bu sesle dans ettiği düşünülür.' },
     hints: [
-      'Sahil Bulvarı: Yeşil kapı boyunu değiştirir, ona her dokunuş bir çeviriştir. İnce hava katı yalnız hafif olanı taşır; ağır olan içinden düşer.',
+      'Sahil Bulvarı: Yeşil kapıya her dokunuş boyunu değiştirir. İnce hava hafifi taşır, ağır olan içinden düşer; asılı kalırsan aşağı bas.',
       'Bulvar İskelesi: Hafif olan kuyunun ortasında asılı kalır, ağır olan dibe iner. Boyunu değiştirmek için kapıya bir kez daha dokun.',
       'Minyatür Kitap Müzesi: Fare deliğinden küçük geçer, plakaya büyük basar. Her basış renkli kapıları değiştirir; küçükken plakanın üstünden iz bırakmadan yürürsün.',
       'İçerişehir: Dar sokakta iki duvar varsa yol yukarıdadır. Ok geçtikten sonra çatıya çık.',
@@ -7848,7 +7848,7 @@ export const ASIA: LevelDef[] = [
       'Çamur Volkanları: Kuruyan kabuk çöker, üstünde bekleme. Bacadan yükselen hava seni ince katlara bırakır; kattan kata süzül.',
       'Baku Füniküleri: Kabine bin, seni yamacın üstüne çıkarır.',
       'Alev Kuleleri: Kuyunun dibindeki plaka yoldan kaçmaz. Önce karşıdaki cam köprüye bak: şimdi duruyorsa basmadan, yoksa basarak geçmelisin.',
-      'Son Kule: Son kapı ancak basarsan açılır, yaprak yol ise yalnız küçüğü taşır. İkisi de aynı yolculuğun işi.',
+      'Son Kule: Son kapının plakası ilk yaprak yolun altındaki çukurda, yalnız büyükken basılır. Yaprak yol ise yalnız küçüğü taşır.',
     ],
     map: roadMap(bakuRoad),
     parts: partStarts(bakuRoad),

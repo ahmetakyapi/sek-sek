@@ -396,6 +396,8 @@ export const FIRE_ESCAPE = { fold: 2, warn: 0.25, drop: 240, stay: 2.5, rattle: 
  * Ölçüler `levels.md`'de (`tests/mechanics*.test.ts` "bambu yayı" ölçer).
  */
 export const BAMBOO = { charge: 0.75, hold: 0.5, back: 0.12, sink: 10, sway: 6, upLo: 340, upHi: 450, sideLo: 120, sideHi: 230, perfect: 1.08, keep: 0.5 }
+/** dash bittikten sonra düşmanı ezmeyi sürdürdüğü pay (sn): yaklaşık yarım karo */
+export const DASH_WAKE = 0.07
 /** bambudan fırlayan ya da uçurtmadan bırakan oyuncunun `Player.fling` süresince havadaki ivme katı (atış yayı korunur) */
 export const FLING_CONTROL = 0.15
 
@@ -795,6 +797,8 @@ export interface Player extends Box {
   /** tutunulan ya da son bırakılan sarkaç halatın sırası (World.swings; -1 yok) ve aynı halatın kilidi (sn) */
   swing: number
   swingLock: number
+  /** dash biteli çok olmadıysa kalan süre: düşmana değiş hâlâ dash sayılır (DASH_WAKE) */
+  dashWake: number
   /** tutunulan ya da son bırakılan jimnastik çubuğu (Duzenek.bars; -1 yok), çevresindeki açı (0 altında, + sağa), dönüş yönü ve aynı çubuğun kilidi (sn) */
   bar: number
   barAng: number
@@ -2989,6 +2993,7 @@ export class World {
       kite: -1,
       swing: -1,
       swingLock: 0,
+      dashWake: 0,
       bar: -1,
       barAng: 0,
       barSpin: 1,
@@ -4166,6 +4171,7 @@ export class World {
     // dash: art arda basışta kısa bekleme; beklemenin sonuna doğru basılan dash sırada bekler
     p.dashCool = Math.max(0, p.dashCool - dt)
     const dashing = p.dashTime > 0
+    p.dashWake = dashing ? DASH_WAKE : Math.max(0, p.dashWake - dt)
     const echo = (input.dashPressed || p.dashQueued > 0) && this.hasEcho(p)
     // yalnız dash hakkı varken ya da bekleme sırasında basılan sıraya girer (hakkı yokken basılan yere inince patlamaz)
     p.dashQueued = input.dashPressed && (p.canDash || echo || p.dashCool > 0) ? PHYS.dashBuffer : Math.max(0, p.dashQueued - dt)
@@ -5547,7 +5553,8 @@ export class World {
 
     // düşmanlar. Aynı adımda ikisine birden değen ikisini de ezer: ilk basışın sekmesi ikincinin koşulunu bozmaz
     const vy0 = p.vy
-    const dash0 = p.dashTime > 0
+    // dash düşmanın dibinde bitse de sayılır (elle oynanan Şian: "dash ile geç" denince öldü)
+    const dash0 = p.dashTime > 0 || p.dashWake > 0
     for (const e of this.enemies) {
       if (!e.alive || !overlap(shrink(p, 1), e)) continue
       // basma: oyuncu üstten geldiyse (önceki adımda ayaklar düşmanın tepesinin üstündeydi) sayılır. Uçan düşman
@@ -5674,12 +5681,21 @@ export class World {
     }
 
     if (own) this.nearSign = this.nearNpc = -1
+    // tabela ile kişi yan yanaysa yakın olan konuşur (elle oynanan Bakü: kişi, önünde durulan tabelayı susturuyordu)
+    let signAt = Infinity
     for (const s of this.signs) {
-      if (Math.abs(p.x + p.w / 2 - (s.x + T / 2)) < 22 && Math.abs(p.y + p.h - (s.y + T)) < 24) this.nearSign = s.index
+      const d = Math.abs(p.x + p.w / 2 - (s.x + T / 2))
+      if (d < 22 && Math.abs(p.y + p.h - (s.y + T)) < 24) {
+        this.nearSign = s.index
+        signAt = d
+      }
     }
 
     for (const n of this.npcs) {
-      if (Math.abs(p.x + p.w / 2 - (n.x + T / 2)) < 28 && Math.abs(p.y + p.h - (n.y + T)) < 28) this.nearNpc = n.index
+      const d = Math.abs(p.x + p.w / 2 - (n.x + T / 2))
+      if (d >= 28 || d > signAt || Math.abs(p.y + p.h - (n.y + T)) >= 28) continue
+      this.nearNpc = n.index
+      if (signAt < Infinity) this.nearSign = -1
     }
 
     if (overlap(p, this.exit)) {

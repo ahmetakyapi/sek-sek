@@ -1284,8 +1284,6 @@ export class Renderer {
         const q = this.world?.partner
         const me = this.world?.player
         const who = me && q && Math.hypot(q.x - e.x, q.y - e.y) < Math.hypot(me.x - e.x, me.y - e.y) ? q : me
-        // üst üste iki kapı: eski yazı yenisinin altında kalmaz
-        if (who) this.pops = this.pops.filter((n) => n.follow !== who)
         this.pop(e.x, e.y - 14, name, e.kind === 'flip' ? '#efe8ff' : col, !e.blocked, who, 1.5)
         break
       }
@@ -1633,12 +1631,12 @@ export class Renderer {
   /** Boy yetmeyince neden olmadığını söyler: küçükken basılmayan plaka, büyükken girilmeyen fare deliği */
   private sizeHint(w: World) {
     const p = w.player
-    if (!w.hasHaller || p.dead || p.inv || !p.grounded || this.t - this.sizeHintAt < 4) return
+    if (!w.hasHaller || p.dead || p.inv || !p.grounded || Math.abs(p.vx) > 8 || this.t - this.sizeHintAt < 4) return
     const en = this.lang === 'en'
     let say = ''
     if (p.small) {
       if ([...w.plates, ...w.echoPlates].some((q) => p.x < q.x + q.w && p.x + p.w > q.x && p.y + p.h + 2 > q.y && p.y < q.y + q.h && !q.pressed)) say = en ? 'Too Light, Grow First' : 'Çok Hafifsin, Önce Büyü'
-    } else if (Math.abs(p.vx) < 8 && w.raw(Math.floor((p.facing > 0 ? p.x + p.w + 2 : p.x - 2) / T), Math.floor((p.y + p.h - 4) / T)) === MOUSE_HOLE) say = en ? 'Too Big, Shrink First' : 'Sığmıyorsun, Önce Küçül'
+    } else if (w.raw(Math.floor((p.facing > 0 ? p.x + p.w + 2 : p.x - 2) / T), Math.floor((p.y + p.h - 4) / T)) === MOUSE_HOLE) say = en ? 'Too Big, Shrink First' : 'Sığmıyorsun, Önce Küçül'
     if (!say) return
     this.sizeHintAt = this.t
     this.pop(p.x, p.y, say, '#d9ffe4', false, p, 1.8)
@@ -1649,7 +1647,7 @@ export class Renderer {
     if (!follow) {
       const near = this.pops.filter((q) => !q.follow && q.max - q.life < 0.4 && Math.abs(q.x - x) < 40)
       for (const q of near.sort((m, n) => n.y - m.y)) if (Math.abs(q.y - y) < POP_GAP) y = q.y - POP_GAP
-    }
+    } else this.pops = this.pops.filter((q) => q.follow !== follow) // yolcuyla giden yazı tektir: eskisi yenisinin altında kalmaz
     this.pops.push({ x, y, text, color, life, max: life, big, follow })
     if (this.pops.length > 6) this.pops.shift()
   }
@@ -11086,14 +11084,13 @@ export class Renderer {
       const width = Math.min(this.canvas.width - 6 * ls, textWidth + 7 * ls + face)
       const height = (tired ? 13 : portrait || badge ? 16 : 10) * ls
       const bx = Math.max(ls * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * ls))
-      // havadaki kalkanlı boss ekranın tepesine yakınsa yazı ekranın içinde kalır
       const above = top - ls * 5 - height
       // uçan boss tepedeyken ad etiketi üstteki "İşareti Gör" kartlarının altında kalmaz: boss'un altına iner
       const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * ls : 0
-      // yorulan ya da ayılan boss tepedeyken söz üst göstergenin altında kaybolmaz: o da boss'un altına iner
-      const bar = (tired || rising) && above < 64 * (this.canvas.height / Math.max(1, this.surface?.[1] ?? this.canvas.height))
+      // boss tepedeyken (kalkanla asılı, yorgun, ayılırken) söz üst göstergenin altında kaybolmaz: o da boss'un altına iner
+      const bar = !waking && above < 64 * (this.canvas.height / Math.max(1, this.surface?.[1] ?? this.canvas.height))
       const low = bar || (cards > 0 && above < cards + 14 * ls)
-      const by = guard ? Math.max(ls * 2, above) : low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
+      const by = low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
       if (by >= 0) {
         if (!low) up = height + ls * 6
         // üstüne basmaya gelen yolcu yazının arkasında kaybolmaz: örtünce yazı saydamlaşır (elle oynanan Mérida ve Bogotá)
@@ -11101,6 +11098,11 @@ export class Renderer {
         const px = pl ? x + (pl.x + pl.w / 2 - b.x - b.w / 2) * sc : 0
         const py = pl ? top + (pl.y + pl.h / 2 - b.y) * sc : 0
         const near = 12 * sc
+        // "Tam İsabet!" boss'u yorduğu anda doğar: "Şimdi Bas!" kutusunun üstüne çıkar (elle oynanan Şian)
+        if (tired && !low) {
+          const roof = b.y - 12 + (by - top) / sc - 3
+          for (const q of this.pops) if (!q.follow && Math.abs(q.x - b.x - b.w / 2) < 70) q.y = Math.min(q.y, roof + (q.max - q.life) * 16)
+        }
         const over = !!pl && !waking && px > bx - near && px < bx + width + near && py > by - near && py < by + height + near
         this.bossTagA = approach(this.bossTagA, over ? 0.3 : 1, this.frameDt, 0.0005)
         c.globalAlpha = waking ? Math.min(1, (3 - age) * 2) : this.bossTagA
@@ -12069,9 +12071,7 @@ export class Renderer {
   private startDance(w: World) {
     this.dance = nextDance(this.dance, this.accessory.look?.dn)
     const o = axisDef('dn').options.find((x) => x.id === this.dance)!
-    this.pops = this.pops.filter((x) => !x.dance)
     this.pop(w.player.x, w.player.y - 8, this.lang === 'en' ? o.nameEn : o.name, '#ffd98a', false, w.player, 1.3)
-    this.pops[this.pops.length - 1].dance = true
   }
   private heroAnim(p: Player, self: boolean) {
     let a = this.anims.get(p)
@@ -14438,8 +14438,6 @@ const POP_GAP = 9
 const SWIM_REACH = 0.82
 
 interface Pop {
-  /** dansın adı: yeni dansa geçince eskisi kalkar */
-  dance?: boolean
   follow?: Player
   x: number
   y: number

@@ -973,10 +973,12 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
     const mid = b.x + b.w / 2
     for (const x of cues) {
       const dir = b.move === 'swipe' ? b.dir : x >= mid ? 1 : -1
-      c.fillStyle = rgba(cbc('#e5484d'), 0.16 + 0.2 * k)
+      c.fillStyle = rgba(cbc('#e5484d'), 0.24 + 0.2 * k)
       c.fillRect(X(x) - hw, fy - hh, hw * 2, hh + 1.2 * sc)
-      c.strokeStyle = rgba(cbc('#e5484d'), 0.45 + 0.4 * k)
+      c.strokeStyle = rgba(cbc('#e5484d'), 0.55 + 0.4 * k)
       c.lineWidth = Math.max(1, sc * 0.8)
+      // pembe gökte de bölgenin sınırı okunur
+      c.strokeRect(X(x) - hw, fy - hh, hw * 2, hh)
       c.beginPath()
       // son vuruş yere saplanıp dalga yollar: şevronlar bölgenin dışına da akar
       const n = b.move === 'swipe' && swipeSlam(b) ? 7 : 3

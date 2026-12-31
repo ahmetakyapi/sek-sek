@@ -73,7 +73,9 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
   for (const tx of cols.sort((a, b) => a - b)) {
     // ters yerçekimi kapısının üstüne işaret binmez: kapının kendi oku söyler, düşülen yer de artık orası değildir (elle oynanan Uyuni)
     const px = tx * T + T / 2
-    if (w.stateGates.some((g) => g.kind === 'flip' && px >= g.x && px < g.x + g.w && g.y >= row * T)) continue
+    // küçülme kapısı da öyle; küçükken ince hava tutar, dipteki dikene düşülmez (elle oynanan Bakü)
+    if (w.stateGates.some((g) => (g.kind === 'flip' || g.kind === 'size') && px >= g.x && px < g.x + g.w && g.y >= row * T)) continue
+    if (p.small && held(w, tx, row)) continue
     const hit = beyond(w, tx, row, edge, 1)
     if (!hit) continue
     const { danger, crack } = hit
@@ -82,6 +84,12 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
     else out.push({ side: 'down', danger, crack, a: tx, b: tx })
   }
   return out
+}
+
+/** bu sütunda düşerken ilk rastlanan şey yükselen hava mı */
+function held(w: World, tx: number, row: number) {
+  for (let ty = row; ty < w.rows && !w.isSolid(tx, ty); ty++) if (w.isLift(tx, ty)) return true
+  return false
 }
 
 /** Yolcunun hizasından düşünce değilecek ilk yüzey tehlikeli mi; o yüzey kadrajda görünüyorsa (ya da kenar taşın içindeyse) null */

@@ -271,6 +271,12 @@ Nazca: örümcek kulesinin oku son sıçrayışın katında, kule çıkışında
 Ortak: bırakılan sarkaç halat 0,6 sn yeniden tutmaz (`SWING.lock`) · ters ölen doğuşta düz durur · ters yerçekimi kapısının üstüne dip işareti binmez · tepedeki yolcunun tuş işareti ayağının altına iner · halatta ve uçurtmada ipucu kartı soluklaşır.
 Açık: Uyuni'de Incahuasi asansörü ~7 sn bekletiyor, boss'un buharı orta tahtaya ulaşmıyor, yankı plakasının değme payı dar; Nazca'da Büyük Piramit her ölümde aynı üç işi yineletiyor, boss'ta gerçek kuş hep ortaya indi, merdiven tepesinde zıplamak gerektiği belli değil.
 
+**Şian, Bakü (31 Aralık 2026):** ikisi de elle oynandı (Şian 4:36 ve 7 ölüm, bronz; Bakü 3:58 ve 0 ölüm, gümüş), bulgular düzeltildi, yeniden elle oynanmadı.
+Şian: ilk plakanın üstündeki alçak tavan kalktı, Çan Kulesi'nin sekme bacası iki karo aşağı uzadı, Mıknatıslı Kapı'nın taşları iki karo alçaldı (düz zıplayış yetişir).
+Bakü: harita aynı; tabelalar ince havadan aşağı basarak inildiğini ve Son Kule'nin plakasının yerini söyler.
+Ortak: dash düşmanın dibinde bitse de ezer (`DASH_WAKE`) · tabela ile kişi yan yanaysa yakın olan konuşur · boss savurmasında kaç savurma kaldığı noktayla görünür, bölgesi çerçeveli · kalkanla yukarıda duran boss'un yazısı üst kartın altında kalmaz · yolcuyla giden yazı tektir · küçülme kapısının ve (küçükken) ince havanın üstüne diken işareti binmez.
+Açık: Bakü'de yankı kapısının ötesindeki zemin atlamadan görünmüyor; Şian'da DASH düğmesi boss'un sağdaki plakasını örtüyor, kuyunun dibindeki silah rafı öldürücü sanılıyor.
+
 **Houston, Cenevre (31 Aralık 2026):** ikisi de elle oynandı (Houston 6:30 ve 16 ölüm, madalya yok; Cenevre 5:05 ve 11 ölüm, bronz), bulgular düzeltildi, yeniden elle oynanmadı.
 Houston: üç baca çıkışındaki diken kalktı (ilki ritim taşlı kuyu, ikisi çatlak taş), tabelanın dibindeki kurbağa gitti, feribot suya oturdu, tabelalar dash'i ve vinçlerdeki taşların sırasını söyler.
 Cenevre: vapurların önündeki sahanlık iki karo alçaldı (ok bayrağın ve tabelanın üstünden geçiyordu); tabelalar duran okun da yaktığını, tramvaya üstten binildiğini söyler.

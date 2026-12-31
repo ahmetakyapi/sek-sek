@@ -196,6 +196,20 @@ describe('tabela ve kişi', () => {
   })
 })
 
+describe('tabela ile kişi yan yana', () => {
+  it('yakın olan konuşur: kişi, önünde durulan tabelayı susturmaz (elle oynanan Bakü)', () => {
+    const w = new World({ ...LEVELS[0], map: [AIR, AIR, ` P ? n${' '.repeat(18)}`, FLOOR], wind: 0 })
+    w.started = true
+    const at = (x: number) => {
+      put(w.player, x, 2)
+      w.step(1 / 120, emptyInput())
+      return [w.nearSign, w.nearNpc]
+    }
+    expect(at(3.4)).toEqual([0, -1])
+    expect(at(4.4)).toEqual([-1, 0])
+  })
+})
+
 describe('boss iki oyuncuyu da görür', () => {
   /** şehrin arenası: iki oyuncu meydanda, boss uyanık */
   const arena = (id: string) => {
