@@ -7013,7 +7013,7 @@ export const ASIA: LevelDef[] = [
       'Asakusa: dükkân damlarından geç, yolu kesen pagodanın tepesine saçaktan saçağa zıplayarak çık. Ana salonun içinden de geçilir, damından da.',
       'Meiji’nin ormanı: bambunun tepesindeki sala zıpla. Bambu iyice gerilip titreyince seni ileri fırlatır; erken zıplarsan yakına düşersin.',
       'Shibuya Kavşağı: akıntıyla hızlanır, karşı akıntıda yavaşlarsın; ucundaki çukuru zıpla. Binanın altından ara sokağa gir, duvardan duvara sekerek çatıya çık.',
-      'Tokyo İstasyonu: Shinkansen’in üstüne zıpla, durana dek inme. Yanıp sönen neon tabela kaybolur, öbürü belirirken üstüne atla.',
+      'Tokyo İstasyonu: Shinkansen’e zıpla, durana dek inme; altındaki ray çukurunda sıçan geziyor. Yanıp sönen neon tabela kaybolur, öbürü belirirken üstüne atla.',
       'Skytree: Solamachi’nin basamaklarından çık, halata tutunup seyir terasına tırman. Sumida’da su otobüsüyle karşıya geç; düşersen yüz.',
     ],
     map: roadMap(tokyoRoad),

@@ -293,6 +293,9 @@ Jaipur: uçurtma artık ilk damın ardında öğretiliyor, güneş saatinin merd
 Altın süre: 25 dünya şehrinde `SOLVER_TIME` meydan yolunu saymıyor ya da kısa kalıyordu; 105 şehir yeniden ölçüldü, kısa olanlar toplama çekildi (madalya yalnız bollaştı); Samarkand eski, uzun süresini korur. Hile sınırı Cartagena, Oaxaca ve Porto'da eski süreden hesaplanır (`FLOOR_TIME`). Beş boss'un sözü yapmadığı dönüşü ya da dalgayı anlatıyordu (Adıyaman, Athens, Amsterdam, Barcelona, Bangkok), düzeldi. Kanıt: iki şehirde `verify-all` TEMİZ, düşmanlı parçalarda ölüm 0.
 Açık: Jaipur'da kahraman konuştuğu kişiyi örtüyor, kuyu derin durmuyor. Samarkand'da plaka bulmacası düz, üst şerit iki ödülü örtebiliyor.
 
+**Tokyo (1 Ocak 2027):** elle oynandı (3:44, 5 ölüm, gümüş; yön 9, boss 9, kamera sakin, söz 7, işçilik 7), bulgular düzeltildi, yeniden elle oynanmadı. Ritim taşlarının sonundaki sıçan ilk trenin altındaki çukura indi; Shinkansen ve su otobüsü koşan yolcudan hızlı, Sumida 8 karo kısaldı; kapı "Gece / Gündüz" diyor. Boss'un sıçrayış oku elle oynanışta okundu; toslaması yok.
+Kanıt: `verify-all` tokyo TEMİZ · çözücü 107,4 sn. Açık: öfkeli boss'un ikinci yer dalgası yakındakinin inişine rastlıyor (kural süresi 0,85 sn, değişmedi); "Derin Su" kartı biniş anında tekneyi örtüyor; arkada Skytree yok; yolcu trenin çatısında değil önünde.
+
 **Kyoto (1 Ocak 2027):** elle oynandı (3:55, 4 ölüm, bronz; yön 9, boss 9, kalanlar 8, anladım 7), bulgular düzeltildi, yeniden elle oynanmadı. Beş alçak taş kurbağaları tabela, bayrak ve inişlerden uzak tutuyor; son kapının önünde iki döşeme var (ikisine de basan kapıyı kapatır); Kamo taşları iki karoya dek inip çıkıyor, dokuz eş atlayış altıya indi; Gion ritim taşları fener çizimli; sahneye uymayan sözler düzeldi. Ortak: bütün boss'larda toslama ve sıçrayış ok işaretiyle ayrılıyor.
 Kanıt: `verify-all` kyoto TEMİZ · çözücü 105,1 sn · son kapıda düz yürüyen takılıyor. Açık: düşen, suyu yüzüp duvardan sekerek ritim bulmacasını atlayabiliyor; basamak inişinde bir sonraki zemin geç görünüyor; düğmeler ilk nehir taşlarını örtüyor; tek arka plan.
 
@@ -486,7 +489,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 64 | Pekin (Asya, Zor) `pekin` | - | - | - | 683 sütun · bayrak 15 (en uzun ara 65) · düz 62 · düşman 6, ok 0 · zamanlama 74/4 tür · çözücü 124.7 sn · boss 33 sn · **düz yol** |
 | 65 | Seul (Asya, Orta) `seul` | - | - | - | 651 sütun · bayrak 12 (en uzun ara 72) · düz 87 · düşman 10, ok 0 · zamanlama 17/3 tür · çözücü 104.3 sn · boss 19 sn · **düz yol** |
 | 66 | Kyoto (Asya, Kolay) `kyoto` | - | gözle oynandı (1 Ocak 2027) | - | 621 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 105.1 sn · boss 27 sn · **düz yol** |
-| 67 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 665 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 115.7 sn · boss 25 sn · **düz yol** |
+| 67 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 657 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 107.4 sn · boss 25 sn · **düz yol** |
 | 68 | Vancouver (Amerika, Çok Zor) `vancouver` | - | - | - | 759 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 130 sn · boss 22 sn |
 | 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | - | - | 713 sütun · bayrak 23 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 127 sn · boss 25 sn |
 | 70 | Montevideo (Amerika, Çok Zor) `montevideo` | - | - | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |

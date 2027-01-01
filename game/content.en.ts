@@ -2973,7 +2973,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Asakusa: cross the shop roofs and jump from eave to eave over the pagoda that blocks the way. You can go through the main hall or over its roof.',
       'The forest of Meiji: jump onto the raft on the bamboo. Once fully bent it trembles and flings you forward; jump too early and you fall short.',
       'The Shibuya Crossing: the crowd speeds you up or slows you down; jump the pit at its end. Enter the alley under the building and bounce up to the roof.',
-      'Tokyo Station: jump onto the Shinkansen and stay on until it stops. A flashing neon sign is about to disappear, so jump onto the other as it appears.',
+      'Tokyo Station: jump onto the Shinkansen and stay on until it stops; a rat roams the pit below. A flashing neon sign is about to disappear, so jump onto the other as it appears.',
       'Skytree: climb the steps of Solamachi, then the rope to the observation deck. Cross the Sumida by water bus; if you fall, swim.',
     ],
     npcs: [

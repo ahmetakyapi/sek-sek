@@ -77,7 +77,7 @@ export const SOLVER_TIME: Record<string, number> = {
   rio: 100.9,
   buenosaires: 87.0,
   cusco: 86.6,
-  tokyo: 115.7,
+  tokyo: 115.7, // tren hızlandı, nehir kısaldı (çözücü 107,4); madalya daralmasın
   kyoto: 109.4, // nehir kısaldı (çözücü 105,1); madalya daralmasın
   seul: 105.2,
   pekin: 124.7, // 1 Ocak 2027: harita kısaldı, ölçülen 117.4; eski değer durur (semerkant gibi)

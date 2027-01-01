@@ -250,6 +250,12 @@ function feetOf(cv: HTMLCanvasElement): readonly [number, number] {
   return r < 0 ? [0, 0] : [l - SCENE_W / 2, r + 1 - SCENE_W / 2]
 }
 
+/** evren kapısının adı; Shinjuku'nun tabelası gece ile gündüzü anlatır, kapı da öyle der */
+function realmName(city: string, shade: boolean, en: boolean): string {
+  if (city === 'tokyo') return shade ? (en ? 'Night' : 'Gece') : en ? 'Day' : 'Gündüz'
+  return shade ? (en ? 'Shadow Realm' : 'Gölge Evreni') : en ? 'Sun Realm' : 'Gün Evreni'
+}
+
 export class Renderer {
   private canvas: HTMLCanvasElement
   private ctx: Ctx
@@ -1408,7 +1414,7 @@ export class Renderer {
         if (!e.blocked) this.realmAt = this.t
         this.burst(e.x, e.y, 18, col, 90, 1)
         this.burst(e.x, e.y, 8, light, 60, 1)
-        const name = e.blocked ? (this.lang === 'en' ? 'Blocked: step clear of the stone' : 'Dönmedi: taştan uzaklaş') : e.realm === 1 ? (this.lang === 'en' ? 'Shadow Realm' : 'Gölge Evreni') : this.lang === 'en' ? 'Sun Realm' : 'Gün Evreni'
+        const name = e.blocked ? (this.lang === 'en' ? 'Blocked: step clear of the stone' : 'Dönmedi: taştan uzaklaş') : realmName(w.level.city, e.realm === 1, this.lang === 'en')
         this.pop(e.x, e.y - 14, name, light, !e.blocked)
         if (!e.blocked) this.flash = Math.max(this.flash, 0.05)
         break

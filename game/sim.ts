@@ -322,8 +322,8 @@ export const SINK = { rate: 11, depth: 11, under: 1.5, rise: 26 }
 export const VEHICLE = { speed: 64, back: 96, board: 0.4, rest: 1, lonely: 2.5, ring: 0.9, maxRun: 30, assist: 10, carry: 0.6 }
 /** aracın hattını bitiren karolar (aracın satırında): duvar, ray sonu ve öbür katı karolar */
 const VEHICLE_STOP = '#|IiX=78ş()[]{}D%G6,-/^vûÛ'
-/** aracı öbürlerinden hızlı bölümler (id ile; aynı temalı topluluk haritası etkilenmez): Shanghai'nin maglev'i koşan yolcudan hızlıdır (elle oynandı: tramvay hızında 6 sn bekletiyordu) */
-const VEHICLE_SPEED: Readonly<Record<string, number>> = { sanghay: 120 }
+/** aracı öbürlerinden hızlı bölümler (id ile; aynı temalı topluluk haritası etkilenmez): Shanghai'nin maglev'i koşan yolcudan hızlıdır (elle oynandı: tramvay hızında 6 sn bekletiyordu), Tokyo'nun Shinkansen'i de öyle */
+const VEHICLE_SPEED: Readonly<Record<string, number>> = { sanghay: 120, tokyo: 120 }
 
 /**
  * Açılır köprü döngüsü (saate bağlı, `period` = down + up = 6 sn): saat 0'da iner; `down` saniye iner (yürünür), `up` saniye

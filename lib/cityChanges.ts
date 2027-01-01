@@ -19,6 +19,7 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   harbin: ['Uzun atlayıştan önce yeni bir bayrak var: düşen buradan sürdürür.', 'A new flag before the long leap: fall and you carry on from here.'],
   houston: ['Baca çıkışlarındaki dikenler kalktı: ilkinin yerinde yanıp sönen taşlı, altı güvenli bir kuyu var.', 'No more spikes at the shaft exits: the first one is now a safe well under blinking stones.'],
   kanazawa: ['Ninja Tapınağı’nın basamaklarına zıplayacak yer açıldı, terazinin altına bir dal geldi.', 'There is room to jump between the Ninja Temple steps, and a new branch under the scales.'],
+  tokyo: ['Shinkansen artık koşan yolcudan hızlı, Sumida geçişi kısaldı, neonların sonunda sıçan beklemiyor.', 'The Shinkansen now outruns you, the Sumida crossing is shorter, and no rat waits after the neon.'],
   kyoto: ['Son kapı artık düşündürüyor, nehrin taşları inip çıkıyor, kurbağalar tabelalardan uzak duruyor.', 'The last door needs thought, the river stones rise and dip, and the frogs keep away from the signs.'],
   mostar: ['Eski Köprü’den atlamadan önce suyu görüyorsun, pazarın ikinci taşı genişledi.', 'You now see the water before you dive off the Old Bridge, and the bazaar’s second stone is wider.'],
   napoli: ['İspanyol Mahallesi’nde oklu bacanın tepesine bayrak geldi: balkondan düşen yeniden tırmanmaz.', 'A flag now tops the arrow shaft in the Spanish Quarter: a fall from the balconies is no longer a full climb.'],
