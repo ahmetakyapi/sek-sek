@@ -92,10 +92,57 @@ const hexRgb = (h: string): [number, number, number] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
+/** Manzara tuvalinin ekrana oranı (en, boy); kadraj (`backdropShot`) bunun içinden kesilir. Dikey ekranda resmin bütün eni alınır. */
+const SPAN = [1.36, 1.08] as const
+const spanOf = (aspect: number, w: number, h: number) => Math.max(SPAN[0], Math.min(3.2, (aspect * h * SPAN[1]) / w))
+/** kadrajın ekrandan taşan payı (en, boy): yolcu yürüdükçe ve tırmandıkça bu kadar kayar */
+const ROOM = [1.1, 1.08] as const
+/** manzaranın kameraya göre en yüksek hızı (kısa parçada da sakin kalır) */
+const DRIFT = 0.1
+/** parçaların yakınlığı: ilk parça geniş açı, ara parçalar bir yakın bir geniş, son parça resmin öbür ucunda */
+const CLOSE = [1.58, 1.15] as const
+const LAST = 1.35
+
+/** Manzara sahnelerinin başladığı sütunlar: yol parçaları ve meydan yolu; parça kaydı olmayan haritada ~72 sütunda bir. */
+export function backdropStarts(cols: number, parts: readonly number[] | undefined, square: number | null): number[] {
+  const end = square ?? cols
+  const road = parts ?? Array.from({ length: Math.max(0, Math.round(end / 72) - 1) }, (_, i) => (i + 1) * 72)
+  return [...road.filter((x) => x > 0 && x < end - 24), ...(square === null ? [] : [square])]
+}
+
+/**
+ * Sahnenin kadrajı, manzara tuvalinin oranı olarak [x, y, en, boy]. Aynı resim parçadan parçaya geniş ve yakın, soldan sağa
+ * gezilir: eskiden bir anıt baştan sona ekranın aynı yerinde duruyordu (elle oynanan her şehirde yazıldı, 1 Ocak 2027).
+ */
+export function backdropShot(i: number, n: number, natural = 1600, span: number = SPAN[0]): [number, number, number, number] {
+  const near = i === 0 ? 1 : i === n - 1 ? LAST : CLOSE[(i - 1) % CLOSE.length]
+  // küçük çözünürlüklü resim o kadar yaklaştırılmaz (bulanır); dikey ekranda sahneyi yakınlık değil yer ayırır
+  const zoom = 1 + (near - 1) * (span > 1.8 ? 0.1 : natural < 1200 ? 0.4 : 1)
+  const w = ROOM[0] / span / zoom, h = 1 / zoom
+  return [(1 - w) * (n > 1 ? i / (n - 1) : 0.5), (1 - h) * 0.55, w, h]
+}
+
+/**
+ * Kadrajın içinde kayma (cihaz pikseli). `x`: parçanın başından, `y`: en alçak kadrajdan uzaklık; `range`: parçanın boyu (dünya
+ * pikseli); `slack`: kadrajın ekrandan taşan eni ve boyu. Yerde resmin altı, tırmanınca üstü görünür.
+ */
+export function backdropPan(x: number, y: number, range: number, slack: readonly [number, number], scale: number): [number, number] {
+  const way = Math.max(0, Math.min(1, x / Math.max(1, range)))
+  return [way * Math.min(slack[0], range * DRIFT * scale), slack[1] - Math.max(0, Math.min(slack[1], y * DRIFT * scale))]
+}
+
+/** Kadraj tuvalinin boyu (cihaz pikseli) */
+export const backdropRoom = (w: number, h: number): [number, number] => [Math.round(w * ROOM[0]), Math.round(h * ROOM[1])]
+
 export function paintBackdrop(canvas: HTMLCanvasElement, art: Painting, tile = '#9a7a5a') {
   const { image, name } = art
   const sky = name === 'sky'
-  if (!sky) canvas.width += Math.round(canvas.width * 0.095)
+  if (!sky) {
+    // resmin kendi çözünürlüğünden büyük tuval netlik katmaz, yalnız bellek yer
+    const span = spanOf(image.naturalWidth / image.naturalHeight, canvas.width, canvas.height)
+    const k = Math.min(1, Math.max(image.naturalWidth / (canvas.width * span), image.naturalHeight / (canvas.height * SPAN[1])))
+    Object.assign(canvas, { width: Math.round(canvas.width * span * k), height: Math.round(canvas.height * SPAN[1] * k) })
+  }
   const { width, height } = canvas
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)
   const w = image.naturalWidth * scale, h = image.naturalHeight * scale

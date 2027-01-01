@@ -22,7 +22,7 @@ import { BOARD_T, HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, drawTorch, dr
 import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
 import type { SporTuru } from './sports'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
-import { bossArt, keepsakeArt, loadArt, paintBackdrop, painting } from './paintings'
+import { bossArt, keepsakeArt, loadArt, backdropPan, backdropRoom, backdropShot, backdropStarts, paintBackdrop, painting } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
@@ -461,7 +461,7 @@ export class Renderer {
     dropHarikaCache()
     dropBossLight()
     this.skyCache = null
-    this.lit = null
+    this.lit = []
     this.layers = null
     this.layerFor = ''
     this.props = new WeakMap()
@@ -675,8 +675,8 @@ export class Renderer {
 
   private art: ReturnType<typeof painting> = null
   private skyCache: { key: string; cv: HTMLCanvasElement } | null = null
-  /** manzaranın yol ışığı vurmuş kopyası (`litSky`) */
-  private lit: { cv: HTMLCanvasElement; from: HTMLCanvasElement | null; step: number } | null = null
+  /** manzaranın yol ışığı vurmuş kadrajı (`litSky`) ve solan önceki kadraj */
+  private lit: ({ cv: HTMLCanvasElement; from: HTMLCanvasElement | null; key: string } | undefined)[] = []
 
   /**
    * Arka tampon `bk` katı çözünürlükte tutulur: katmanlar o katta çizilir (`buildLayers(city, k)`), ekrana basarken bulanmaz.
@@ -915,27 +915,89 @@ export class Renderer {
     return (this.terrain = new TerrainHD(w, this.city, this.scale, this.hiddenSpikes, this.tier === 2))
   }
 
+  /** sahne başlangıçları (sütun), yaşayan sahne ve solan önceki sahne (`drawBackdrop`) */
+  private scenes: { of: World; starts: number[]; i: number; was: number; fade: number; old: [number, number]; key: string; shot: [number, number, number, number] } | null = null
+
   /**
-   * Yol ışığı (atmosphere.ts `journeyLight`) manzaranın kopyasına boyanır, yolun her 1/48'inde bir kez yenilenir: kare başına tam ekran
-   * karışım sayısı üçte kalır. Basamak renkte bir iki birimdir, görünmez. Hareketi azalt'ta da var, çünkü yolcuyla yürür.
+   * Resimli manzara: her yol parçası resmin kendi kadrajını görür (`backdropShot`); parça değişince eski kadraj 0,9 saniyede
+   * söner. Sınırda ileri geri yürüyünce kadraj gidip gelmesin diye geri dönüşte 5 karo pay vardır.
    */
-  private litSky(backdrop: HTMLCanvasElement, skyTop: string, way: number) {
-    if (!this.atmo) return backdrop
+  private drawBackdrop(w: World, backdrop: HTMLCanvasElement, skyTop: string, hdX: number, hdY: number, dt: number) {
+    const col = (hdX + this.viewW / 2) / T
+    const at = (starts: number[], x: number) => starts.filter((a) => a <= x).length
+    let sc = this.scenes
+    if (sc?.of !== w) {
+      // kısa parkur haritası şehrin `parts` kaydını miras alır ama sütunları ona uymaz: orada yedek sınırlar
+      const starts = backdropStarts(w.cols, w.arrival ? w.level.parts : undefined, w.arrival ? Math.floor(w.arrival.x / T) - 8 : null)
+      sc = this.scenes = { of: w, starts, i: at(starts, col), was: -1, fade: 0, old: [0, 0], key: '', shot: [0, 0, 1, 1] }
+    }
+    const { starts } = sc
+    const room = backdropRoom(this.canvas.width, this.canvas.height)
+    const slack = [room[0] - this.canvas.width, room[1] - this.canvas.height] as const
+    const low = camYRange(w.rows * T, this.viewW, this.viewH)[1]
+    const pan = (i: number): [number, number] => {
+      const a = i ? starts[i - 1] : 0
+      const len = ((starts[i] ?? w.cols) - a) * T
+      // hareketi azalt: manzara ortasında durur
+      const p = this.still ? ([slack[0] / 2, slack[1]] as const) : backdropPan((col - a) * T, low - hdY, len, slack, this.scale)
+      // zengin kademede kesirli kayar: manzara koşuda saniyede birkaç tam piksel ilerler, yuvarlanınca bütün arka plan
+      // o sıklıkta "tık tık" atlıyordu (26 Aralık 2026)
+      return this.tier === 2 ? [p[0], p[1]] : [Math.round(p[0]), Math.round(p[1])]
+    }
+    const next = at(starts, col)
+    if (next > sc.i || (next < sc.i && at(starts, col + 5) < sc.i)) {
+      sc.old = pan(sc.i)
+      // solan kadraja geri dönülüyorsa karışım kaldığı yerden tersine işler: fon sıçramaz
+      sc.fade = next === sc.was ? 1 - sc.fade : 1
+      sc.was = sc.i
+      sc.i = next
+      this.lit = [this.lit[1], this.lit[0]]
+    }
+    sc.fade = Math.max(0, sc.fade - dt / 0.9)
+    const was = this.lit[1]
+    // biten geçişin kadrajı eski manzara tuvalini bellekte tutmasın
+    if (was && (!sc.fade || was.from !== backdrop)) was.from = null
+    const way = Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
+    const [x, y] = pan(sc.i)
+    // manzara tuvalinin eni kaç ekran (boyu kadrajın boyudur)
+    const span = (backdrop.width / backdrop.height) * (room[1] / this.canvas.width)
+    const key = `${sc.i}:${span}`
+    if (sc.key !== key) Object.assign(sc, { key, shot: backdropShot(sc.i, starts.length + 1, this.art?.image.naturalWidth, span) })
+    this.ctx.drawImage(this.litSky(backdrop, skyTop, way, sc.shot, room), -x, -y)
+    if (was?.from) {
+      this.ctx.globalAlpha = sc.fade * sc.fade * (3 - 2 * sc.fade)
+      this.ctx.drawImage(was.cv, -sc.old[0], -sc.old[1])
+      this.ctx.globalAlpha = 1
+    }
+  }
+
+  /**
+   * Yol ışığı (atmosphere.ts `journeyLight`) manzaranın kesilmiş kadrajına boyanır, yolun her 1/48'inde bir kez yenilenir: kare
+   * başına tam ekran karışım sayısı üçte kalır. Basamak renkte bir iki birimdir, görünmez. Hareketi azalt'ta da var, çünkü yolcuyla yürür.
+   */
+  private litSky(backdrop: HTMLCanvasElement, skyTop: string, way: number, shot: readonly [number, number, number, number], room: readonly [number, number]) {
     const step = Math.round(way * LIGHT_STEPS)
-    const lit = (this.lit ??= { cv: document.createElement('canvas'), from: null, step: -1 })
-    if (lit.from === backdrop && lit.step === step) return lit.cv
-    if (lit.cv.width !== backdrop.width || lit.cv.height !== backdrop.height) Object.assign(lit.cv, { width: backdrop.width, height: backdrop.height })
+    const scene = `:${shot[0]}:${shot[2]}`
+    const key = step + scene
+    const lit = (this.lit[0] ??= { cv: document.createElement('canvas'), from: null, key: '' })
+    // geçiş sürerken ışık basamağı yenilenmez: iki tam ekran kopyanın üstüne bir de boyama binmesin
+    if (lit.from === backdrop && (lit.key === key || (this.lit[1]?.from && lit.key.endsWith(scene)))) return lit.cv
+    if (lit.cv.width !== room[0] || lit.cv.height !== room[1]) Object.assign(lit.cv, { width: room[0], height: room[1] })
     const c = lit.cv.getContext('2d', { alpha: false })
     if (!c) return backdrop
     lit.from = backdrop
-    lit.step = step
+    lit.key = key
+    c.globalCompositeOperation = 'copy'
+    c.imageSmoothingEnabled = true
+    // yalnız büyütür: 'high' süzgeç burada yavaş cihazda 50 ms'lik tek kareler çıkarıyordu, farkı görünmez
+    c.imageSmoothingQuality = 'low'
+    c.drawImage(backdrop, shot[0] * backdrop.width, shot[1] * backdrop.height, shot[2] * backdrop.width, shot[3] * backdrop.height, 0, 0, room[0], room[1])
+    if (!this.atmo) return lit.cv
     const { op, stops } = journeyLight(this.atmo.mood, skyTop, step / LIGHT_STEPS)
     const g = c.createLinearGradient(0, 0, 0, lit.cv.height)
     g.addColorStop(0, stops[0])
     g.addColorStop(0.62, stops[1])
     g.addColorStop(1, stops[2])
-    c.globalCompositeOperation = 'copy'
-    c.drawImage(backdrop, 0, 0)
     c.globalCompositeOperation = op
     c.fillStyle = g
     c.fillRect(0, 0, lit.cv.width, lit.cv.height)
@@ -2111,14 +2173,8 @@ export class Renderer {
     this.ctx.fillStyle = s.sky[1]
     if (!hdSky) this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
     if (painted) {
-      const trip = this.still ? 0 : Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-      // zengin kademede kesirli kayar: manzara koşuda saniyede iki üç tam piksel ilerler, yuvarlanınca bütün arka plan
-      // o sıklıkta "tık tık" atlıyordu (26 Aralık 2026)
-      const far = (backdrop.width - this.canvas.width) * trip
-      const pan = this.tier === 2 ? far : Math.round(far)
       this.ctx.imageSmoothingEnabled = true
-      const way = Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-      this.ctx.drawImage(this.litSky(backdrop, s.sky[0], way), -pan, 0)
+      this.drawBackdrop(w, backdrop, s.sky[0], hdX, hdY, dt)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
       if (hdSky) {

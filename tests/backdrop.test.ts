@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backdropHaze } from '@/game/paintings'
+import { backdropHaze, backdropPan, backdropShot, backdropStarts } from '@/game/paintings'
 import { CITY } from '@/game/art'
 import { calmLayer, journeyLight, moodOf } from '@/game/atmosphere'
 
@@ -65,5 +65,39 @@ describe('yol ışığı', () => {
   it('gece geçen şehirde sonda hava kararmaz, şafak söker', () => {
     const night = journeyLight(moodOf(CITY.atina), '#0b1030', 1)
     expect(night.op).toBe('source-over')
+  })
+})
+
+describe('manzaranın sahneleri', () => {
+  it('her parça resmin başka yerini gösterir, kadraj resmin dışına taşmaz, son parça sağ uçtadır', () => {
+    for (const [natural, span] of [[816, 1.36], [1600, 1.36], [816, 3.2]])
+      for (let n = 1; n <= 9; n++) {
+        const shots = Array.from({ length: n }, (_, i) => backdropShot(i, n, natural, span))
+        for (const [x, y, w, h] of shots) {
+          expect(Math.min(x, y)).toBeGreaterThanOrEqual(0)
+          expect(Math.max(x + w, y + h)).toBeLessThanOrEqual(1.000001)
+        }
+        for (let i = 1; i < n; i++) expect(Math.abs(shots[i][0] - shots[i - 1][0]) + Math.abs(shots[i][2] - shots[i - 1][2])).toBeGreaterThan(0.05)
+        if (n > 1) expect(shots[n - 1][0] + shots[n - 1][2]).toBeCloseTo(1)
+      }
+  })
+  it('sahne yol parçasında değişir, meydan yolu kendi sahnesidir; kaydı olmayan haritada da sınırlar vardır', () => {
+    expect(backdropStarts(600, [90, 180], 480)).toEqual([90, 180, 480])
+    expect(backdropStarts(600, [90, 470], 480)).toEqual([90, 480])
+    expect(backdropStarts(400, undefined, null).length).toBeGreaterThan(3)
+    expect(backdropStarts(60, undefined, null)).toEqual([])
+  })
+  it('kadrajın payından taşmaz ve kameranın onda birinden hızlı kaymaz', () => {
+    const slack = [200, 60] as const
+    let last = backdropPan(0, 0, 900, slack, 4)
+    expect(last).toEqual([0, 60])
+    for (let x = 10; x <= 1200; x += 10) {
+      const p = backdropPan(x, x, 900, slack, 4)
+      expect(p[0] - last[0]).toBeLessThanOrEqual(4.0001)
+      expect(last[1] - p[1]).toBeLessThanOrEqual(4.0001)
+      expect(p[0]).toBeLessThanOrEqual(200)
+      expect(p[1]).toBeGreaterThanOrEqual(0)
+      last = p
+    }
   })
 })
