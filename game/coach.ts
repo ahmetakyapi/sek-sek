@@ -276,7 +276,8 @@ export class Coach {
     if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
     if (p.wing && !p.grounded) return knows('wing') ? null : { id: 'wing', act: 'jump', text: 'Havada Bir Daha Zıpla', textEn: 'Jump Again in the Air' }
 
-    if (!knows('ring')) {
+    // halat önündeyken asılınacak şey odur: halka etiketi onun ucunu örtüyor, yanlış hamleyi söylüyordu (Varanasi, elle oynandı)
+    if (!knows('ring') && !w.swings.some((s) => s.y < p.y && (s.x - p.x) * p.facing > 0 && Math.abs(s.x - p.x) < 5 * T)) {
       if (this.ring >= 0 && this.ringFor === w.crystals.length && w.crystals[this.ring] && !w.crystals[this.ring].active) learn('ring')
       this.ringFor = w.crystals.length
       this.ring = w.crystals.findIndex((k) => k.active && Math.abs(k.x + k.w / 2 - p.x - p.w / 2) < 4 * T && Math.abs(k.y + k.h / 2 - p.y - p.h / 2) < 3 * T)

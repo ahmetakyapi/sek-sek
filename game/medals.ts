@@ -111,8 +111,8 @@ export const SOLVER_TIME: Record<string, number> = {
   oaxaca: 127, // sum of per-part solver times (21+17+25+19+20+25); full-map exitOnly search does not converge
   vancouver: 130.0, // npx tsx scripts/solver-time.ts vancouver
   sanghay: 122.7, // npx tsx scripts/solver-time.ts sanghay
-  varanasi: 139.6, // npx tsx scripts/solver-time.ts varanasi
-  taipei: 123.3, // npx tsx scripts/solver-time.ts taipei
+  varanasi: 137.3, // npx tsx scripts/solver-time.ts varanasi
+  taipei: 125.6, // npx tsx scripts/solver-time.ts taipei
   stokholm: 133, // npx tsx scripts/solver-time.ts stokholm (road 109.2 + square road 23.8)
   bruksel: 135.1, // npx tsx scripts/solver-time.ts bruksel (road 117.5 + square road 17.6); 1 Ocak 2027 measured shorter after the map eased, kept so the gold time does not get tighter
   zurih: 136.4, // npx tsx scripts/solver-time.ts zurih (road 120.3 + square road 16.1); 1 Ocak 2027 measured 130.5 after spikes were removed, kept so the gold time does not get tighter

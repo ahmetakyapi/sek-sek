@@ -211,6 +211,16 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(c.learned).toBeNull()
   })
 
+  it('halat yakınken halka etiketi onun ucunu örtmez (Varanasi, elle oynandı)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'varanasi')!)
+    const k = w.crystals.find((q) => w.swings.some((s) => Math.abs(s.x - q.x) < 5 * 16))!
+    Object.assign(w, { started: true })
+    Object.assign(w.player, { x: k.x - 16, y: k.y, grounded: false })
+    expect(new Coach().step(w, 0.1, none)?.id).not.toBe('ring')
+    w.swings.length = 0
+    expect(new Coach().step(w, 0.1, none)?.id).toBe('ring')
+  })
+
   it('namludaki yolcuya zıpla denmez: basış topu ateşler', () => {
     const w = world()
     Object.assign(w.player, { wing: true, grounded: false })

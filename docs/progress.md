@@ -284,6 +284,14 @@ Osaka: kalede anahtardan önceki dört karoluk son boşluk üç karoya indi; bay
 Ulaanbaatar: su donarken yüzeyde yüzen buzun üstüne çıkar (`liftOnIce`, `Z` geçen bütün şehirler); Tuul'un ilk tahtası üç karo; Tuul, Gobi ve boss sözleri düzeldi, "Buz çatladı" ölüm sözü değişti.
 Açık: Osaka'da fon semtten semte değişmiyor, göstergeler neon perdelerin üstünde siliniyor, kutular üst üste çıkabiliyor. Ulaanbaatar'da ölünce yarım çan sırası siliniyor, uçurtmanın altında ~3 sn iniş yeri görünmüyor, savurmanın son dalgasının uyarısı geç, DASH/ZIPLA dikeni ve çanı örtüyor, ikizler hep aynı yer değişimini yapıyor. Osaka 4. parçada (gökteki tabelalar) düşmanlı tam bot tohum 7’de 237,3’te takılıyor (eski sürümde de; tohum 1-3 ve zayıf bot geçiyor). Harbin’in ITEMS adımı ~1450 sn sürüyor: `ADIM_SURE=2000` ister.
 
+**Varanasi (1 Ocak 2027):** boss dahil elle oynandı (7:38, 22 ölüm, madalya yok; boss 9, söz 8, çeşit 6, adillik 6), bulgular düzeltildi, yeniden elle oynanmadı.
+Son ikiz kulenin yerine uçurtma; ikinci halatın iniş yeri ve kör inişin dibi boş, inişin arasında çatlak basamaklar; çatı bacasının çıkışına ve dokumacıların başına bayrak, keçiyle bayrağın arasında taş; gökte daha iri uçurtmalar. Bütün şehirlerde: halat yakınken halka etiketi çıkmaz, çatlak taşın yanındaki dikene düşene diken anlatılır, savurma kartı boss'un her savuruşta yaklaştığını söyler.
+Açık: duvar ağzında yön bırakılınca geri kayma (elle denenmeli), anahtarın açtığı kapı görünmüyor, fon yol boyunca aynı, dikenli ikiz kule iki kez daha geçiyor.
+
+**Taipei (1 Ocak 2027):** boss dahil elle oynandı (9:18, 21 ölüm, madalya yok; yön 8, söz 8, boss 8, okunurluk 6, çeşit 6), bulgular düzeltildi, yeniden elle oynanmadı.
+Meydan yolu: son kapı suyun ötesinde, tahterevalliyle fırlanır (ölçüler 1. parçanınkiyle aynı), nazar üst durakta; teleferik terasına bayrak; altı diken kalktı; "usulca basarsan fırlatmaz" ilk tabelada; hatıra bilgileri yerine uydu (Jiufen).
+Açık: ritim taşları duvardan atlanabiliyor, çatlak dizisi 3-3-2 iki kez, vapur beklemesi ~5,5 sn, öldüren su kartı geç çıkıyor, fon semtten semte değişmiyor, teleferik kabini tramvay gibi.
+
 **Stockholm (1 Ocak 2027):** boss dahil elle oynandı (8:34, 17 ölüm, madalya yok; çeşit 9, söz 9, boss 9, adillik 6), bulgular düzeltildi, yeniden elle oynanmadı.
 Asılı iki bacada sol duvar çıkıntı hizasına uzadı: son sekme sola değil çıkıntıya atar (8 ölüm); vapur bacasının tepesine bayrak; Skansen basamağındaki kirpi kalktı; Slussen tabelası plakanın ne yaptığını söyler. Bütün şehirlerde: kadraj altındaki iniş işareti, üstüne basılmayan düşmanın yerini de kırmızı gösterir.
 Açık: trende yolcu havada duruyor gibi, kırmızı teker diken sanılıyor, Vasa kapısının açılışı görünmüyor, ipucu kartı baca tepesini örtebiliyor.
@@ -421,8 +429,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 48 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 18 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
 | 49 | Brüksel (Avrupa, Çok Zor) `bruksel` | - | - | - | 442 sütun · bayrak 10 (en uzun ara 75) · düz 16 · düşman 4, ok 3 · zamanlama 54/11 tür · çözücü 135.1 sn · boss 39 sn |
 | 50 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 52) · düz 16 · düşman 3, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
-| 51 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 787 sütun · bayrak 19 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 123.3 sn · boss 19 sn |
-| 52 | Varanasi (Asya, Çok Zor) `varanasi` | - | - | - | 715 sütun · bayrak 21 (en uzun ara 66) · düz 13 · düşman 4, ok 0 · zamanlama 94/7 tür · çözücü 139.6 sn · boss 22 sn |
+| 51 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 789 sütun · bayrak 20 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 125.6 sn · boss 19 sn |
+| 52 | Varanasi (Asya, Çok Zor) `varanasi` | - | - | - | 715 sütun · bayrak 23 (en uzun ara 66) · düz 13 · düşman 4, ok 0 · zamanlama 94/7 tür · çözücü 137.3 sn · boss 22 sn |
 | 53 | Şanghay (Asya, Çok Zor) `sanghay` | - | - | - | 675 sütun · bayrak 20 (en uzun ara 66) · düz 15 · düşman 4, ok 0 · zamanlama 119/11 tür · çözücü 122.7 sn · boss 20 sn |
 | 54 | Dubai (Asya, Çok Zor) `dubai` | - | - | - | 672 sütun · bayrak 16 (en uzun ara 75) · düz 12 · düşman 4, ok 8 · zamanlama 136/11 tür · çözücü 112.3 sn · boss 38 sn |
 | 55 | İsfahan (Asya, Çok Zor) `isfahan` | - | - | - | 609 sütun · bayrak 21 (en uzun ara 46) · düz 16 · düşman 7, ok 5 · zamanlama 169/13 tür · çözücü 108.9 sn · boss 30 sn |

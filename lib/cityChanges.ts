@@ -49,4 +49,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   zurih: ['Grossmünster balkonunda ve Uetliberg girişinde bayrak var, alçak duvarların dibindeki dikenler kalktı.', 'There are flags on the Grossmünster balcony and at Uetliberg, and no spikes right below the low walls.'],
   bruksel: ['Mont des Arts terasında bayrak var, ok girişe ulaşmaz; boss’un çatlak şeritleri daha belirgin.', 'There is a flag on the Mont des Arts terrace, out of the arrow’s reach; the boss’s cracks stand out more.'],
   stokholm: ['Asılı bacalardan çıkıntıya doğrudan sekilir, vapur bacasının tepesine bayrak geldi, kirpi kalktı.', 'The hanging chimneys now lead straight to the ledge, a flag waits above the ferry, and the hedgehog is gone.'],
+  varanasi: ['Son çukur artık uçurtmayla geçilir, halatın iniş yeri boşaldı, çatıya ve dokumacılara bayrak geldi.', 'A kite now carries you over the last trench, the rope’s landing is clear, and two new flags wait on the way.'],
+  taipei: ['Meydanda son kapıya tahterevalliyle fırlanır, teleferikten sonra bayrak var, yolda daha az diken kaldı.', 'In the square you launch off a seesaw to the last gate; a flag follows the gondola and there are fewer spikes.'],
 }

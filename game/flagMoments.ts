@@ -814,13 +814,17 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Assi Ghat’ta sabah güneşi basamaklara düştü, uzaktan bir çan tınladı.', 'Morning sun fell on the steps of Assi Ghat and a bell rang in the distance.'],
     ['Nehirden bir kayık geçti, kürek suyu altın rengine çevirdi.', 'A boat slid past on the river and the oar turned the water gold.'],
     ['Dar sokakta bir tezgâhtan taze kaçori kokusu yayıldı.', 'The smell of fresh kachori drifted from a stall in the narrow lane.'],
+    ['Dokumacı mahallesinde tezgâh sustu, usta ipliği ışığa tuttu.', 'A loom fell silent in the weavers’ quarter as the master held the thread to the light.'],
     ['Çatılarda uçurtmalar birbirine ip attı, gökyüzü renk renk oldu.', 'Kites crossed their strings above the roofs and the sky filled with colour.'],
+    ['Akşam töreninin çanı çaldı, nehre bir kandil daha bırakıldı.', 'The evening bell rang and one more lamp was set on the river.'],
   ],
   taipei: [
     ['Tezgâhların buharı çatıya yükseldi, kokulu tofu kuyruğu uzadı.', 'Steam rose from the stalls to the roof and the stinky tofu queue grew longer.'],
     ['Kabin çay tepelerinin üstünden sessizce süzüldü.', 'The gondola glided silently above the tea hills.'],
     ['Merdivenlerin kırmızı fenerleri birer birer yandı.', 'The red lanterns on the stairs lit up one by one.'],
+    ['101’in hızlı asansörü bir kat daha yukarı aktı, kulaklar tıkandı.', 'The fast lift of the 101 slid up one more floor and ears popped.'],
     ['101’in tepesinde altın küre rüzgârla yavaşça salındı.', 'High in the 101 the golden sphere swayed slowly in the wind.'],
+    ['Tamsui’de güneş ırmağın ağzına indi, rıhtım sustu.', 'At Tamsui the sun sank into the river mouth and the quay fell silent.'],
   ],
   stokholm: [
     ['Dar sokaktan tarçın kokusu geldi, iki duvar aynı anda soluk aldı.', 'A smell of cinnamon came down the alley and both walls drew a breath together.'],

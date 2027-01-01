@@ -143,6 +143,13 @@ export function fallCause(w: World, event: FallEvent = null): FallCause {
   const mech = mechNear(w, cx, cy)
   // tavanda koşarken dikene değen kapıyı değil dikeni bilmek ister (Pisa, elle oynandı)
   if (mech === 'flip' && p.inv && [cx - 1, cx, cx + 1].some((x) => [cy - 1, cy].some((y) => w.level.map[y]?.[x] === 'v'))) return 'spike'
+  // çatlak taşın yanındaki düz zemin dikenine düşen taşı değil dikeni bilmek ister (Varanasi, elle oynandı)
+  if (mech === 'crumble') {
+    const y = [cy, cy + 1].find((r) => [cx - 1, cx, cx + 1].some((x) => w.level.map[r]?.[x] === '^'))
+    // üstünde çatlak taş olan diken taşın çukurundadır: orada düşüren taştır
+    const over = y !== undefined && w.level.map.slice(Math.max(0, y - DEEP.up), y).some((r) => r.slice(Math.max(0, cx - NEAR.x), cx + NEAR.x + 1).includes('X'))
+    if (y !== undefined && !over) return 'spike'
+  }
   if (mech) return `mech:${mech}`
   for (let y = cy - 1; y <= cy + 1; y++)
     for (let x = cx - 1; x <= cx + 1; x++) {

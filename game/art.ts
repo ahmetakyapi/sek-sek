@@ -28388,8 +28388,8 @@ function varanasiLayers(_s: CityStyle, B: number): LayerPlan {
   const kite = (c: Ctx, x: number, y: number, s: number, col: string, tail: string) => {
     for (let i = 0; i < 4 * s; i++) {
       const k = i / (4 * s)
-      rect(c, x - (1 - k) * 2.4 * s, y + i - 4 * s, (1 - k) * 4.8 * s, 1.1, col)
-      rect(c, x - k * 2.4 * s, y + i, k * 4.8 * s, 1.1, col)
+      rect(c, x - k * 2.8 * s, y + i - 4 * s, k * 5.6 * s, 1.1, col)
+      rect(c, x - (1 - k) * 2.8 * s, y + i, (1 - k) * 5.6 * s, 1.1, col)
     }
     rect(c, x - 0.2, y - 4 * s, 0.4, 8 * s, tail)
     for (let i = 0; i < 5; i++) rect(c, x + Math.sin(i * 1.3) * 1.6, y + 4 * s + i * 2, 1.2, 1.2, i % 2 ? tail : col)
@@ -28443,7 +28443,9 @@ function varanasiLayers(_s: CityStyle, B: number): LayerPlan {
       }
       // kites high in the haze and a small flock
       const KC = ['#f4c030', '#d8564a', '#48a6a0', '#f0e8d0', '#d8708a']
-      for (let i = 0; i < 9; i++) kite(c, 36 + i * 71, hz - 62 - ((i * 37) % 54), 1, KC[i % 5], 'rgba(120,80,100,0.7)')
+      for (let i = 0; i < 9; i++) kite(c, 36 + i * 71, hz - 48 - ((i * 37) % 44), 1, KC[i % 5], 'rgba(120,80,100,0.7)')
+      // the kite season of the rooftops: larger ones nearer, so the thief boss has something to steal
+      for (let i = 0; i < 6; i++) kite(c, 70 + i * 104, hz - 46 - ((i * 23) % 30), 2, KC[(i * 2) % 5], 'rgba(110,60,90,0.85)')
       for (let i = 0; i < 12; i++) {
         const bx = 150 + i * 6 + (i % 3) * 3
         const by = hz - 90 + Math.abs(i - 6) * 1.6

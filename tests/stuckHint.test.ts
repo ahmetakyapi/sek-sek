@@ -70,6 +70,20 @@ describe('takılana ipucu', () => {
     expect(first(0)).toContain('further back')
   })
 
+  it('çatlak taşın yanındaki dikene düşene taş değil diken anlatılır (Varanasi, elle oynandı)', () => {
+    const w = world('  P   ^^', '#'.repeat(9) + 'XX' + '#'.repeat(49))
+    put(w, 6)
+    expect(fallCause(w)).toBe('spike')
+    put(w, 12)
+    expect(fallCause(w)).toBe('mech:crumble')
+    // derin çukurun dibindeki diken: düşüren üstteki taştır
+    const deep = ALL_LEVELS.find((l) => l.id === 'toronto')!
+    const pit = new World(deep)
+    const y = deep.map.findIndex((r) => r[54] === '^')
+    Object.assign(pit.player, { x: 54 * 16, y: (y - 1) * 16, dead: true })
+    expect(fallCause(pit)).toBe('mech:crumble')
+  })
+
   it('kayak rayından düşene koşmayı değil, rayın ucunda zıplamayı söyler', () => {
     const w = world('  P  žžžž        ~~')
     Object.assign(w.player, { x: 13 * 16, y: 3 * 16, dead: true, rideWas: 1 })
