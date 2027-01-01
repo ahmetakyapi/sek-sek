@@ -11,7 +11,8 @@ type Difficulty = LevelDef['difficulty']
  * Çözücü süresi `npx tsx scripts/solver-time.ts <şehir>`, boss süresi `npx tsx scripts/bossbot.ts <şehir>` ("insan paylı").
  * Haritası ya da boss'u değişen şehirde ikisini yeniden ölç (tests/antiCheat.test.ts de SOLVER_TIME'ı kullanır).
  */
-/** çözücünün çıkışa vardığı süre (sn; boss'suz, düşman ve ok kapalı) */
+/** çözücünün çıkışa vardığı süre (sn; boss'suz, düşman ve ok kapalı): `solver-time.ts` son satırındaki "meydan yolu dahil" toplam.
+ *  Yalnız yol toplamı yazılan şehirlerde altın meydan yolunu saymıyordu (1 Ocak 2027: 25 dünya şehri düzeltildi). */
 export const SOLVER_TIME: Record<string, number> = {
   istanbul: 61.1, edirne: 53.0, kocaeli: 51.3, bursa: 53.6, eskisehir: 52.6, canakkale: 52.6, izmir: 56.1,
   antalya: 52.7, ankara: 73.6, konya: 74.7, nevsehir: 95.2, kayseri: 53.1, adana: 52.6, hatay: 56.1,
@@ -65,7 +66,7 @@ export const SOLVER_TIME: Record<string, number> = {
   prag: 90.5,
   viyana: 79.7,
   barselona: 100.9,
-  lizbon: 87.1,
+  lizbon: 99.3,
   londra: 90.3,
   berlin: 119.5,
   venedik: 86.3,
@@ -81,38 +82,38 @@ export const SOLVER_TIME: Record<string, number> = {
   seul: 104.3,
   pekin: 124.7,
   bangkok: 104.5,
-  semerkant: 106.2,
+  semerkant: 106.2, // 1 Ocak 2027: harita kısaldı, ölçülen 99.7 (meydan yolu dahil); kazanılmış madalya düşmesin diye eski değer durur
   sanfrancisco: 88.4,
-  jaipur: 88.5,
-  hongkong: 102.1,
+  jaipur: 90.6,
+  hongkong: 124.8,
   chicago: 104.8,
   reykjavik: 121.8,
-  neworleans: 108.5,
-  singapur: 135.2,
-  edinburgh: 163.4, // 24 Aralık 2026: 157.2 ölçüldü (anahtar yola indi); altın kısalıp kazanılmış madalya düşmesin diye eski değer durur
-  honolulu: 167.6, // npx tsx scripts/solver-time.ts honolulu
-  kathmandu: 139.9,
-  petra: 116.5,
+  neworleans: 122.1,
+  singapur: 158.8,
+  edinburgh: 179.9,
+  honolulu: 173.8, // npx tsx scripts/solver-time.ts honolulu
+  kathmandu: 157.7,
+  petra: 137.6,
   kopenhag: 87.2, // npx tsx scripts/solver-time.ts kopenhag
   dubrovnik: 119.2,
-  sevilla: 114.8, // npx tsx scripts/solver-time.ts sevilla
+  sevilla: 120.5, // npx tsx scripts/solver-time.ts sevilla
   krakov: 109.7, // npx tsx scripts/solver-time.ts krakov
-  quebec: 104.6, // npx tsx scripts/solver-time.ts quebec
-  cartagena: 114.1, // npx tsx scripts/solver-time.ts cartagena
+  quebec: 110.5, // npx tsx scripts/solver-time.ts quebec
+  cartagena: 192.8, // npx tsx scripts/solver-time.ts cartagena
   valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
-  hanoi: 101.5,
-  isfahan: 90.4,
-  dubai: 109.5,
-  floransa: 120.2, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
+  hanoi: 116.5,
+  isfahan: 107.8,
+  dubai: 127.6,
+  floransa: 137.5, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
   salzburg: 123, // npx tsx scripts/solver-time.ts salzburg
   bergen: 99.5, // npx tsx scripts/solver-time.ts bergen
-  porto: 120.7, // npx tsx scripts/solver-time.ts porto (21 Aralık 2026 halat kısaldı: 130.7 → 120.7)
+  porto: 154.3,
   montevideo: 127, // npx tsx scripts/solver-time.ts montevideo (126.4)
-  oaxaca: 127, // sum of per-part solver times (21+17+25+19+20+25); full-map exitOnly search does not converge
-  vancouver: 130.0, // npx tsx scripts/solver-time.ts vancouver
-  sanghay: 110.6, // npx tsx scripts/solver-time.ts sanghay
-  varanasi: 137.3, // npx tsx scripts/solver-time.ts varanasi
-  taipei: 125.6, // npx tsx scripts/solver-time.ts taipei
+  oaxaca: 177.2,
+  vancouver: 143.7, // npx tsx scripts/solver-time.ts vancouver
+  sanghay: 121.7, // npx tsx scripts/solver-time.ts sanghay
+  varanasi: 153.9, // npx tsx scripts/solver-time.ts varanasi
+  taipei: 140, // npx tsx scripts/solver-time.ts taipei
   stokholm: 133, // npx tsx scripts/solver-time.ts stokholm (road 109.2 + square road 23.8)
   bruksel: 135.1, // npx tsx scripts/solver-time.ts bruksel (road 117.5 + square road 17.6); 1 Ocak 2027 measured shorter after the map eased, kept so the gold time does not get tighter
   zurih: 136.4, // npx tsx scripts/solver-time.ts zurih (road 120.3 + square road 16.1); 1 Ocak 2027 measured 130.5 after spikes were removed, kept so the gold time does not get tighter
@@ -129,7 +130,7 @@ export const SOLVER_TIME: Record<string, number> = {
   houston: 137.3, // npx tsx scripts/solver-time.ts houston (road 114.9 + square road 22.4)
   uyuni: 126.7, // npx tsx scripts/solver-time.ts uyuni (road 108.8 + square road 17.9)
   nazca: 116, // npx tsx scripts/solver-time.ts nazca (road 99.3 + square road 16.7)
-  baku: 135, // npx tsx scripts/solver-time.ts baku (road 111.5 + square road 23.9)
+  baku: 144,
   sian: 124, // npx tsx scripts/solver-time.ts sian (road 100.6 + square road 23.4)
   kanazawa: 139.4, // npx tsx scripts/solver-time.ts kanazawa (road 116.8 + square road 22.6)
   dunhuang: 133.8, // npx tsx scripts/solver-time.ts dunhuang (yol 112.5 + meydan yolu 21.3)
@@ -141,16 +142,16 @@ export const SOLVER_TIME: Record<string, number> = {
   montreal: 124.9, // npx tsx scripts/solver-time.ts montreal (road 104.7 + square road 20.2)
   chongqing: 121.5, // npx tsx scripts/solver-time.ts chongqing (road 97.5 + square road 23.9)
   yogyakarta: 116.3, // node scripts/run.mjs scripts/solver-time.ts yogyakarta (road 90.2 + square road 26.1)
-  tiflis: 132.5, // node scripts/run.mjs scripts/solver-time.ts tiflis (road 111.3 + square road 21.2)
+  tiflis: 139.9,
   kualalumpur: 124.6, // node scripts/run.mjs scripts/solver-time.ts kualalumpur (road 104.2 + square road 20.4)
   oslo: 86.6, // node scripts/run.mjs scripts/solver-time.ts oslo (road 67.4 + square road 19.2)
   valletta: 121.9, // node scripts/run.mjs scripts/solver-time.ts valletta (road 98.6 + square road 23.3)
-  bern: 102.4, // node scripts/run.mjs scripts/solver-time.ts bern (road 80.9 + square road 21.5)
+  bern: 114.3,
   karlovyvary: 116.2, // node scripts/run.mjs scripts/solver-time.ts karlovyvary (road 94.4 + square road 21.8)
   guanajuato: 105.8, // solver-time.ts guanajuato (path total incl. the square road)
   ushuaia: 107.3, // solver-time.ts ushuaia (path total incl. the square road)
   sanjose: 105.2, // node scripts/run.mjs scripts/solver-time.ts sanjose (road 86.6 + square road 18.6)
-  agra: 104.2, // solver-time.ts agra (path total incl. the square road)
+  agra: 110.8, // solver-time.ts agra (path total incl. the square road)
   harbin: 103.1, // node scripts/run.mjs scripts/solver-time.ts harbin (road 86.9 + square road 16.2)
   chiangmai: 134.6, // solver-time.ts chiangmai, shortest of three runs per part (road 111.6 + square road 23.0)
   selanik: 115.7, // node scripts/run.mjs scripts/solver-time.ts selanik (road 88.2 + square road 27.5)
@@ -164,6 +165,12 @@ export const SOLVER_TIME: Record<string, number> = {
   mumbai: 111.2, // node scripts/run.mjs scripts/solver-time.ts mumbai (road 88.2 + square road 23.0)
   nara: 110.6, // node scripts/run.mjs scripts/solver-time.ts nara (road 95.4 + square road 15.2)
 }
+
+/**
+ * Hile sınırının süresi, madalya süresinden ayrı tutulan şehirler (sn): çözücünün ilk bulduğu yol buralarda en kısadan çok uzundur,
+ * `SOLVER_TIME`'ın yarısı gerçek hızlı koşuyu reddedebilirdi (`lib/antiCheat.ts` `cityFloorMs`).
+ */
+export const FLOOR_TIME: Record<string, number> = { cartagena: 114.1, oaxaca: 127, porto: 120.7 }
 
 /** insan paylı boss botunun boss'u yendiği süre (sn) */
 export const BOSS_TIME: Record<string, number> = {

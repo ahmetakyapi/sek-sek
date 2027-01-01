@@ -144,7 +144,7 @@ Her bölüm, eskisi de yenisi de, şu iskeletle kurulur. Yeni şehir ya da yeni 
 12. **Uzun ve zengin şehir (18 Aralık 2026, kullanıcı; zorunlu).** "Uzun bölümler olsun, çok zorlu olsun; şehirlerin her detayında farklı öğeler,
    farklı kaplama öğeleri olsun." Bu tarihten sonra eklenen şehirde ana yol en az 6 parçadır ve her parça kendi kaplama varyantını (`PART_LOOKS`),
    kendi süs/sahne öğesini ve kendi mekanik birleşimini taşır; şehir en az bir yeni ya da o defterde ilk kez görülen mekanik getirir. Uzunluk
-   yoğunluğu sulandırmaz (11. madde geçerli): `SOLVER_TIME` ≤ 140 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 215 sn altı).
+   yoğunluğu sulandırmaz (11. madde geçerli): yol parçalarının çözücü süresi ≤ 140 sn, `BOSS_TIME` ≤ 45 sn (altın ≈ 215 sn altı).
 13. **Söylenmeden de böyle (27 Aralık 2026, kullanıcı; zorunlu).** "Her seferinde yeni bölümler çok zor, kendine has mekanikler olsun dememe gerek
    olmasın." Yalnız "yeni şehir ekle" denmesi yeter: her yeni şehir Çok Zor'dur ve oyunda hiç olmayan **kendi mekaniğini** getirir (şehrin bir
    gerçeğinden doğar, `yeni-mekanik` ile haritadan önce biter, ana yolun en az üç parçasını ve meydan yolunu taşır). Var olan mekaniğin

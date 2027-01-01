@@ -4,11 +4,12 @@ import type { CityRoad } from './types'
  * Jaipur ana yolu, beş parça (Orta: dash + duvar sekmesi; çatlak taş X, derin su W, tek yönlü balkon =, diken, düşman e f).
  *  1. Johari Bazaar: Mavi Çömlekçi Gopal Usta'nın tezgâhı başta, yanında sokağın ineği. Dibi düz kuru çukurda dash öğretilir.
  *     Tentelerden (=) pembe kemerli çarşının damına çıkılır (kemerlerin altından da yürünür); ikinci blokun çatı köşkünün
- *     üstünde ilk mavi çömlek. Sokakta dikenli çukur zıpla + dash, düşman e.
+ *     üstünde ilk mavi çömlek. Damın ardında ilk uçurtma (ü) alçak,
+ *     dikensiz avluyu geçirir; sokakta düşman e.
  *  2. Hawa Mahal: asılı cumba sütunuyla cephe arasındaki bacada duvar sekmesi; bacanın dibinde sağdaki karanlık kemerin (%)
  *     içinde gizli pul. Cephenin tepe katının üstünde ikinci çömlek; sağdan basamak basamak inilir, uçan düşman f.
- *  3. Jantar Mantar: Jai Prakash'ın iki dikenli çanağı zıplanır; Samrat Yantra'nın dev güneş saati basamaklarıyla gnomonun
- *     tepesine (üçüncü çömlek), oradan çeyrek yayın setine inilir. Setteki dikenli hendek zıpla + dash.
+ *  3. Jantar Mantar: Jai Prakash'ın iki dikenli çanağı zıplanır; dikenli hendeğin üstünde sırayla beliren kadranlı ritim taşlarıyla
+ *     ({ }) gnomonun tepesine çıkılır (üçüncü çömlek). Ardındaki on karoluk diken yalnız uçurtmayla geçilir; uçurtma zeminin üstünde durur.
  *  4. Panna Meena Kund: basamak kuyusuna çapraz basamaklardan düşerek inilir; dipte çatlak basamaklar (X) basınca dökülür,
  *     düşen derin suda yüzer. Bayrak dipte; karşı duvarın zikzak balkonlarından (=) ağza çıkılır.
  *  5. Amber Kalesi: surun gediği (dikenli) zıpla + dash, burcun üstünden, ikinci gedik zıplanır. Tepeden basamaklarla inilir;
@@ -35,10 +36,10 @@ export const road: CityRoad = {
       '                                #############   #########################                       ',
       '                             ===#############   #########################                       ',
       '                                #     #     #   #     #     #     #     #                       ',
-      '                         ====   #     #     #   #     #     #     #     #                       ',
+      '                         ====   #     #     #   #     #     #     #     #   |ü           |      ',
       '  P  n s  ?  k                  #     #     #   #     #     #     #     #  F                e   ',
-      '#################    ##############################################################    #########',
-      '###################################################################################^^^^#########',
+      '#################    ###########################################################        ########',
+      '################################################################################################',
       '################################################################################################',
       '################################################################################################',
     ],
@@ -79,17 +80,17 @@ export const road: CityRoad = {
       '                                                  ##                                ',
       '                                                ####                                ',
       '                                              ######                                ',
-      '                                            ########                                ',
-      '                                          ##########   F              e             ',
-      '                                        ##################       ###########    ####',
-      '                                      #####################     ############    ####',
-      '                                    ########################   #############^^^^####',
-      '                                  ##################################################',
-      '                                ####################################################',
-      '                              ######################################################',
-      '                            ########################################################',
-      '   ?   n                  ##########################################################',
-      '############   ####   ##############################################################',
+      '                                            ########              |ü              | ',
+      '                                            ########   F                            ',
+      '                                         }} ##############       #####          ####',
+      '                                            ###############     ######          ####',
+      '                                     ##     ################   #######^^^^^^^^^^####',
+      '                                            ########################################',
+      '                                 {{         ########################################',
+      '                                            ########################################',
+      '                            ##              ########################################',
+      '   ?   n                  ####              ########################################',
+      '############   ####   ########^^^^^^^^^^^^^^########################################',
       '############^^^####^^^##############################################################',
       '####################################################################################',
       '####################################################################################',

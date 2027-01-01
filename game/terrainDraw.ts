@@ -602,7 +602,7 @@ const LOOK2: Partial<Record<CityKey, Look & { pal: Pal }>> = {
   // Qorikancha (Cusco): Güneş Tapınağı'nın kusursuz kesilmiş, sıra sıra dizili koyu andezit blokları; üstü taş silme
   cusco: { mat: 'quadratum', cap: 'stone', pal: { tile: '#6e6a68', tileLight: '#9a948e', tileDark: '#2c2a2c', tileTop: '#b0a898' } },
   // Makar Sankranti damları (Jaipur): damların kireç sıvalı açık pembe kesme taşı; üstü dam korkuluğunun mazgalları
-  jaipur: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#d8a08c', tileLight: '#f2c6b2', tileDark: '#64383a', tileTop: '#f0d2bc' } },
+  jaipur: { mat: 'ashlar', cap: 'merlon', pal: { tile: '#d8a08c', tileLight: '#f2c6b2', tileDark: '#64383a', tileTop: '#eab08a' } },
   // Registan (Semerkant): meydanın iri, düzgün kesilmiş açık kum rengi taş döşemesi; üstü medrese cephesinin firuze çini şeridi
   semerkant: { mat: 'quadratum', cap: 'cini', pal: { tile: '#cdb08a', tileLight: '#ecd6ae', tileDark: '#5a4432', tileTop: '#e6cfa2' } },
   // Hoàn Kiếm Gölü ve su kuklası sahnesi (Hanoi): kırmızı vernikli ahşap sütunların ve köprünün koyu şarap-kahve tuğlası; üstü taş silme
@@ -1043,10 +1043,10 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
   // Amber's honey battlements
   jaipur: [
     null,
-    { mat: 'quadratum', cap: 'stone', pal: { tile: '#b84c3c', tileLight: '#f09874', tileDark: '#481c24', tileTop: '#ffe8d0' }, chip: 0.1, dress: 0.1, sheet: 'lace' },
-    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d0a44c', tileLight: '#ffe08c', tileDark: '#54381e', tileTop: '#fff4d0' }, bw: 1.6, bh: 1.3, chip: 0.1, dress: 0.1 },
-    { mat: 'karst', cap: 'stone', pal: { tile: '#78805c', tileLight: '#b8bc8c', tileDark: '#262e2a', tileTop: '#e4e4bc' }, dress: 1.8 },
-    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#c08840', tileLight: '#f8c878', tileDark: '#4c2e20', tileTop: '#ffe8b4' }, chip: 1, dress: 1 },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#b84c3c', tileLight: '#f09874', tileDark: '#481c24', tileTop: '#f2b488' }, chip: 0.1, dress: 0.1, sheet: 'lace' },
+    { mat: 'quadratum', cap: 'stone', pal: { tile: '#d0a44c', tileLight: '#ffe08c', tileDark: '#54381e', tileTop: '#f4cc78' }, bw: 1.6, bh: 1.3, chip: 0.1, dress: 0.1 },
+    { mat: 'karst', cap: 'stone', pal: { tile: '#78805c', tileLight: '#b8bc8c', tileDark: '#262e2a', tileTop: '#c8c684' }, dress: 1.8 },
+    { mat: 'cyclop', cap: 'merlon', pal: { tile: '#c08840', tileLight: '#f8c878', tileDark: '#4c2e20', tileTop: '#f2c070' }, chip: 1, dress: 1 },
   ],
   // Hong Kong: Mong Kok's grey blocks -> the Mid-Levels' mossy retaining walls -> Wan Chai's Blue House -> the Star Ferry's green hull plates -> the
   // Peak's brown hill rock

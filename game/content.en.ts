@@ -3102,7 +3102,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     subtitle: 'Blue Domes and the Silk Road',
     item: 'Samarkand Bread',
     nickname: 'Jewel of the East',
-    intro: 'Climb from the awnings of the Siab Bazaar onto the market’s dome, then wall-jump up the blue-domed lane of Shah-i-Zinda. On the Silk Road, ride a camel cart across the valley of camel thorn and climb the caravanserai’s balconies to its roof. Rise to the tower on the turning gears of the Ulugh Beg Observatory and run without stopping over the cracked bricks of Bibi-Khanym. On the square road, the plates of the Registan swap fired brick for turquoise tile.',
+    intro: 'Climb from the awnings of the Siab Bazaar onto the market’s dome, then wall-jump up the blue-domed lane of Shah-i-Zinda. On the Silk Road, ride a camel cart across the valley of camel thorn and bounce up the springs to the caravanserai’s roof. Rise to the tower on the turning gears of the Ulugh Beg Observatory and run without stopping over the cracked bricks of Bibi-Khanym. On the square road, the plates of the Registan swap fired brick for turquoise tile.',
     note: 'The scent of dried apricots has soaked into this page, and its edges are painted in turquoise ink. In the margin: ‘Samarkand was the crossroads of the Silk Road; silk from China and spices from India changed hands here. While you gaze at the blue of the domes, mind your feet: some of these bricks are older than you. The notebook’s next page runs south, to India; don’t rush, this page is read slowly.’',
     facts: [
       { title: 'Samarkand Bread', text: 'It is baked stuck to the inner wall of a tandoor, and a pattern is pressed into its centre with a stamp called a chekich. It is famous for staying fresh for a long time; in the old days it was given to caravan travellers as provisions.' },
@@ -3113,9 +3113,9 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Siab Bazaar: jump the dry pit and press dash in mid-air; if you fall, walk out. Clear the spiked pit on the far side with jump + dash too.',
       'Shah-i-Zinda: pass under the overhanging wall and wall-jump to the top. Clear the spiked trench with jump + dash, and watch out for the wasp.',
-      'The Silk Road: jump onto the camel cart to cross the valley. The second cart crosses the thorns: stay on until it stops.',
+      'The Silk Road: jump onto the camel cart and stay on over the thorns until it stops. Then bounce from spring to spring up to the caravanserai’s roof.',
       'Ulugh Beg Observatory: ride the gear’s tray and jump to the gallery at the top. Under the bazaar arch, pass when the hammer lifts, then jump the spikes.',
-      'Bibi-Khanym: pass under the foot of the arch and wall-jump between it and the portal. The cracked bricks crumble: don’t stop, run across.',
+      'Bibi-Khanym: cracked bricks crumble underfoot, so keep jumping until you are on top of the portal. Don’t stop on the cracked row up there either.',
     ],
     npcs: [
       { name: 'Bahodir the Baker', text: 'Assalomu alaykum! I bake my bread stuck to the hot wall of the tandoor and press a pattern into its centre with a stamp. I dropped three along the road: one on the dome of the Siab Bazaar, one on the roof of the caravanserai, the last on the observatory’s tower.' },
@@ -3156,7 +3156,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     subtitle: 'Pink Bazaars and Rooftops Full of Kites',
     item: 'Blue Pottery',
     nickname: 'The Pink City',
-    intro: 'Climb from the pink arches of Johari Bazaar onto the market roof and wall-jump up the latticed face of Hawa Mahal. Scale the steps of the giant sundial at Jantar Mantar and drop into Panna Meena Kund down its criss-cross stairs. Cross the walls of Amber Fort; on the square road, hang on to the kites of the Makar Sankranti festival and cross from rooftop to rooftop.',
+    intro: 'Climb from the pink arches of Johari Bazaar onto the market roof and wall-jump up the latticed face of Hawa Mahal. Climb the sundial stones that come and go at Jantar Mantar and drop into Panna Meena Kund down its criss-cross stairs. Cross the walls of Amber Fort; on the square road, hang on to the kites of the Makar Sankranti festival and cross from rooftop to rooftop.',
     note: 'The corner of this page is dusted with pink powder, and the tip of a red kite string is caught between the pages. In the margin: ‘In Jaipur everything looks pink, but in January the real colour is in the sky: the whole city goes up on the rooftops and everyone tries to cut everyone else’s string. Look at the lattice windows of Hawa Mahal; whoever looks out sees you, and you never see them. Don’t rush, even the sundial is two seconds off.’',
     facts: [
       { title: 'The Pink City', text: 'Jaipur was founded in 1727 by Maharaja Sawai Jai Singh II; it is one of the first planned cities of modern India, laid out on a grid. In 1876 the old city was painted pink for the visit of the Prince of Wales, and its façades are still kept that colour today.' },
@@ -3165,16 +3165,16 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     ],
     secret: { title: 'The Stairs of the Well', text: 'The criss-cross steps of Panna Meena Kund are laid out so that, as the legend goes, whoever goes down can never come back up by the same stairs. Said to date from the 16th century, the well collects rainwater; in the summer heat villagers used to sit on its steps to cool off.' },
     hints: [
-      'Johari Bazaar: jump the dry pit and press dash in mid-air; if you fall, walk out. Clear the spiked pit in the street with jump + dash too.',
+      'Johari Bazaar: jump the dry pit and press dash in mid-air. Past the roof, jump up and hold the kite’s spool: it carries you across.',
       'Hawa Mahal: go under the bay column and wall-jump up the narrow shaft to the top. Climb down the steps on the right.',
-      'Jantar Mantar: jump over the thorns in the bowls and climb to the top of the Samrat Yantra. Clear the spiked trench on the terrace with jump + dash.',
+      'Jantar Mantar: the dial stones appear in turn, so jump to the next before the dial runs out. Behind the Samrat Yantra, hold the kite to cross the thorns.',
       'Panna Meena Kund: the cracked steps at the bottom crumble, so keep running; if you fall, swim. Zigzag up the far wall’s balconies to the mouth of the well.',
       'Amber Fort: cross the wide spiked gap with jump + dash and the narrow one with a jump. Climb down the steps from the top of the bastion.',
     ],
     npcs: [
       { name: 'Gopal the Blue Potter', text: 'Namaste! My pots aren’t kneaded from clay: quartz powder, glass and plenty of patience. I dropped three blue pots along the road: one on the market’s rooftop pavilion, one on top of Hawa Mahal, the last on the highest step of the sundial.' },
       { name: 'Auntie Kamla', text: 'From the hundreds of windows of Hawa Mahal the ladies of the palace watched the festivals in the street without being seen. Wall-jump up between the bay column and the façade. At the foot of the shaft, look to your right: someone forgot an old stamp in the dark arch.' },
-      { name: 'Arjun the Guide', text: 'The Samrat Yantra is the world’s largest stone sundial; its shadow tells the time to within about two seconds. Count the steps and climb to the top. The stone bowls in front of it measure the sky, but they’re full of thorns, so jump over them.' },
+      { name: 'Arjun the Guide', text: 'The Samrat Yantra is the world’s largest stone sundial; its shadow tells the time to within about two seconds. Watch the dial stones and climb to the top. The stone bowls in front of it measure the sky, but they’re full of thorns, so jump over them.' },
       { name: 'Uncle Vikram', text: 'The walls of Amber Fort run from hill to hill; I’ve been their watchman for forty years. There are spikes at the bottom of the gaps: jump, then press dash in mid-air. Once you’re down the steps, the square gate is at the end of the road.' },
     ],
     quips: ['Pots break and get fired again; up you get!', 'If your kite came down, wind in the string and try again.', 'The sundial’s shadow never hurries; try once more.', 'Have a glass of masala chai and try again.'],

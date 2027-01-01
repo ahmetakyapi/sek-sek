@@ -10362,8 +10362,9 @@ export class Renderer {
 
   /**
    * Uçurtma tutunma ipucu (17 Aralık 2026, kullanıcı: "uçurtmaya tutunma daha kolay olsun, anlaşılsın"): tutamağın çevresinde nabız
-   * gibi atan halka tutulabilen alanı (`KITE.reachX/reachUp/reachDown`) gösterir; oyuncu havada alana girince halka parlar ve
-   * dolar ("şimdi tutunur"), yaklaşırken yukarı bakan oklar "zıpla, tutun" der. Yalnız çizim.
+   * gibi atan halka elin varacağı yeri gösterir; gerçek alan (`KITE.reachX/reachUp/reachDown`, gövdenin üstüne göre) ondan geniştir.
+   * (Halka eskiden alanın kendisi kadardı: gövdesi halkadan geçen ama eli üstünde kalan oyuncu tutunacağını sanıp düşüyordu; elle
+   * oynanan Jaipur.) Oyuncu havada alana girince halka parlar ve dolar ("şimdi tutunur"), yaklaşırken yukarı bakan oklar "zıpla, tutun" der. Yalnız çizim.
    */
   private drawKiteCue(w: World, k: World['kites'][number], cx: number, cy: number) {
     const p = w.player
@@ -10380,11 +10381,11 @@ export class Renderer {
     c.save()
     c.lineCap = 'round'
     c.lineJoin = 'round'
-    // tutulabilen alan: yumuşak oval halka
+    // tutamağın çevresinde küçük halka
     c.strokeStyle = inReach ? 'rgba(255,240,170,0.95)' : `rgba(255,255,255,${0.28 + 0.3 * pulse})`
     c.lineWidth = Math.max(1.5, sc * (inReach ? 1.6 : 1))
     c.beginPath()
-    c.ellipse(x, y - sc * 1, sc * (KITE.reachX + pulse * 1.5), sc * ((KITE.reachUp + KITE.reachDown) / 2 + pulse * 1.5), 0, 0, Math.PI * 2)
+    c.ellipse(x, y - sc * 1, sc * (7 + pulse * 1.5), sc * (7 + pulse * 1.5), 0, 0, Math.PI * 2)
     c.stroke()
     if (inReach) {
       c.fillStyle = 'rgba(255,240,170,0.2)'

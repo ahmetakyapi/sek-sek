@@ -95,7 +95,7 @@ Ortam değişkenleri ve eşikler: `.claude/rules/verification.md`.
 `verify-prelude` (yalnız meydan yolunu yazarken) · `verify-levels` · `verify-respawn` · `verify-items` · `verify-enemies` · `verify-chase` · `audit-difficulty` ·
 `audit-reach` · `bossbot` · `audit-clearance`. (`verify-respawn` artık her (bayrak, durum) çiftinden yalnız bir sonraki bayrağa dek çözer ve varışları
 iş listesine ekler: kanıt aynı, süre haritanın bir katı değil, parça sayısı kadar küçük adımlar.)
-Sonra `node scripts/run.mjs scripts/solver-time.ts <id>` (parça toplamı; tam harita yakınsamıyorsa da çalışır, eski kip `--tam`) → `game/medals.ts` `SOLVER_TIME` (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
+Sonra `node scripts/run.mjs scripts/solver-time.ts <id>` (parça toplamı; tam harita yakınsamıyorsa da çalışır, eski kip `--tam`) → son satırdaki "meydan yolu dahil" toplam `game/medals.ts` `SOLVER_TIME`a (TASLAK yorumunu sil); bossbot'un "insan paylı" süresi → `BOSS_TIME`.
 Metinler: `npx tsx scripts/check-text.ts <id>` (tabela/kişi sayısı, metinde geçen mekanik haritada var mı) ve `--hepsi` ile kişi sözlerine de göz at.
 `npx tsx scripts/city-check.ts <id>` ile kalan taslakları ara. [Hedefli kontrolleri](../../../CLAUDE.md#hedefli-kontroller)
 ajanlar görevlerinde, tam test ve derlemeyi ana oturum birleşik sürümde çalıştırır.
@@ -154,7 +154,7 @@ Tarihli öğrenilenlerin tamamı (boss hamleleri, kural kanıtı, metin, ad, hik
 - `npx tsx scripts/city-check.ts <id>` OK ve `grep -rn TASLAK game components lib README.md app .github` bu şehir için boş.
 - `npx tsx scripts/city-quick.ts <id>` temiz (tasarım ve benzerlik uyarıları okunmuş, gerekçesiz uyarı yok).
 - `JOBS=2 HIZLI=1 OUT="$(mktemp -d)" bash scripts/verify-all.sh <id>` her adımı ✓ (⏱ TIMEOUT geçti sayılmaz).
-- `SOLVER_TIME` ≤ 140 sn ve `BOSS_TIME` ≤ 45 sn ölçülüp `game/medals.ts`e yazıldı; `npx tsx scripts/check-text.ts <id>` temiz.
+- Yol parçalarının toplamı ≤ 140 sn (`SOLVER_TIME`a meydan yolu dahil toplam yazılır) ve `BOSS_TIME` ≤ 45 sn ölçülüp `game/medals.ts`e yazıldı; `npx tsx scripts/check-text.ts <id>` temiz.
 - Şehir kartı harita bittikten sonra üretildi ve açılıp bakıldı; en az bir masaüstü ve bir `--telefon` önizlemesi okundu.
 - Birleşik sürümde `bash scripts/check.sh` geçti; `npm run build` ana oturumda koştu (yeni şehirde skor kartı derlemede üretilir).
 

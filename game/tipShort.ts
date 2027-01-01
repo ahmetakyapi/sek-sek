@@ -70,7 +70,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   lantern: ['Ateşi al, sönmeden fenere taşı. Dash söndürür.', 'Carry the flame to the lantern. Dashing puts it out.'],
   'boss:charge': ['Üstüne koşacak: atla ya da kenara çekil.', 'It will charge: jump over or step aside.'],
   'boss:dive': ['Gölgesinden çekil. İnince dalga çıkarsa üstünden atla.', 'Leave its shadow. If a wave rolls out, jump over it.'],
-  'boss:hop': ['İnişinden uzak dur; dalga çıkarsa atla.', 'Keep clear of its landing; jump any wave.'],
+  'boss:hop': ['Gideceğin yere sıçrar: inişinden uzak dur.', 'It hops to where you are heading: keep clear of its landing.'],
   'boss:burrow': ['Kabaran yerden uzak dur, savurduğunu atla.', 'Leave the swelling ground, jump what it flings.'],
   'boss:throw': ['Büyüyen gölgeden çekil, düz gelen topu atla.', 'Step off the growing shadow, jump the low ball.'],
   'boss:sweep': ['Dalga birkaç kez gelir: her birinin üstünden atla.', 'The wave comes more than once: jump each one.'],
@@ -99,4 +99,10 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   bow: ['Uçan ve saplanan ok seni taşır.', 'Arrows carry you, flying or stuck.'],
   stained: ['Cam yalnız ışık altında taşır.', 'The glass holds you only in the light.'],
   stunt: ['Yıldız seni dublörünle yer değiştirir.', 'The star swaps you with your double.'],
+}
+
+/** güçlü boss'ta (bu kademeden başlayarak) hamlenin eki vardır: kart onu da söyler, zayıf boss'ta hiç anmaz (elle oynanan Jaipur, Samarkand) */
+export const TIER_SHORT: Readonly<Record<string, { from: number; text: readonly [tr: string, en: string] }>> = {
+  'boss:charge': { from: 3, text: ['Duvardan geri döner: iki kez üstünden atla.', 'It turns back off the wall: jump over it twice.'] },
+  'boss:hop': { from: 3, text: ['İnişinden uzak dur, yerden çıkan dalgayı atla.', 'Keep clear of its landing and jump the wave.'] },
 }

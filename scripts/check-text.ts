@@ -110,7 +110,7 @@ export const MECHS: Mech[] = [
   { name: 'balon', re: /balon(a|la|u|dan) (bin|atla|yüksel|in\b)/, chars: 'őŐ' },
   { name: 'mochi', re: /mochi(ye|nin|de|den)/, chars: 'ń' },
   { name: 'kilit taşı', re: /kilit taş(ı|ını|ına)/, chars: 'ť' },
-  { name: 'dantel makarası', re: /makara/, chars: 'ļ' },
+  { name: 'dantel makarası', re: /(?<!uçurtmanın )makara/, chars: 'ļ' },
   { name: 'taş yılan', re: /yılan(ın|ı)? (baş|sırt|gövde|yol)/, chars: 'Ź' },
   { name: 'okçu yayı', re: /ok(un|ların) (üst|sırt)|saplı ok|saplanan ok/, chars: 'ĵĴ' },
   { name: 'vitray', re: /vitray (karo|yol|cam)|ışıkla (birlikte )?yürü/, chars: 'ř' },

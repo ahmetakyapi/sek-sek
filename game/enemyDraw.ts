@@ -13919,12 +13919,16 @@ function longtailTopBangkok(c: Ctx, t: number, w: number, bow: number, stern: nu
 /**
  * Semerkant'ın kervan arabası (tramvayın yerine; kural ve boy aynı): İpek Yolu'nun iki dev tekerlekli ahşap arbası, kasasında
  * halı serili sedir ve arkada denk denk ipek; gidiş yönünde onu çeken iki hörgüçlü Baktriya devesi, boynunda kervan çanı.
- * Havai tel ve ray yok; hattın boyunca tozlu tekerlek izi. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
+ * Havai tel ve ray yok; hat kazıklardır, tahtası arbayla birlikte gider. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
  */
 function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
-  // yolda iki tekerlek izi
-  line(c, [wire[0], 10.2, wire[1], 10.2], 0.7, 'rgba(150,110,70,0.55)', false)
-  line(c, [wire[0], 9.2, wire[1], 9.2], 0.4, 'rgba(240,220,180,0.5)', false)
+  // kervan hattı: seyrek kazıklar, aralarında sarkan ip. Kesintisiz tahta çizilmez: oyuncuyu taşımayan yol köprü sanılırdı
+  for (let x = wire[0] + 8; x < wire[1] - 2; x += 24) {
+    line(c, [x, 11.4, x, 25], 1.9, '#4a2e1c', false)
+    line(c, [x - 0.4, 11.4, x - 0.4, 25], 0.7, '#8a5c38', false)
+    ell(c, x, 11.2, 1.7, 0.8, '#b07c4c', '#4a2e1c')
+    if (x + 24 < wire[1] - 2) line(c, [x, 13, x + 6, 15.6, x + 12, 16.6, x + 18, 15.6, x + 24, 13], 0.6, '#c8a878')
+  }
   dab(c, w / 2, 10.2, w / 2 + 3, 1, 'rgba(30,20,30,0.28)')
   const mx = w / 2
   c.save()
@@ -13933,6 +13937,11 @@ function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number],
     c.translate(w, 0)
     c.scale(-1, 1)
   }
+  // arbanın ve devenin altında onlarla giden tahta
+  line(c, [-3, 11.4, w + 22, 11.4], 2.6, '#4a2e1c', false)
+  line(c, [-3, 11, w + 22, 11], 1.7, '#b07c4c', false)
+  line(c, [-3, 10.3, w + 22, 10.3], 0.4, '#e2b880', false)
+  for (let x = 3; x < w + 20; x += 8) line(c, [x, 10.4, x, 12], 0.5, '#5e3c24', false)
   const step = moving ? t * 7 : 0
   // deve: kasanın önünde, sırtında kırmızı halı, boynunda çan
   const CM = '#a87a48'

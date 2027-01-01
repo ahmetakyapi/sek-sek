@@ -154,6 +154,8 @@ export interface CityStyle {
   accent: string
   water: [string, string, string]
   spike: [string, string]
+  /** süzülen taç yapraklarının renkleri (boşsa kiraz pembesi) */
+  petals?: string[]
   weather: 'gulls' | 'dust' | 'petals' | 'leaves' | 'snow' | 'storm' | 'rain'
   enemyGround: string
   enemyFly: string
@@ -2320,7 +2322,7 @@ export const CITY: Record<CityKey, CityStyle> = {
     far: '#c4988e',
     mid: '#c47a64',
     near: '#7a3e36',
-    tileTop: '#f2caa2',
+    tileTop: '#eeae7e',
     tile: '#d48c72',
     tileDark: '#6a3430',
     tileLight: '#f2b698',
@@ -2329,6 +2331,8 @@ export const CITY: Record<CityKey, CityStyle> = {
     water: ['#3a8a96', '#245e68', '#d6ecea'],
     spike: ['#4a3430', '#1e1614'],
     weather: 'petals',
+    // kadife çiçeği: turuncu ve safran
+    petals: ['#f59a1e', '#ffb838', '#e8701c', '#f2a040'],
     enemyGround: 'monkey',
     enemyFly: 'wasp',
     animal: 'cow',

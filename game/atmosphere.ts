@@ -19,12 +19,15 @@ type Kind = 'leaf' | 'petal' | 'snow' | 'mote' | 'firefly'
 export interface Mood {
   /** ana ışığın rengi (güneş, ufuk ışıltısı, renk tonu) */
   key: [number, number, number]
+  /** havadaki ışık zerresinin rengi */
+  mote: [number, number, number]
   /** gölge rengi (vinyet, alt kenar) */
   shade: [number, number, number]
   /** güneşin ekrandaki yeri (oran); güneşsiz şehirde gökten yayılan ışık */
   sun: { x: number; y: number } | null
   /** ışığın gücü 0..1 */
   power: number
+  petals: string[]
   /** süzülenlerin türü (yağmur ve fırtına kendi çizimini korur, burada ek olarak toz) */
   drift: Kind[]
 }
@@ -73,9 +76,12 @@ export function moodOf(s: CityStyle): Mood {
               : ['mote', 'mote', 'leaf']
   return {
     key,
+    // sıcak şehirde zerre belirgin amber: açık renkli zerre kar gibi okunuyordu (elle oynanan Jaipur)
+    mote: cold || wet ? key : mix(key, [236, 148, 62], 0.7),
     shade,
     sun: s.sun ? { x: s.sun.x, y: 0.12 + s.sun.y * 0.3 } : null,
     power: cold ? 0.55 : wet ? 0.35 : 1,
+    petals: s.petals ?? PETAL_COLORS,
     drift,
   }
 }
@@ -245,7 +251,7 @@ export class Atmosphere {
     if (blur > 0) c.filter = `blur(${blur}px)`
     c.translate(S / 2, S / 2)
     if (kind === 'mote' || kind === 'firefly') {
-      const col = kind === 'firefly' ? [255, 236, 140] : this.mood.key
+      const col = kind === 'firefly' ? [255, 236, 140] : this.mood.mote
       const g = c.createRadialGradient(0, 0, 0, 0, 0, size)
       g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},0.95)`)
       g.addColorStop(0.35, `rgba(${col[0]},${col[1]},${col[2]},0.45)`)
@@ -265,7 +271,7 @@ export class Atmosphere {
       c.fill()
     } else {
       // yaprak / taç yaprağı: iki tonlu, ortası damarlı, sol üstten ışık
-      const base = kind === 'leaf' ? LEAF_COLORS[hue % LEAF_COLORS.length] : PETAL_COLORS[hue % PETAL_COLORS.length]
+      const base = kind === 'leaf' ? LEAF_COLORS[hue % LEAF_COLORS.length] : this.mood.petals[hue % this.mood.petals.length]
       c.fillStyle = base
       c.beginPath()
       c.moveTo(-size, 0)

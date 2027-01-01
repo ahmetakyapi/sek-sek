@@ -1,4 +1,4 @@
-import { SOLVER_TIME } from '../game/medals'
+import { FLOOR_TIME, SOLVER_TIME } from '../game/medals'
 import { describe, expect, it } from 'vitest'
 import { CHALLENGES, challengeLevel } from '../game/challenges'
 import { record } from '../game/ghost'
@@ -31,7 +31,7 @@ describe('hile önleme: alt süre sınırı', () => {
   it('kuralsız tam şehirde sınır çözücü süresinin yarısı: şehir, %100, haftanın ve ayın şehri, Turnuva 2.0, tam tur', () => {
     for (const l of ALL_LEVELS) {
       const floor = minScoreMs(`${l.id}@s`)
-      expect(floor, l.id).toBe(Math.max(minTimeMs(l), Math.floor(SOLVER[l.id] * 500)))
+      expect(floor, l.id).toBe(Math.max(minTimeMs(l), Math.floor((FLOOR_TIME[l.id] ?? SOLVER[l.id]) * 500)))
       expect(floor, l.id).toBeLessThan(SOLVER[l.id] * 1000 * 0.6)
       for (const key of [`yuzde:${l.id}`, `haftasehir:2026-H52:${l.id}`, `ayin:2026-12:${l.id}`, `turnuva:2026-H52:${l.id}`]) expect(minScoreMs(key), key).toBe(floor)
     }

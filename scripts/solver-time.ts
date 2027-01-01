@@ -8,8 +8,8 @@
  *   node scripts/run.mjs scripts/solver-time.ts --tam <şehir ...>     eski kip: bütün haritayı çıkışa dek çöz, yolu baştan oynat
  *
  * Varsayılan süre, eski kipte olduğu gibi ilk bulunan yolun süresidir (SOLVER_TIME değerleri böyle ölçülmüştü); `--en-iyi` en kısa yoldur.
- * Parça kipinde son satır `<şehir> <yol parçaları toplamı> (meydan yolu dahil <toplam>)`; medals.ts / antiCheat için yol parçaları
- * toplamı (kapıdan öncesi) ile meydan yolunun süresi ayrı ayrı görünür, hangisini kullanacağın şehrin kaydındaki yoruma bağlıdır.
+ * Parça kipinde son satır `<şehir> <yol parçaları toplamı> (meydan yolu dahil <toplam>)`; medals.ts `SOLVER_TIME`e
+ * meydan yolu dahil toplam yazılır; yol toplamı yalnız tasarım sınırı içindir (≤ 140 sn).
  * Parça sınırında oyuncu durarak başlar (hız 0, anahtar yok, düğme kapalı): bir önceki parçadan taşınan ivme sayılmaz; her şehir
  * için aynı kural, bu yüzden toplam tam haritadaki süreden birkaç sn farklı olabilir (BUDGET: çözücü açılım sınırı).
  */

@@ -1145,7 +1145,7 @@ export default function Game() {
           if (w.started && !w.complete && !renderer.dialogUp && nowMs >= tipUntilRef.current) {
             const first = nextTip(w, { x: renderer.camX, y: renderer.camY, w: renderer.viewW, h: renderer.viewH }, tipSeenRef.current)
             if (first) {
-              const nt = briefTip(first, w.level.city)
+              const nt = briefTip(first, w.level.city, Math.max(w.boss?.def.tier ?? 1, w.boss2?.def.tier ?? 1))
               const ms = tipMs(nt, langRef.current === 'en')
               tipSeenRef.current.add(nt.id)
               tipUntilRef.current = nowMs + ms + 700

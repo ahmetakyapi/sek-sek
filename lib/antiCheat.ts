@@ -14,7 +14,7 @@ import { RAIL, VANE } from '@/game/wonders'
 import { ALL_CHALLENGES, challengeLevel } from '@/game/challenges'
 import { gunlukParkur } from '@/game/dailyCourses'
 import { ALL_LEVELS, LEVELS, FIRST_BOOK } from '@/game/levels'
-import { SOLVER_TIME } from '@/game/medals'
+import { FLOOR_TIME, SOLVER_TIME } from '@/game/medals'
 import { PHYS, World } from '@/game/sim'
 import { T, type LevelDef } from '@/game/types'
 import { dailyMini, dailyRun, tournamentV2 } from './extras'
@@ -80,7 +80,7 @@ const CITY_SAFETY = 0.5
  * Şehrin baştan sona, kuralsız koşulduğu tabloların alt sınırı (ms): dash sınırı engeli, beklemeyi ve boss'u saymadığı için gerçek
  * koşunun çok altındadır. Kural fiziği yolu kısaltabilir: kurallı, günlük, aynalı ve kesit tablolar `minTimeMs` ile kalır.
  */
-export const cityFloorMs = (level: LevelDef) => Math.max(minTimeMs(level), Math.floor((SOLVER_TIME[level.id] ?? 0) * CITY_SAFETY * 1000))
+export const cityFloorMs = (level: LevelDef) => Math.max(minTimeMs(level), Math.floor((FLOOR_TIME[level.id] ?? SOLVER_TIME[level.id] ?? 0) * CITY_SAFETY * 1000))
 
 const pickCache = new Map<string, { items: number; stamp: boolean; charm: boolean }>()
 /**

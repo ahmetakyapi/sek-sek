@@ -58,5 +58,7 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   dubai: ['Çeşme yayları genişledi, Deira çarşısına bayrak geldi, çöl şahini artık kanat çırparak uçuyor.', 'The fountain springs are wider, Deira has a new flag and the desert falcon now beats its wings in flight.'],
   sanghay: ['Maglev gerçek bir hızlı tren oldu, tokmaklar artık ekranda görünür, son mantı Yu Bahçesi’nde.', 'The maglev is now a true fast train, the pile drivers stay in view and the last dumpling is in Yu Garden.'],
   varanasi: ['Son çukur artık uçurtmayla geçilir, halatın iniş yeri boşaldı, çatıya ve dokumacılara bayrak geldi.', 'A kite now carries you over the last trench, the rope’s landing is clear, and two new flags wait on the way.'],
+  jaipur: ['Uçurtma artık yolun başında, güneş saatinin taşları sırayla belirir, şehir sıcak renklerine kavuştu.', 'Kites now start early, the sundial’s stones come and go in turn, and the city has its warm colours back.'],
+  semerkant: ['Deve arabası kazıkların üstünden gider, kervansaraya yaylarla, taç kapıya çatlak tuğlalarla çıkılır.', 'The camel cart now runs on wooden posts; springs and cracked bricks now lead up to the rooftops.'],
   taipei: ['Meydanda son kapıya tahterevalliyle fırlanır, teleferikten sonra bayrak var, yolda daha az diken kaldı.', 'In the square you launch off a seesaw to the last gate; a flag follows the gondola and there are fewer spikes.'],
 }

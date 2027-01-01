@@ -294,7 +294,7 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
   if (!w.rhythmOn(t)) {
     const soon = left < RHYTHM.warn
     stamp(c, v, `rg${a}${soon}`, x, y, T, T, 1, (g) => ghost(g, col, soon))
-    if (w.level.city === 'bern') clockFace(c, x + 8, y + 8, left / RHYTHM.half, deep, 0.6)
+    if (w.level.city === 'bern' || w.level.city === 'jaipur') clockFace(c, x + 8, y + 8, left / RHYTHM.half, deep, 0.6)
     return
   }
   // about to go: it blinks (steady and pale when motion is reduced)
@@ -312,7 +312,8 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
     oval(g, 8.2, 8.5, 4.3, 4.3, deep)
   })
   const k = left / RHYTHM.half
-  if (city === 'bern') {
+  // Bern'in saati, Jaipur'un güneş saati: kalan süre kadranda
+  if (city === 'bern' || city === 'jaipur') {
     clockFace(c, x + 8, y + 8, k, deep, 1)
     c.globalAlpha = 1
     return

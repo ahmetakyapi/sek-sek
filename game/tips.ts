@@ -11,7 +11,7 @@ import type { BossMove } from './boss'
 import { COACH_IDS } from './coach'
 import type { World } from './sim'
 import type { CityKey } from './types'
-import { TIP_SHORT } from './tipShort'
+import { TIER_SHORT, TIP_SHORT } from './tipShort'
 
 export interface Tip {
   id: string
@@ -187,8 +187,9 @@ export function nextTip(w: World, view: View, seen: ReadonlySet<string>): Tip | 
 }
 
 /** oyun sırasında gösterilen kart: kısa söz (`tipShort.ts`); uzun anlatım takılana kalır */
-export function briefTip(t: Tip, city?: CityKey): Tip {
-  const short = TIP_SHORT[t.id]
+export function briefTip(t: Tip, city?: CityKey, tier = 1): Tip {
+  const grown = TIER_SHORT[t.id]
+  const short = grown && tier >= grown.from ? grown.text : TIP_SHORT[t.id]
   const local = city && LOCAL_TITLE[city]?.[t.id]
   return { ...t, ...(short && { text: short[0], textEn: short[1] }), ...(local && { title: local[0], titleEn: local[1] }) }
 }

@@ -91,10 +91,9 @@ bakar; yeni bir bulmaca kapısı `wayTo`nun `solid` listesine eklenir, kalıcı 
 - `--harita=<dosya>`: aynı işler düz metin bir deneme haritasında (başlangıç ve çıkış yoksa kendisi koyar). Ölçüyü önce burada bul, sonra parçaya taşı.
 
 **Altın süre**: `node scripts/run.mjs scripts/solver-time.ts <id>` parçaları çözüp süreleri toplar (son satır yol parçaları toplamı ve meydan yolu dahil
-toplam; Oaxaca/Floransa'da tam harita yakınsamaz); süre ilk bulunan yolundur, `--en-iyi` her bayraktan bayrağa en kısa yolu arar (dakikalar, çok daha kısa süre verir). `--tam` eski kip: bütün haritayı çıkışa dek çöz. Süre, bayrak doğuşundan bir sonraki bayrağa dek
+toplam; `SOLVER_TIME`e **toplam** yazılır, madalya meydan yolunu da kapsar; Oaxaca/Floransa'da tam harita yakınsamaz); süre ilk bulunan yolundur, `--en-iyi` her bayraktan bayrağa en kısa yolu arar (dakikalar, çok daha kısa süre verir). `--tam` eski kip: bütün haritayı çıkışa dek çöz. Süre, bayrak doğuşundan bir sonraki bayrağa dek
 çözümlerin toplamıdır (doğuşta oyuncu durarak başlar, taşınan ivme sayılır değil): tam haritadaki süreden farklı olabilir, her şehirde aynı kural.
-Eski SOLVER_TIME değerleriyle birebir tutmaz (Oaxaca 127 kayıtlı, parça toplamı ilk yolda 144,7; Floransa 120 kayıtlı, 108,4): yeni şehirde
-bu araçla ölç, eskiyi toplu değiştirme.
+İlk bulunan yol en kısadan çok uzunsa hile sınırını `FLOOR_TIME` ile ayrı tut (Cartagena, Oaxaca, Porto). Harita kısalınca madalya sıkılaşmasın diye eski süre durur.
 
 **verify-respawn** her (bayrak, durum) çifti için oyuncuyu öldürüp yeniden doğurur ve yalnız SONRAKİ bayrağa (son bayraktan kapıya, kapıdan
 çıkışa) dek çözer; varılan (bayrak, düğme/anahtar durumu) çiftleri iş listesine girer (`scripts/respawn-closure.ts`). Her çift bir sonrakine,
