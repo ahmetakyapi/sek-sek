@@ -1039,6 +1039,20 @@ describe('donan su (Elazığ)', () => {
     expect(w.isSolid(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h / 2) / T))).toBe(false)
   })
 
+  it('yüzeyde yüzen, su donunca buzun üstünde kalır; altı boş ince şeritten düşmez', () => {
+    // yüzeye göre yükseklik: kulacın tepesi (yalnız ayak suda) ile suya batmış gövde arası; son sütun şeridin ucundan taşan gövde
+    for (const x of [5, 7.6])
+      for (const y of [-12, -10, -8, -4, 1, 6]) {
+        const w = mk(['            ', '            ', ' P          ', '####ZZZZ    ', '####        ', '####        ', '####^^^^^^^^'])
+        step(w, FROST_CYCLE.half * 2 - 0.02)
+        Object.assign(w.player, { x: x * T, y: 3 * T + y, vx: 0, vy: 0 })
+        step(w, 0.4)
+        expect(w.frozen).toBe(true)
+        expect([x, y, w.player.dead, w.player.grounded]).toEqual([x, y, false, true])
+        expect(w.player.y + w.player.h).toBeCloseTo(3 * T, 1)
+      }
+  })
+
   it('anlık görüntü donarken içinde kalınan karoları taşır: başka bir dalda kirlenen dünya aynı sonucu verir', () => {
     const map = ['            ', '            ', ' P          ', '####ZZZZ####', '####ZZZZ####', '####ZZZZ####', '############']
     const w = mk(map)

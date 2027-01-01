@@ -3799,10 +3799,13 @@ export class World {
     for (const k of [...this.rhythmHold]) if (!covered.has(k)) this.rhythmHold.delete(k)
   }
 
-  /** donma anında oyuncunun (ve eşin) içindeki donan su karoları beklemeye alınır; çıkılan karo hemen donar */
+  /** donma anında oyuncunun (ve eşin) içindeki donan su karoları beklemeye alınır; çıkılan karo hemen donar. Yüzeyde yüzen
+   *  buzun üstüne kaldırılır: havada asılı ince şeritte buzun içinde kalıp dibinden dikene düşüyordu (elle oynanan Ulaanbaatar) */
   private updateFrost() {
     const phase = this.frozen ? 1 : 0
     const bodies = this.bodies()
+    // kaldırılan gövdenin karosu tutulmaz, hemen donar: yoksa aynı adımda yine suya batar
+    if (phase && this.frostLast === 0) for (const b of bodies) this.liftOnIce(b)
     const covered = new Set<number>()
     for (const b of bodies)
       for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - 0.001) / T); ty++)
@@ -3813,6 +3816,25 @@ export class World {
       if (phase) for (const k of covered) this.frostHold.add(k)
     }
     for (const k of [...this.frostHold]) if (!covered.has(k)) this.frostHold.delete(k)
+  }
+
+  private liftOnIce(b: Player) {
+    const x0 = Math.floor(b.x / T)
+    const x1 = Math.floor((b.x + b.w - 0.001) / T)
+    // gövdenin ortası suda olmasa da ayağı suda olan (kulacın tepesinde, ya da tam donarken düşen) da kaldırılır
+    for (const at of [b.y + b.h / 2, b.y + b.h - 0.001]) {
+      const ty = Math.floor(at / T)
+      let wet = false
+      let open = true
+      for (let tx = x0; tx <= x1; tx++) {
+        wet ||= this.raw(tx, ty) === FROST
+        open &&= this.tile(tx, ty - 1) === EMPTY && !this.isSolid(tx, ty - 1)
+      }
+      if (!wet || !open) continue
+      b.y = ty * T - b.h
+      b.vy = Math.min(b.vy, 0)
+      return
+    }
   }
 
   /** oyuncunun 14 karo çevresinde bu karolardan var mı (ses uyarısı yalnız yakındayken) */

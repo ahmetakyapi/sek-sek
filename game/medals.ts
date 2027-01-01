@@ -119,8 +119,8 @@ export const SOLVER_TIME: Record<string, number> = {
   kito: 133.9, // npx tsx scripts/solver-time.ts kito (road 117.1 + square road 16.8)
   toronto: 130.8, // npx tsx scripts/solver-time.ts toronto (road 115.7 + square road 15.1)
   lapaz: 125.4, // npx tsx scripts/solver-time.ts lapaz (road 104.0 + square road 21.4)
-  osaka: 119.1, // npx tsx scripts/solver-time.ts osaka
-  ulanbator: 132.5, // npx tsx scripts/solver-time.ts ulanbator (road 99.0 + square road 33.4)
+  osaka: 137.3, // npx tsx scripts/solver-time.ts osaka (road 120.5 + square road 16.8)
+  ulanbator: 139.6, // npx tsx scripts/solver-time.ts ulanbator (road 105.7 + square road 33.9)
   manila: 124.5, // npx tsx scripts/solver-time.ts manila (road 101.8 + square road 22.7)
   siemreap: 111.7, // npx tsx scripts/solver-time.ts siemreap (road 95.0 + square road 16.7)
   pisa: 128.9, // npx tsx scripts/solver-time.ts pisa (road 104.2 + square road 24.7)

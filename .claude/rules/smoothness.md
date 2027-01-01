@@ -236,3 +236,8 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   ~18 px öne geçer. "Dash'te yolcu ekranda yerinde kalır" eski kuralı geçersizdir; tavanı yükseltmeden önce `tests/camera.test.ts`'e bak.
 - **Menüde zincir hesabı (29 Aralık 2026).** Tarihten türeyen seçim (`periodPick`) sabit günden bugüne yürür: her günün işi en ucuz hâliyle yazılır (özet öğe başına
   bir kez, sıralama yok), yoksa ekran her gün biraz daha geç açılır. Mağaza'da 404 → 58 ms. Uzun listede ekran dışı tuval `drawWhenIdle` ile çizilir.
+- **Bant payı ve tepe ara değerli konumla (1 Ocak 2027).** Bacada yükselirken çapanın tepesi fizik adımındaki ayaktı, karakter ise ara değerli çiziliyordu:
+  bant dışı payı 60 Hz'de sürekli, 960 Hz'de kare kare açılıp kapanıyor, çevik takip (`chase`) Hz'e göre ayrılıyordu (Şırnak masaüstü 13 px). Şimdi tepe yolcunun
+  kendisiyse çizilen ayağı alınır (`stepFeet`), pay 0-4 px arasında kademelidir. 13 sekiş ritminin 960 Hz'e ortalama farkı 60 Hz'de 17-20 → 5-7, 120 Hz'de
+  13-17 → 2 px; en kötü ritimde 60 Hz'de ~18 px kalır. Yeni eşik yazarken iki yanı aynı konumdan ölç. Yumuşatmayı `w.clock` farkına bağlama: kum saati dünyayı
+  durdurunca saat de durur, yolcu ise oynar (`svy` denendi: kazanç yok, donmada kilitleniyordu).

@@ -41,4 +41,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   valparaiso: ['Meydana çıkmadan önceki bayrakta beklerken artık kimse üstüne yürümüyor.', 'Nothing walks into you anymore while you wait at the last flag before the square.'],
   manila: ['Pazar ve körfez terazilerinin üstündeki tahtalar artık daha yakın, parkta kapının ardındaki diken kalktı.', 'The boards above both scales are closer now, and the spike behind the park gate is gone.'],
   siemreap: ['Sirkteki kanat halkası tam fırladığın yolda, Naga Köprüsü’ndeki dev taşları daha alçak ve geniş.', 'The circus wing ring hangs on your flight path, and the demon stones at Naga Bridge are lower and wider.'],
+  osaka: ['Kalede anahtardan önceki boşluk daraldı, bayrak asansörlerden hemen sonraya geldi.', 'The last gap before the castle key is narrower, and a flag now waits right after the lifts.'],
+  ulanbator: ['Tuul donarken yüzeydeysen artık buzun üstünde kalıyorsun, ilk tahta da genişledi.', 'If you are at the surface when the Tuul freezes you now stay on the ice, and the first plank is wider.'],
 }

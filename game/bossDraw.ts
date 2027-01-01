@@ -17704,7 +17704,10 @@ const PAINT: Record<CityKey, Painter> = {
     const on = (m: string, s: 'warn' | 'attack') => b.move === m && b.state === s
     const swell = on('crush', 'warn')
     const slam = on('crush', 'attack')
-    const suck = b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')
+    // the pull has two halves (`b.n`): dragging the air in, then the bite; the face tells them apart
+    const pull = b.move === 'pull' && (b.state === 'warn' || b.state === 'attack')
+    const suck = pull && b.n === 0
+    const bite = pull && b.n === 1
     const bristle = b.move === 'rain' && (b.state === 'warn' || b.state === 'attack')
     const beam = b.move === 'squeeze' && (b.state === 'warn' || b.state === 'attack')
     const fury = !!b.furious
@@ -17766,13 +17769,14 @@ const PAINT: Record<CityKey, Painter> = {
     eye(c, 8.2 * (0.7 + puffed * 0.3), ey, 2.4, mood, t, RIM_C)
     const mx = 5.2
     const my = cy + RY * 0.36
-    const mr = suck ? 3.2 + Math.sin(t * 16) * 0.3 : swell || bristle ? 1.3 : out ? 2 : 1.7
+    const mr = suck ? 3.2 + Math.sin(t * 16) * 0.3 : bite ? (b.state === 'warn' ? 3 : 2.2) : swell || bristle ? 1.3 : out ? 2 : 1.7
     ell(c, mx, my, mr + 1.3, mr * (out ? 0.6 : 1) + 1.1, '#e0604a', '#96301e')
     ell(c, mx, my, mr * 0.8, mr * (out ? 0.3 : 0.8), '#4a1420')
     if (!suck && !out) {
       rect(c, mx - 1, my - mr * 0.7, 0.9, 1, '#fffaf0')
       rect(c, mx + 0.1, my - mr * 0.7, 0.9, 1, '#fffaf0')
     }
+    if (bite) for (const x of [-1.7, 0.8]) for (const [y, d] of [[-0.75, 1], [0.75, -1]] as const) poly(c, [mx + x, my + mr * y, mx + x + 1.1, my + mr * y, mx + x + 0.55, my + mr * y + d * 1.6], '#fffaf0')
     if (swell) for (const x of [-0.6, 10.2]) dab(c, x, cy + RY * 0.2, 1.7, 1.1, 'rgba(240,110,90,0.6)')
     // near side fin
     c.save()

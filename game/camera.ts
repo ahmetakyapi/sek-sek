@@ -202,6 +202,8 @@ export interface CamState {
   climb?: number
   /** tırmanışta (baca, duvar, halat) varılan en yüksek ayak hizası; yerde, suda, ölünce silinir (fizik adımında, observe) */
   peak?: number
+  /** son fizik adımındaki ayak hizası: tepe bununla aynıysa yolcu hâlâ yükseliyordur (followTarget) */
+  stepFeet?: number
   /** havadaki iniş tahmini (fizik adımında): kadraj bunun dinlenme kadrajından aşağı inmez (followTarget) */
   restLand?: number | null
   /** kenardan aşağı bakışın payı (0..1): yerde ve yavaşken 1, koşarken ve havada 0; fizik adımında yumuşar */
@@ -710,6 +712,7 @@ export function observe(w: World, cam: CamState, vw: number, frame = false) {
     cam.restLand = !rail && !p.grounded && !p.dead && !p.swim && !p.hang && p.wallDir === 0 ? landingY(w) : null
     if (p.grounded || p.swim || p.dead) cam.peak = undefined
     else if (p.hang === 1 || p.wallDir !== 0 || (p.vy < -60 && inChimney(w))) cam.peak = Math.min(cam.peak ?? feet, feet)
+    cam.stepFeet = feet
     cam.lastOn = onGround
     if (onGround) cam.lastFeet = feet
     // havaya nasıl çıktı: zıplayarak (yay, duvar, dash dahil yukarı) mı, kenardan yürüyerek mi
@@ -924,7 +927,9 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
     // Bacada ve duvarda tırmanırken çapa tırmanışın tepesiyle yükselir (21 Aralık 2026, kullanıcı: "yukarı çıkarken yukarıyı tam
     // göstermiyor"): eskiden çapa bacanın dibinde kalıyor, karakter üst banda dayanıp ekranın tepesine yapışıyordu (masaüstünde
     // başın üstünde 1,8 karo). Tepe yalnız yükselir (sekişler arası düşüş kadrajı indirmez); tırmanış bitince `climb` söner
-    if (cam.peak !== undefined && !p.dead) base += Math.min(0, cam.peak - base) * climb
+    // yükselirken tepe yolcunun kendisidir: çizilen karenin ara değerli ayağı alınır. Adımdaki (ilerideki) ayakla ölçülünce bant payı
+    // yüksek tazelemede kare kare yanıp sönüyor, çevik takip Hz'e göre farklı açılıyordu (Şırnak bacası, 13 px)
+    if (cam.peak !== undefined && !p.dead) base += Math.min(0, (cam.peak === cam.stepFeet ? feet : cam.peak) - base) * climb
   }
   // aşağı bakış (düşüş, uçurum kenarı) ile yukarı bakış (tırmanış) tek bir yumuşak payda. `cam.feet` her fizik adımında
   // `observe()` içinde yazılır (çizim hızından bağımsız)
@@ -972,7 +977,8 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   ty = Math.max(minTy, Math.min(maxTy, ty))
   // bant dışı mı: yalnız bant sınırına bakılır. İkinci tur: eskiden iniş kuralının çekişi de "dışarıda" sayılıyor, üstüne bir de
   // hıza göre öne gidiş biniyordu; boşluk üstünde dash'li geçişte kadraj inip çıkıyordu
-  const out = Math.abs(raw - ty) > 2 ? 1 : 0
+  // kademeli: 2 px'te 0'dan 1'e atlayınca bandı kıl payı aşan zıplayış bir Hz'de çevik izleniyor, öbüründe izlenmiyordu (Şırnak bacası, 13 px)
+  const out = Math.min(1, Math.abs(raw - ty) / 4)
   // düşüşte ineceği yer kadrajda: iniş ekranın alt %18'inin üstünde kalır (karakter en çok %20'ye dek yukarı itilir).
   // Basılan yükseklikten aşağıdaysa (aşağı iniş) hedef inişe göre kurulur; yukarıdaki platforma atlayış etkilenmez
   // İkinci tur: kural düşüşün ilk ~0,18 sn'sinde zamana bağlı yumuşakça devreye girer (`landK`, observe; eskiden tepe noktasında

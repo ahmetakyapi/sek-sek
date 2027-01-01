@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/camera-scenes'
+import { chimney, sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/camera-scenes'
 import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, descentAhead, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
 import { drops, summary } from '../scripts/camera-drops'
 import { dropHints, edgeHints, targetHint } from '../game/edgeHints'
@@ -1039,6 +1039,23 @@ describe('ikinci kamera turu: harekete, engele ve bölüme göre sakin kadraj', 
     }
     // boş makinede ~25 sn: genel 30 sn sınırı yükte rastgele düşürüyordu (28 Aralık 2026)
   }, 90_000)
+
+  it('bacada her sekiş ritminde kadraj 60 ve 120 Hz\'de aynı (tepe ara değerli ayakla; eskiden ortalama 13-20 px ayrıydı)', () => {
+    const every = [16, 20, 24, 28, 32, 36, 40]
+    for (const [name, view] of Object.entries(SCREENS)) {
+      const gaps: Record<number, number> = { 60: 0, 120: 0 }
+      for (const g of every) {
+        const rec = recordScript(chimney(), 4, (t) => {
+          const s = Math.round(t * 120)
+          return { jumpPressed: s % g === 0, jump: s % g < 14 }
+        })
+        const ref = replay(rec, 960, view)
+        for (const hz of [60, 120]) gaps[hz] += hzGap(replay(rec, hz, view), ref) / every.length
+      }
+      expect(gaps[60], `${name} 60 Hz`).toBeLessThan(9)
+      expect(gaps[120], `${name} 120 Hz`).toBeLessThan(4)
+    }
+  })
 
   it('çözücü: Malatya yaylarında gevşek üst bant her Hz’de aynı, dikey salınım az', async () => {
     const malatya = await SCENARIOS['yay-malatya']()
