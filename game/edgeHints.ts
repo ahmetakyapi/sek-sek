@@ -69,6 +69,15 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
     while (!open(tx) && Math.abs(tx - cx) < (fast ? DROP.run : DROP.reach) && !w.isSolid(tx, row - 1) && !mem(tx)) tx += p.facing
     for (; open(tx) && cols.length < DROP.width; tx += p.facing) cols.push(tx)
   } else if (blind || (p.vy > 0 && p.y + p.h > feet + T)) for (let tx = cx - 1; tx <= cx + 1; tx++) if (tx >= 0 && tx < w.cols) cols.push(tx)
+  // önündeki sütunlardan birinde basılacak güvenli yer kadrajdaysa öbür yarıkların "buraya in" işareti şaşırtır (elle oynanan Seul)
+  const near = p.grounded && cols.some((tx) => {
+    for (let ty = row; ty < edge && ty < w.rows; ty++) {
+      const t = w.tile(tx, ty)
+      if (t === SPIKE_UP || t === SPIKE_DOWN || t === WATER) return false
+      if (w.isSolid(tx, ty) || t === ONEWAY) return t !== MEM_REAL && t !== CRUMBLE
+    }
+    return false
+  })
   const out: EdgeRun[] = []
   for (const tx of cols.sort((a, b) => a - b)) {
     // ters yerçekimi kapısının üstüne işaret binmez: kapının kendi oku söyler, düşülen yer de artık orası değildir (elle oynanan Uyuni)
@@ -77,7 +86,7 @@ export function dropHints(w: World, camY: number, vh: number, feet = 0, deep = 0
     if (w.stateGates.some((g) => (g.kind === 'flip' || g.kind === 'size') && px >= g.x && px < g.x + g.w && g.y >= row * T)) continue
     if (p.small && held(w, tx, row)) continue
     const hit = beyond(w, tx, row, edge, 1)
-    if (!hit) continue
+    if (!hit || (near && !hit.danger)) continue
     const { danger, crack } = hit
     const last = out[out.length - 1]
     if (last && last.danger === danger && last.crack === crack && last.b === tx - 1) last.b = tx

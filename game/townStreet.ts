@@ -152,6 +152,7 @@ const TREES = {
   linden: leafy('#8cae4a', 1.4, 1.15),
   autumn: leafy('#d8863c', 1.4),
   maple: leafy('#cc5440', 1.4),
+  ginkgo: leafy('#e8b83c', 1.5, 1.25),
   walnut: leafy('#7c9a50', 1.3, 1.6),
   olive: (c) => {
     rod(c, [-2, 0, 1.6, -8, -2, -15, -7, -23], 3.6, '#86705e')
@@ -231,7 +232,9 @@ const TOWNS: readonly (readonly [Lamp, string, ...Tree[]])[] = [
   ['plaza', 'meksiko oaxaca buenosaires montevideo', 'jacaranda', 'palm', 'plane'],
   ['plaza', 'havana rio cartagena honolulu neworleans', 'coco', 'palm', 'oak'],
   ['plaza', 'cusco valparaiso', 'poplar', 'jacaranda', 'pine'],
-  ['paper', 'tokyo kyoto seul', 'cherry', 'pine', 'maple'],
+  ['paper', 'tokyo kyoto', 'cherry', 'pine', 'maple'],
+  // manzarası sonbahar: çiçekli kiraz yok
+  ['paper', 'seul', 'ginkgo', 'maple', 'pine'],
   ['paper', 'pekin sanghay', 'cypress', 'linden', 'cherry'],
   ['paper', 'hongkong taipei hanoi bangkok singapur', 'coco', 'palm', 'plane'],
   ['star', 'semerkant isfahan', 'poplar', 'pomegranate', 'cypress'],

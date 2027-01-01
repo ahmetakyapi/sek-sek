@@ -442,11 +442,13 @@ export function descentAhead(w: World, dir: number): number {
   const lo = Math.min(x, x + dir * 8 * T)
   if (w.platforms.some((b) => b.axis === 'x' && Math.abs(b.y - y) < 4 * T && b.max + b.w > lo && b.min < lo + 8 * T)) return 0
   const jump = arcLanding(w, x, y, dir, true)
-  const walk = arcLanding(w, x, y, dir, false)
+  // yürüyüp düşen kenarın dışından başlar: içinden başlayan yay kendi bastığı taşa "iniyordu"
+  const walk = arcLanding(w, x + dir * 4, y, dir, false)
   if (jump && jump[0] - row < CAM.dropFrom) return 0
   // dibi tehlikeyse ve karşıda basılacak yer varsa çukur atlanır
   if (!jump || jump[1]) for (let k = 2; k <= 8; k++) for (let r = -4; r <= 2; r++) if (surface(edge + dir * k, row + r) && !w.isSolid(edge + dir * k, row + r - 1)) return 0
-  const deep = Math.max(jump ? jump[0] - row : 0, walk && !walk[1] ? walk[0] - row : 0)
+  // kenardan düşenin değeceği diken iniş yerinin en çok iki karo altındaysa o da tam görünür
+  const deep = Math.max(jump ? jump[0] - row : 0, walk && (!walk[1] || (jump && walk[0] - jump[0] <= 2)) ? walk[0] - row + (walk[1] ? 1 : 0) : 0)
   if (deep < CAM.dropFrom) return 0
   const dist = Math.max(0, ((edge + (dir > 0 ? 1 : 0)) * T - pcx) * dir) / T
   const k = Math.max(0, Math.min(1, (CAM.dropFar - dist) / (CAM.dropFar - CAM.dropNear)))

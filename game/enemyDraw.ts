@@ -7745,12 +7745,12 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
   // ortasındaki yarıktan esmer şeker şurubu, tarçın ve ay çekirdeği taşar
   seul: (c) => {
     // gözleme: bardağın arkasından taşan yuvarlak, kızarmış yüz
-    ell(c, 0, -2.2, 6.4, 5.2, '#d8913a', '#8a4e14')
+    ell(c, 0, -1.2, 7.2, 6.8, '#d8913a', '#8a4e14')
     if (!halo) {
-      dab(c, 0, -2, 5.2, 4.2, '#e8a84a')
+      dab(c, 0, -1, 5.9, 5.6, '#e8a84a')
       dab(c, -2.6, -4.6, 2.2, 1, 'rgba(255,236,196,0.55)', -0.3)
       // tavanın bıraktığı koyu kızarma lekeleri
-      for (const [x, y] of [[3.4, -4.4], [-4.2, -1.2], [2.6, 0.4], [-1.4, -5.8]] as const) dab(c, x, y, 0.9, 0.6, 'rgba(140,70,20,0.45)')
+      for (const [x, y] of [[0.6, -2.6], [-4.2, -1.2], [2.9, 0.4], [-1.4, -5.2], [-1.6, 1.2]] as const) dab(c, x, y, 0.9, 0.6, 'rgba(140,70,20,0.45)')
       // kenarın çıtır, koyu kıvrımı
       line(c, [-5.6, -0.6, -6, -2.6, -5.2, -5, -3, -6.8], 0.5, 'rgba(150,80,24,0.6)', false)
       // ısırılmış köşeden taşan esmer şeker şurubu, ay çekirdekleri
@@ -7774,19 +7774,17 @@ const KEEPSAKES: Record<CityKey, ItemPainter> = {
     shape(
       c,
       () => {
-        c.moveTo(-6, 0.6)
-        c.lineTo(6, 0.6)
-        c.lineTo(4.4, 7)
-        c.lineTo(-4.4, 7)
+        c.moveTo(-6.6, 2)
+        c.quadraticCurveTo(0, 5.2, 6.6, 2)
+        c.lineTo(3, 8)
+        c.lineTo(-3, 8)
         c.closePath()
       },
       '#f4ecd8',
       '#9a8a6a',
     )
     if (!halo) {
-      line(c, [-6, 0.9, 6, 0.9], 0.8, '#c83a2e', false)
-      line(c, [-5.3, 3.4, 5.3, 3.4], 0.5, '#2e7a6e', false)
-      dab(c, -3.4, 4.6, 0.8, 1.6, 'rgba(255,255,255,0.6)', 0.2)
+      line(c, [-5.8, 2.9, 0, 4.5, 5.8, 2.9], 0.7, '#c83a2e', false)
     }
   },
   // Tanghulu: bambu şişe dizilmiş beş kızıl alıç, üstleri camsı şeker kabuğuyla kaplı; şekerin parlaklığı ve topların dibinde

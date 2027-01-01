@@ -1515,6 +1515,20 @@ describe('ters yerçekiminde kadraj', () => {
     expect(dropHints(deadly, 0, 180, 12 * T)).toEqual([])
   })
 
+  it('önünde güvenli basamak görünürken yanındaki derin yarık "buraya in" diye gösterilmez, dikenli yarık gösterilir (elle oynanan Seul)', () => {
+    const at = (step: boolean, floor: string) => {
+      const row = '#####  ' + (step ? '####' : '    ') + ' '.repeat(19)
+      const map = [...Array(6).fill(' '.repeat(30)), '   P' + ' '.repeat(26), ...Array(3).fill('#####' + ' '.repeat(25)), ...Array(13).fill(row), '#####' + floor.repeat(25), '#'.repeat(30)]
+      const w = new World({ ...LEVELS[0], map })
+      for (let i = 0; i < 60; i++) w.step(STEP, emptyInput())
+      Object.assign(w.player, { facing: 1, vx: 0 })
+      return dropHints(w, 0, 180)
+    }
+    expect(at(false, ' ').length).toBeGreaterThan(0)
+    expect(at(true, ' ')).toEqual([])
+    expect(at(true, '^').every((r) => r.danger) && at(true, '^').length > 0).toBe(true)
+  })
+
   it('ters yerçekimi kapısının üstüne dip işareti binmez: kapıdan geçen aşağı değil yukarı düşer (elle oynanan Uyuni)', () => {
     const map = [...Array(6).fill(' '.repeat(30)), '   P' + ' '.repeat(26), ...Array(6).fill('#####' + ' '.repeat(25)), '#####   ààà' + ' '.repeat(19), ...Array(9).fill('#####' + ' '.repeat(25)), '#####' + '^'.repeat(25), '#'.repeat(30)]
     const w = new World({ ...LEVELS[0], map })
@@ -1682,6 +1696,13 @@ describe('aşağı atlanacak yer atlamadan önce görünür', () => {
     expect(ahead({ 19: '      P', 20: `${ledge}   ${ledge}` })).toBe(0)
     expect(ahead({ 18: `${' '.repeat(10)}#`, 19: `      P   #`, 20: ledge })).toBe(0)
     expect(ahead({ 19: '      P', 20: '#'.repeat(80) })).toBe(0)
+  })
+  it('iniş yerinin hemen altındaki diken de kadraja girer; yürüyüp düşülen derin yer de (elle oynanan Seul)', () => {
+    const gap = ' '.repeat(13)
+    const rows = (bottom: Record<number, string>) => ({ 19: '      P', 20: ledge, 24: `${gap}${'#'.repeat(20)}`, ...bottom })
+    expect(ahead(rows({ 25: `${ledge}^^^`, 26: '#'.repeat(40) }))).toBeCloseTo(6 * T)
+    expect(ahead(rows({ 27: `${ledge}${'^'.repeat(30)}` }))).toBeCloseTo(4 * T)
+    expect(ahead(rows({ 27: '#'.repeat(40) }))).toBeCloseTo(7 * T)
   })
   it('hafıza taşının sahtesi önünde de gerçeği önünde de aynı kadraj', () => {
     const level = ALL_LEVELS.find((l) => l.id === 'dunhuang')!

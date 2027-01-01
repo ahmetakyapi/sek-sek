@@ -2,9 +2,9 @@ import type { Prelude } from './types'
 
 /**
  * Namdaemun Pazarı: Seul'ün en eski pazarı, Sungnyemun kapısının dibinde. Yükleme rıhtımından pazarın çukur sokağına
- * inilir; yüksek tezgâh (3 karo) yalnız sandıkla aşılır: tezgâhın birkaç adım önündeki sandık dibine dek itilir, üstünden
+ * inilir; yüksek tezgâh (4 karo) yürüyüp zıplayarak yalnız sandıkla aşılır (dash ve duvar sekmesi sandıksız da aşar): tezgâhın birkaç adım önündeki sandık dibine dek itilir, üstünden
  * tezgâha çıkılır (kısa itiş: kovalamacada köpek yetişmesin). Kapan yok: ters itilen sandık rıhtımın dibindeki su oluğuna (~)
- * düşer ve yerine döner. Nazar boncuğu sokağın ortasındaki tentenin iki karo üstünde: yerden yetişilmez, tenteye çıkan alır.
+ * düşer ve yerine döner. Nazar boncuğu sokağın başındaki tentenin (tezgâha oradan atlanamaz) iki karo üstünde: yerden yetişilmez, tenteye çıkan alır.
  */
 export const prelude: Prelude = {
   medal: 50,
@@ -28,10 +28,10 @@ export const prelude: Prelude = {
       '                                                                  ',
       '                                                                  ',
       '                                                                  ',
-      '                               !                                  ',
+      '                           !                                      ',
       '                                                                  ',
-      '                F                                                 ',
-      '            ########         =====      ######                    ',
+      '                F                       ######                    ',
+      '            ########     =====          ######                    ',
       '          ##########                    ######                    ',
       ' ?  n     ##########                p   ######          k         ',
       '####################~#############################################',

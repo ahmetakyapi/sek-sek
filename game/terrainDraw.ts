@@ -1008,7 +1008,7 @@ const PART_LOOKS: Partial<Record<CityKey, (PartLook | null)[]>> = {
   seul: [
     null,
     { mat: 'brick', cap: 'stone', pal: { tile: '#98684c', tileLight: '#d4a480', tileDark: '#36241f', tileTop: '#b8bcc4' }, bw: 1.15, bh: 1.15, chip: 0.5, dress: 0.8 },
-    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#6c5488', tileLight: '#b498c8', tileDark: '#261c38', tileTop: '#f4d8b0' }, bw: 1.4, chip: 0, dress: 0.2, sheet: 'cast' },
+    { mat: 'quadratum', cap: 'rivet', pal: { tile: '#665870', tileLight: '#bca8b8', tileDark: '#2a2032', tileTop: '#f4d8b0' }, bw: 1.4, chip: 0, dress: 0.2, sheet: 'cast' },
     { mat: 'granite', cap: 'grass', pal: { tile: '#888078', tileLight: '#c4bca8', tileDark: '#302e34', tileTop: '#6c9c54' }, bw: 1.2, dress: 1.5 },
     { mat: 'quadratum', cap: 'rivet', pal: { tile: '#50809c', tileLight: '#a4ccd8', tileDark: '#1c3248', tileTop: '#ecf0e4' }, chip: 0, dress: 0.3, sheet: 'panel' },
   ],
@@ -7633,18 +7633,34 @@ function kanazawaSheet(c: Ctx, kind: Sheet, x0: number, x1: number, y0: number, 
       on(mix(pal.tile, pal.tileLight, 0.34)).rect(x0, j * 64, W, 1)
     }
   } else if (kind === 'cast') {
-    // panels 64 x 48 with four tie holes, a faint second tone
+    // panels 64 x 48 with four tie holes, a faint second tone, the grain of the formwork boards and a few rain streaks. Every line is the
+    // body's own shade (1 Jan 2027): white joints and strong second tones cut dark walls into pasted rectangles (played by hand: Seoul)
     base(pal.tile)
+    const pale = mix(pal.tile, pal.tileLight, 0.13)
+    const deep = mix(pal.tile, pal.tileDark, 0.09)
+    const joint = mix(pal.tile, pal.tileDark, 0.42)
+    const lit = mix(pal.tile, pal.tileLight, 0.4)
+    const grain = mix(pal.tile, pal.tileDark, 0.15)
+    const streak = mix(pal.tile, pal.tileDark, 0.1)
+    // colours paint in the order first used: fixed here, or a panel would hide its own joints in one cell and show them in the next
+    for (const col of [pale, deep, streak, grain, joint, lit]) on(col)
     for (let j = Math.floor(y0 / 48); j * 48 < y1; j++)
       for (let k = Math.floor(x0 / 64); k * 64 < x1; k++) {
         const x = k * 64
         const y = j * 48
-        if (hash(k, j, 561) > 0.55) on(mix(pal.tile, pal.tileLight, 0.5)).rect(x, y, 64, 48)
-        on('rgba(90,112,136,0.4)').rect(x, y, 64, 0.9)
-        on('rgba(90,112,136,0.4)').rect(x, y, 0.9, 48)
-        on('rgba(255,255,255,0.7)').rect(x + 0.9, y + 0.9, 63, 0.8)
+        const v = hash(k, j, 561)
+        if (v > 0.66) on(pale).rect(x, y, 64, 48)
+        else if (v < 0.3) on(deep).rect(x, y, 64, 48)
+        for (let q = 1; q < 6; q++) on(grain).rect(x + 1, y + q * 8 + (hash(k * 7 + q, j, 562) - 0.5) * 2, 62, 0.45)
+        for (let q = 0; q < 3; q++) {
+          const s = hash(k * 5 + q, j, 563)
+          if (s > 0.45) on(streak).rect(x + 6 + s * 50, y + 1, 1.2 + s * 1.6, 8 + hash(k, j * 5 + q, 564) * 26)
+        }
+        on(joint).rect(x, y, 64, 0.9)
+        on(joint).rect(x, y, 0.9, 48)
+        on(lit).rect(x + 0.9, y + 0.9, 63, 0.6)
         for (const [a, b] of [[12, 11], [52, 11], [12, 37], [52, 37]]) {
-          const p = on('rgba(78,98,124,0.55)')
+          const p = on(joint)
           p.moveTo(x + a + 1.5, y + b)
           p.arc(x + a, y + b, 1.5, 0, Math.PI * 2)
         }

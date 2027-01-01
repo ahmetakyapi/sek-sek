@@ -43,7 +43,7 @@ motor aynı oynuyor. Yeni şehir, dünya şehri, mekanik ve mod skill'leri adım
 **30 Aralık 2026:** kamera aşağı inilecek yeri atlamadan önce gösterir (bütün şehirler, ortak kamera: `descentAhead`; 186 şehirdeki 724 kenarda 3-8 karo inişin %96-100'ü koşarken de kadrajda, önce
 6-8 karoda yalnız ~%20'ydi; ölçüm `scripts/camera-drops.ts`). 9 karo ve derini yatay ekrana sığmaz: orada kenar işareti koşarken de çıkar. Çok derin inişli kenarı yeni haritada seyrek kullan.
 
-**Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 50'si oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis ve Yogyakarta yeniden oynandı ve düzeltildi, yeni ondan hepsi oynandı ve düzeltildi; sırada geriye doğru kalanlar. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
+**Sıradaki:** elle oynama turu sürüyor; 105 dünya şehrinin 51'i oynandı, Havana, Meksiko ve Cusco'nun bulguları düzeltildi; Tiflis ve Yogyakarta yeniden oynandı ve düzeltildi, yeni ondan hepsi oynandı ve düzeltildi; sırada geriye doğru kalanlar. Ayrıntı ilerleme dosyasının Tur Günlüğü'nde.
 
 Malzeme: [devir klasörü](handoff/README.md) (alan raporları, metin işleri, yamalar) ve [ilerleme dosyası](progress.md) (puanlar, iPhone listesi).
 
