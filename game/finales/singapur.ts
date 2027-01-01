@@ -10,10 +10,10 @@ import type { Prelude } from './types'
  */
 export const prelude: Prelude = {
   medal: 50,
-  hints: ['Işık gösterisi: sol plaka sol perdeyi açar, çukurun taşlarını yakar. Karşıdaki plaka sağ perdeyi açar ama taşları söndürür.'],
-  hintsEn: ['The light show: the left plate opens the left curtain and lights the stones over the pit. The far plate opens the right curtain but puts the stones out.'],
-  npcs: [{ name: 'Işıkçı Devi Teyze', look: 'ko5bsI', text: 'Spectra’yı ben yakarım: önce ışık, sonra su, en sonda ritim. Plakaya bir bas, sol perde açılır, taşlar yanar; aceleyle ikinci plakaya basma, önce taşlardan geç. Son bacada ok atar, onu say. Bacanın tepesinde herkes sağa çıkar; sen bir de sol köşeye bak.' }],
-  npcsEn: [{ name: 'Devi the Light Technician', text: 'I light up Spectra: first the light, then the water, last the rhythm. Press the plate once and the left curtain opens and the stones light up; don’t rush to the second plate, cross the stones first. An arrow fires in the last shaft, so count it. At the top everyone climbs out to the right; take one look at the left corner.' }],
+  hints: ['Işık gösterisi: her plaka ışıkların rengini değiştirir, çukurun taşları yalnız bir renkte yanar. Basmadan önce neyin söneceğine bak.'],
+  hintsEn: ['The light show: every plate changes the colour of the lights, and the stones over the pit glow in only one. Before you press, look at what will go dark.'],
+  npcs: [{ name: 'Işıkçı Devi Teyze', look: 'ko5bsI', text: 'Spectra’yı ben yakarım: önce ışık, sonra su, en sonda ritim. Bir renk yanarken öbürü uyur; ikisini birden yakabilene yirmi yıldır rastlamadım. Son bacada ok atar, onu say. Bacanın tepesinde herkes sağa çıkar; sen bir de sol köşeye bak.' }],
+  npcsEn: [{ name: 'Devi the Light Technician', text: 'I light up Spectra: first the light, then the water, last the rhythm. While one colour glows the other sleeps; in twenty years I have never met anyone who lit both. An arrow fires in the last shaft, so count it. At the top everyone climbs out to the right; take one look at the left corner.' }],
   chunks: [
     [
       '                       [                             ]                  ',

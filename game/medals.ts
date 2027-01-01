@@ -84,11 +84,11 @@ export const SOLVER_TIME: Record<string, number> = {
   semerkant: 106.2,
   sanfrancisco: 88.4,
   jaipur: 88.5,
-  hongkong: 124.0,
+  hongkong: 102.1,
   chicago: 104.8,
   reykjavik: 121.8,
   neworleans: 108.5,
-  singapur: 168.1,
+  singapur: 135.2,
   edinburgh: 163.4, // 24 Aralık 2026: 157.2 ölçüldü (anahtar yola indi); altın kısalıp kazanılmış madalya düşmesin diye eski değer durur
   honolulu: 167.6, // npx tsx scripts/solver-time.ts honolulu
   kathmandu: 139.9,

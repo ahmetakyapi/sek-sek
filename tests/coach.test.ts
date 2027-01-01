@@ -107,6 +107,35 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(c.step(w, 0.1, none)).toMatchObject({ id: 'chimney' })
   })
 
+  it('bacadan iki uzun sekişle yukarı çıkan da öğrenmiştir, dipten geri çıkan öğrenmemiştir (Hong Kong, elle oynandı)', () => {
+    const w = new World({ ...ALL_LEVELS[0], wind: 0, map: ['  P' + ' '.repeat(46), ...Array.from({ length: 4 }, () => ' '.repeat(49)), ...Array.from({ length: 16 }, () => '  ##   ##' + ' '.repeat(40)), '#'.repeat(49), '#'.repeat(49)] })
+    w.started = true
+    const climb = (to: number, hops: number) => {
+      const c = new Coach()
+      put(w, 5, 18)
+      Object.assign(w.player, { vy: 0, grounded: true, wallDir: 0 })
+      expect(c.step(w, 0.1, none)).toMatchObject({ id: 'chimney' })
+      w.player.hop += hops
+      put(w, to === 18 ? 20 : 5, to)
+      w.player.grounded = false
+      c.step(w, 0.1, none)
+      return c.learned
+    }
+    expect(climb(2, 2)).toBe('chimney')
+    expect(climb(2, 1)).toBeNull()
+    expect(climb(18, 2)).toBeNull()
+    // nefes bacasından çıkan nefes bacasını öğrenir
+    const s = pairs.find((q) => !q.roof)!
+    const b = world()
+    const c = new Coach()
+    put(b, s.x + 2, s.y + 5)
+    c.step(b, 0.1, none)
+    b.player.hop += 3
+    put(b, s.x + 8, s.y - 3)
+    c.step(b, 0.1, none)
+    expect(c.learned).toBe('shaft')
+  })
+
   it('nöbet taşından kapaklı kuyuya yukarıdan giren aşağı iner: kapağın üstünde "tırman" denmez (Quito, elle oynandı)', () => {
     const w = new World({ ...ALL_LEVELS[0], wind: 0, map: ['  P' + ' '.repeat(46), ...Array.from({ length: 20 }, () => '  ##   ##' + ' '.repeat(40)), '#'.repeat(49), '#'.repeat(49)] })
     w.started = true

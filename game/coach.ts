@@ -36,6 +36,8 @@ const HOP = { text: 'Yerinde Zıpla, Zaman Aksın', textEn: 'Hop on the Spot to 
 const WELL_FALL = 200
 /** yan yana iki sekmeye (baca) kaç başarılı sekişten sonra öğrenildi denir */
 const HOPS = 4
+/** bacada bu kadar yükselen yolcu tırmanmayı öğrenmiştir (px) */
+const CLIMBED = 4 * T
 /** kıskaç perdesi bu kadar yaklaşınca söz çıkar (px): alçakta tam zıplama anı (erken ve kısa zıplayan üstüne iner), yüksekte erkenden */
 const LOW_NEAR = 4.6 * T
 const HIGH_NEAR = 6.5 * T
@@ -123,6 +125,9 @@ function portalBelow(w: World, cx: number, cy: number): boolean {
 
 export class Coach {
   private hop0 = 0
+  /** bacaya girilen yükseklik ve bacanın türü */
+  private low = 0
+  private kind: CoachId = 'chimney'
   private inside = false
   /** bacaya yukarıdan düşerek girildi: dibe basana dek yolu aşağıdadır */
   private sinking = false
@@ -216,6 +221,10 @@ export class Coach {
     const within = !!s && !s.gate && cx > s.l - 1 && cx < s.r + 1 && cy <= s.bottom + 4
     const chim = !s && inChimney(w, cx, cy)
     if ((within || chim) !== this.inside) {
+      // bacadan yukarı çıkan da öğrenmiştir: uzun sekişle dört vuruştan azı yeter (Hong Kong, elle oynandı)
+      if (this.inside && p.hop - this.hop0 >= 2 && this.low - p.y >= CLIMBED) learn(this.kind)
+      this.low = p.y
+      this.kind = within ? 'shaft' : 'chimney'
       this.inside = within || chim
       this.sinking = this.inside && !p.grounded && p.vy > 0
       this.hop0 = p.hop

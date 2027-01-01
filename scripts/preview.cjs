@@ -71,7 +71,7 @@ const GUEST = {
   pg.on('pageerror', (e) => console.log('SAYFA HATASI:', e.message))
   const hero = ['memo', 'lina', 'teo', 'defne', 'ayaz', 'lale'].find(has) ?? 'uktun'
   const done = { timeMs: 90000, deaths: 0, items: [false, false, false] }
-  const save = { character: hero, heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries(before(city).map((c) => [c, done])), lang: has('en') ? 'en' : 'tr' }
+  const save = { character: hero, heroSeen: { lina: true, teo: true, defne: true, ayaz: true, lale: true }, skippedName: true, seenStory: true, mapVersion: 999, migrated: true, wiped: ['chicago', 'hongkong'], accountVersion: 2, sfx: false, music: false, keyHints: false, unlocked: 99, best: Object.fromEntries(before(city).map((c) => [c, done])), lang: has('en') ? 'en' : 'tr' }
   // KAYIT='{"looks":{...}}': kayda ek alan (ör. Mağaza görünümü)
   Object.assign(save, JSON.parse(process.env.KAYIT || '{}'))
   await pg.addInitScript((s) => localStorage.setItem('seksek:v1', JSON.stringify(s)), save)

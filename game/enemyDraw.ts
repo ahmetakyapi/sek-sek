@@ -10656,7 +10656,7 @@ export function drawVehicle(
     else if (opt.city === 'tokyo') drawShinkansenTokyo(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'sanghay') drawMaglev(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'stokholm') drawBlueLineStockholm(c, t, w, opt.wire, busy, opt.dir)
-    else if (opt.city === 'zurih' || opt.city === 'toronto') drawStreetcar(c, t, w, opt.wire, busy, opt.dir, STREETCAR[opt.city])
+    else if (opt.city === 'zurih' || opt.city === 'toronto' || opt.city === 'hongkong' || opt.city === 'singapur') drawStreetcar(c, t, w, opt.wire, busy, opt.dir, STREETCAR[opt.city])
     else if (opt.city === 'manila') drawJeepney(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
     else if (opt.city === 'kathmandu') drawSafaTempo(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
     else if (opt.city === 'merida') drawSisalTruck(c, t, w, opt.wire, opt.moving, busy, opt.dir)
@@ -10830,6 +10830,37 @@ function cabin(c: Ctx, stern: number, s: number, len: number, h: number, fill: s
 }
 
 const BOAT_SKIN: Record<string, BoatSkin> = {
+  // Hong Kong: the Star Ferry, green hull, white open upper deck on posts, black funnel with a white star
+  hongkong: {
+    hull: '#1f6e4c',
+    hullD: '#0f3a28',
+    stripe: '#f4f0e4',
+    port: '#f6e2a4',
+    deck: ['#d8b070', '#7a5234', '#fbe6b8'],
+    ring: '#f0eadc',
+    flag: null,
+    top: (c, t, _w, bow, stern, s) => {
+      const x0 = Math.min(stern + s * 2, bow - s * 9)
+      const x1 = Math.max(stern + s * 2, bow - s * 9)
+      const mid = (x0 + x1) / 2
+      // funnel behind the roof, its smoke leaning back
+      for (let k = 0; k < 3; k++) {
+        const a = (t * 0.5 + k / 3) % 1
+        dab(c, mid - s * (2 + a * 9), -32 - a * 8, 1.3 + a * 1.8, 1 + a * 1.2, `rgba(240,238,232,${0.4 * (1 - a)})`)
+      }
+      poly(c, [mid - 2.6, -31, mid + 2.6, -31, mid + 2.9, -23, mid - 2.9, -23], '#2c2a34', '#15131c')
+      const star: number[] = []
+      for (let k = 0; k < 10; k++) star.push(mid + Math.sin((k * Math.PI) / 5) * (k % 2 ? 0.7 : 1.7), -27 - Math.cos((k * Math.PI) / 5) * (k % 2 ? 0.7 : 1.7))
+      poly(c, star, '#fbf6ea')
+      // roof, posts and the rail of the upper deck
+      poly(c, [x0 - 1, -23.4, x1 + 1, -23.4, x1, -20.8, x0, -20.8], '#f4f0e4', '#8a9488')
+      for (let x = x0 + 0.8; x <= x1 - 0.4; x += (x1 - x0 - 1.6) / 4) line(c, [x, -20.8, x, -0.6], 0.9, '#e8e4d6', false)
+      poly(c, [x0, -4.6, x1, -4.6, x1, -0.6, x0, -0.6], '#2a8058', '#0f3a28')
+      line(c, [x0, -5.2, x1, -5.2], 0.8, '#f4f0e4', false)
+      // a row of little lamps under the roof
+      for (let x = x0 + 4; x < x1 - 2; x += 6) dab(c, x, -19.8, 0.8, 0.7, '#ffe49a')
+    },
+  },
   // Siem Reap: long narrow plank boat with a raised bow, a woven arch of palm leaf over the stern
   siemreap: {
     hull: '#9a6238',
@@ -14028,24 +14059,31 @@ function drawBlueLineStockholm(c: Ctx, t: number, w: number, wire: [number, numb
 const STREETCAR = {
   zurih: { low: '#2f6cb4', belt: '#fbfaf4', top: '#f2f2ea', roof: '#8a98a4', edge: '#1c3a66' },
   toronto: { low: '#cc3230', belt: '#fbf6ec', top: '#c82e2e', roof: '#f4eee2', edge: '#5e1218' },
+  // the Peak Tram: green funicular car, pulled by a cable under the floor
+  hongkong: { low: '#1f6a4a', belt: '#f2e4c0', top: '#23744f', roof: '#cfd2cc', edge: '#0f3526', bare: true },
+  // the MRT: white train with a red belt, power from the third rail
+  singapur: { low: '#f2f2ee', belt: '#d42e2e', top: '#f2f2ee', roof: '#5c626c', edge: '#2c323c', bare: true },
 } as const
 
 /**
- * City streetcar on an overhead wire: Zurich's blue and white tram, Toronto's red one with a white roof. Rounded ends, a lit window row, a
+ * City streetcar on an overhead wire: Zurich's blue and white tram, Toronto's red one with a white roof. `bare`: no wire (Peak Tram, MRT). Rounded ends, a lit window row, a
  * pantograph, one headlamp. Same deck and physics as every other tram.
  */
 function drawStreetcar(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1, k: (typeof STREETCAR)[keyof typeof STREETCAR]) {
   poly(c, [wire[0] - 2, 10, wire[1] + 2, 10, wire[1] + 2, 12.4, wire[0] - 2, 12.4], '#6c6a72', '#3a3840')
   line(c, [wire[0] - 2, 10, wire[1] + 2, 10], 0.6, '#d8d4cc', false)
-  line(c, [wire[0] - 2, -41, wire[1] + 2, -41], 0.6, '#3a3640', false)
+  const bare = 'bare' in k
+  if (!bare) line(c, [wire[0] - 2, -41, wire[1] + 2, -41], 0.6, '#3a3640', false)
   c.translate(0, busy ? Math.sin(t * 34) * 0.1 : 0)
   for (const wx of [6, 10.4, w - 10.4, w - 6]) {
     ell(c, wx, 8.4, 1.8, 1.8, '#3a3640', '#201e26')
     dab(c, wx - 0.4, 7.9, 0.45, 0.45, '#b8b4b8')
   }
   const px = w / 2 - dir * 3
-  line(c, [px - 4, -28.6, px + 1.6, -34.4, px - 2, -40.6], 0.8, '#4a4650', false)
-  line(c, [px - 5, -40.8, px + 1, -40.8], 0.9, '#4a4650', false)
+  if (!bare) {
+    line(c, [px - 4, -28.6, px + 1.6, -34.4, px - 2, -40.6], 0.8, '#4a4650', false)
+    line(c, [px - 5, -40.8, px + 1, -40.8], 0.9, '#4a4650', false)
+  }
   shape(c, () => c.roundRect(1.6, -29, w - 3.2, 4, 1.6), k.roof, k.edge)
   shape(c, () => c.roundRect(-1.6, -26.4, w + 3.2, 33.4, [4, 4, 1.8, 1.8]), k.top, k.edge)
   poly(c, [-1.4, -8.6, w + 1.4, -8.6, w + 1.4, 5.4, -1.4, 5.4], k.low)
