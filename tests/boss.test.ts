@@ -392,6 +392,8 @@ describe('boss kademeleri', () => {
       const host = hostAt(150, FLOOR - 14)
       let x0 = NaN
       let x1 = NaN
+      // işaretin son bölümünde yeri kilitlidir: çekilen oyuncunun peşinden kaymaz
+      let locked = NaN
       for (let i = 0; i < 120 * 12 && b.state !== 'tired'; i++) {
         const before = b.state
         updateBoss(b, host, DT)
@@ -401,6 +403,10 @@ describe('boss kademeleri', () => {
         }
         if (before === 'warn' && b.state === 'attack') x1 = b.x
         if (b.state === 'attack') expect(b.x).toBe(x1)
+        if (b.state === 'warn' && b.timer < BOSS.diveLock - DT) {
+          if (Number.isNaN(locked)) locked = b.x
+          expect(b.x).toBe(locked)
+        } else locked = NaN
       }
       return x1 - x0
     }

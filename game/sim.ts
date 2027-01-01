@@ -2554,8 +2554,15 @@ export class World {
   private beamBody(p: Player) {
     let on = -1
     if (!p.dead && p.grounded && !p.hang && !p.swim) {
-      const m = this.mirrorAt.get(Math.floor((p.y + p.h + 0.5) / T) * this.cols + Math.floor((p.x + p.w / 2) / T))
-      if (m !== undefined) on = m
+      const ty = Math.floor((p.y + p.h + 0.5) / T)
+      const at = (x: number) => this.mirrorAt.get(ty * this.cols + Math.floor(x / T)) ?? -1
+      const feet = [at(p.x + 0.5), at(p.x + p.w - 0.5)]
+      on = at(p.x + p.w / 2)
+      // aynanın ucunda duran gövdenin ortası boştadır: taşıyan yine aynadır, o da sayılır (elle oynandı: basıp dönmeyen ayna)
+      const mid = Math.floor((p.x + p.w / 2) / T)
+      if (on < 0 && !this.isSolid(mid, ty) && this.tile(mid, ty) !== ONEWAY) on = Math.max(...feet)
+      // ortası yan taşa geçse de ayağı aynadayken aynı basış sürer: yandaki çatlak taş kırılınca ayna kendiliğinden bir daha dönmesin
+      if (on < 0 && feet.includes(p.mirrorOn)) on = p.mirrorOn
     }
     if (on >= 0 && p.mirrorOn !== on) this.turnMirror(on)
     p.mirrorOn = on

@@ -588,6 +588,8 @@ export const BOSS = {
   volleyGap: [64, 56, 56],
   volleys: [1, 2, 3],
   hover: 74,
+  /** dalış işaretinin son bölümü (sn): bu süre kalınca yer sabitlenir, çekilen oyuncunun peşinden kaymaz */
+  diveLock: 0.2,
   hopAir: 0.95,
   hopHeight: 58,
   lobAir: 1.0,
@@ -1431,8 +1433,8 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
           b.tx = b.x
         }
       } else if (b.state === 'warn') {
-        if (tier > 1) {
-          // işaret sürerken hâlâ hafifçe oyuncuya kayar; dalış başlayınca yeri sabittir
+        if (tier > 1 && b.timer > BOSS.diveLock) {
+          // işaretin başında hâlâ hafifçe oyuncuya kayar; son anda (`diveLock`) yeri sabittir
           const step = 26 * k * dt
           b.x += Math.max(-step, Math.min(step, clampX(b, pcx - b.w / 2) - b.x))
           b.tx = b.x

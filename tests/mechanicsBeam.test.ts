@@ -48,6 +48,31 @@ describe('light beam (Ş Ğ lamp, ñ Ñ mirror, Ü receiver, Ä gate)', () => {
     expect(w.isSolid(20, 5)).toBe(true)
   })
 
+  it('the tip of the mirror turns it once; stepping onto a cracked stone beside it that then breaks does not turn it again', () => {
+    const turns = (x: number, walk: -1 | 0 | 1, extra?: [number, number, string]) => {
+      const l = map()
+      if (extra) l.map[extra[1]] = l.map[extra[1]].slice(0, extra[0]) + extra[2] + l.map[extra[1]].slice(extra[0] + 1)
+      const w = new World(l)
+      Object.assign(w.player, { x, y: 10 * T - w.player.h - 24, vx: 0, vy: 0, grounded: false })
+      let n = 0
+      let last = w.mirrors[0].slash
+      for (let i = 0; i < 120 * 5; i++) {
+        const go = walk !== 0 && i > 90 && (walk > 0 ? w.player.x + w.player.w / 2 < 10 * T + 4 : w.player.x + w.player.w / 2 > 10 * T + 3)
+        w.step(1 / 120, { ...emptyInput(), right: go && walk > 0, left: go && walk < 0 })
+        if (w.mirrors[0].slash !== last) [n, last] = [n + 1, w.mirrors[0].slash]
+      }
+      return n
+    }
+    const w = new World(map()).player.w
+    // the body's middle hangs over the empty side; then it walks inwards to the centre
+    expect(turns(10 * T - w / 2 - 2, 0)).toBe(1)
+    expect(turns(10 * T - w / 2 - 2, 1)).toBe(1)
+    // from the centre onto the cracked stone: it breaks under the middle while the other foot is still on the mirror
+    expect(turns(10 * T + T / 2 - w / 2, -1, [9, 10, 'X'])).toBe(1)
+    // middle on a plank: the plank carries it
+    expect(turns(10 * T - w / 2 - 2, 0, [9, 10, '='])).toBe(0)
+  })
+
   it('landing on the mirror turns it: the beam climbs to the receiver and the gate opens (and stays so)', () => {
     const w = new World(map())
     landOnMirror(w)

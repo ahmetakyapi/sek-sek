@@ -1,4 +1,4 @@
-import { BREATH_L, BREATH_R, CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, TURRET, type World } from './sim'
+import { BREATH_L, BREATH_R, CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, SWING, TURRET, type World } from './sim'
 import { T } from './types'
 import { MARVEL } from './marvels'
 
@@ -23,13 +23,23 @@ export function cardCovers(w: World, v: View, c: { x0: number; y0: number; x1: n
 }
 
 /**
- * Kartın örteceği şeylerin ağırlığı: bulmaca taşı ve pano her şeyden önce, sonra diken, ok kutusu, çatlak ve saatli taş. Kart, üst ve alt
+ * Kartın örteceği şeylerin ağırlığı: bulmaca taşı ve pano her şeyden önce, sonra halatın ucu, halka ve tekne, sonra diken, ok kutusu, çatlak ve saatli taş. Kart, üst ve alt
  * yerinden ağırlığı az olana oturur (elle oynanan Hanoi, Isfahan, Kathmandu: kart tam anlattığı okun ya da düşülecek dikenin üstündeydi).
  */
 export function cardLoad(w: World, v: View, c: { x0: number; y0: number; x1: number; y1: number }): number {
   let n = cardCovers(w, v, c) ? 1000 : 0
-  for (let ty = Math.floor((v.camY + c.y0 * v.viewH) / T); ty <= Math.floor((v.camY + c.y1 * v.viewH) / T); ty++)
-    for (let tx = Math.floor((v.camX + c.x0 * v.viewW) / T); tx <= Math.floor((v.camX + c.x1 * v.viewW) / T); tx++) if (WATCH.has(w.raw(tx, ty))) n++
+  const [x0, x1] = [v.camX + c.x0 * v.viewW, v.camX + c.x1 * v.viewW]
+  const [y0, y1] = [v.camY + c.y0 * v.viewH, v.camY + c.y1 * v.viewH]
+  for (let ty = Math.floor(y0 / T); ty <= Math.floor(y1 / T); ty++)
+    for (let tx = Math.floor(x0 / T); tx <= Math.floor(x1 / T); tx++) if (WATCH.has(w.raw(tx, ty))) n++
+  // tutulacak ve binilecek şeyler: halatın ucu salınımının tümüyle, kanat halkası, tekne (elle oynanan Oaxaca, Montevideo, Tokyo)
+  const over = (b: { x: number; y: number; w: number; h: number }) => b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0
+  for (const s of w.swings) {
+    const reach = s.len * Math.sin(SWING.amp)
+    if (over({ x: s.x - reach, y: s.y + s.len * Math.cos(SWING.amp), w: reach * 2, h: s.len * (1 - Math.cos(SWING.amp)) + T })) n += 20
+  }
+  for (const r of w.wings) if (over(r)) n += 20
+  for (const q of w.platforms) if (q.look && over(q)) n += 20
   return n
 }
 
