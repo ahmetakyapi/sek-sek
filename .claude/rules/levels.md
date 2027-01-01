@@ -239,7 +239,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   Tepeye dayanan evren taşı duvarı (o evrende katıyken) göğe uzanır, üstünden tırmanılmaz. Dash'li zıplayış düz zeminde 8 karo
   aşar: yanlış evrende atlanmasın istenen evren taşı tarlasında iki katı nokta arası en az 9 karo olsun.
 - `-` kanal teknesi ve `/` tramvay (Avrupa Defteri: Amsterdam, Paris'in Seine kıyısı / Prag, Viyana; `sim.ts` VEHICLE,
-  Platform axis `v`, 11 Aralık 2026): iki görünüm, aynı fizik. Bir satırdaki bitişik karolar tek araçtır: **tam 3 karo** yaz.
+  Platform axis `v`, 11 Aralık 2026): iki görünüm, aynı fizik (tek istisna `VEHICLE_SPEED`: Shanghai'nin maglev'i 120 px/sn). Bir satırdaki bitişik karolar tek araçtır: **tam 3 karo** yaz.
   Yalnız yukarıdan inilen tahtadır: yandan itmez, ezmez, altından ve içinden geçilir. **Hat** aracın satırında iki yana `|`
   (ray sonu) ya da katı karoya (`#`, `=`, `X`, köprü, başka araç…) dek uzanır; araç hattın bir ucunda durur ve **öbür ucuna**
   (uzun yana; eşitse sağa) gider: aracı hattın başına, kıyıya/durağa dayalı koy. Döngü: durakta bekler →

@@ -16228,6 +16228,10 @@ const PAINT: Record<CityKey, Painter> = {
       } else if (toss && d > 0) {
         ex = 6
         ey = by - 15
+      } else if (air) {
+        // hovering: both wings out and beating (it used to hang in the air as if perched)
+        ex = d * 15
+        ey = by - 6 + Math.sin(t * 11) * 7
       } else if (out) ey = by + 8
       blob(
         c,
@@ -17083,9 +17087,12 @@ const PAINT: Record<CityKey, Painter> = {
     const leg = (lx: number, far: boolean) => {
       const col = far ? GR_D : GR
       const ly = -4.4 - sag * 0.4 - air
+      // in the leap the paws trail right behind the thighs (they used to float below the body as a separate strip)
+      const fx = lx + (leap ? -2.2 : 0.8)
+      const fy = leap ? ly + 2.2 : -0.9
       ell(c, lx, ly, 2.2, 2.6, col, GR_D)
-      ell(c, lx + 0.8, -0.9 - air * 0.5, 3, 1.2, col, GR_D)
-      for (let k = -1; k <= 1; k++) hair(c, [lx + 2.6, -0.9 - air * 0.5 + k * 0.5, lx + 4.2, -0.9 - air * 0.5 + k * 0.7], 0.5, GOLD)
+      ell(c, fx, fy, 3, 1.2, col, GR_D)
+      for (let k = -1; k <= 1; k++) hair(c, [fx + 1.8, fy + k * 0.5, fx + 3.4, fy + k * 0.7], 0.5, GOLD)
     }
     leg(-9.4, true)
     leg(3.4, true)

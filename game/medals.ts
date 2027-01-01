@@ -102,7 +102,7 @@ export const SOLVER_TIME: Record<string, number> = {
   valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
   hanoi: 113.1, // npx tsx scripts/solver-time.ts hanoi
   isfahan: 108.9,
-  dubai: 112.3,
+  dubai: 109.5,
   floransa: 120.2, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
   salzburg: 123, // npx tsx scripts/solver-time.ts salzburg
   bergen: 99.5, // npx tsx scripts/solver-time.ts bergen
@@ -110,7 +110,7 @@ export const SOLVER_TIME: Record<string, number> = {
   montevideo: 127, // npx tsx scripts/solver-time.ts montevideo (126.4)
   oaxaca: 127, // sum of per-part solver times (21+17+25+19+20+25); full-map exitOnly search does not converge
   vancouver: 130.0, // npx tsx scripts/solver-time.ts vancouver
-  sanghay: 122.7, // npx tsx scripts/solver-time.ts sanghay
+  sanghay: 110.6, // npx tsx scripts/solver-time.ts sanghay
   varanasi: 137.3, // npx tsx scripts/solver-time.ts varanasi
   taipei: 125.6, // npx tsx scripts/solver-time.ts taipei
   stokholm: 133, // npx tsx scripts/solver-time.ts stokholm (road 109.2 + square road 23.8)

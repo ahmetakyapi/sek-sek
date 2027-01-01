@@ -280,7 +280,8 @@ export class Coach {
     if (!knows('ring') && !w.swings.some((s) => s.y < p.y && (s.x - p.x) * p.facing > 0 && Math.abs(s.x - p.x) < 5 * T)) {
       if (this.ring >= 0 && this.ringFor === w.crystals.length && w.crystals[this.ring] && !w.crystals[this.ring].active) learn('ring')
       this.ringFor = w.crystals.length
-      this.ring = w.crystals.findIndex((k) => k.active && Math.abs(k.x + k.w / 2 - p.x - p.w / 2) < 4 * T && Math.abs(k.y + k.h / 2 - p.y - p.h / 2) < 3 * T)
+      // geride kalan halkaya çağırmaz (Shanghai, elle oynandı)
+      this.ring = w.crystals.findIndex((k) => k.active && (k.x + k.w / 2 - p.x - p.w / 2) * p.facing > -T && Math.abs(k.x + k.w / 2 - p.x - p.w / 2) < 4 * T && Math.abs(k.y + k.h / 2 - p.y - p.h / 2) < 3 * T)
       if (this.ring >= 0 && !this.learned) return { id: 'ring', act: 'dash', text: 'Halkaya Doğru Dash At', textEn: 'Dash Through the Ring' }
     }
     for (let ty = cy; ty >= Math.max(0, cy - 4); ty--)

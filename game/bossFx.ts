@@ -1208,7 +1208,7 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       const d = Math.sign(q.vx) || 1
       const base = Y(fl)
       const col = snow ? '#f4f8ff' : '#efe0c4'
-      const body = snow ? '#bcd4ee' : '#c9a77a'
+      const body = snow ? '#bcd4ee' : '#f2cf8e'
       const deep = snow ? '#5a7090' : '#6a4a2a'
       const wob = Math.sin(t * 22 + seed) * 0.6
       // ardındaki toz: üç soluk top, geride küçülür
@@ -1228,7 +1228,7 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       // tehlike halesi (kırmızı kalın alt hat), sonra gövde ve kendi koyusundan ince hat
       crest()
       c.strokeStyle = rgba(red, 0.95)
-      c.lineWidth = Math.max(3, sc * 2.8)
+      c.lineWidth = Math.max(4, sc * 3.6)
       c.stroke()
       c.closePath()
       c.fillStyle = body

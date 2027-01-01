@@ -221,6 +221,17 @@ describe('tuş işareti (game/coach.ts)', () => {
     expect(new Coach().step(w, 0.1, none)?.id).toBe('ring')
   })
 
+  it('halka arkada kaldıysa etiketi çıkmaz (Shanghai, elle oynandı)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'sanghay')!)
+    w.swings.length = 0
+    const k = w.crystals[0]
+    Object.assign(w, { started: true })
+    Object.assign(w.player, { x: k.x + 40, y: k.y, grounded: false, facing: 1 })
+    expect(new Coach().step(w, 0.1, none)?.id).not.toBe('ring')
+    w.player.facing = -1
+    expect(new Coach().step(w, 0.1, none)?.id).toBe('ring')
+  })
+
   it('namludaki yolcuya zıpla denmez: basış topu ateşler', () => {
     const w = world()
     Object.assign(w.player, { wing: true, grounded: false })

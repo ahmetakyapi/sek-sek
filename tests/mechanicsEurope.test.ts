@@ -54,6 +54,12 @@ describe('binilen araç (- tekne, / tramvay; Avrupa Defteri)', () => {
     step(w, 4)
     expect(car.x).toBe(car.max)
   })
+  it('maglev yalnız Shanghai bölümünde hızlıdır; aynı temalı topluluk haritası tramvay hızında kalır', () => {
+    const city = ALL_LEVELS.find((l) => l.id === 'sanghay')!
+    const speed = (w: World) => w.platforms.find((q) => q.axis === 'v')!.speed
+    expect(speed(new World(city))).toBeGreaterThan(VEHICLE.speed)
+    expect(speed(new World({ ...city, id: 'ozel' }))).toBe(VEHICLE.speed)
+  })
   it('güverteyi kenardan ıskalayan düşen oyuncu güverteye alınır; assist ötesinde alınmaz (17 Aralık 2026)', () => {
     const drop = (off: number) => {
       const w = mk(canal('W', ' '))

@@ -3,11 +3,11 @@ import type { CityRoad } from './types'
 /**
  * Şanghay ana yolu, altı parça (Çok Zor; her parça tepeye dek kapalı biter, bulmacayla açılır). Yeni mekanik: ışık huzmesi + dönen ayna
  * (Ş ñ Ñ Ü Ä; 1. ve 5. parça). Parça numarası = PART_LOOKS / PART_PROPS sırası (0 = ilk parça).
- *  0. Bund (Waibaitu), gece neon: lamba, ayna, alıcı, ışık kapısı; ikinci kapıda iki ayna art arda. Baca (hatıra), tezgâh.
+ *  0. Bund (Waibaitu), gece neon: lamba, ayna, alıcı, ışık kapısı; ikinci kapıda iki ayna art arda. Baca (hatıra).
  *  1. Pudong şantiyesi: kazık çakıcı tokmaklar (Y) ve vinç platformları (M) iki derin çukurun üstünde; vinç direği bacası (hatıra).
  *  2. Lilong sokakları (shikumen): iki taş avlu bacası, çamaşır ritim taşları ({ }), çatıdaki plaka (_) köprü (]) ve perdeyi ([) açar.
  *  3. Doğu İnci Kulesi: dikey asansörler (N) boşlukların üstünde, kule balkonları, tepede kısa baca (pul).
- *  4. Yu Bahçesi dokuz dönümlü köprü: çatlak taş (X) zikzak yol ölümcül havuzun (~) üstünde; iki ayna ve ışık kapısı.
+ *  4. Yu Bahçesi dokuz dönümlü köprü: çatlak taş (X) zikzak yol ölümcül havuzun (~) üstünde; iki ayna ve ışık kapısı; yüksek taşta hatıra.
  *  5. Maglev ve Lujiazui: maglev (/) 24 karoluk uçurumda, gökdelen bacası, sarkaç halat (ö) ve dash halkaları (*) akış hattı.
  */
 
@@ -29,8 +29,8 @@ export const road: CityRoad = {
       '                                        Ä       ##   ##                         Ä               ',
       '                                        Ä       ##   ##                         Ä               ',
       '                                        Ä       ##   ##                         Ä               ',
-      '                                   C    Ä       ##   ##                         Ä               ',
-      '                                  ===   Ä            ##             Ñ     Ü     Ä               ',
+      '                                        Ä       ##   ##                         Ä               ',
+      '                                        Ä            ##             Ñ     Ü     Ä               ',
       '                                        Ä            ##                         Ä               ',
       '                              ##        Ä            ##               #         Ä               ',
       '  P  ?  n s   Ş           Ñ  ###        Ä  F         ##?  Ş         Ñ           Ä  F            ',
@@ -49,12 +49,12 @@ export const road: CityRoad = {
       '                                                                                              ',
       '                                                                                              ',
       '                                                                   C                          ',
+      '                                                                  ##   ##                     ',
+      '                                                                  ##   ##                     ',
+      '                                                                  ##   ##                     ',
       '                                                      #           ##   ##                     ',
-      '                                                      Y           ##   ##                     ',
-      '              #      #      #                                     ##   ##                     ',
+      '              #      #      #                         Y           ##   ##                     ',
       '              Y      Y      Y                                     ##   ##                     ',
-      '                                                                  ##   ##                     ',
-      '                                                                  ##   ##                     ',
       '                                                                  ##   ##                     ',
       '                                                                       ##                     ',
       '                                                                       ##                     ',
@@ -99,7 +99,7 @@ export const road: CityRoad = {
       '                                                                            ##   ##         ',
       '                                                                                 ##         ',
       '                                      :    :                              ^     ^## F       ',
-      '                :     h  ^    F       NN               F                ##############      ',
+      '                :     e  ^    F       NN               F                ##############      ',
       '                   ################             ###############         ##############      ',
       '                   ################             ###############         ##############      ',
       '                   ################             ###############         ##############^     ',
@@ -134,7 +134,7 @@ export const road: CityRoad = {
       '                                                                                    Ä           ',
       '                             Ñ              Ü                                       Ä           ',
       '                                                                                    Ä           ',
-      '                                XX              XXX                                 Ä           ',
+      '                                XX              XXX            C                    Ä           ',
       '                                   XX                         XXX                   Ä           ',
       '                  XXXX         X           XXXX     XXXX  F             XXXX        Ä           ',
       '   ?  Ş     XXXXX      XXXXXXÑ        XXXX               ####     XXXXX      XXXX XXÄ   F       ',

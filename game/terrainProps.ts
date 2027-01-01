@@ -525,14 +525,22 @@ export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
     { props: ['mound', 'cairn', 'bollard'], wall: ['stain'], accent: 'wet', hue: '#d8ecf6', density: 0.2 },
     { props: ['bench', 'reeds', 'lantern', 'mound'], wall: ['vine', 'plaque'], accent: 'moss', hue: '#4a6a3c' },
   ],
-  // Shanghai: the Bund's lamps and benches -> the site's barrels, crates and rust -> lilong paper lamps, pots and sacks -> the Pearl's railings and lanterns -> Yu Garden's rocks, reeds and moss -> maglev bollards and railings
+  // Shanghai: the Bund's lamps and benches -> the site's barrels, crates and rust -> lilong paper lamps, pots and crates -> the Pearl's railings and lanterns -> Yu Garden's rocks, reeds and moss -> maglev bollards and railings
   sanghay: [
-    { props: ['lantern', 'bench', 'bollard', 'railing'], wall: ['poster', 'banner'], accent: 'wet', hue: '#e8305a' },
+    { props: ['lantern', 'bench', 'bollard', 'railing'], wall: ['poster', 'bracket'], accent: 'wet', hue: '#e8305a' },
     { props: ['barrel', 'crate', 'bollard'], wall: ['stain', 'bracket'], accent: 'rust', hue: '#e8a43a' },
-    { props: ['paperLamp', 'pot', 'planter', 'sack'], wall: ['vine', 'stain', 'poster'], hue: '#d8302e' },
-    { props: ['railing', 'planter', 'lantern'], wall: ['plaque', 'banner'], hue: '#c88aaa', density: 0.14 },
-    { props: ['cairn', 'pot', 'reeds', 'bench'], wall: ['vine', 'plaque'], accent: 'moss', hue: '#3aa088' },
-    { props: ['bollard', 'railing', 'crate'], wall: ['plaque', 'bracket'], hue: '#6a9ad0', density: 0.12 },
+    { props: ['paperLamp', 'pot', 'planter', 'crate'], wall: ['vine', 'stain', 'bracket'], hue: '#d8302e' },
+    { props: ['railing', 'planter', 'lantern'], wall: ['stain', 'bracket'], hue: '#c88aaa', density: 0.14 },
+    { props: ['cairn', 'pot', 'reeds', 'bench'], wall: ['vine', 'stain'], accent: 'moss', hue: '#3aa088' },
+    { props: ['bollard', 'railing', 'crate'], wall: ['stain', 'bracket'], hue: '#6a9ad0', density: 0.12 },
+  ],
+  // Dubai: Bastakiya's pots and palms in planters -> the Creek's bollards and barrels -> Deira's spice sacks, pots and barrels -> the Frame's dry park -> the Burj promenade's benches and railings
+  dubai: [
+    { props: ['pot', 'planter', 'bench'], wall: ['bracket', 'stain'], accent: 'dust', hue: '#3a9aa4' },
+    { props: ['bollard', 'barrel', 'railing'], wall: ['stain', 'bracket'], accent: 'wet', hue: '#4a86a8' },
+    { props: ['sack', 'pot', 'barrel'], wall: ['bracket', 'stain'], accent: 'dust', hue: '#d8742e' },
+    { props: ['cairn', 'reeds', 'mound'], wall: ['stain'], accent: 'dust', hue: '#c8a45a', density: 0.13 },
+    { props: ['bench', 'railing', 'planter', 'bollard'], wall: ['stain', 'bracket'], accent: 'wet', hue: '#8ab4c8', density: 0.14 },
   ],
   // Varanasi: Assi's pots and lamps -> the boat crossing's bollards and reeds -> the gali's paper lamps and planters -> the weavers' bales and sacks -> the kite roofs' barrels and bales -> the ceremony's lamps and railings
   varanasi: [

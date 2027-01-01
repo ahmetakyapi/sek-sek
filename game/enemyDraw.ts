@@ -10637,7 +10637,7 @@ export function drawVehicle(
 ): void {
   begin(c, x, y, sc)
   try {
-    // şehre özgü görünüm (fizik ve boy aynı): Londra'da tramvay kırmızı iki katlı otobüs, tekne Thames nehir otobüsü; Lizbon'da
+    // şehre özgü görünüm (boy aynı; hız yalnız Shanghai'nin maglev'inde farklı, sim VEHICLE_SPEED): Londra'da tramvay kırmızı iki katlı otobüs, tekne Thames nehir otobüsü; Lizbon'da
     // sarı 28 numara tramvay ve turuncu-beyaz cacilheiro vapuru; Barselona'da tekne golondrina gezi teknesi; Berlin'de sarı
     // U-Bahn vagonu ve Spree gezi teknesi; Venedik'te tekne kara gondol (kıçta gondolcu); Budapeşte'de sarı 2 numara
     // tramvay ve Tuna yolcu vapuru; New York'ta paslanmaz çelik metro vagonu ve Central Park'ın kiralık kayığı, Meksiko'da
@@ -10654,6 +10654,7 @@ export function drawVehicle(
     else if (opt.city === 'semerkant') drawSemerkantArba(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'bangkok') drawBangkokRide(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'tokyo') drawShinkansenTokyo(c, t, w, opt.wire, busy, opt.dir)
+    else if (opt.city === 'sanghay') drawMaglev(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'stokholm') drawBlueLineStockholm(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'zurih' || opt.city === 'toronto') drawStreetcar(c, t, w, opt.wire, busy, opt.dir, STREETCAR[opt.city])
     else if (opt.city === 'manila') drawJeepney(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
@@ -14135,6 +14136,57 @@ function drawShinkansenTokyo(c: Ctx, t: number, w: number, wire: [number, number
   lit(c, w * 0.3, -19, w * 0.22, 1.2)
   // farlar: gaganın iki yanında
   ell(c, nose + s * 1.2, -2.4, 0.9, 0.6, '#fff6d0', '#b8a060')
+}
+
+/**
+ * Shanghai's maglev (in place of the tram; rule and size are the same): a long white wedge with an orange waist line and a grey skirt that
+ * wraps the concrete beam. No wheels, no wire: it floats, and the gap under the skirt glows cyan; on the run streaks trail behind it.
+ */
+function drawMaglev(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
+  const s = dir
+  const nose = s > 0 ? w : 0
+  const back = s > 0 ? 0 : w
+  // guideway: one concrete beam on short brackets
+  poly(c, [wire[0] - 2, 10.4, wire[1] + 2, 10.4, wire[1] + 2, 13.4, wire[0] - 2, 13.4], '#c8c6cc', '#8a8890')
+  line(c, [wire[0] - 2, 10.8, wire[1] + 2, 10.8], 0.5, '#f2f0f2', false)
+  const lift = busy ? -0.5 + Math.sin(t * 5) * 0.25 : 0
+  dab(c, w / 2, 9.6, w / 2 + 2, 1.5, `rgba(96,232,246,${busy ? 0.5 : 0.24})`)
+  if (moving) for (let k = 0; k < 4; k++) line(c, [back - s * (3 + ((t * 60 + k * 7) % 9)), -20 + k * 6.4, back - s * (15 + ((t * 60 + k * 7) % 9)), -20 + k * 6.4], 0.6, 'rgba(235,250,255,0.55)', false)
+  c.translate(0, lift)
+  shape(
+    c,
+    () => {
+      c.moveTo(back, -25)
+      c.lineTo(nose - s * 17, -25)
+      c.bezierCurveTo(nose - s * 8, -24, nose + s * 1, -13, nose + s * 5, -1.6)
+      c.quadraticCurveTo(nose + s * 5.6, 3.4, nose + s * 2, 7.6)
+      c.lineTo(back, 7.6)
+    },
+    '#f8f7f4',
+    '#a8aab4',
+  )
+  poly(c, [back, 3.2, nose + s * 5, 3.2, nose + s * 2, 7.6, back, 7.6], '#8c94a2', '#565e6c')
+  // window band: one dark strip, as on the real train
+  const x0 = back + s * 3
+  const x1 = nose - s * 16
+  poly(c, [x0, -20.6, x1, -20.6, x1 + s * 3.4, -15.6, x0, -15.6], 'rgba(44,60,86,0.88)', '#222c3e')
+  for (let k = 1; k < 4; k++) line(c, [x0 + ((x1 - x0) * k) / 4, -20.4, x0 + ((x1 - x0) * k) / 4, -15.8], 0.5, '#aab2c0', false)
+  dab(c, x0 + (x1 - x0) * 0.35, -19.4, Math.abs(x1 - x0) * 0.16, 0.6, 'rgba(255,255,255,0.4)')
+  poly(c, [nose - s * 13.4, -23, nose - s * 8.6, -20.6, nose - s * 4.8, -15, nose - s * 11.6, -16], 'rgba(28,38,58,0.94)', '#18202e')
+  dab(c, nose - s * 10.4, -20.6, 1.6, 0.5, 'rgba(255,255,255,0.5)')
+  if (!halo) {
+    c.beginPath()
+    c.moveTo(back, -11.6)
+    c.lineTo(nose - s * 8, -11.6)
+    c.quadraticCurveTo(nose, -10.8, nose + s * 4.4, -3)
+    c.strokeStyle = '#ee7a26'
+    c.lineWidth = 1.8
+    c.stroke()
+  }
+  // the deck stays flat and bright: it is what the traveller stands on
+  poly(c, [-1.2, -1, w + 1.2, -1, w + 1.2, 0.6, -1.2, 0.6], '#dfe3ea', '#8a92a0')
+  lit(c, w * 0.3, -22.6, w * 0.2, 0.9)
+  ell(c, nose + s * 3.4, -2.2, 1, 0.6, '#fff6d0', '#b8a060')
 }
 
 /**

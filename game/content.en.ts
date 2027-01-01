@@ -3675,7 +3675,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A drop of date syrup has fallen on this page and a few grains of sand cling to its edge. In the margin: ‘In Dubai everything is tied together: warm air rises from the mouth of the tower, the plate opens the curtain, and while the abra carries you across an arrow flies from the bank. The Frame has two faces; look at the wall before stepping through the door. Count the fountain’s rhythm, nobody dances in a hurry.’',
     facts: [
       { title: 'Barjeel Towers', text: 'In Dubai’s old quarter of Bastakiya (Al Fahidi), the barjeel towers on the rooftops catch the wind and bring it down into the rooms; this kept homes cool long before air conditioning.' },
-      { title: 'Dubai Creek and the Abras', text: 'Dubai Creek splits the city into two sides, Bur Dubai and Deira. Wooden abras have connected the two banks for many years and still carry passengers today.' },
+      { title: 'The Deira Souks', text: 'On the Deira side of Dubai Creek lie the Gold Souk and the Spice Souk: gold necklaces in one’s windows, saffron, turmeric and dried limes on the other’s stalls. Wooden abras cross to Bur Dubai on the far bank.' },
       { title: 'The Dubai Frame', text: 'The Dubai Frame in Zabeel Park is about 150 metres tall and opened in 2018; through one side you see old Dubai and through the other new Dubai. The floor of its top bridge is glass.' },
     ],
     secret: { title: 'Luqaimat', text: 'Luqaimat are the sweet of Ramadan and Eid tables around the Gulf: small balls of yeast dough fried in oil and drizzled with date syrup. In the United Arab Emirates even falcons have their own passports.' },
@@ -3684,13 +3684,13 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Dubai Creek: board the abra and change at the islet. On the second one jump over the arrow from the far bank; the key on the bank opens the door.',
       'Deira market: bounce up the shaft when the arrow passes, then ride the gold scale’s pan across. The shutters open in turn: go through the open one.',
       'The Dubai Frame: run across the cracking glass bridge. Night stones hold at night, day stones by day; if a wall blocks you, return to the gate to swap them.',
-      'Burj Khalifa: spring from fountain to fountain, bounce between the arrows in the tower shaft. Press the plate at the top and the last curtain opens; the square gate is at the end of the road.',
+      'Burj Khalifa: land on a spring with jump held, then dash in the air to reach the next. Bounce up the tower shaft once an arrow passes; the plate at the top opens the last curtain.',
     ],
     npcs: [
       { name: 'Hamdan the Luqaimat Maker', text: 'Hello traveller! I fry luqaimat in oil and dip them in date syrup. I dropped three along the road: one on top of the first shaft in Bastakiya, one on a shaft in the Deira market, and the last on the Frame’s glass bridge, on the solid stone in the middle.' },
       { name: 'Auntie Maitha the Abra Pilot', text: 'The abra has carried me across the Creek for years. Go to the islet first, then the far bank; jump over the arrow that comes from the far side, and swim to shore if you fall. The key is on the far bank and it opens the door.' },
       { name: 'Obaid the Guide', text: 'In Deira the smell of saffron and turmeric fills the lane. The pan of the gold scale carries you across. Behind the low pile of sacks there is a dark opening; an old stamp lies in front of it.' },
-      { name: 'Saeed the Watchman', text: 'I keep watch at the foot of the Burj. The fountain’s springs launch you; in the tower shaft the arrows come in turn, and the plate at the top opens the last curtain. At the Frame, look at the wall before the door: if it is day stone, step into the night; if it is night stone, stay in daylight.' },
+      { name: 'Saeed the Watchman', text: 'I keep watch at the foot of the Burj; if I tried to count its 828 metres my neck would go stiff. The fountains throw you up, and in the tower shaft the arrows come in turn. The plate at the top opens the last curtain.' },
     ],
     quips: ['The abra has gone, the pier remains; wait for the next one.', 'Date syrup is sticky; let your determination be too.', 'Through the frame everything looks small; try again.', 'The fountain will dance again, and so will you.'],
   },
@@ -3906,10 +3906,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     note: 'A steamer basket’s ring is stamped in the corner of the page and a little red lantern hangs from its edge. In the margin: ‘In Shanghai watch the light: whoever lands on the mirror opens the gate. Do not stand on the cracking bridge, not even to look at the carp in the pond.’',
     facts: [
       { title: 'Bund', text: 'The Bund (Waitan) is a waterfront of about one and a half kilometres on the west bank of the Huangpu River. Pudong’s skyscrapers face it, and dozens of historic buildings in different architectural styles stand behind it. At night the buildings are lit up.' },
-      { title: 'Oriental Pearl Tower', text: 'The Oriental Pearl Tower is a 468-metre TV tower finished in Pudong in 1994. The big spheres on its shaft give it its name; it holds lifts, a glass-floored observation level and a high viewing deck.' },
-      { title: 'Maglev', text: 'The Shanghai Maglev runs about thirty kilometres to Pudong Airport. The train floats on a magnetic field without touching the rail; for years it reached 431 km/h, and since 2021 it has run at about 300 km/h.' },
+      { title: 'Shanghai Tower', text: 'At 632 metres the Shanghai Tower in Pudong is the tallest building in China. Its body twists as it rises, a shape that eases the load of the wind. Gardens sit floor above floor between its two glass skins.' },
+      { title: 'Yu Garden', text: 'Yu Garden was begun in the 16th century under the Ming dynasty. The zigzag Nine-Turn Bridge (Jiuqu Qiao) over the pond is built with bends because, by tradition, evil spirits cannot turn corners.' },
     ],
-    secret: { title: 'Yu Garden', text: 'Yu Garden was begun in the 16th century under the Ming dynasty. The zigzag Nine-Turn Bridge (Jiuqu Qiao) over the pond is built with bends because, by tradition, evil spirits cannot turn corners.' },
+    secret: { title: 'Oriental Pearl Tower', text: 'The Oriental Pearl Tower is a 468-metre TV tower finished in Pudong in 1994. The big spheres on its shaft give it its name; it holds lifts, a glass-floored observation level and a high viewing deck.' },
     hints: [
       'The Bund: the lamp’s light runs right and turns at the mirror. Land on the mirror: once the light reaches the receiver above, the light gate opens.',
       'The second gate has two mirrors in a row: land on the lower one, then on the one above it. The light must reach the receiver on the right.',
@@ -3920,7 +3920,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Board the maglev and step off at the end of the line. Climb the tower shaft and let go of the rope at its highest point.',
     ],
     npcs: [
-      { name: 'Dumpling Master Wei', text: 'I make soup-filled dumplings in steamer baskets: blow before you bite, or you will burn your tongue! I dropped three: one on the high plank beside the pit before the first gate on the Bund, one on top of the shaft after the light gate, one in the crane-mast shaft at Pudong.' },
+      { name: 'Dumpling Master Wei', text: 'I make soup-filled dumplings in steamer baskets: blow before you bite, or you will burn your tongue! I dropped three: one on top of the shaft after the light gate on the Bund, one in the crane-mast shaft at Pudong, one on the high stone over the pond in Yu Garden.' },
       { name: 'Auntie Meiling', text: 'New towers rise in Pudong and the pile drivers pound night and day. Step back when one shudders, pass when it lifts. The crane platform goes back and forth over the pit; board when it reaches the edge and it carries you across.' },
       { name: 'Guide Haoran', text: 'On the roof of the last tower by the Oriental Pearl there are two columns with a narrow shaft between them. A stamp was forgotten at the top. Enter under the left column and bounce from wall to wall.' },
       { name: 'Watchman Jianguo', text: 'The last part: board the maglev and step off across the pit. Then the skyscraper shaft and the rope: let go of the rope at its highest point or you fall. Passing through the rings shortens the way. Then the square gate, the metro station.' },

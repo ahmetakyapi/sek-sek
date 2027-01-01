@@ -109,10 +109,10 @@ const LAMPS = {
   },
   /** turquoise tiled plinth, star lantern: the Silk Road and the Gulf */
   star: (c) => {
-    box(c, -4.4, -9, 8.8, 9, '#3a9aa4')
-    for (const x of [-2.2, 2.2]) poly(c, [x - 1.6, -4.6, x, -6.6, x + 1.6, -4.6, x, -2.6], '#f4e0b0', 0)
-    box(c, -5, -10.6, 10, 1.8, '#ecd4a4', 0.4)
-    rod(c, [0, -10.6, 0, -29], 1.6, '#a87040')
+    // a low stone foot: on a tall tiled box the lamp read as a lever (Dubai, played by hand)
+    box(c, -3.6, -1.8, 7.2, 1.8, '#d8c094', 0.4)
+    box(c, -2.2, -3.6, 4.4, 1.8, '#e8d4ac', 0.3)
+    rod(c, [0, -3.6, 0, -29], 1.6, '#a87040')
     const p: number[] = []
     for (let i = 0; i < 16; i++) p.push(Math.cos((i * Math.PI) / 8) * (i % 2 ? 3.7 : 5.6), -35 + Math.sin((i * Math.PI) / 8) * (i % 2 ? 3.7 : 5.6))
     poly(c, p, '#e0a848', 0.5)

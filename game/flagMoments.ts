@@ -760,6 +760,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bastakiya’nın barjeel kulesinden serin bir hava süzüldü.', 'Cool air drifted down from a barjeel tower in Bastakiya.'],
     ['Bir abra Creek’te iskeleye yanaştı.', 'An abra pulled up at the pier on the Creek.'],
     ['Deira’da safran ve zerdeçal kokusu yükseldi.', 'The smell of saffron and turmeric rose in Deira.'],
+    ['Dubai Çerçevesi’nin bir yanında eski şehir, öbür yanında yenisi parladı.', 'Old Dubai shone on one side of the Frame, the new city on the other.'],
     ['Burj’un eteğinde çeşmeler ritimle dans etti.', 'The fountains danced to a rhythm at the foot of the Burj.'],
   ],
   floransa: [
@@ -808,7 +809,9 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Bund’da sabah sisinde bir feribotun düdüğü duyuldu.', 'On the Bund a ferry’s horn sounded in the morning mist.'],
     ['Şantiyede bir vincin ışıkları nehrin üstünde yandı.', 'On the building site a crane’s lights came on above the river.'],
     ['Lilong’da bir pencereden mantı buharı yükseldi.', 'Steam from dumplings rose from a window in the Lilong.'],
+    ['Doğu İnci Kulesi’nin küreleri birer birer ışıldadı.', 'One by one the spheres of the Oriental Pearl lit up.'],
     ['Yu Bahçesi’nin havuzunda bir kırmızı balık kuyruğunu salladı.', 'In the pond of Yu Garden a red carp swished its tail.'],
+    ['Maglev sessizce süzülüp geldi, peronda yalnız rüzgârı duyuldu.', 'The maglev glided in without a sound; only its wind reached the platform.'],
   ],
   varanasi: [
     ['Assi Ghat’ta sabah güneşi basamaklara düştü, uzaktan bir çan tınladı.', 'Morning sun fell on the steps of Assi Ghat and a bell rang in the distance.'],
