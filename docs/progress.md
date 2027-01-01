@@ -293,6 +293,13 @@ Jaipur: uçurtma artık ilk damın ardında öğretiliyor, güneş saatinin merd
 Altın süre: 25 dünya şehrinde `SOLVER_TIME` meydan yolunu saymıyor ya da kısa kalıyordu; 105 şehir yeniden ölçüldü, kısa olanlar toplama çekildi (madalya yalnız bollaştı); Samarkand eski, uzun süresini korur. Hile sınırı Cartagena, Oaxaca ve Porto'da eski süreden hesaplanır (`FLOOR_TIME`). Beş boss'un sözü yapmadığı dönüşü ya da dalgayı anlatıyordu (Adıyaman, Athens, Amsterdam, Barcelona, Bangkok), düzeldi. Kanıt: iki şehirde `verify-all` TEMİZ, düşmanlı parçalarda ölüm 0.
 Açık: Jaipur'da kahraman konuştuğu kişiyi örtüyor, kuyu derin durmuyor. Samarkand'da plaka bulmacası düz, üst şerit iki ödülü örtebiliyor.
 
+**Vancouver, Oaxaca (1 Ocak 2027):** elle oynandı, bulgular düzeltildi, yeniden elle oynanmadı.
+- Vancouver: 5:13, 11 ölüm, bronz, boss geçildi (yön 9, boss 9, çeşit 6, adillik 6). Martı Gölü 6 ölüm almıştı: halkalar aynı boya indi, bir karo yaklaştı, dörtten üçe düştü, göl 4 karo daraldı; 0,15 sn geç basan da geçiyor. Fraser'ın ikinci tahterevallisi yerine iki halkalı ders geldi (halka sınavdan önce öğretilir, tahterevalli dörtten üçe indi). Tekne yolu 6 karo kısaldı. Ayının sıçraması, toslaması yok: yeni oklar bu boss'ta çıkmaz.
+- Oaxaca: bitmedi, 14 ölüm; 8'i şelaleden sonraki halatta. Halat bayraklı kıyıdan hiçbir anda tutulamıyordu (400 denemede 0; çözücü üst basamaktan atlayarak geçiyordu): 2 karo alçaldı, kıyı 2 karo uzadı; Günün Parkurları'ndaki kopyası (`oaxaca-10`) da onarıldı. İlk parçaya bayrak eklendi. Meydan ve boss elle görülmedi.
+- Bütün halatlı şehirler kıyıdan tutulma için tarandı: kalan iki "tutulamaz" halat üstten (Oaxaca üst yol) ya da tam altından (Bergen) alınıyor.
+- Kanıt: `verify-all` vancouver TEMİZ; oaxaca'da beş adım tek koşuda, düşman adımı `--parcali` ile üç koşuda (tek koşu 20 dk sınırını aştı) geçti. Çözücü 129,4 ve 172,2 sn.
+Açık: halka ve halat tutma alanı göründüğünden küçük; Oaxaca'da plaka köprüsü düz yürüyünce çözülüyor; ipucu kutusu halatın üstünü örtüyor; Grouse'ta kar yok.
+
 **Tokyo (1 Ocak 2027):** elle oynandı (3:44, 5 ölüm, gümüş; yön 9, boss 9, kamera sakin, söz 7, işçilik 7), bulgular düzeltildi, yeniden elle oynanmadı. Ritim taşlarının sonundaki sıçan ilk trenin altındaki çukura indi; Shinkansen ve su otobüsü koşan yolcudan hızlı, Sumida 8 karo kısaldı; kapı "Gece / Gündüz" diyor. Boss'un sıçrayış oku elle oynanışta okundu; toslaması yok.
 Kanıt: `verify-all` tokyo TEMİZ · çözücü 107,4 sn. Açık: öfkeli boss'un ikinci yer dalgası yakındakinin inişine rastlıyor (kural süresi 0,85 sn, değişmedi); "Derin Su" kartı biniş anında tekneyi örtüyor; arkada Skytree yok; yolcu trenin çatısında değil önünde.
 
@@ -490,8 +497,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 65 | Seul (Asya, Orta) `seul` | - | - | - | 651 sütun · bayrak 12 (en uzun ara 72) · düz 87 · düşman 10, ok 0 · zamanlama 17/3 tür · çözücü 104.3 sn · boss 19 sn · **düz yol** |
 | 66 | Kyoto (Asya, Kolay) `kyoto` | - | gözle oynandı (1 Ocak 2027) | - | 621 sütun · bayrak 13 (en uzun ara 72) · düz 67 · düşman 9, ok 0 · zamanlama 46/7 tür · çözücü 105.1 sn · boss 27 sn · **düz yol** |
 | 67 | Tokyo (Asya, Orta) `tokyo` | - | - | - | 657 sütun · bayrak 13 (en uzun ara 66) · düz 74 · düşman 8, ok 0 · zamanlama 22/5 tür · çözücü 107.4 sn · boss 25 sn · **düz yol** |
-| 68 | Vancouver (Amerika, Çok Zor) `vancouver` | - | - | - | 759 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 130 sn · boss 22 sn |
-| 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | - | - | 713 sütun · bayrak 23 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 127 sn · boss 25 sn |
+| 68 | Vancouver (Amerika, Çok Zor) `vancouver` | - | gözle oynandı (1 Ocak 2027) | - | 753 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 129.4 sn · boss 22 sn |
+| 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | gözle oynandı, bitmedi (1 Ocak 2027) | - | 713 sütun · bayrak 24 (en uzun ara 52) · düz 16 · düşman 4, ok 0 · zamanlama 108/11 tür · çözücü 172.2 sn · boss 25 sn |
 | 70 | Montevideo (Amerika, Çok Zor) `montevideo` | - | - | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |
 | 71 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | - | - | 572 sütun · bayrak 16 (en uzun ara 63) · düz 16 · düşman 4, ok 7 · zamanlama 109/10 tür · çözücü 111 sn · boss 27 sn |
 | 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | - | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 14 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 114.1 sn · boss 41 sn |

@@ -225,6 +225,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   hızının 0,8 katını yatay hız alır (bantla atlayış uzar, karşı kısalır). Havada ve dash'te etkisiz; saate bağlı değil.
   Ölçü: bant ucunda dikenli çukur varsa banda inişten sonra en az **4 karo** pay; banda karşı zıplayışta boşluk en çok **2 karo**;
   zorunlu yolda bantla da 3 karo üstü boşluk yok. Banda karşı uzun yürüyüş sıkıcıdır: kısa tut. Çizim `enemyDraw.ts` `drawBelt`.
+- Kanat halkası zinciri **aynı boyda** dizilir (yeni haritalar için; eskiler elle oynanınca bakılır), ilk halka kıyıdan en çok 3 karo; ardışık en çok 3 halka, halka bayraklı kolay bir yerde önce öğretilir (Vancouver, elle oynandı: yükselen dört halkada 6 ölüm).
 - `9` kanat halkası (`sim.ts` WING): içinden geçilir, bir kez **havada zıplama** hakkı verir (`Player.wing`); yere, halata, suya değince
   söner, hak birikmez (eldeyken başka halka alınmaz). Zıplama basılınca önce yer/coyote, sonra duvar sekmesi, yoksa havadaki zıplama
   (yerdekiyle aynı hız, ~3 karo). Halka 2,5 sn'de dolar. Tahterevalliden sonraki halka, sağa basılı fırlatışın gerçek yolunda durur (çözücü dash'le bulur, insan bulamaz; Siem Reap). Çözücü halkadan havada geçince makroyu keser ve dal açar (`canBranch`).
@@ -377,6 +378,7 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   `drawFuniCabin` / `drawFuniRail` (`render.ts` `drawFunicularsHD`: ray, kiriş, ayaklar, ahşap kabin, çatı feneri; yaklaşana hat boyunca akan altın
   oklar, binince güvertede dolan ışık çizgisi ve hat sonunda kesik çizgili hayalet kabin). Çözücü kabinin yerini, durumunu ve sayacını durum sayar
   (`solver.ts` `vehicleKey`, `n` önekiyle); köpek hat boyunca oturur. Ses `audio.ts` `funiBell` / `funiGo`. `challenge.ts` zamanlama karosu: `Ç`.
+- Sarkaç halatın ucu, önündeki **bayraklı kıyıdan** zıplayınca tutulmalı: uç kıyının en çok 2 karo üstünde, yatayda en çok 5 karo. Çözücü halatı daha yüksek bir basamaktan atlayarak geçebilir, geçmesi yetmez (Oaxaca: kıyıdan hiçbir anda tutulmuyordu, 8 ölüm).
 - `ö` `Ö` sarkaç halat (Kopenhag Tivoli'nin salıncakları, Cartagena limanının gemi halatları; `sim.ts` SWING, `swingAt`, `World.swings`, `Player.hang` 4,
   18 Aralık 2026): tavandaki noktaya asılı, saate bağlı sallanan halat; bırakılan halat 0,6 sn yeniden tutmaz. **Yazım:** bir sütundaki üst üste aynı harfli karolar tek halattır;
   **en üstteki karo askı noktası** (karonun tepesinin 2 px altı; tavan taşını bir üstüne koy), en alttaki karo tutamağın dinlenme yeri;

@@ -109,8 +109,8 @@ export const SOLVER_TIME: Record<string, number> = {
   bergen: 99.5, // npx tsx scripts/solver-time.ts bergen
   porto: 154.3,
   montevideo: 127, // npx tsx scripts/solver-time.ts montevideo (126.4)
-  oaxaca: 177.2,
-  vancouver: 143.7, // npx tsx scripts/solver-time.ts vancouver
+  oaxaca: 177.2, // halat alçaldı (çözücü 172,2); madalya daralmasın
+  vancouver: 143.7, // tekne yolu kısaldı, halkalar düzleşti (çözücü 129,4); madalya daralmasın
   sanghay: 121.7, // npx tsx scripts/solver-time.ts sanghay
   varanasi: 153.9, // npx tsx scripts/solver-time.ts varanasi
   taipei: 140, // npx tsx scripts/solver-time.ts taipei
