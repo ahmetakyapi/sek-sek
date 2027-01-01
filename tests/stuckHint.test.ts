@@ -70,6 +70,26 @@ describe('takılana ipucu', () => {
     expect(first(0)).toContain('further back')
   })
 
+  it('asılı bloğa başını çarpıp dikene düşene "tuşu basılı tut" denmez, alçak zıpla denir (Valparaíso, elle oynandı)', () => {
+    const tip = (gap: number, from: number, facing: 1 | -1) => {
+      const open = Array.from({ length: 8 }, () => row(''))
+      open[7 - gap] = row(' '.repeat(from) + '###')
+      const w = new World({ ...LEVELS[0], map: [...open.slice(0, 7), row('  P    ^^'), '#'.repeat(60), '#'.repeat(60)], wind: 0 })
+      let s: StuckState | null = null
+      for (let i = 1; i <= 5; i++) {
+        Object.assign(w.player, { x: 7 * 16, y: 7 * 16, vy: 120, facing, dead: true })
+        const r = noteFall(s, w)
+        if (r.tip) return r.tip.textEn
+        s = r.state
+      }
+    }
+    expect(tip(3, 8, 1)).toContain('low hop')
+    expect(tip(3, 4, -1)).toContain('low hop')
+    // dört karo açıklıkta uzun basış daha uzağa götürür; geride kalan blok da baş çarptırmaz
+    expect(tip(4, 8, 1)).toContain('hold the button')
+    expect(tip(3, 3, 1)).toContain('hold the button')
+  })
+
   it('çatlak taşın yanındaki dikene düşene taş değil diken anlatılır (Varanasi, elle oynandı)', () => {
     const w = world('  P   ^^', '#'.repeat(9) + 'XX' + '#'.repeat(49))
     put(w, 6)

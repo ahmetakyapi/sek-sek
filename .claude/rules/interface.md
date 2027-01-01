@@ -235,7 +235,7 @@ Taze oyuncu turunda çıkan sürtünmelerin kuralı; yeni ekran da bunlara uyar.
 - **Kayan alanın altı soluklaşır** (`.overlay-scroll`, `.more-below`): devamı olduğu görülür, sonuna gelince solma kalkar.
 - **Durum adıyla yazılır.** Yarım koşu listede ve kartta "Yarım · 1/7"; oynanmamış şehir "Eksik Hatıra" sayılmaz; Mola'da Checkpoint bir düşüş yazdığını söyler.
 - **Tek hakkın kuralı oynamadan önce tam okunur** (Modlar'daki Günlük kartı). Hiç şehir bitirmemiş oyuncuya bu kart altın düğmeyle itilmez.
-- **Saydamlaşan düğme** (`game/touchCover.ts`): DASH, ZIPLA ve joystick'in arkasında diken, düşman, ok, hatıra, saatli ya da hafızalı taş (`WATCH`) ya da düzenek varken dolgu ve yazı çekilir, çember kalır; basılı düğme eski hâline döner, basılı joystick'in yalnız dolgusu çekilir. İpucu kartı açıkken bayrakta yalnız "Checkpoint" yazar, süs sözü çıkmaz.
+- **Saydamlaşan düğme** (`game/touchCover.ts`): DASH, ZIPLA ve joystick'in arkasında diken, düşman, ok, hatıra, saatli ya da hafızalı taş (`WATCH`), düzenek, dövüşte boss ya da kalkanın plakası varken dolgu ve yazı çekilir, çember kalır; basılı düğme eski hâline döner, basılı joystick'in yalnız dolgusu çekilir. İpucu kartı açıkken bayrakta yalnız "Checkpoint" yazar, süs sözü çıkmaz.
   Telefonda üst kart, Dans ve Menü de çekilir ama yalnız bulmaca taşı ya da çözülmemiş çan panosu altındayken (`cardCovers`): diken ve düşman titretmez.
 - **Düğmeleri Yerleştir** (`lib/touchPlace.ts`, `components/TouchPlace.tsx`): ZIPLA ve DASH'in yeri ve boyu ekran oranıyla, dik ve yatay ayrı, cihazda saklanır.
   Düğmenin yüzü tek yerdedir (`ButtonFace`).

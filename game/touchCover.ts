@@ -1,5 +1,6 @@
 import { BREATH_L, BREATH_R, CRUMBLE, GUARD_A, GUARD_B, MEM_FAKE, MEM_REAL, RHYTHM_A, RHYTHM_B, SPIKE_DOWN, SPIKE_UP, SWING, TURRET, type World } from './sim'
 import { T } from './types'
+import { BOSS, platePoints } from './boss'
 import { MARVEL } from './marvels'
 
 /** ekranın oranıyla bir dokunmatik düğme: merkezi ve yarıçapı (yarıçap ekran enine göre) */
@@ -45,7 +46,7 @@ export function cardLoad(w: World, v: View, c: { x0: number; y0: number; x1: num
 
 /**
  * Düğmenin arkasında oyuncunun görmesi gereken bir şey var mı: diken, çatlak taş, saatli taş, ok, şehrin düzeneği, düşman ya da alınmamış
- * hatıra, anahtar, pul, nazar. Varsa düğme saydamlaşır (elle oynanan altı şehirde düğmeler hedefi örtüyordu).
+ * hatıra, anahtar, pul, nazar, dövüşte boss ya da basılacak plaka. Varsa düğme saydamlaşır (elle oynanan altı şehirde düğmeler hedefi örtüyordu).
  */
 export function touchCovers(w: World, v: View, d: Disc): boolean {
   const x = v.camX + d.x * v.viewW
@@ -54,6 +55,12 @@ export function touchCovers(w: World, v: View, d: Disc): boolean {
   const near = (b: { x: number; y: number; w: number; h: number }) => Math.hypot(b.x + b.w / 2 - x, b.y + b.h / 2 - y) < r + 4
   if (w.pickups.some((p) => !p.taken && near(p)) || w.enemies.some((e) => e.alive && near(e)) || w.projectiles.some(near)) return true
   if ((w.keyBox && !w.hasKey && !w.keySpent && near(w.keyBox)) || (w.stampBox && !w.stampTaken && near(w.stampBox)) || (w.charmBox && !w.charmTaken && near(w.charmBox))) return true
+  // dövüşte boss'un kendisi ve kalkanın basılacak plakası (elle oynanan Cartagena: plaka joystick'in altındaydı)
+  for (const b of [w.boss, w.boss2]) {
+    if (!b || b.state === 'sleep' || b.state === 'down') continue
+    if (!b.hidden && near(b)) return true
+    if (b.move === 'shield' && platePoints(b).some((px) => near({ x: px - BOSS.plateReach, y: b.floor - 8, w: BOSS.plateReach * 2, h: 8 }))) return true
+  }
   for (let ty = Math.floor((y - r) / T); ty <= Math.floor((y + r) / T); ty++)
     for (let tx = Math.floor((x - r) / T); tx <= Math.floor((x + r) / T); tx++) {
       if (Math.hypot(tx * T + T / 2 - x, ty * T + T / 2 - y) > r) continue

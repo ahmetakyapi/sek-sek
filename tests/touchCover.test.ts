@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { cardCovers, cardLoad, touchCovers } from '../game/touchCover'
+import { platePoints } from '../game/boss'
+import { ALL_LEVELS } from '../game/levels'
+import { World } from '../game/sim'
 import { mk } from './helpers/world'
 
 const T = 16
@@ -55,5 +58,18 @@ describe('saydamlaşan dokunmatik düğme', () => {
     const at = (tx: number) => cardLoad(b, { camX: 0, camY: 0, viewW: 40 * T, viewH: 10 * T }, { x0: tx / 40, x1: (tx + 1) / 40, y0: 0.6, y1: 0.69 })
     expect(at(6)).toBeGreaterThan(10)
     expect(at(20)).toBe(0)
+  })
+
+  it('dövüşte boss ve kalkan plakası düğmenin altında kalmaz (elle oynanan Cartagena)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'cartagena')!)
+    const b = w.boss!
+    Object.assign(b, { state: 'warn', move: 'shield', hidden: false })
+    const cam = { camX: b.min - 2 * T, camY: b.floor - 200, viewW: 480, viewH: 270 }
+    const disc = (x: number, y: number) => ({ x: (x - cam.camX) / 480, y: (y - cam.camY) / 270, r: 16 / 480 })
+    const plate = platePoints(b)[0]
+    expect(touchCovers(w, cam, disc(plate, b.floor - 4))).toBe(true)
+    expect(touchCovers(w, cam, disc(b.x + b.w / 2, b.y + b.h / 2))).toBe(true)
+    b.state = 'sleep'
+    expect(touchCovers(w, cam, disc(plate, b.floor - 4))).toBe(false)
   })
 })

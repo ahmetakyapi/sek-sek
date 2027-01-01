@@ -293,9 +293,17 @@ Jaipur: uçurtma artık ilk damın ardında öğretiliyor, güneş saatinin merd
 Altın süre: 25 dünya şehrinde `SOLVER_TIME` meydan yolunu saymıyor ya da kısa kalıyordu; 105 şehir yeniden ölçüldü, kısa olanlar toplama çekildi (madalya yalnız bollaştı); Samarkand eski, uzun süresini korur. Hile sınırı Cartagena, Oaxaca ve Porto'da eski süreden hesaplanır (`FLOOR_TIME`). Beş boss'un sözü yapmadığı dönüşü ya da dalgayı anlatıyordu (Adıyaman, Athens, Amsterdam, Barcelona, Bangkok), düzeldi. Kanıt: iki şehirde `verify-all` TEMİZ, düşmanlı parçalarda ölüm 0.
 Açık: Jaipur'da kahraman konuştuğu kişiyi örtüyor, kuyu derin durmuyor. Samarkand'da plaka bulmacası düz, üst şerit iki ödülü örtebiliyor.
 
-**Valparaíso (1 Ocak 2027):** boss dahil bitti: 6:52, 16 ölüm, 3/3, pul ve nazar (yön 8, okunurluk 6, çeşit 6, söz 7, işçilik 8, adillik 6, "anladım" 7, boss 9, tekrar 7). Düzeltilmiş hâli yeniden oynanmadı.
+**Cartagena (1 Ocak 2027):** ana yol ve meydan yolu bitti (18 ölüm), boss 5 canın sonuncusunda 20. ölümle kaldı; 3/3, pul ve nazar (yön 8, okunurluk 7, çeşit 9, söz 7, işçilik 7, adillik 7, "anladım" 8, boss 9, tekrar 8). Düzeltilmiş hâli yeniden oynanmadı.
+- San Felipe girişi 6 ölüm aldı: ritim taşlarının önündeki diken kalktı.
+- Limanın ikinci halatının önünden geçen ok bir satır yükseldi, artık yalnız bacayı tarıyor.
+- Dövüşte boss ya da kalkanın plakası düğmenin veya joystick'in altında kalınca düğme saydamlaşır (bütün şehirler, `game/touchCover.ts`).
+- Söz: Kaptan limanı geçtikten sonra limanı anlatmıyor, "fayton" çizimdeki elektrikli araca döndü, Yolanda'nın tası çizilmediği için söz ona uydu.
+- Test seçici: şehir verisi değişince sürüm notu, şehir bilgisi, bayrak ve boss sözü, madalya testleri de koşar (`DATA_TESTS`; fazla uzun bir not canlıya çıkmıştı).
+- Açık: eş yükseklikteki baca ağzında son sekme oyuncuyu geri düşürebiliyor (en az 11 kez; son sekmeden sonra dash çözüyor, söyleyen yok).
+
+**Valparaíso (1 Ocak 2027):** boss dahil bitti: 6:52, 16 ölüm, 3/3, pul ve nazar (yön 8, okunurluk 6, çeşit 6, söz 7, işçilik 8, adillik 6, "anladım" 7, boss 9, tekrar 7). Düzeltilmiş hâli yeniden oynandı: 4:42, 7 ölüm, bronz; meydan yolunda ve boss'ta ölüm yok (yön 8, okunurluk 7, çeşit 7, söz 8, işçilik 8, adillik 7, "anladım" 7, boss 9, tekrar 8).
 - Limana inen kabin hiç kalkmıyordu: hattın sonu (`İ`) köşegende değildi, istasyonun altı da taştı. Bütün şehirlerde tarandı, başka duran kabin yok; `tests/mechanicsRope.test.ts` artık duran kabini düşürür.
-- Asılı bloğun dibindeki üç dörtlü diken: başını çarpan dikene düşüyordu; biri kalktı, ikisi tek dikene indi ve geri çekildi.
+- Asılı bloğun dibindeki üç dörtlü diken: başını çarpan dikene düşüyordu; biri kalktı, biri geri çekildi, dar bacanınki çatlak taşa döndü. Başını çarpıp dikene düşene ipucu artık "alçak zıpla" der (bütün şehirler, `lib/stuckHint.ts`).
 - Son bacanın bloğu 4 karo yükseldi, limanın anahtar çatısına bayrak geldi, arı yerden dash ile ezilecek yüksekliğe indi.
 - Meydan yolu: renkli kapı, plakası sütunun tepesinde; nazar ritim taşlarının ucunda.
 - Kanıt: `verify-all` ve `check.sh` temiz, bağımsız inceleme yapıldı.
@@ -515,8 +523,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 68 | Vancouver (Amerika, Çok Zor) `vancouver` | - | gözle oynandı (1 Ocak 2027) | - | 753 sütun · bayrak 29 (en uzun ara 60) · düz 16 · düşman 3, ok 0 · zamanlama 146/9 tür · çözücü 129.4 sn · boss 22 sn |
 | 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | gözle oynandı (1 Ocak 2027) | - | 713 sütun · bayrak 24 (en uzun ara 52) · düz 16 · düşman 3, ok 0 · zamanlama 108/11 tür · çözücü 172.2 sn · boss 25 sn |
 | 70 | Montevideo (Amerika, Çok Zor) `montevideo` | - | gözle oynandı (1 Ocak 2027) | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |
-| 71 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | gözle oynandı (1 Ocak 2027) | - | 572 sütun · bayrak 18 (en uzun ara 42) · düz 16 · düşman 4, ok 7 · zamanlama 124/10 tür · çözücü 115 sn · boss 27 sn |
-| 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | - | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 14 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 114.1 sn · boss 41 sn |
+| 71 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | gözle oynandı (1 Ocak 2027) | - | 572 sütun · bayrak 18 (en uzun ara 42) · düz 16 · düşman 4, ok 7 · zamanlama 126/10 tür · çözücü 115 sn · boss 27 sn |
+| 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | gözle oynandı, boss bitmedi (1 Ocak 2027) | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 16 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 192.8 sn · boss 41 sn |
 | 73 | Québec (Amerika, Çok Zor) `quebec` | - | - | - | 586 sütun · bayrak 17 (en uzun ara 75) · düz 15 · düşman 4, ok 7 · zamanlama 83/11 tür · çözücü 104.6 sn · boss 29 sn |
 | 74 | Honolulu (Amerika, Çok Zor) `honolulu` | - | - | - | 989 sütun · bayrak 22 (en uzun ara 72) · düz 14 · düşman 13, ok 7 · zamanlama 119/12 tür · çözücü 167.6 sn · boss 33 sn |
 | 75 | New Orleans (Amerika, Çok Zor) `neworleans` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 56) · düz 13 · düşman 3, ok 8 · zamanlama 212/12 tür · çözücü 108.5 sn · boss 54 sn · **uzun boss** |

@@ -18,7 +18,7 @@ Metinle çözülmeyen, harita, çizim ya da kayıt işi isteyenler. Önem sıras
 | Quebec | buz kanosu | uzun, alçak, kızak tabanlı kano, kürekler |
 | Valparaíso | troleybüs | raysız, lastik tekerlekli, çift çubuklu yeşil-krem Pullman |
 | Krakov | maden vagonu | alçak ahşap vagon, tuz blokları, önünde fener |
-| Cartagena | elektrikli fayton (metin güncellendi) | açık, tenteli, atsız fayton |
+| Cartagena | elektrikli araç (metin güncellendi; fayton çizilirse söz de döner) | açık, tenteli, atsız fayton |
 
 Çizim gelene dek metindeki araç adları doğru kalmalı; metni tramvaya uydurmayın.
 

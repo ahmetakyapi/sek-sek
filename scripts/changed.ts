@@ -195,8 +195,8 @@ function resolveImport(from: string, spec: string): string | null {
   return null
 }
 
-/** şehir verisi değişince koşan testler: her şehrin haritasını, metnini ve diyaloğunu dolaşanlar */
-export const DATA_TESTS = ['tests/sim.test.ts', 'tests/story.test.ts', 'tests/checkText.test.ts', 'tests/books.test.ts', 'tests/courses.test.ts']
+/** şehir verisi değişince koşan testler: her şehrin haritasını, metnini ve diyaloğunu dolaşanlar, şehir başına kısa tabloları (sürüm notu, şehir bilgisi, bayrak ve boss sözü, madalya) denetleyenler */
+export const DATA_TESTS = ['tests/sim.test.ts', 'tests/story.test.ts', 'tests/checkText.test.ts', 'tests/books.test.ts', 'tests/courses.test.ts', 'tests/cityChanges.test.ts', 'tests/cityFacts.test.ts', 'tests/messageLane.test.ts', 'tests/bossMemory.test.ts', 'tests/antiCheat.test.ts']
 const DATA = /^game\/(cities|finales|stories)\//
 
 /** Değişen dosyalara göre koşacak testler. deps: testin doğrudan okuduğu dosyalar (kendisi ve tests/ yardımcıları dahil) */

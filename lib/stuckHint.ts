@@ -226,6 +226,17 @@ export interface StuckTip extends Tip {
 
 /** dikenin üstüne yukarıdan inen erken zıplamış ya da tuşu erken bırakmıştır: ona "bir adım geriden" denmez (Brussels, elle oynandı) */
 const SHORT_JUMP: Line = ['Dikenin üstüne düşüyorsun. Daha geç zıpla ve tuşu basılı tut.', 'You are coming down on the spikes. Jump a little later and hold the button.']
+/** dikenin üstünde ya da hemen ardında alçak blok varsa yüksek zıplayan başını çarpıp dikene düşer: "tuşu basılı tut" ters öğüttür (Valparaíso, elle oynandı) */
+const LOW_JUMP: Line = ['Üstteki bloğa başını çarpıyorsun. Tuşa kısa bas, alçak zıpla; yetmezse dash at.', 'You are bumping your head on the block above. Tap jump for a low hop, and dash if you need more.']
+
+/** gidilen yönde, altından geçilen en çok üç karo açıklıklı tavan var mı: dört karoda uzun basış daha uzağa götürür (ölçüldü: 3,8 karoya 2,8) */
+function lowRoof(w: World): boolean {
+  const cx = Math.floor((w.player.x + w.player.w / 2) / T)
+  const cy = Math.floor((w.player.y + w.player.h / 2) / T)
+  const d = w.player.facing < 0 ? -1 : 1
+  for (let k = -1; k <= 2; k++) for (let y = Math.max(0, cy - 3), x = cx + k * d; y < cy - 1; y++) if (w.isSolid(x, y) && !w.isSolid(x, y + 1) && !w.isSolid(x, y + 2)) return true
+  return false
+}
 /** küçülmüş yolcu daha alçak zıplar: büyükken yetişen boşluk ona yetmez (Nürnberg, elle oynandı) */
 const SMALL_JUMP: Line = ['Küçükken zıplayışın kısadır. Kenardan zıpla, tepede dash at.', 'You jump shorter when tiny. Jump from the edge and dash at the top.']
 
@@ -253,6 +264,6 @@ function stuckTip(w: World, cause: FallCause, step: number): StuckTip {
     const wait = !m || (step > 0 && !NO_CLOCK.has(m.id))
     return { ...base, text: wait ? CALM_MECH[0] : m.text, textEn: wait ? CALM_MECH[1] : m.textEn }
   }
-  const [text, textEn] = w.player.small && !step && !w.player.inv && (cause === 'pit' || cause === 'spike') ? SMALL_JUMP : cause === 'spike' && !step && !w.player.inv && w.player.vy > 0 ? SHORT_JUMP : LINES[cause as OwnCause][step]
+  const [text, textEn] = w.player.small && !step && !w.player.inv && (cause === 'pit' || cause === 'spike') ? SMALL_JUMP : cause === 'spike' && !step && !w.player.inv && w.player.vy > 0 ? (lowRoof(w) ? LOW_JUMP : SHORT_JUMP) : LINES[cause as OwnCause][step]
   return { ...base, text, textEn }
 }
