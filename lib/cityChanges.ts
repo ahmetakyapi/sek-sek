@@ -45,4 +45,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   ulanbator: ['Tuul donarken yüzeydeysen artık buzun üstünde kalıyorsun, ilk tahta da genişledi.', 'If you are at the surface when the Tuul freezes you now stay on the ice, and the first plank is wider.'],
   lapaz: ['Kırmızı kabin ve uçurtma halkası artık daha yakın, bacadan çıkınca karşına diken gelmiyor.', 'The red cabin and the kite ring are closer now, and no spike waits right above the chimney.'],
   toronto: ['EdgeWalk’ta bacadan sonra bayrak ve ok siperi var, Niagara’nın ikinci şelalesi daha kısa atlanır.', 'EdgeWalk has a flag and an arrow shield after the chimney, and the second Niagara fall is a shorter jump.'],
+  kito: ['Mahzende tavşan yok, avluda daha az diken var, boss ikinci ışınlanmasını daha erken gösterir.', 'No hare in the crypt, fewer spikes in the courtyard, and the boss shows its second leap earlier.'],
+  zurih: ['Grossmünster balkonunda ve Uetliberg girişinde bayrak var, alçak duvarların dibindeki dikenler kalktı.', 'There are flags on the Grossmünster balcony and at Uetliberg, and no spikes right below the low walls.'],
 }

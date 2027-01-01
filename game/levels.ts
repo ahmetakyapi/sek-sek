@@ -5102,7 +5102,7 @@ export const EUROPE: LevelDef[] = [
     difficulty: 'Çok Zor',
     note: 'Bu sayfaya küçük bir terazi çizilmiş; bir kefesinde kurumuş peynir lekesi, öbüründe kar tanesi var. Gezgin şöyle yazmış: “Zurich’te hiçbir şey karşılıksız yükselmez; bir yer çıkıyorsa bir yer iniyordur. Kapıyı zorlama, neyin neye bağlı olduğuna bak. Bazen ileri gitmenin yolu, az önce çevirdiğin aynaya geri dönmektir.”',
     npcs: [
-      { name: 'Fondücü Ruedi', look: 'eo2auE', text: 'Hoş geldin, grüezi! Fondüde ekmeğini düşüren bir şarkı söyler, bizde kural budur. Üç tencere sakladım: biri istasyon saatinin üstündeki galeride, kapağın öte yanında; biri Lindenhof’un beyaz karelerinin üstünde; sonuncusu Polybahn terasından geriye uzanan saçağın ucunda.' },
+      { name: 'Fondücü Ruedi', look: 'eo2auE', text: 'Hoş geldin, grüezi! Fondüde ekmeğini düşüren bir şarkı söyler, bizde kural budur. Üç tencere sakladım: biri istasyon saatinin üstündeki galeride, kapağın öte yanında; biri Lindenhof’un altın karelerinin üstünde; sonuncusu Polybahn terasından geriye uzanan saçağın ucunda.' },
       { name: 'Kasa Görevlisi Vreni', look: 'ko1baP', text: 'Bahnhofstrasse’nin altında kasalar uzanır, üstünde tramvaylar. Bizim kasanın kuralı eskidir: iki kapı aynı anda açık durmaz. İçeri girmek kolay, anahtarla çıkmak marifettir.' },
       { name: 'Satranççı Regula', look: 'kg2wcG', text: '1292’de Zurich kuşatılınca kadınlar zırh kuşanıp bu tepeye çıkmış, düşman da şehri ordu dolu sanıp çekilmiş. Biz de burada büyük taşlarla satranç oynarız: hamleden önce karşı kıyıya bak, sonra renge karar ver.' },
       { name: 'Kayıkçı Köbi', look: 'ey2cgK', text: 'Şu ilerideki lonca evinin adı Zur Waag, yani terazi; dokumacılarla şapkacıların eviydi. Herkes sağdaki balkona çıkar, ama eski ustalar pullarını soldakine saklarmış. Terazinin iki kefesi olduğunu unutanlar onu hiç bulamaz.' },
@@ -5122,10 +5122,10 @@ export const EUROPE: LevelDef[] = [
     hints: [
       'Hauptbahnhof: Peronun kırık taşları basınca dağılır, durmadan geç. Ardından iki duvarın arasında sekerek saat kulesine çık.',
       'İstasyon Saati: Saatin kolları çeyrek çeyrek döner, dönmeden önce zil çalar. 3’teki kepenk kapalıysa kolda kal ve 12’de neye varıldığına bak.',
-      'Bahnhofstrasse: Durak duvarını aşıp tramvaya zıpla, seni çukurdan geçirir. Ok yaklaşınca vagonun üstünde yerinde zıpla.',
-      'Çift Kilitli Kasa: Bir kefe batınca öbürü yükselir, ayna her inişte döner. Işık tek, kapı iki: çıkarken hangisi açık olmalı?',
+      'Bahnhofstrasse: Durak duvarını aşıp tramvaya zıpla, seni çukurdan geçirir. Ok yaklaşınca tramvayın gittiği yöne zıpla.',
+      'Çift Kilitli Kasa: Bir kefeyi batır, ortaya atla, yükselen kefeden çapraz dash’le çık. Ayna her inişte döner; ışık tek, kapı iki.',
       'Lindenhof Yokuşu: Dar sokakta duvardan duvara sekerek tırman. İki bacanın arasındaki dikenlerin üstünden atla.',
-      'Taş Satranç: Beyaz kareler gündüz, siyahlar gölgede katıdır; küre ikisini değiştirir. Karşıdaki kapının rengine bak, gerekmeyen kürenin üstünden atla.',
+      'Taş Satranç: Altın kareler gündüz, morlar gölgede katıdır; küre ikisini değiştirir. Karşıdaki kapının rengine bak, gerekmeyen kürenin üstünden atla.',
       'Limmat: Tekneye bin, iskeleye dek kımıldama. Lonca terazisinde bir kefeyi iyice batır, orta basamağa atla, öbür kefe alçalmadan balkona çık.',
       'Çatılar: Kırık kiremitlerde durma, gelen okun üstünden atla. Sonra kuleye duvardan duvara sekerek tırman.',
       'Polybahn: Lambanın ışığı aynadan yukarı çıkıyorsa kabine bin. Ayna her inişte döner; yukarıda da ışığı kapıya sen çevir.',
@@ -6334,7 +6334,7 @@ export const AMERICA: LevelDef[] = [
     hints: [
       'La Ronda: her zıplayışında kalkanlı ve baklavalı taşlar yer değiştirir, dolu olan taşır. Avlunun dibi güvenli: iki taşı burada dene.',
       'Balkonların altı dikenli. Ortadaki tahtada dur, sıradaki taşın işaretine bak ve zıplayışlarını say; tepedeki perde de aynı kurala uyar.',
-      'San Francisco Meydanı: güneş taşı Gün’de, gölge taşı Gölge’de katıdır. Avluyu güneş taşı kesiyor; mahzene inen boşluk hemen ileride.',
+      'San Francisco Meydanı: güneş taşı Gün’de, gölge taşı Gölge’de katıdır. Avluyu güneş taşı kesiyor; mahzene ikinci boşluktan inilir.',
       'Bu duvar Gün’de açılmaz. Mahzenin dibindeki evren kapısına gir ve geri dön: dönüşte köprünün taşları değişir, ortadaki eksik taşı nöbet taşı tamamlar.',
       'Bazilika: kuledeki iki kapak sen sekerken sırayla açılır, kapanır. Yukarıdaki halattan zıplamak da bir zıplayış sayılır.',
       'El Panecillo: zıplayıp uçurtmanın ipine tutun, seni karşıya taşır. Havada önüne bir perde çıkar: açık mı kapalı mı olacağını tutunurkenki zıplayışın belirler.',

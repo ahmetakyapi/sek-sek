@@ -115,8 +115,8 @@ export const SOLVER_TIME: Record<string, number> = {
   taipei: 123.3, // npx tsx scripts/solver-time.ts taipei
   stokholm: 133, // npx tsx scripts/solver-time.ts stokholm (road 109.2 + square road 23.8)
   bruksel: 135.1, // npx tsx scripts/solver-time.ts bruksel (road 117.5 + square road 17.6)
-  zurih: 136.4, // npx tsx scripts/solver-time.ts zurih (road 120.3 + square road 16.1)
-  kito: 133.9, // npx tsx scripts/solver-time.ts kito (road 117.1 + square road 16.8)
+  zurih: 136.4, // npx tsx scripts/solver-time.ts zurih (road 120.3 + square road 16.1); 1 Ocak 2027 measured 130.5 after spikes were removed, kept so the gold time does not get tighter
+  kito: 133.4, // npx tsx scripts/solver-time.ts kito (road 116.6 + square road 16.8)
   toronto: 127.2, // npx tsx scripts/solver-time.ts toronto (road 112.2 + square road 15.0)
   lapaz: 122.3, // npx tsx scripts/solver-time.ts lapaz (road 102.5 + square road 19.8)
   osaka: 137.3, // npx tsx scripts/solver-time.ts osaka (road 120.5 + square road 16.8)

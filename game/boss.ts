@@ -406,11 +406,10 @@ export const BOSS = {
   quakeRoom: 26,
   quakeZones: [2, 2, 3],
   quakeWaves: [2, 2, 3],
-  /** Işınlanma (`teleport`): `tpWarn` sn işaret, `tpGone` sn görünmez, iniş yeri işarette yerde belli; ikinci ışınlanma (kademe 3) `tpChain` işaretle */
+  /** Işınlanma (`teleport`): `tpWarn` sn işaret, `tpGone` sn görünmez, iniş yeri işarette yerde belli; ikinci ışınlanma (kademe 3) aynı işaretle (0,5 sn'ydi: dalgayı atlayan havada yakalanıyordu; Quito, elle oynandı) */
   tpWarn: 0.8,
   tpGone: 0.45,
   tpHold: 0.35,
-  tpChain: 0.5,
   /**
    * Mermisiz hamleler (yalnız kademe 2-3). `lunge`: `lungeWarn` sn işaret (iniş yeri yerde; son `lungeLock` sn kilitli), `lungeLeap` sn'lik
    * alçak (`lungeArc` px) atılış, gövdesi yakar; kademe 3 ikinci kez atılır (`lungeChain` işaret). `pull`: `pullWarn` sn işaret,
@@ -1782,7 +1781,7 @@ function stepBoss(b: Boss, host: BossHost, dt: number, rival?: Boss | null) {
       } else if (b.timer <= 0) {
         if (tier === 3 && b.n < 2) {
           b.state = 'warn'
-          b.timer = BOSS.tpChain
+          b.timer = BOSS.tpWarn
           b.tx = teleportSpot(b, host)
         } else tire(b)
       }

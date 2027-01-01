@@ -7,7 +7,7 @@
  * öğrenilmiş sayılır ve bir daha çıkmaz (`save.tips` içinde `do:<id>`, bulutla birleşir). Yalnız okur: fiziğe dokunmaz.
  * DOM'suz: Game.tsx her 0,1 sn `step` çağırır, render.ts `drawCoach` çizer.
  */
-import { BREATH, BREATH_L, BREATH_R, CABLE, CHIMNEY, CRUMBLE, EMPTY, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, type World } from './sim'
+import { BREATH, BREATH_L, BREATH_R, CABLE, CHIMNEY, CRUMBLE, EMPTY, GUARD_A, GUARD_B, RHYTHM, RHYTHM_A, RHYTHM_B, ROPE, type World } from './sim'
 
 const T = 16
 
@@ -126,6 +126,10 @@ export class Coach {
   private inside = false
   /** bacaya yukarıdan düşerek girildi: dibe basana dek yolu aşağıdadır */
   private sinking = false
+  /** en son basılan sabit zeminin satırı */
+  private base = Infinity
+  /** sabit zeminden aşağı inip nöbet taşından kapağa bastı: kapak zıpladıkça açılır, yolu aşağıdadır (Quito, elle oynandı) */
+  private lid = false
   private side: 1 | -1 | 0 = 0
   private hang0 = 0
   private hangY = 0
@@ -217,6 +221,12 @@ export class Coach {
       this.hop0 = p.hop
     }
     if (p.grounded || p.hop !== this.hop0) this.sinking = false
+    if (p.grounded) {
+      const under = w.raw(cx, Math.floor((p.y + p.h + 2) / T))
+      const guard = under === GUARD_A || under === GUARD_B
+      this.lid = guard && cy > this.base
+      if (!guard) this.base = cy
+    }
     if (this.inside && p.hop - this.hop0 >= HOPS) learn(within ? 'shaft' : 'chimney')
 
     if (s) {
@@ -258,7 +268,7 @@ export class Coach {
       }
     } else this.gateX = -1
     // kuyuya yukarıdan düşen ya da duvarından kayan yolcuya "tırman" denmez: yolu aşağıdadır (elle oynanan San José, Karlovy Vary)
-    if (chim && (this.sinking || (!p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0))) return null
+    if (chim && (this.lid || this.sinking || (!p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0))) return null
     // çatlak taşın üstünde de öyle: taş kırılınca aşağı inilir (elle oynanan Siem Reap)
     if (chim && p.grounded && w.tile(cx, Math.floor((p.y + p.h + 2) / T)) === CRUMBLE) return null
     // dibinde ışınlanma kapısı olan kuyunun yolu kapıdır (elle oynanan Toronto)

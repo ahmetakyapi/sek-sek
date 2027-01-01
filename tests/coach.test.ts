@@ -4,7 +4,7 @@ import { emptyInput } from '../game/types'
 import { isTipId, nextTip } from '../game/tips'
 import { ALL_LEVELS } from '../game/levels'
 import { BOSS } from '../game/boss'
-import { BREATH, CRUMBLE, EMPTY, RHYTHM, World } from '../game/sim'
+import { BREATH, CRUMBLE, EMPTY, GUARD_A, RHYTHM, World } from '../game/sim'
 
 const T = 16
 const stokholm = ALL_LEVELS.find((l) => l.id === 'stokholm')!
@@ -105,6 +105,27 @@ describe('tuş işareti (game/coach.ts)', () => {
     put(w, 5, 19)
     Object.assign(w.player, { vy: 0, grounded: true, wallDir: 0 })
     expect(c.step(w, 0.1, none)).toMatchObject({ id: 'chimney' })
+  })
+
+  it('nöbet taşından kapaklı kuyuya yukarıdan giren aşağı iner: kapağın üstünde "tırman" denmez (Quito, elle oynandı)', () => {
+    const w = new World({ ...ALL_LEVELS[0], wind: 0, map: ['  P' + ' '.repeat(46), ...Array.from({ length: 20 }, () => '  ##   ##' + ' '.repeat(40)), '#'.repeat(49), '#'.repeat(49)] })
+    w.started = true
+    for (let x = 4; x <= 6; x++) w.set(x, 12, GUARD_A)
+    const c = new Coach()
+    const at = (y: number, vy: number, grounded: boolean) => {
+      put(w, 5, y)
+      Object.assign(w.player, { vy, grounded, wallDir: 0 })
+      return c.step(w, 0.1, none)
+    }
+    put(w, 20, 0)
+    w.player.grounded = true
+    c.step(w, 0.1, none)
+    expect(at(11, 0, true)).toBeNull()
+    w.player.hop++
+    expect(at(10, -100, false)).toBeNull()
+    expect(at(19, 0, true)).toMatchObject({ id: 'chimney' })
+    // aşağıdan giren için kapaklı baca tırmanıştır
+    expect(at(11, 0, true)).toMatchObject({ id: 'chimney' })
   })
 
   it('üstü kapalı perdede tırman demez: kapalıyken bekle, açılınca geç; geçince öğrenilir', () => {

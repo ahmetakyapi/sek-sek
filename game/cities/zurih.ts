@@ -5,7 +5,7 @@ import type { CityRoad } from './types'
  *  1. Hauptbahnhof saati: çatlak peron taşları, saat kulesi bacası, istasyon saatinin dişlisi. 3'te inen kepenge çarpar; plaka 12'nin galerisinde.
  *  2. Bahnhofstrasse kasası: karşı vitrinin kurmalı okçusuna karşı binilen tramvay; terazinin orta basamağı aynı zamanda ayna. Tek ışın iki kapıya yetmez:
  *     anahtar gözü açıkken çıkış kapanır, anahtarı alan aynayı yeniden çevirmek zorundadır.
- *  3. Lindenhof satrancı: iki sokak bacası, beyaz (gün) ve siyah (gölge) kareler; kapının rengi hangi kareyle geçileceğini söyler, küreyi bazen atlamak gerekir.
+ *  3. Lindenhof satrancı: iki sokak bacası, altın (gün) ve mor (gölge) kareler; kapının rengi hangi kareyle geçileceğini söyler, küreyi bazen atlamak gerekir.
  *  4. Limmat ve Zunfthaus zur Waag: nehir teknesi, su üstünde terazi (sağ balkon yol, sol balkon pul), oklu çatı taşları, St. Peter kulesi bacası.
  *  5. Polybahn ve ETH ışık dersi: aşağıdaki ayna doğru bırakılmadan binilmez; kabin, terasta ikinci ayna, ışık kapısı.
  *  6. Uetliberg ve Gezegen Yolu: kaya bacası, kanat halkaları, buz ve sarkaç halat, gözetleme kulesinin plakasıyla açılan kapı.
@@ -84,7 +84,7 @@ export const road: CityRoad = {
       '         ###   #########################               ######                                        #########',
       '               #########################               ######                                        #########',
       '               #########################               ######                                        #########',
-      '  F  n ?^      #########################               ######                                        #########',
+      '  F  ^ n ?     #########################               ######                                        #########',
       '########################################               ######                                        #########',
       '########################################               ######                                        #########',
       '########################################^^^^^^^^^^^^^^^######^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#########',
@@ -150,13 +150,13 @@ export const road: CityRoad = {
       '               ###               9   9   9                 ö           ###      _####          ',
       '               ###     F  ?                                ö           ###   ########          ',
       '               ###   IIIIIIIIII                            ö           ###   ########          ',
-      '  n ?          ###   ##########                                        ###   ########          ',
+      'F n ?          ###   ##########                                        ###   ########          ',
       '#######        ###   ##########              IIIIIIIII                 ###   ########          ',
       '#######        ###   ##########              #########                 ###   ########          ',
       '#######        ###   ##########              #########                 ###   ########          ',
       '#######              ##########                                        ###   ########          ',
       '#######              ##########                                                   ]            ',
-      '#######   ^   ^   e  ##########                                    F ?            ]    ^ ^ E   ',
+      '#######   ^       e  ##########                                    F ?            ]        E   ',
       '###############################                                  IIII##########################',
       '###############################                                  ##############################',
       '###############################                                  ##############################',

@@ -284,6 +284,14 @@ Osaka: kalede anahtardan önceki dört karoluk son boşluk üç karoya indi; bay
 Ulaanbaatar: su donarken yüzeyde yüzen buzun üstüne çıkar (`liftOnIce`, `Z` geçen bütün şehirler); Tuul'un ilk tahtası üç karo; Tuul, Gobi ve boss sözleri düzeldi, "Buz çatladı" ölüm sözü değişti.
 Açık: Osaka'da fon semtten semte değişmiyor, göstergeler neon perdelerin üstünde siliniyor, kutular üst üste çıkabiliyor. Ulaanbaatar'da ölünce yarım çan sırası siliniyor, uçurtmanın altında ~3 sn iniş yeri görünmüyor, savurmanın son dalgasının uyarısı geç, DASH/ZIPLA dikeni ve çanı örtüyor, ikizler hep aynı yer değişimini yapıyor. Osaka 4. parçada (gökteki tabelalar) düşmanlı tam bot tohum 7’de 237,3’te takılıyor (eski sürümde de; tohum 1-3 ve zayıf bot geçiyor). Harbin’in ITEMS adımı ~1450 sn sürüyor: `ADIM_SURE=2000` ister.
 
+**Zürich (1 Ocak 2027):** boss dahil elle oynandı (8:29, 20 ölüm, madalya yok; çeşit 10, söz 9, boss 9, adillik 6), bulgular düzeltildi, yeniden elle oynanmadı.
+Lindenhof ve Uetliberg'de alçak duvarın dibindeki dikenler geri çekildi ya da kalktı (3 ölüm); Uetliberg'in girişine ve Grossmünster'in balkonuna bayrak; balkon bir karo alçak, dikensiz; gözetleme kulesinin ışık kapısından sonraki iki diken kalktı (ölünce kule baştan çıkılıyordu); Kasa tabelası çapraz dash'i, tramvay tabelası gidiş yönüne zıplamayı söyler; satranç taşları artık göründüğü gibi altın ve mor.
+Açık: ayna kenarına sürtünce bazen dönüyor bazen dönmüyor, ışık kaynağı ile alıcısı aynı görünüyor, kule plakasının açtığı uzak kapı görünmüyor, sincap nehir dibinde yürüyor. Öneri: Böögg yenilince arkasındaki odun yığını tutuşsun.
+
+**Quito (1 Ocak 2027):** elle oynandı, her şeyiyle bitti (5:46, 10 ölüm, bronz; "Anladım" 9, boss 8), bulgular düzeltildi, yeniden elle oynanmadı.
+Mahzenin dar inişindeki tavşan kalktı (3 ölüm); gölge duvarından bayrağa kadar üç diken öbeği yerine iki tek diken var; kabin ve halat kartlarının adı ayrıldı; tabela mahzene ikinci boşluktan inildiğini söyler. Ortak: ışınlanan boss'un ikinci işareti 0,5 yerine 0,8 sn · nöbet taşından kapaklı kuyuda aşağı inene "tırman" denmez.
+Açık: meydan yolunda arkada hâlâ bazilika var (Pichincha'ya özgü fon yok), balon uçurtma tutamağını ve baca kapağını örtüyor, göstergeler perdelerin üstünde siliniyor, kulenin üst sahanlığı dar, düşmanlı tam bot 2. parçada mahzen bayrağında (36,19) takılıyor (önceki sürümde de; zayıf bot geçiyor).
+
 **La Paz, Toronto (1 Ocak 2027):** ikisi de boss dahil baştan sona elle oynandı (La Paz 6:25, 17 ölüm, adillik 7, boss 9; Toronto 9:14, 22 ölüm, adillik 5, boss 9; ikisinde de madalya yok), bulgular düzeltildi, yeniden elle oynanmadı.
 La Paz: karşı ağırlıkta kırmızı kabin kefeye yaklaştı ve tabelası kefeyi dibe batırıp yukarı dash'i söyler; meydanda terazi tahtası üç karo, uçurtma bir karo alçak; üç parçanın giriş dikeni duvarın dibinden çıktı, son bacanın üstündeki diken kaydı.
 Toronto: EdgeWalk'ta bacadan sonraki terasa bayrak ve ok siperi; damıtımevi, meydan kapısı ve Niagara duvarının ardındaki "iş bitti" dikenleri kalktı; ikinci şelalenin adası bir karo uzadı; sis kum sarısı değil sis rengi; PATH ve kule sözleri düzeldi.
@@ -401,8 +409,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 44 | Osaka (Asya, Çok Zor) `osaka` | - | - | - | 686 sütun · bayrak 15 (en uzun ara 70) · düz 16 · düşman 2, ok 1 · zamanlama 312/8 tür · çözücü 137.3 sn · boss 29 sn |
 | 45 | La Paz (Amerika, Çok Zor) `lapaz` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 60) · düz 16 · düşman 3, ok 1 · zamanlama 109/10 tür · çözücü 122.3 sn · boss 26 sn |
 | 46 | Toronto (Amerika, Çok Zor) `toronto` | - | - | - | 553 sütun · bayrak 16 (en uzun ara 72) · düz 16 · düşman 4, ok 6 · zamanlama 292/12 tür · çözücü 127.2 sn · boss 26 sn |
-| 47 | Kito (Amerika, Çok Zor) `kito` | - | - | - | 593 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 4, ok 2 · zamanlama 244/8 tür · çözücü 133.9 sn · boss 29 sn |
-| 48 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 16 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
+| 47 | Kito (Amerika, Çok Zor) `kito` | - | - | - | 593 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 3, ok 2 · zamanlama 244/8 tür · çözücü 133.4 sn · boss 29 sn |
+| 48 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 18 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
 | 49 | Brüksel (Avrupa, Çok Zor) `bruksel` | - | - | - | 442 sütun · bayrak 10 (en uzun ara 75) · düz 16 · düşman 4, ok 3 · zamanlama 54/11 tür · çözücü 135.1 sn · boss 39 sn |
 | 50 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 17 (en uzun ara 52) · düz 16 · düşman 4, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
 | 51 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 787 sütun · bayrak 19 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 123.3 sn · boss 19 sn |

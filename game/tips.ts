@@ -197,7 +197,7 @@ export function briefTip(t: Tip, city?: CityKey): Tip {
 const LOCAL_TITLE: Partial<Record<CityKey, Record<string, readonly [string, string]>>> = {
   havana: { belt: ['Eski Arabalar', 'Classic Cars'] },
   cusco: { rail: ['Taş Kaydırak', 'Stone Slide'] },
-  kito: { funi: ['Teleferik', 'Cable Car'] },
+  kito: { funi: ['Teleferik Kabini', 'Cable Car'], cable: ['Teleferik Halatı', 'Cable Line'] },
   lapaz: { funi: ['Teleferik', 'Cable Car'], cable: ['Çelik Halat', 'Steel Cable'] },
   brugge: { gear: ['Yel Değirmeni', 'Windmill'] },
   albuquerque: { funi: ['Teleferik', 'Aerial Tram'] },

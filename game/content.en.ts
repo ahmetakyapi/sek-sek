@@ -4070,10 +4070,10 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Hauptbahnhof: The broken platform stones crumble underfoot, so keep moving. Then bounce between the two walls up the clock tower.',
       'The Station Clock: The hands turn a quarter at a time and a bell rings before they move. If the shutter at 3 is closed, stay on the hand and see where 12 takes you.',
-      'Bahnhofstrasse: Climb the stop wall and hop on the tram; it carries you over the pit. When an arrow comes close, jump on the spot.',
-      'The Double-Locked Vault: Sink one pan and the other rises; the mirror turns at every landing. One light, two gates: which must be open on your way out?',
+      'Bahnhofstrasse: Climb the stop wall and hop on the tram; it carries you over the pit. When an arrow comes close, jump the way the tram is going.',
+      'The Double-Locked Vault: Sink one pan, hop to the middle, then leave the rising pan with a diagonal dash. The mirror turns at every landing: one light, two gates.',
       'The Lindenhof Climb: Bounce from wall to wall up the narrow lane. Jump the spikes between the two shafts.',
-      'Stone Chess: White squares are solid by day, black in the shade; an orb swaps them. Check the colour of the gate ahead and jump over orbs you don’t need.',
+      'Stone Chess: Gold squares are solid by day, purple in the shade; an orb swaps them. Check the colour of the gate ahead and jump over orbs you don’t need.',
       'The Limmat: Board the boat and stay still until the pier. On the guild scales sink one pan all the way, leap to the middle step and reach the balcony before the other pan comes down.',
       'The Rooftops: Do not stop on the broken tiles, and jump over the arrows. Then climb the tower from wall to wall.',
       'The Polybahn: If the lamp’s light goes up from the mirror, board the cabin. The mirror turns at every landing; at the top, turn the light to the gate.',
@@ -4083,7 +4083,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'The Lookout Tower: The gate is shut and its plate is at the top of the tower. Climb the shaft, press the plate once and come back the same way; a second press shuts the gate again.',
     ],
     npcs: [
-      { name: 'Ruedi the Fondue Maker', text: 'Welcome, grüezi! Drop your bread in the fondue and you owe us a song, that is the rule. I hid three pots: one in the gallery above the station clock, past the hatch; one over the white squares of Lindenhof; the last at the end of the awning that runs back from the Polybahn terrace.' },
+      { name: 'Ruedi the Fondue Maker', text: 'Welcome, grüezi! Drop your bread in the fondue and you owe us a song, that is the rule. I hid three pots: one in the gallery above the station clock, past the hatch; one over the gold squares of Lindenhof; the last at the end of the awning that runs back from the Polybahn terrace.' },
       { name: 'Vreni the Vault Clerk', text: 'Under Bahnhofstrasse lie the vaults, above it run the trams. Our vault has an old rule: two gates are never open at once. Getting in is easy, leaving with the key is the real skill.' },
       { name: 'Regula the Chess Player', text: 'They say that when Zurich was besieged in 1292, the women put on armour and marched up this hill; the enemy thought the city was full of soldiers and left. We play chess with giant pieces here: look at the far side before you move, then choose your colour.' },
       { name: 'Köbi the Boatman', text: 'The guild house up ahead is called Zur Waag, which means the scales; it belonged to the weavers and the hatters. Everyone climbs to the balcony on the right, but the old masters kept their stamps on the left one. Forget that scales have two pans and you will never find it.' },
@@ -4107,7 +4107,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'La Ronda: every jump swaps the shield and diamond stones, and the filled one holds you. The patio floor is safe: try both stones here.',
       'There are spikes under the balconies. Stop on the middle plank, read the next stone’s mark and count your jumps; the curtain on top follows the same rule.',
-      'Plaza San Francisco: sun stones are solid by Day, shadow stones in the Shadow. Sun stone blocks the courtyard; the shaft to the crypt is just ahead.',
+      'Plaza San Francisco: sun stones are solid by Day, shadow stones in the Shadow. Sun stone blocks the courtyard; the second gap leads down to the crypt.',
       'This wall never opens by Day. Enter the realm gate at the far end of the crypt and come back: on the way back the bridge stones change, and a guard stone fills in for the missing one.',
       'The Basilica: the two lids in the tower take turns opening and shutting as you hop. Jumping off the rope above counts as a jump too.',
       'El Panecillo: jump up and grab the kite line, it carries you across. A curtain crosses your path in the air: the jump you grab with decides whether it is open or shut.',
