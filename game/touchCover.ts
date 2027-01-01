@@ -23,6 +23,17 @@ export function cardCovers(w: World, v: View, c: { x0: number; y0: number; x1: n
 }
 
 /**
+ * Kartın örteceği şeylerin ağırlığı: bulmaca taşı ve pano her şeyden önce, sonra diken, ok kutusu, çatlak ve saatli taş. Kart, üst ve alt
+ * yerinden ağırlığı az olana oturur (elle oynanan Hanoi, Isfahan, Kathmandu: kart tam anlattığı okun ya da düşülecek dikenin üstündeydi).
+ */
+export function cardLoad(w: World, v: View, c: { x0: number; y0: number; x1: number; y1: number }): number {
+  let n = cardCovers(w, v, c) ? 1000 : 0
+  for (let ty = Math.floor((v.camY + c.y0 * v.viewH) / T); ty <= Math.floor((v.camY + c.y1 * v.viewH) / T); ty++)
+    for (let tx = Math.floor((v.camX + c.x0 * v.viewW) / T); tx <= Math.floor((v.camX + c.x1 * v.viewW) / T); tx++) if (WATCH.has(w.raw(tx, ty))) n++
+  return n
+}
+
+/**
  * Düğmenin arkasında oyuncunun görmesi gereken bir şey var mı: diken, çatlak taş, saatli taş, ok, şehrin düzeneği, düşman ya da alınmamış
  * hatıra, anahtar, pul, nazar. Varsa düğme saydamlaşır (elle oynanan altı şehirde düğmeler hedefi örtüyordu).
  */

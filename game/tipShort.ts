@@ -71,7 +71,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   'boss:charge': ['Üstüne koşacak: atla ya da kenara çekil.', 'It will charge: jump over or step aside.'],
   'boss:dive': ['Gölgesinden çekil. İnince dalga çıkarsa üstünden atla.', 'Leave its shadow. If a wave rolls out, jump over it.'],
   'boss:hop': ['İnişinden uzak dur; dalga çıkarsa atla.', 'Keep clear of its landing; jump any wave.'],
-  'boss:burrow': ['Toprağın kabardığı yerden uzak dur.', 'Stay away from the swelling ground.'],
+  'boss:burrow': ['Kabaran yerden uzak dur, savurduğunu atla.', 'Leave the swelling ground, jump what it flings.'],
   'boss:throw': ['Büyüyen gölgeden çekil, düz gelen topu atla.', 'Step off the growing shadow, jump the low ball.'],
   'boss:sweep': ['Dalga birkaç kez gelir: her birinin üstünden atla.', 'The wave comes more than once: jump each one.'],
   'boss:rain': ['Parlayan işaretlerin arasında dur.', 'Stand between the glowing marks.'],

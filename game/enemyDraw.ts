@@ -10658,6 +10658,7 @@ export function drawVehicle(
     else if (opt.city === 'stokholm') drawBlueLineStockholm(c, t, w, opt.wire, busy, opt.dir)
     else if (opt.city === 'zurih' || opt.city === 'toronto') drawStreetcar(c, t, w, opt.wire, busy, opt.dir, STREETCAR[opt.city])
     else if (opt.city === 'manila') drawJeepney(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
+    else if (opt.city === 'kathmandu') drawSafaTempo(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
     else if (opt.city === 'merida') drawSisalTruck(c, t, w, opt.wire, opt.moving, busy, opt.dir)
     else if (opt.city === 'ulanbator') drawHorses(c, t, w, opt.wire, opt.moving, opt.ready, opt.dir)
     else drawTram(c, t, w, opt.wire, busy)
@@ -14136,6 +14137,75 @@ function drawShinkansenTokyo(c: Ctx, t: number, w: number, wire: [number, number
   lit(c, w * 0.3, -19, w * 0.22, 1.2)
   // farlar: gaganın iki yanında
   ell(c, nose + s * 1.2, -2.4, 0.9, 0.6, '#fff6d0', '#b8a060')
+}
+
+/**
+ * Kathmandu's Safa Tempo (in place of the tram; rule and size are the same): the city's white electric three-wheeler with a green skirt and a
+ * long flat roof, prayer flags strung between its two stop posts. No rail and no overhead wire.
+ */
+function drawSafaTempo(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, ready: boolean, dir: 1 | -1) {
+  const [l, r] = [wire[0] - 6, wire[1] + 6]
+  for (const px of [l, r]) {
+    line(c, [px, 16, px, -32], 1.5, '#7a4a30')
+    ell(c, px, -33, 1.7, 1.7, '#f0c04a', '#8a5a1c')
+  }
+  // prayer flags on one sagging string, in their order: blue, white, red, green, yellow
+  const n = Math.max(10, Math.round((r - l) / 11))
+  const sag = (u: number) => -31 + Math.sin(u * Math.PI) * 7
+  for (let k = 0; k < n; k++) line(c, [l + ((r - l) * k) / n, sag(k / n), l + ((r - l) * (k + 1)) / n, sag((k + 1) / n)], 0.5, '#6a5a58', false)
+  for (let k = 0; k < n; k++) {
+    const u = (k + 0.5) / n
+    const x = l + (r - l) * u
+    const y = sag(u)
+    const f = Math.sin(t * 3.4 + k * 0.9) * 1.1
+    poly(c, [x - 2.9, y, x + 2.9, y, x + 2.9 + f, y + 5.6, x - 2.9 + f, y + 5.6], ['#3d78c8', '#f4f0e6', '#d4483c', '#3f9a5c', '#efc040'][k % 5])
+  }
+  // the lane it runs in, faint so it never reads as a floor
+  c.globalAlpha = 0.45
+  line(c, [wire[0], 16.8, wire[1], 16.8], 0.9, '#8a6a4a', false)
+  c.globalAlpha = 1
+  c.save()
+  if (dir < 0) {
+    c.translate(w, 0)
+    c.scale(-1, 1)
+  }
+  const a = moving ? t * 16 : 0.4
+  for (const wx of [8, w - 3.6]) {
+    ell(c, wx, 13, 3.3, 3.3, '#3a3440', '#1c1822')
+    ell(c, wx, 13, 1.5, 1.5, '#dfe4ea', '#6a7080')
+    line(c, [wx - Math.cos(a) * 1.3, 13 - Math.sin(a) * 1.3, wx + Math.cos(a) * 1.3, 13 + Math.sin(a) * 1.3], 0.5, '#6a7080', false)
+  }
+  c.translate(0, moving ? Math.sin(t * 26) * 0.2 : 0)
+  // cabin: open at the back, a short round nose in front
+  shape(
+    c,
+    () => {
+      c.moveTo(1, 1)
+      c.lineTo(w - 7, 1)
+      c.quadraticCurveTo(w - 3.6, 4.4, w - 2.4, 7.4)
+      c.quadraticCurveTo(w + 1.6, 8.4, w + 1.2, 11.8)
+      c.lineTo(1, 11.8)
+    },
+    '#f4f2ea',
+    '#8c8f96',
+  )
+  poly(c, [1, 8, w - 3, 8, w + 1, 9.4, w + 1.2, 11.8, 1, 11.8], '#3f9a5c', '#1f5a34')
+  line(c, [1.4, 8.4, w - 3, 8.4], 0.6, '#d8f0c8', false)
+  // side window with two passengers, windscreen
+  poly(c, [4, 2.8, w - 14, 2.8, w - 14, 6.9, 4, 6.9], '#3a4452', '#262e3a')
+  for (const [k, hair] of [[0.3, '#2a1c20'], [0.68, '#8a3030']] as const) {
+    const x = 4 + (w - 18) * k
+    dab(c, x, 5.8, 1.5, 1.6, '#b07a54')
+    dab(c, x, 4.6, 1.6, 0.9, hair)
+  }
+  poly(c, [w - 11.6, 2.8, w - 7.6, 2.8, w - 4.4, 6.9, w - 11.6, 6.9], '#a8d4e4', '#4a5a6a')
+  line(c, [w - 10.4, 3.4, w - 8.8, 6.2], 0.6, 'rgba(255,255,255,0.8)', false)
+  ell(c, w - 0.2, 9.8, 1.2, 1.3, moving || ready ? '#fff4b0' : '#efe6cc', '#7a8494')
+  if (moving || ready) dab(c, w + 4, 10, 4, 1.6, 'rgba(255,240,170,0.3)')
+  // the roof is what the traveller stands on: flat, bright, straight
+  poly(c, [-1, -0.2, w + 1, -0.2, w + 0.2, 1.9, -0.2, 1.9], '#3f9a5c', '#1f5a34')
+  line(c, [-0.4, 0.4, w + 0.4, 0.4], 0.9, ready && Math.sin(t * 14) > 0 ? '#fffbe0' : '#e8f6d8', false)
+  c.restore()
 }
 
 /**

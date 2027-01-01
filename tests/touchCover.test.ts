@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardCovers, touchCovers } from '../game/touchCover'
+import { cardCovers, cardLoad, touchCovers } from '../game/touchCover'
 import { mk } from './helpers/world'
 
 const T = 16
@@ -31,5 +31,13 @@ describe('saydamlaşan dokunmatik düğme', () => {
     const card = (tx: number) => ({ x0: tx / 40, x1: (tx + 1) / 40, y0: 6 / 9, y1: 6.9 / 9 })
     expect(cardCovers(q, view, card(8))).toBe(true)
     expect(cardCovers(q, view, card(14))).toBe(false)
+  })
+
+  it('ipucu kartı yer seçerken diken boş yerden, bulmaca taşı dikenden ağırdır', () => {
+    const q = mk([...Array<string>(6).fill(row('')), row('        ê     ^'), row('  P'), '#'.repeat(40)])
+    const load = (tx: number) => cardLoad(q, view, { x0: tx / 40, x1: (tx + 1) / 40, y0: 6 / 9, y1: 6.9 / 9 })
+    expect(load(25)).toBe(0)
+    expect(load(14)).toBeGreaterThan(0)
+    expect(load(8)).toBeGreaterThan(load(14))
   })
 })

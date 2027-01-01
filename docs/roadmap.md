@@ -28,7 +28,7 @@ Dalıştan kalkan boss yakmaz; boss tepedeyken "Şimdi Bas!" altında yazar; sö
 **30 Aralık 2026: bosslar ve hesap ekranı.** Boss hamleleri her denemede aynı sırayla ve aynı işaret süresiyle gelir, kaçan vuruşta hamle yinelenir, öfkede yeni hamle önce oynanır. Çıkardığı yaratığa basınca boss'a fırlar ve
 onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/rules/boss.md`). Üye ol / giriş yap ekranı canlı yolcu belgesiyle yenilendi. Yeni on şehrin hepsi elle oynandı ve düzeltildi (`docs/progress.md`); sırada geriye doğru elle oynanmamış dünya şehirleri.
 
-**31 Aralık 2026:** Valencia, Dublin, Napoli, Kanazawa, Dunhuang, Şian, Bakü, Uyuni, Nazca, Houston, Cenevre, Nürnberg, Pisa, Siem Reap, Manila, Ulaanbaatar, Osaka, La Paz, Toronto, Quito, Zürich, Brussels, Stockholm, Taipei, Varanasi, Shanghai, Dubai, Hanoi ve Isfahan elle oynandı ve düzeltildi; sırada Petra ve Kathmandu.
+**31 Aralık 2026:** Valencia, Dublin, Napoli, Kanazawa, Dunhuang, Şian, Bakü, Uyuni, Nazca, Houston, Cenevre, Nürnberg, Pisa, Siem Reap, Manila, Ulaanbaatar, Osaka, La Paz, Toronto, Quito, Zürich, Brussels, Stockholm, Taipei, Varanasi, Shanghai, Dubai, Hanoi, Isfahan, Petra ve Kathmandu elle oynandı ve düzeltildi; sırada Singapore ve Hong Kong.
 
 **1 Ocak 2027: görsel tur.** Bütün boss'lara malzeme dokusu, iki yanlı kenar ışığı ve yeni gözler; en zayıf 12 boss yeniden çizildi. Zemin eşyaları ve duvar öğeleri (19 çeşit), kum, kanyon ve tüf zeminleri, dash, kanat, tüy ve nitro halkaları, kural simgeleri yenilendi.
 Açık: sıradaki boss adayları Kum Akrebi, Ada Karabatağı, Tüylü Yılan; kaya zeminli şehirlerin kartları ve vektörden basılan boss portreleri eski çizimle; gerçek telefonda bakılmadı.

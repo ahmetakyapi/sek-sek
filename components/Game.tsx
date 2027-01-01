@@ -89,7 +89,7 @@ import { useInstallPrompt } from '@/lib/useInstallPrompt'
 import { USTA_TEXT, ustaDone, ustaTask } from '@/lib/cityMasters'
 import { BOSSES } from '@/game/boss'
 import { Coach, type CoachAct } from '@/game/coach'
-import { cardCovers, touchCovers } from '@/game/touchCover'
+import { cardCovers, cardLoad, touchCovers } from '@/game/touchCover'
 import { briefTip, nextTip, tipMs, type Tip } from '@/game/tips'
 import { noteFall, signLine, type StuckState, type StuckTip } from '@/lib/stuckHint'
 import { ALL_CHALLENGES, CHALLENGES, MASTER_COURSES, RAGE_COURSES, challengeLevel, type Challenge as MapChallenge } from '@/game/challenges'
@@ -1159,7 +1159,13 @@ export default function Game() {
               })
             }
           }
-          if (tipHighRef.current.for !== tipUntilRef.current) tipHighRef.current = { for: tipUntilRef.current, high: seenY(w.player, renderer, canvasRef.current?.style.transform ?? '') < 0.45 && !cardCovers(w, renderer, TIP_LOW) }
+          // düşünce açılan kartın yeri yolcu bayrakta doğana dek her karede yeniden seçilir: kadraj ölünen yerdeyken seçilen yer doğulan yerdeki dikeni örtüyordu
+          if (nowMs < tipUntilRef.current && (tipHighRef.current.for !== tipUntilRef.current || w.player.dead)) {
+            const flip = canvasRef.current?.style.transform ?? ''
+            const [top, bottom] = [cardLoad(w, renderer, flipRect(TIP_TOP, flip)), cardLoad(w, renderer, flipRect(TIP_LOW, flip))]
+            const y = seenY(w.player, renderer, flip)
+            tipHighRef.current = { for: w.player.dead ? 0 : tipUntilRef.current, high: (bottom < top && y < 0.76) || (bottom === top && y < 0.45) }
+          }
           const low = w.player.inv || ((tipFightRef.current || tipHighRef.current.high) && nowMs < tipUntilRef.current && window.innerHeight <= LOW_SCREEN && window.innerWidth > window.innerHeight)
           renderer.topBusy = nowMs < tipUntilRef.current && !low && (window.innerWidth > window.innerHeight ? (tipStuckRef.current ? 'long' : 'short') : 'tall')
           // tavanda koşarken kart aşağıya iner; yolcu kartın ardına girerse kart soluklaşır
@@ -5388,6 +5394,15 @@ const keyHeld = (w: World) => w.hasKey && (Math.max(...w.level.map.map((r) => Ma
 
 /** altta duran ipucu kartının yeri (ekran oranı); ezberlenecek taş oradaysa kart üstte kalır (elle oynanan Kanazawa) */
 const TIP_LOW = { x0: 0.27, x1: 0.73, y0: 0.8, y1: 0.98 }
+/** üst sıradaki kartın yeri (`.tip-row`) */
+const TIP_TOP = { x0: 0.2, x1: 0.62, y0: 0, y1: 0.19 }
+
+/** ekrandaki dikdörtgenin dünya kadrajındaki yeri: Ayna Ekran ve Baş Aşağı tuvali çevirir, kart yerinde kalır */
+const flipRect = (c: typeof TIP_LOW, flip: string) => {
+  const [x0, x1] = flip.includes('(-1') ? [1 - c.x1, 1 - c.x0] : [c.x0, c.x1]
+  const [y0, y1] = flip.includes(', -1') ? [1 - c.y1, 1 - c.y0] : [c.y0, c.y1]
+  return { x0, x1, y0, y1 }
+}
 
 /** yolcu ekranda ne kadar aşağıda (0 üst, 1 alt); Baş Aşağı tuvali çevirir */
 const seenY = (p: { y: number }, r: { camY: number; viewH: number }, flip: string) => {
@@ -5425,9 +5440,7 @@ function clearButtons(w: World, r: Parameters<typeof touchCovers>[1], flip: stri
   }
   for (const el of document.querySelectorAll<HTMLElement>('.hud-root .hud-card, .hud-root .pixel-btn')) {
     const b = el.getBoundingClientRect()
-    const [x0, x1] = flip.includes('(-1') ? [1 - b.right / W, 1 - b.left / W] : [b.left / W, b.right / W]
-    const [y0, y1] = flip.includes(', -1') ? [1 - b.bottom / H, 1 - b.top / H] : [b.top / H, b.bottom / H]
-    if (cardCovers(w, r, { x0, x1, y0, y1 })) el.dataset.over = String(now)
+    if (cardCovers(w, r, flipRect({ x0: b.left / W, x1: b.right / W, y0: b.top / H, y1: b.bottom / H }, flip))) el.dataset.over = String(now)
     else if (el.dataset.over && now - Number(el.dataset.over) > 500) delete el.dataset.over
   }
 }

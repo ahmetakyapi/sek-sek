@@ -694,12 +694,14 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Thamel’de bir tezgâhtan taze momo buharı yükseldi.', 'Steam rose from a fresh momo stall in Thamel.'],
     ['Boudhanath’ta dua çarkları saat yönünde dönüyor.', 'The prayer wheels turn clockwise at Boudhanath.'],
     ['Swayambhu’nun maymunları basamakta nöbette.', 'The monkeys of Swayambhu stand guard on the steps.'],
+    ['Durbar’ın ahşap saçaklarında güvercinler havalandı.', 'Pigeons rose from the wooden eaves of Durbar Square.'],
     ['Rüzgâr bayraklardaki duaları vadiye yaydı.', 'The wind carried the prayers on the flags across the valley.'],
   ],
   petra: [
     ['Kanyonun duvarlarında bir bedevi türküsü yankılandı.', 'A Bedouin song echoed along the walls of the Siq.'],
     ['Hazine’nin cephesine sabah ışığı vurdu, taş pembeleşti.', 'Morning light hit the Treasury’s facade and the stone turned pink.'],
     ['Kömürün üstünde çaydanlık fokurdadı.', 'The teapot bubbled away on the coals.'],
+    ['Kayaya oyulmuş kanalda ince bir su sesi var.', 'A thin trickle of water sounds in the channel cut into the rock.'],
     ['Manastır’ın basamaklarında bir deve çanı çaldı.', 'A camel bell rang on the steps of the Monastery.'],
   ],
   kopenhag: [
