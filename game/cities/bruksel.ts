@@ -6,7 +6,7 @@ import type { CityRoad } from './types'
  *  2. Saint-Hubert Galerileri (iç mekân): kepenk alt katta kapalı, plakası üst katın solunda. Plaka hem kepengi açar hem gelinen taşları
  *     siler hem ilerideki taşları kurar (tek nesne, üç iş); dönüş çatlak döşemeden aşağı. Dash halkası hatıranın kestirmesi.
  *  3. Mont des Arts: saat dişlisi. Tepsi önce tepeye, sonra karşı kıyıya varır: karşı kıyı pullu bir çıkmazdır, yol tepedeki tepsiden
- *     terasa sürer. İniş ok hattında, ardı çatlak taşlı çukur ve dash halkası.
+ *     terasa sürer. Terasın başında bayrak, oku kesen taş; iniş ok hattında, ardı çatlak taşlı çukur ve dash halkası.
  *  4. Çizgi roman duvarı: sayfa sağa, sola, sağa okunur; her şeridin sonunda evren kapısı sayfayı çevirir. Son şeritteki ilk kapı tuzaktır: üstünden atlanır.
  *  5. Marolles: cam asansör, yukarıda kilitli kapı, anahtar alt kattaki dükkânda (çatlak döşeme, ters bant, ok); baca kapının önüne geri çıkarır.
  *  6. Atomium: ortadaki tüpten üç küreye yıldız yol, sıra 2-1-3: baca, ortaya akan yürüyen bant, çatlak taş ve dash halkası birlikte. Sonda ritimle geçilen tepe küresi.
@@ -29,7 +29,7 @@ export const road: CityRoad = {
       '                                  #   #  Š           ##      ',
       '                    ß             #   #  Š           ##      ',
       '                                  #   #  Š                   ',
-      '                                  #   #  Š          ^        ',
+      '                                  #   #  Š                 ^ ',
       '             øø    ===      ß     #   #  Š        ###########',
       '                                  #   #  Š      ^ ###########',
       '                  =====                  Š     ##############',
@@ -57,7 +57,7 @@ export const road: CityRoad = {
       '      ##    ##################   ## [                           ',
       '                            ##   ## [                           ',
       '####                        ##   ## [        *    C             ',
-      '####                        ##   ## [                     F ^   ',
+      '####                        ##   ## [                    F   ^  ',
       '######                              [                  #########',
       '######   ?   n       ^^ e           [ ?                #########',
       '########################################  ]]   ]]  ] ###########',
@@ -70,9 +70,9 @@ export const road: CityRoad = {
       '      ##                                    ##       ',
       '      ##                                    ##       ',
       '      ##                               *    ##       ',
-      '      ##                       ^            <#       ',
+      '      ##                 F  #  ^            <#       ',
       '      ##              #############                  ',
-      '      ##                  #########  X         F  e  ',
+      '      ##                  #########  X            e  ',
       '      ##                  #########     X  ##########',
       '      ##                  #########        ##########',
       '      ##                  %   #####^^^^^^^^##########',
@@ -147,7 +147,7 @@ export const road: CityRoad = {
       '                                                 Š                          ',
       '                                                 Š                          ',
       '                                                 Š                          ',
-      '                               # ß #             Š                   f      ',
+      '                               # ß #             Š                f         ',
       '                               #   #             Š                          ',
       '                   #           #   #             Š        ##             E  ',
       '                   #           #   #             Š        ##   ###  {  } ###',

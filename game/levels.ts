@@ -5038,7 +5038,7 @@ export const EUROPE: LevelDef[] = [
     hints: [
       'Gamla Stan: Duvarlar titreyip yaklaşınca aralarına gir, zıplama tuşuna üst üste bas. Çatıların arasındaki taşlar da aynı nefesle gelir gider.',
       'Mårten Trotzigs Gränd: Bu bacanın arkasında duvar yok, yalnız daraldığında tırmanılır. Ortadaki güvenli taşta bekle ve titremeyi izle.',
-      'Slussen: Tekneyle karşıya geç, kabinlerle Katarina Köprüsü’ne çık. Uçtaki tek plaka iki iş görür; basmadan önce ambar kapağının altındaki kanala bak.',
+      'Slussen: Tekneyle karşıya geç, kabinlerle Katarina Köprüsü’ne çık. Uçtaki plaka ambar kapağını açar, alttaki kanala geçit kurar: bas, aşağı in.',
       'T-Centralen: Perde kapalıyken banda karşı yürüyüp yerinde kal, açılınca çukuru atla. Trenden körüklü taş belirince in.',
       'Vasa: Bacanın alt katı açılırken üst katı kapanır; oku kollayıp halatlardan güverteye geç. Kapı kilitliyse anahtar ayağının altında, ambarda.',
       'Skansen: Kabinle tepeye çık. Gölet buz tutunca bacanın altına geç, duvarlar daralınca tırman: iki saatin buluştuğu anı bekle.',
@@ -5062,7 +5062,7 @@ export const EUROPE: LevelDef[] = [
       { name: 'Waffle Ustası Josiane', look: 'ko1erE', text: 'Waffle’ı sıcak yerim, şekeri dişte çıtırdasın! Üçünü yolda düşürdüm: biri lonca evlerinin son bacasının tepesinde, biri galeride çukurun üstünde, sonuncusu Marolles’de eskicinin dükkânında, asılı duruyor.' },
       { name: 'Dantelci Godelieve', look: 'ky1bwJg', text: 'Bu cam çatının altında 1847’den beri vitrinlere bakılır. Üst katta ok uçar, taşların üstünde oyalanma. Plakaya bastıktan sonra geri dönme: çatlak döşeme seni aşağı bırakır, kepenk de artık açıktır.' },
       { name: 'Karillon Ustası Wannes', look: 'eo2buGt', text: 'Kemerdeki saatin çanları bir Flaman, bir Valon ezgisi çalar; ikisini de severim. Terasa tepedeki tepsiden zıplanır, orada ok uçar. Karşı kıyıya inersen terasın altındaki karanlık ağza da bak: eski bir pul orada unutulmuş.' },
-      { name: 'Çizer Matthias', look: 'eg2TcB', text: 'Şehrin duvarlarına 1991’den beri çizgi roman boyanır; köşeyi dönersin, koca bir kahramanla burun buruna gelirsin. Bu duvarda son şeride inince hemen kapıya koşma: önce hangi perdenin açık olduğuna bak.' },
+      { name: 'Çizer Matthias', look: 'eg2TcB', text: 'Şehrin duvarlarına 1991’den beri çizgi roman boyanır. Köşeyi dönersin, koca bir kahramanla burun buruna gelirsin. Bu duvarda son şeride inince hemen kapıya koşma: önce hangi perdenin açık olduğuna bak.' },
       { name: 'Eskici Zulma', look: 'ky3vgD', text: 'Jeu de Balle Meydanı’nda her sabah pazar kurulur; bende saat anahtarı da vardır, tek kulplu fincan da. Dükkânımın bandı hep sola yürür, dikenlere doğru: iner inmez sağa koş.' },
       { name: 'Küre Rehberi Noor', look: 'kg4CsK', text: 'Atomium bir demir kristalinin 165 milyar kez büyütülmüş hâlidir: dokuz küre, 102 metre. Soldaki tüpün yürüyen merdiveni hep ortaya akar, sağdakinin taşları çatlaktır. Çanlardan sonraki tepe tüpünde taş yanıp sönüyorsa eşikte bekle.' },
     ],
@@ -5073,7 +5073,7 @@ export const EUROPE: LevelDef[] = [
     facts: [
       { title: 'Grand-Place', text: 'Grand-Place’ın lonca evleri 1695 bombardımanından sonra birkaç yıl içinde yeniden yapıldı. Meydan 1998’den beri UNESCO Dünya Mirası listesindedir; belediye binasının kulesi yaklaşık 96 metredir.' },
       { title: 'Saint-Hubert Galerileri', text: '1847’de açılan galeriler, Avrupa’nın en eski cam çatılı alışveriş geçitlerindendir. Kral, Kraliçe ve Prensler adlı üç bölümü vardır.' },
-      { title: 'Atomium', text: 'Atomium, 1958 Dünya Fuarı için yapıldı. Bir demir kristalinin 165 milyar kez büyütülmüş hâlini gösterir; dokuz küresi vardır ve 102 metre yüksekliğindedir.' },
+      { title: 'Marolles Eskici Pazarı', text: 'Jeu de Balle Meydanı’ndaki bit pazarı 1873’ten beri burada kurulur ve yılın her günü açıktır. Tezgâhlarda eski plaklar, çerçeveler ve tek kalmış fincanlar yan yana durur.' },
     ],
     secret: { title: 'Manneken Pis’in Dolabı', text: 'Brussels’in küçük bronz çocuğu Manneken Pis’in binden fazla kostümü vardır. Kostümler Grand-Place yakınındaki kendi müzesinde sergilenir; heykel özel günlerde giydirilir.' },
     hints: [

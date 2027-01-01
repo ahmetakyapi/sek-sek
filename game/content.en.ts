@@ -4007,7 +4007,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     hints: [
       'Gamla Stan: When the walls tremble and draw close, get between them and keep pressing jump. The stones between the roofs come and go with the same breath.',
       'Mårten Trotzigs Gränd: There is no wall behind this shaft, so it can only be climbed while it is narrow. Wait on the safe stone in the middle and watch for the tremble.',
-      'Slussen: Cross by boat and take the lifts up to the Katarina footbridge. The single plate at its end does two jobs; before you press it, look at the canal under the hatch.',
+      'Slussen: Cross by boat and take the lifts up to the Katarina footbridge. The plate at its end opens the hatch and bridges the canal below: press it, then drop down.',
       'T-Centralen: While the curtain is closed, walk against the belt to hold your place; when it opens, jump the pit. Leave the train once the bellows stone appears.',
       'The Vasa: As the shaft’s lower half opens, the upper closes; mind the arrow and cross the rigging. If the door is locked, the key is below, in the hold.',
       'Skansen: Ride the cabin up the hill. Get under the shaft while the pond is frozen, climb while the walls are close: wait until the two clocks meet.',
@@ -4032,7 +4032,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     facts: [
       { title: 'Grand-Place', text: 'The guild houses of the Grand-Place were rebuilt within a few years after the bombardment of 1695. The square has been a UNESCO World Heritage Site since 1998, and the Town Hall tower is about 96 metres tall.' },
       { title: 'Galeries Saint-Hubert', text: 'Opened in 1847, the galleries are among the oldest glass-roofed shopping arcades in Europe. They have three sections, named after the King, the Queen and the Princes.' },
-      { title: 'The Atomium', text: 'The Atomium was built for the 1958 World Fair. It shows an iron crystal enlarged 165 billion times, with nine spheres, and stands 102 metres tall.' },
+      { title: 'The Marolles Flea Market', text: 'The flea market on Place du Jeu de Balle has been held here since 1873 and opens every day of the year. Old records, picture frames and lonely teacups share the stalls.' },
     ],
     secret: { title: 'The Wardrobe of Manneken Pis', text: 'Manneken Pis, the little bronze boy of Brussels, owns more than a thousand costumes. They are shown in his own museum near the Grand-Place, and the statue is dressed up on special days.' },
     hints: [
@@ -4049,7 +4049,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Josiane the Waffle Maker', text: 'I like my waffle hot, with sugar that cracks between the teeth! I dropped three on the road: one on top of the last shaft of the guild houses, one above the pit in the galleries, and the last hanging in the junk shop in Marolles.' },
       { name: 'Godelieve the Lace Maker', text: 'People have gazed at shop windows under this glass roof since 1847. Arrows fly upstairs, so do not linger on the stones. Once you have stepped on the plate, do not turn back: the cracked boards drop you down, and by then the shutter is open.' },
       { name: 'Wannes the Carillon Master', text: 'The bells of the clock on the arch play one Flemish tune and one Walloon tune; I love them both. Jump to the terrace from the tray at the top, and mind the arrows. If you step off on the far bank, look into the dark mouth under the terrace: an old stamp was forgotten there.' },
-      { name: 'Matthias the Cartoonist', text: 'Comics have been painted on the city’s walls since 1991; turn a corner and you are nose to nose with a giant hero. When you drop to the last strip of this wall, do not run at the door: check which curtain is open first.' },
+      { name: 'Matthias the Cartoonist', text: 'Comics have been painted on the city’s walls since 1991. Turn a corner and you are nose to nose with a giant hero. When you drop to the last strip of this wall, do not run at the door: check which curtain is open first.' },
       { name: 'Zulma the Junk Dealer', text: 'There is a market on the Place du Jeu de Balle every morning; I have clock keys and cups with one handle. The belt in my shop always runs left, towards the spikes: run right as soon as you land.' },
       { name: 'Noor the Sphere Guide', text: 'The Atomium is an iron crystal enlarged 165 billion times: nine spheres, 102 metres. The escalator in the left tube always runs back to the middle, and the stones on the right are cracked. In the top tube after the bells, wait on the sill if a stone is blinking.' },
     ],

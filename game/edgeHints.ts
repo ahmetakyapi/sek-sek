@@ -99,7 +99,8 @@ function beyond(w: World, tx: number, row: number, edge: number, step: number): 
     const t = w.tile(tx, ty)
     // hafıza taşlarının gerçeği ve sahtesi ayırt edilmez: işaret bulmacanın cevabını vermez
     if (t === MEM_REAL || t === MEM_FAKE) return null
-    const spike = t === SPIKE_UP || t === SPIKE_DOWN || t === WATER
+    // üstüne basılmayan düşman da dikendir: kirpinin durduğu yer "buraya in" diye gösterilmez (Stockholm, elle oynandı)
+    const spike = (step > 0 && w.enemies.some((e) => e.alive && e.kind === 'spiky' && Math.floor((e.y + e.h + 2) / T) === ty && Math.abs(e.x + e.w / 2 - (tx + 0.5) * T) < T * 1.5)) || t === SPIKE_UP || t === SPIKE_DOWN || t === WATER
     if (spike || w.isSolid(tx, ty) || t === SWIM || (t === ONEWAY && step > 0)) return (ty - edge) * step <= 0 ? null : { danger: spike, crack: t === CRUMBLE }
   }
   // dipsiz çukur da açık gök de öldürür (World.step: göğe düşen yolcu bölümden çıkar)

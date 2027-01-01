@@ -1499,6 +1499,11 @@ describe('ters yerçekiminde kadraj', () => {
     expect(dropHints(deadly, 0, 180)).toEqual([{ side: 'down', danger: true, crack: false, a: 5, b: 12 }])
     expect(dropHints(cliff(' '), 0, 180)).toEqual([{ side: 'down', danger: false, crack: false, a: 5, b: 12 }])
     expect(dropHints(deadly, 0, 24 * T)).toEqual([])
+    // üstüne basılmayan kirpinin durduğu yer "buraya in" diye gösterilmez (Stockholm, elle oynandı)
+    const spiky = cliff(' ')
+    const other = new World({ ...LEVELS[0], map: [...Array(3).fill(' '.repeat(12)), '  P    x    ', '#'.repeat(12)] }).enemies[0]
+    spiky.enemies.push({ ...other, x: 8 * T + 2, y: 24 * T - 9 })
+    expect(dropHints(spiky, 0, 180).map((r) => [r.a, r.b, r.danger])).toEqual([[5, 6, false], [7, 9, true], [10, 12, false]])
     deadly.player.vx = 150
     expect(dropHints(deadly, 0, 180)).toEqual([])
     // kadraja sığmayan derin inişe koşarken işaret vardır

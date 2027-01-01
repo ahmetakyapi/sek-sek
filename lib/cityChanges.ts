@@ -47,4 +47,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   toronto: ['EdgeWalk’ta bacadan sonra bayrak ve ok siperi var, Niagara’nın ikinci şelalesi daha kısa atlanır.', 'EdgeWalk has a flag and an arrow shield after the chimney, and the second Niagara fall is a shorter jump.'],
   kito: ['Mahzende tavşan yok, avluda daha az diken var, boss ikinci ışınlanmasını daha erken gösterir.', 'No hare in the crypt, fewer spikes in the courtyard, and the boss shows its second leap earlier.'],
   zurih: ['Grossmünster balkonunda ve Uetliberg girişinde bayrak var, alçak duvarların dibindeki dikenler kalktı.', 'There are flags on the Grossmünster balcony and at Uetliberg, and no spikes right below the low walls.'],
+  bruksel: ['Mont des Arts terasında bayrak var, ok girişe ulaşmaz; boss’un çatlak şeritleri daha belirgin.', 'There is a flag on the Mont des Arts terrace, out of the arrow’s reach; the boss’s cracks stand out more.'],
+  stokholm: ['Asılı bacalardan çıkıntıya doğrudan sekilir, vapur bacasının tepesine bayrak geldi, kirpi kalktı.', 'The hanging chimneys now lead straight to the ledge, a flag waits above the ferry, and the hedgehog is gone.'],
 }

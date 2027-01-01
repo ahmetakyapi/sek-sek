@@ -835,6 +835,8 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Cam çatının altında ayak sesleri çoğaldı.', 'Footsteps multiplied under the glass roof.'],
     ['Karillon bir ezgi daha çaldı, güvercinler havalandı.', 'The carillon played one more tune and the pigeons took off.'],
     ['Duvardaki kahraman sana göz kırptı.', 'The hero on the wall winked at you.'],
+    ['Eski bir gramofon iki tezgâh öteden şarkıya başladı.', 'Two stalls away an old gramophone began a song.'],
+    ['Dokuz küre aynı anda gökyüzünü yansıttı.', 'All nine spheres caught the sky at once.'],
   ],
   zurih: [
     ['Kırmızı saniye ibresi tepede durdu, bütün gar bir an sustu.', 'The red second hand paused at the top and the whole station fell silent for a moment.'],

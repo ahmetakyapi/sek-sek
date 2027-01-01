@@ -284,6 +284,14 @@ Osaka: kalede anahtardan önceki dört karoluk son boşluk üç karoya indi; bay
 Ulaanbaatar: su donarken yüzeyde yüzen buzun üstüne çıkar (`liftOnIce`, `Z` geçen bütün şehirler); Tuul'un ilk tahtası üç karo; Tuul, Gobi ve boss sözleri düzeldi, "Buz çatladı" ölüm sözü değişti.
 Açık: Osaka'da fon semtten semte değişmiyor, göstergeler neon perdelerin üstünde siliniyor, kutular üst üste çıkabiliyor. Ulaanbaatar'da ölünce yarım çan sırası siliniyor, uçurtmanın altında ~3 sn iniş yeri görünmüyor, savurmanın son dalgasının uyarısı geç, DASH/ZIPLA dikeni ve çanı örtüyor, ikizler hep aynı yer değişimini yapıyor. Osaka 4. parçada (gökteki tabelalar) düşmanlı tam bot tohum 7’de 237,3’te takılıyor (eski sürümde de; tohum 1-3 ve zayıf bot geçiyor). Harbin’in ITEMS adımı ~1450 sn sürüyor: `ADIM_SURE=2000` ister.
 
+**Stockholm (1 Ocak 2027):** boss dahil elle oynandı (8:34, 17 ölüm, madalya yok; çeşit 9, söz 9, boss 9, adillik 6), bulgular düzeltildi, yeniden elle oynanmadı.
+Asılı iki bacada sol duvar çıkıntı hizasına uzadı: son sekme sola değil çıkıntıya atar (8 ölüm); vapur bacasının tepesine bayrak; Skansen basamağındaki kirpi kalktı; Slussen tabelası plakanın ne yaptığını söyler. Bütün şehirlerde: kadraj altındaki iniş işareti, üstüne basılmayan düşmanın yerini de kırmızı gösterir.
+Açık: trende yolcu havada duruyor gibi, kırmızı teker diken sanılıyor, Vasa kapısının açılışı görünmüyor, ipucu kartı baca tepesini örtebiliyor.
+
+**Brussels (1 Ocak 2027):** boss dahil elle oynandı (5:38, 13 ölüm, bronz; yön 9, çeşit 9, okunurluk 7, adillik 7, boss 8), bulgular düzeltildi, yeniden elle oynanmadı.
+Mont des Arts terasının başına bayrak ve oku kesen taş (her ölüm 20-25 sn yineletiyordu); Galeriler çıkışındaki diken bayraktan uzaklaştı; Grand-Place'ta alçak sütunun dibindeki diken bacanın öbür yanına geçti; kuş meydan tabelasının arkasına girmez; üçüncü waffle'ın bilgisi ve bayrak cümleleri kendi yerini anlatır. Bütün şehirlerde: dikenin üstüne yukarıdan düşene "bir adım geriden" denmez, boss'un çatlak şeridinin açık çerçevesi var.
+Açık: arka plan 3. parçadan boss'a dek aynı; çizgi roman duvarında çizgi roman karesi yok; sera yalnız arenada.
+
 **Zürich (1 Ocak 2027):** boss dahil elle oynandı (8:29, 20 ölüm, madalya yok; çeşit 10, söz 9, boss 9, adillik 6), bulgular düzeltildi, yeniden elle oynanmadı.
 Lindenhof ve Uetliberg'de alçak duvarın dibindeki dikenler geri çekildi ya da kalktı (3 ölüm); Uetliberg'in girişine ve Grossmünster'in balkonuna bayrak; balkon bir karo alçak, dikensiz; gözetleme kulesinin ışık kapısından sonraki iki diken kalktı (ölünce kule baştan çıkılıyordu); Kasa tabelası çapraz dash'i, tramvay tabelası gidiş yönüne zıplamayı söyler; satranç taşları artık göründüğü gibi altın ve mor.
 Açık: ayna kenarına sürtünce bazen dönüyor bazen dönmüyor, ışık kaynağı ile alıcısı aynı görünüyor, kule plakasının açtığı uzak kapı görünmüyor, sincap nehir dibinde yürüyor. Öneri: Böögg yenilince arkasındaki odun yığını tutuşsun.
@@ -412,7 +420,7 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 47 | Kito (Amerika, Çok Zor) `kito` | - | - | - | 593 sütun · bayrak 16 (en uzun ara 66) · düz 16 · düşman 3, ok 2 · zamanlama 244/8 tür · çözücü 133.4 sn · boss 29 sn |
 | 48 | Zürih (Avrupa, Çok Zor) `zurih` | - | - | - | 587 sütun · bayrak 18 (en uzun ara 47) · düz 16 · düşman 4, ok 2 · zamanlama 65/12 tür · çözücü 136.4 sn · boss 22 sn |
 | 49 | Brüksel (Avrupa, Çok Zor) `bruksel` | - | - | - | 442 sütun · bayrak 10 (en uzun ara 75) · düz 16 · düşman 4, ok 3 · zamanlama 54/11 tür · çözücü 135.1 sn · boss 39 sn |
-| 50 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 17 (en uzun ara 52) · düz 16 · düşman 4, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
+| 50 | Stokholm (Avrupa, Çok Zor) `stokholm` | - | - | - | 557 sütun · bayrak 18 (en uzun ara 52) · düz 16 · düşman 3, ok 1 · zamanlama 200/11 tür · çözücü 133 sn · boss 27 sn |
 | 51 | Taipei (Asya, Çok Zor) `taipei` | - | - | - | 787 sütun · bayrak 19 (en uzun ara 71) · düz 15 · düşman 4, ok 0 · zamanlama 136/12 tür · çözücü 123.3 sn · boss 19 sn |
 | 52 | Varanasi (Asya, Çok Zor) `varanasi` | - | - | - | 715 sütun · bayrak 21 (en uzun ara 66) · düz 13 · düşman 4, ok 0 · zamanlama 94/7 tür · çözücü 139.6 sn · boss 22 sn |
 | 53 | Şanghay (Asya, Çok Zor) `sanghay` | - | - | - | 675 sütun · bayrak 20 (en uzun ara 66) · düz 15 · düşman 4, ok 0 · zamanlama 119/11 tür · çözücü 122.7 sn · boss 20 sn |

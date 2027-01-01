@@ -114,7 +114,7 @@ export const SOLVER_TIME: Record<string, number> = {
   varanasi: 139.6, // npx tsx scripts/solver-time.ts varanasi
   taipei: 123.3, // npx tsx scripts/solver-time.ts taipei
   stokholm: 133, // npx tsx scripts/solver-time.ts stokholm (road 109.2 + square road 23.8)
-  bruksel: 135.1, // npx tsx scripts/solver-time.ts bruksel (road 117.5 + square road 17.6)
+  bruksel: 135.1, // npx tsx scripts/solver-time.ts bruksel (road 117.5 + square road 17.6); 1 Ocak 2027 measured shorter after the map eased, kept so the gold time does not get tighter
   zurih: 136.4, // npx tsx scripts/solver-time.ts zurih (road 120.3 + square road 16.1); 1 Ocak 2027 measured 130.5 after spikes were removed, kept so the gold time does not get tighter
   kito: 133.4, // npx tsx scripts/solver-time.ts kito (road 116.6 + square road 16.8)
   toronto: 127.2, // npx tsx scripts/solver-time.ts toronto (road 112.2 + square road 15.0)

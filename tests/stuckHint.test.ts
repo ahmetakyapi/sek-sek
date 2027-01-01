@@ -57,6 +57,19 @@ describe('takılana ipucu', () => {
     expect(tips(false)).toHaveLength(2)
   })
 
+  it('dikenin üstüne yukarıdan inene geriden koş denmez (Brussels, elle oynandı)', () => {
+    const first = (vy: number) => {
+      const w = world('  P    ^^')
+      put(w, 7)
+      w.player.vy = vy
+      let s: StuckState | null = null
+      for (let i = 1; i <= 4; i++) s = noteFall(s, w).state
+      return noteFall(s, w).tip?.textEn
+    }
+    expect(first(120)).toContain('Jump a little later')
+    expect(first(0)).toContain('further back')
+  })
+
   it('kayak rayından düşene koşmayı değil, rayın ucunda zıplamayı söyler', () => {
     const w = world('  P  žžžž        ~~')
     Object.assign(w.player, { x: 13 * 16, y: 3 * 16, dead: true, rideWas: 1 })

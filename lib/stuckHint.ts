@@ -217,6 +217,8 @@ export interface StuckTip extends Tip {
   cause: FallCause
 }
 
+/** dikenin üstüne yukarıdan inen erken zıplamış ya da tuşu erken bırakmıştır: ona "bir adım geriden" denmez (Brussels, elle oynandı) */
+const SHORT_JUMP: Line = ['Dikenin üstüne düşüyorsun. Daha geç zıpla ve tuşu basılı tut.', 'You are coming down on the spikes. Jump a little later and hold the button.']
 /** küçülmüş yolcu daha alçak zıplar: büyükken yetişen boşluk ona yetmez (Nürnberg, elle oynandı) */
 const SMALL_JUMP: Line = ['Küçükken zıplayışın kısadır. Kenardan zıpla, tepede dash at.', 'You jump shorter when tiny. Jump from the edge and dash at the top.']
 
@@ -244,6 +246,6 @@ function stuckTip(w: World, cause: FallCause, step: number): StuckTip {
     const wait = !m || (step > 0 && !NO_CLOCK.has(m.id))
     return { ...base, text: wait ? CALM_MECH[0] : m.text, textEn: wait ? CALM_MECH[1] : m.textEn }
   }
-  const [text, textEn] = w.player.small && !step && !w.player.inv && (cause === 'pit' || cause === 'spike') ? SMALL_JUMP : LINES[cause as OwnCause][step]
+  const [text, textEn] = w.player.small && !step && !w.player.inv && (cause === 'pit' || cause === 'spike') ? SMALL_JUMP : cause === 'spike' && !step && !w.player.inv && w.player.vy > 0 ? SHORT_JUMP : LINES[cause as OwnCause][step]
   return { ...base, text, textEn }
 }

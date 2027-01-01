@@ -810,6 +810,10 @@ function crackZone(c: Ctx, x: number, fy: number, half: number, sc: number, t: n
   const red = cbc('#e5484d')
   c.fillStyle = rgba(red, 0.34 + 0.28 * k)
   c.fillRect(x - hw, fy - h, hw * 2, h + 1.6 * sc)
+  // açık çerçeve: kırmızı süsün önünde de ayrılsın (Brussels, elle oynandı: şerit saksıların içinde kayboluyordu)
+  c.strokeStyle = `rgba(255,244,214,${0.7 + 0.3 * k})`
+  c.lineWidth = Math.max(3.5, sc * 2.4)
+  c.strokeRect(x - hw, fy - h, hw * 2, h)
   c.strokeStyle = rgba(red, 0.8 + 0.2 * k)
   c.lineWidth = Math.max(2, sc * 1.3)
   c.beginPath()

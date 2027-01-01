@@ -370,8 +370,8 @@ const bruksel: CityScenes = {
       }
       for (const [x, w] of [[-24, 13], [12, 14]] as const) {
         crown(c, [[x + 2, -9, 4.6], [x + w - 3, -9, 4.6], [x + w / 2, -13, 5]], '#3a7448')
-        for (const [dx, dy] of [[1, -11], [5, -15], [9, -11], [6, -8]] as const) orb(c, x + dx, dy, 1.6, 1.4, '#ee6a86', 0.3)
-        box(c, x - 1, -5, w + 1, 5, '#c87850', 0.5)
+        for (const [dx, dy] of [[1, -11], [5, -15], [9, -11], [6, -8]] as const) orb(c, x + dx, dy, 1.6, 1.4, '#fbf1dc', 0.3)
+        box(c, x - 1, -5, w + 1, 5, '#4f8290', 0.5)
       }
       for (const r of [34, 23, 11.6]) {
         c.beginPath()
