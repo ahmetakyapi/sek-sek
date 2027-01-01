@@ -43,4 +43,6 @@ export const CITY_CHANGES: Record<string, readonly [string, string]> = {
   siemreap: ['Sirkteki kanat halkası tam fırladığın yolda, Naga Köprüsü’ndeki dev taşları daha alçak ve geniş.', 'The circus wing ring hangs on your flight path, and the demon stones at Naga Bridge are lower and wider.'],
   osaka: ['Kalede anahtardan önceki boşluk daraldı, bayrak asansörlerden hemen sonraya geldi.', 'The last gap before the castle key is narrower, and a flag now waits right after the lifts.'],
   ulanbator: ['Tuul donarken yüzeydeysen artık buzun üstünde kalıyorsun, ilk tahta da genişledi.', 'If you are at the surface when the Tuul freezes you now stay on the ice, and the first plank is wider.'],
+  lapaz: ['Kırmızı kabin ve uçurtma halkası artık daha yakın, bacadan çıkınca karşına diken gelmiyor.', 'The red cabin and the kite ring are closer now, and no spike waits right above the chimney.'],
+  toronto: ['EdgeWalk’ta bacadan sonra bayrak ve ok siperi var, Niagara’nın ikinci şelalesi daha kısa atlanır.', 'EdgeWalk has a flag and an arrow shield after the chimney, and the second Niagara fall is a shorter jump.'],
 }

@@ -111,6 +111,16 @@ function clockGate(w: World, cx: number, cy: number): number {
   return -1
 }
 
+/** bacanın içinde, yolcunun hizasında ya da hemen altında ışınlanma kapısı var mı (duvarın ardındaki sayılmaz) */
+function portalBelow(w: World, cx: number, cy: number): boolean {
+  return w.portals.some((q) => {
+    const [tx, ty] = [Math.floor(q.x / T), Math.floor(q.y / T)]
+    if (Math.abs(tx - cx) > 3 || ty < cy || ty > cy + 3) return false
+    for (let x = Math.min(tx, cx); x <= Math.max(tx, cx); x++) if (w.isSolid(x, ty)) return false
+    return true
+  })
+}
+
 export class Coach {
   private hop0 = 0
   private inside = false
@@ -251,6 +261,8 @@ export class Coach {
     if (chim && (this.sinking || (!p.grounded && p.wallDir === 0 && p.vy > WELL_FALL && p.hop === this.hop0))) return null
     // çatlak taşın üstünde de öyle: taş kırılınca aşağı inilir (elle oynanan Siem Reap)
     if (chim && p.grounded && w.tile(cx, Math.floor((p.y + p.h + 2) / T)) === CRUMBLE) return null
+    // dibinde ışınlanma kapısı olan kuyunun yolu kapıdır (elle oynanan Toronto)
+    if (chim && portalBelow(w, cx, cy)) return null
     if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
     if (p.wing && !p.grounded) return knows('wing') ? null : { id: 'wing', act: 'jump', text: 'Havada Bir Daha Zıpla', textEn: 'Jump Again in the Air' }
 

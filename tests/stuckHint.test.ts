@@ -65,6 +65,17 @@ describe('takılana ipucu', () => {
     expect(fallCause(w)).not.toBe('rail')
   })
 
+  it('sarkaç halatı kaçırana ilerideki baca değil halat anlatılır (Toronto, elle oynandı)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'toronto')!)
+    const rope = w.level.map[1].lastIndexOf('ö')
+    const fell = (tx: number) => {
+      Object.assign(w.player, { x: tx * 16, y: 21 * 16, vy: PHYS.fallMax, dead: true })
+      return fallCause(w)
+    }
+    expect(fell(rope + 3)).toBe('mech:swing')
+    expect(fell(rope + 8)).toBe('mech:breath')
+  })
+
   it('yeni bayrak ve yeni koşu sayacı sıfırlar', () => {
     const w = world('  P    ^^')
     put(w, 7)

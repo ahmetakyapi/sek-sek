@@ -90,6 +90,13 @@ describe('tuş işareti (game/coach.ts)', () => {
     w.set(5, 20, CRUMBLE)
     expect(at(19, 0, true)).toBeNull()
     w.set(5, 20, EMPTY)
+    // dibinde ışınlanma kapısı olan kuyunun yolu kapıdır (Toronto)
+    w.portals.push({ x: 4 * 16, y: 19 * 16, w: 16, h: 16, to: -1, pair: 3 })
+    expect(at(19, 0, true)).toBeNull()
+    // duvarın ardındaki kapı sayılmaz
+    w.portals[0].x = 2 * 16
+    expect(at(19, 0, true)).toMatchObject({ id: 'chimney' })
+    w.portals.length = 0
     // the wall slide down is still the way down; from the floor the hint returns
     const c = new Coach()
     put(w, 5, 8)

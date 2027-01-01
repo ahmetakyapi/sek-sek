@@ -598,7 +598,7 @@ function thinAir(c: Ctx, x0: number, x1: number, y: number, t: number, holds: bo
  * born from a glowing slot and melts away in puffs at the top. Warm against the cool waterfall: up and down never look alike.
  */
 export function drawUpdraft(c: Ctx, v: View, w: World, clock: number, mist = false) {
-  // cloud-forest mist (Bogotá): milky green-white body and rolling puffs, the same streaks
+  // cloud-forest mist (Bogotá) and Niagara spray (Toronto): milky green-white body and rolling puffs, the same streaks
   const body = mist ? '214,240,222' : '255,184,92'
   const rim = mist ? '246,255,248' : '255,224,156'
   const t = v.still ? 0 : clock
@@ -687,7 +687,8 @@ export function drawUpdraft(c: Ctx, v: View, w: World, clock: number, mist = fal
  */
 export function drawWaterfall(c: Ctx, v: View, w: World, clock: number) {
   const t = v.still ? 0 : clock
-  const falls = (tx: number, ty: number) => w.isFalls(tx, ty)
+  // perdenin ortasında tek karoluk boşluk (terazi kefesinin denge yeri) çizimde kapanır: kefe inince orada pencere kalıyordu
+  const falls = (tx: number, ty: number) => w.isFalls(tx, ty) || (w.tile(tx, ty) === EMPTY && w.isFalls(tx, ty - 1) && w.isFalls(tx, ty + 1))
   c.lineCap = 'round'
   c.lineJoin = 'round'
   runs(v, w, falls, (tx, a, b) => {

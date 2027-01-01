@@ -1180,6 +1180,8 @@ export class Renderer {
         this.cutCamera(w, 0)
         this.cutFade = 0
         this.warpAt = this.t
+        // kapının öbür yanında kalan insanın sözü yolcuyla gelmez
+        this.dlgHeld = null
         break
       case 'charm':
         this.burst(p.x + p.w / 2, p.y + p.h / 2, 26, '#4ab0e8', 110, 2)
@@ -8789,7 +8791,7 @@ export class Renderer {
       drawTalkMark(c, v, n.x + 3, n.y + T - NPC_SIZE - 11 - (near ? 0 : Math.sin(v.t * 3 + i)), near)
     })
     drawSwitchTiles(c, v, w, SWITCH_SKIN[this.city])
-    if (w.hasLift) drawUpdraft(c, v, w, this.tideT, this.city === 'bogota')
+    if (w.hasLift) drawUpdraft(c, v, w, this.tideT, this.city === 'bogota' || this.city === 'toronto')
     drawPoisonWater(c, v, w)
     if (w.hasFalls) drawWaterfall(c, v, w, this.tideT)
     if (w.hasFrost) drawFrostWater(c, v, w)

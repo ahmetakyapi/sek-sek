@@ -903,7 +903,7 @@ export default function Game() {
               // boğulma düşüşten ayrı anlaşılsın: neden olduğu ve ne yapılacağı yazar
               if (drowned) setQuip({ text: t('Nefesin bitti: başın suyun üstündeyken nefes dolar.'), key: Date.now() })
               // küçük ekranda ok gözden kaçar: şehrin rastgele sözü başka bir neden sandırıyordu (elle oynanan Montreal)
-              else if (shot) setQuip({ text: t('Ok çarptı: geçmesini bekle ya da üstünden zıpla.'), key: Date.now() })
+              else if (shot) setQuip({ text: t('Ok çarptı: biri geçince hemen ilerle.'), key: Date.now() })
               // ipucu kartı açıkken laf atılmaz: iki yazı üst üste biniyordu (elle oynanan Buenos Aires)
               else if (!shrieked && performance.now() >= tipUntilRef.current && Math.random() < 0.4) setQuip({ text: q[Math.floor(Math.random() * q.length)], key: Date.now(), aside: true })
               break

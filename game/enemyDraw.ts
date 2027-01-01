@@ -12999,16 +12999,13 @@ export function drawThing(
         }
         c.rotate(0.35 + Math.sin(t * 1.7) * 0.12)
         c.scale(1.08, 1.08)
-        // gövdesi gök mavisi (kanat halkasının altınından tek bakışta ayrılsın; 11 Aralık 2026, kullanıcı): sol yarı açık, sağ yarı koyu
-        poly(c, [0, 6, -2.8, 3, -3.6, -1.5, -2.4, -5.4, 0, -7.6, 0, 6], '#8fd4ff', '#2f7fc0')
-        poly(c, [0, 6, 2.6, 2.6, 3.2, -2, 2, -5.8, 0, -7.6, 0, 6], '#4aa6ec', '#1e5e9a')
-        // ucu ak, kenarında tırtık
-        poly(c, [-2.4, -5.4, 0, -7.6, 2, -5.8, 0, -4.6], '#f4fbff', '#9fc8e8')
-        for (const yy of [-1, 1.6]) line(c, [-3.1, yy, -1.9, yy + 0.7], 0.35, '#c8beb0', false)
-        line(c, [2.7, 0.2, 1.7, 1], 0.35, '#7fa6c8', false)
-        // sap: ince altın, altta kalem ucu
-        line(c, [0, 8.4, 0, -6.6], 0.55, '#c9a24a', false)
-        dab(c, -1.6, -3, 0.5, 1.6, 'rgba(255,255,255,0.7)', 0.3)
+        // kıvrık sap, iki yanda kertikli yelek: düz kenarlı iki yarım kristal taş gibi okunuyordu (elle oynanan La Paz)
+        poly(c, [-1, 5, -3.2, 4.2, -2.6, 3, -4.2, 2.2, -3.4, 1, -4.6, -0.4, -3.6, -1.4, -4.2, -3.2, -2.4, -5.6, 1.6, -8, 0.6, -3, -0.4, 1], '#eef8ff', '#3b82b8')
+        poly(c, [-1, 5, 1.2, 4, 0.9, 2.8, 2.6, 1.6, 2, 0.4, 3.6, -1.2, 2.8, -2.4, 3.6, -4.6, 1.6, -8, 0.6, -3, -0.4, 1], '#8fd0fa', '#2a6ca0')
+        for (const yy of [-4.4, -2, 0.4]) line(c, [-3.2, yy + 0.6, 0.1, yy + 1.8], 0.35, '#a9cfe8', false)
+        for (const yy of [-4.4, -2, 0.4]) line(c, [2.6, yy + 0.2, 0.2, yy + 1.8], 0.35, '#4a94c8', false)
+        // sap: ince altın, yeleğin altından çıplak uzar
+        line(c, [-2.2, 8.6, -1, 5, -0.2, 1, 0.6, -3, 1.5, -7.2], 0.6, '#c9a24a', false)
         // havada yukarı kayan iki küçük ok: "yükseltir" diye okunsun (saatle)
         {
           const sh = (t * 3) % 2

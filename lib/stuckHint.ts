@@ -115,7 +115,8 @@ function mechNear(w: World, cx: number, cy: number): string | null {
     for (let x = Math.max(0, cx - NEAR.x); x <= cx + NEAR.x; x++) {
       const id = MECH_AT.get(w.level.map[y][x] ?? ' ')
       if (!id) continue
-      const d = Math.abs(x - cx) + Math.abs(y - cy) * 0.25
+      // sarkaç halat asıldığı sütundan iki yana savrulur: kaçıranı ilerideki baca değil halat düşürmüştür (elle oynanan Toronto)
+      const d = Math.max(0, Math.abs(x - cx) - (id === 'swing' ? 5 : 0)) + Math.abs(y - cy) * 0.25
       if (d < score) [best, score] = [id, d]
     }
   return best

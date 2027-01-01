@@ -249,12 +249,14 @@ function target(c: Ctx, x: number, y: number, sc: number, t: number, k: number, 
     c.save()
     c.setLineDash([3 * sc, 2.4 * sc])
     c.lineDashOffset = -t * 12 * sc
-    c.lineWidth = Math.max(1, sc * 0.9)
-    c.strokeStyle = 'rgba(58,26,32,0.5)'
+    // koyu altlık kalın, hat kehribar: açık taşta kemik rengi halka kayboluyordu (elle oynanan La Paz)
+    c.lineWidth = Math.max(2, sc * 2.2)
+    c.strokeStyle = 'rgba(58,26,32,0.8)'
     c.beginPath()
-    c.ellipse(x, y + 0.6 * sc, 10 * sc, 3.2 * sc, 0, 0, Math.PI * 2)
+    c.ellipse(x, y, 10 * sc, 3.2 * sc, 0, 0, Math.PI * 2)
     c.stroke()
-    c.strokeStyle = rgba('#fff4dc', 0.9)
+    c.lineWidth = Math.max(1, sc * 1.1)
+    c.strokeStyle = '#ffc54a'
     c.beginPath()
     c.ellipse(x, y, 10 * sc, 3.2 * sc, 0, 0, Math.PI * 2)
     c.stroke()

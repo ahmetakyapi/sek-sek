@@ -198,7 +198,7 @@ const LOCAL_TITLE: Partial<Record<CityKey, Record<string, readonly [string, stri
   havana: { belt: ['Eski Arabalar', 'Classic Cars'] },
   cusco: { rail: ['Taş Kaydırak', 'Stone Slide'] },
   kito: { funi: ['Teleferik', 'Cable Car'] },
-  lapaz: { funi: ['Teleferik', 'Cable Car'] },
+  lapaz: { funi: ['Teleferik', 'Cable Car'], cable: ['Çelik Halat', 'Steel Cable'] },
   brugge: { gear: ['Yel Değirmeni', 'Windmill'] },
   albuquerque: { funi: ['Teleferik', 'Aerial Tram'] },
 }

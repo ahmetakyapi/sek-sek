@@ -7,7 +7,7 @@ import type { CityRoad } from './types'
  *  3. PATH: kapı önce (dikenin ardında), anahtar üst katta. Ters bant yalnız yere basanı taşır; çatlak taş kapının önüne indirir. Salonda bant bu kez iter, kapı önünde diken.
  *  4. Distillery: ışınlanma boruları (1 yol, 2 tabelalı çıkmaz) ve birlikte kapanan dört döşeme kapağı; yalnız üçüncüsünün altında boru (3) var.
  *  5. Casa Loma: kapalı duvar oku keser ve tırmandırır; cam kubbe; aşağı inilen kapaklı kule (ilk kapağın altı diken, zıplayan ok hattında). Pul ikinci galeride, çıkış kapağının ötesindeki tünelde.
- *  6. CN Kulesi: cam asansör, sarkaç halattan nefes alan halkaya iniş, okların altında çatlak cam zemin.
+ *  6. CN Kulesi: asansör, sarkaç halattan nefes alan halkaya iniş, okların altında çatlak cam zemin.
  */
 export const road: CityRoad = {
   chunks: [
@@ -109,7 +109,7 @@ export const road: CityRoad = {
       '                   #################  #################                 ',
       '                   ###       #######  #################                 ',
       '                   ###       #######3 #################                 ',
-      '  F  ?  n   1    2 ### 2  ?  ##########################             ^   ',
+      '  F  ?  n   1    2 ### 2  ?  ##########################                 ',
       '#######################################################          #######',
       '#######################################################          #######',
       '#######################################################^^^^^^^^^^#######',
@@ -135,7 +135,7 @@ export const road: CityRoad = {
       '             ###û   Û########                 ##                                ',
       '                     ########                 ##                                ',
       '                     ########                 ##                                ',
-      '  F  ?  n  ^    e    ########                 ##       c      ^            ^    ',
+      '  F  ?   ^ n    e    ########                 ##       c      ^            ^    ',
       '#############################                 ##################################',
       '#############################                 ##################################',
       '#############################^^^^^^^^^^^^^^^^^##################################',
@@ -144,7 +144,7 @@ export const road: CityRoad = {
     [
       '                            #####                                               ',
       '                              ö                                                 ',
-      '                              ö                          <                      ',
+      '                              ö          F #             <                      ',
       '                              ö          ###XXX   XXX#####                      ',
       '                              ö     û   Û                                       ',
       '                              ö     û   Û                                       ',
@@ -161,7 +161,7 @@ export const road: CityRoad = {
       '                #########                                    ########           ',
       '                #########                                    ########           ',
       '            NN  #########                                    ########           ',
-      '  F  ?  n   ::  #########                                    ########   ^    E  ',
+      '  F  ?  n   ::  #########                                    ########        E  ',
       '###########     #########                                    ###################',
       '###########     #########                                    ###################',
       '###########^^^^^#########^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^###################',
