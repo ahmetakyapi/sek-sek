@@ -678,17 +678,18 @@ export const PART_PROPS: Record<string, (PartProps | null | undefined)[]> = {
   // Hanoi: the old quarter's moss pots -> shop-house lanterns and posters -> the lake bank's reeds and benches -> the cool limestone's cairns
   hanoi: [
     { props: ['pot', 'paperLamp', 'crate'], wall: ['vine', 'poster'], accent: 'moss', hue: '#d8483e' },
-    { props: ['paperLamp', 'planter', 'sack'], wall: ['poster', 'banner', 'bracket'], hue: '#e0a030', density: 0.2 },
+    { props: ['paperLamp', 'planter', 'bench'], wall: ['poster', 'banner', 'bracket'], hue: '#e0a030', density: 0.2 },
     { props: ['reeds', 'bench', 'pot'], wall: ['vine'], accent: 'wet', hue: '#6a9a5a', density: 0.2 },
-    { props: ['cairn', 'reeds', 'paperLamp'], wall: ['stain', 'plaque'], accent: 'moss', hue: '#d8483e' },
+    { props: ['cairn', 'reeds', 'paperLamp'], wall: ['stain', 'vine'], accent: 'moss', hue: '#d8483e' },
+    { props: ['bench', 'planter', 'pot'], wall: ['stain', 'vine'], accent: 'moss', hue: '#c8403a', density: 0.14 },
   ],
   // Isfahan: bazaar sacks -> the square's tiled planters -> the bridge's wet benches -> the pavilion's lanterns -> the minaret's bales
   isfahan: [
-    { props: ['sack', 'barrel', 'crate'], wall: ['banner', 'poster'], hue: '#c8743c', density: 0.2 },
-    { props: ['planter', 'pot', 'bench'], wall: ['plaque', 'banner'], hue: '#3a6ab8' },
-    { props: ['bench', 'bollard', 'railing'], wall: ['stain', 'plaque'], accent: 'wet' },
-    { props: ['lantern', 'planter', 'pot'], wall: ['bracket', 'plaque'], hue: '#2fa0a8' },
-    { props: ['bale', 'sack', 'cairn'], wall: ['stain'], accent: 'dust', hue: '#c8a45a' },
+    { props: ['barrel', 'pot', 'crate'], wall: ['banner', 'poster'], hue: '#c8743c', density: 0.2 },
+    { props: ['planter', 'pot', 'bench'], wall: ['banner', 'stain'], hue: '#3a6ab8' },
+    { props: ['bench', 'bollard', 'railing'], wall: ['stain', 'bracket'], accent: 'wet' },
+    { props: ['lantern', 'planter', 'pot'], wall: ['bracket', 'stain'], hue: '#2fa0a8' },
+    { props: ['cairn', 'mound', 'pot'], wall: ['stain'], accent: 'dust', hue: '#c8a45a' },
   ],
   // Quebec: the lower town's lamps in the snow -> the funicular terrace's benches -> Frontenac's planters -> the walls' cairns -> Montmorency's wet mounds
   quebec: [

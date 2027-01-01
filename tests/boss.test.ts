@@ -37,6 +37,20 @@ describe('boss kuralları', () => {
     expect(w.spawn.x).toBeCloseTo(flag.x, -1)
   })
 
+  it('inişin şok dalgası önce yerinde kabarır: o sırada yakmaz ve yürümez, sonra yola çıkar (elle oynanan Dubai, Hanoi)', () => {
+    const w = new World(ALL_LEVELS.find((l) => l.id === 'hanoi')!)
+    const p = w.player
+    const q: Projectile = { x: p.x, y: p.y + p.h - 9, w: 8, h: 7, vx: BOSS.waveSpeed, vy: 0, g: BOSS.waveG, rise: BOSS.waveRise }
+    w.projectiles.push(q)
+    const x = q.x
+    for (let t = 0; t < BOSS.waveRise - 0.02; t += DT) w.step(DT, emptyInput())
+    expect(p.dead).toBe(false)
+    expect(q.x).toBe(x)
+    q.x = p.x - 12
+    for (let i = 0; i < 12; i++) w.step(DT, emptyInput())
+    expect(p.dead).toBe(true)
+  })
+
   it('uyur; oyuncu meydana girince uyanır, işaret vermeden saldırmaz', () => {
     const b = makeBoss(BOSSES.kocaeli, 300, 320, 100, 400)
     const far = host(-200, 306)
@@ -344,6 +358,19 @@ describe('boss kademeleri', () => {
     const seen: string[] = []
     duel(solo('dive', 3), { secs: 9, still: 150, see: (b) => void (b.hp === 3 && seen[seen.length - 1] !== b.state && seen.push(b.state)) })
     expect(seen.join(' ')).toBe('intro move warn attack move warn attack tired')
+  })
+
+  it('asılı kalkanlı boss\'un gövdesi yakmaz; inişin dalgası kabarma süresiyle doğar', () => {
+    const b = makeBoss(BOSSES.isfahan, 300, FLOOR, 100, 420)
+    Object.assign(b, { state: 'attack', move: 'shield', shield: true, y: FLOOR - BOSS.shieldHover - b.h })
+    const host = hostAt(b.x + b.w / 2 - 6, b.y + b.h - 8)
+    expect(touchBoss(b, host)).toBe(null)
+    b.shield = false
+    expect(touchBoss(b, host)).toBe('kill')
+    const d = makeBoss(solo('dive', 3), 300, FLOOR, 100, 420)
+    const far = hostAt(120, FLOOR - 14)
+    for (let i = 0; i < 120 * 12 && !far.projectiles.length; i++) updateBoss(d, far, DT)
+    expect(far.projectiles.map((q) => q.rise)).toEqual([BOSS.waveRise, BOSS.waveRise])
   })
 
   it('dalıştan kalkarken gövdesi yakmaz, dalarken yakar (Tiflis: dalgayı atlayan yolcu yükselen boss\'a çarpıp ölüyordu)', () => {

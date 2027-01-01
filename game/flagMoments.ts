@@ -749,12 +749,14 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
     ['Tren Sokağı’nda düdük çaldı, herkes eşikten içeri çekildi.', 'The whistle sounded on Train Street and everyone stepped back inside.'],
     ['Hoàn Kiếm’in suyunda kırmızı köprünün yansıması titredi.', 'The red bridge trembled in the water of Hoàn Kiếm.'],
     ['Long Biên’in demir kafesinden Kızıl Nehir’e akşam ışığı düştü.', 'Evening light fell through the iron lattice of Long Biên onto the Red River.'],
+    ['Văn Miếu’da bir öğrenci taş kaplumbağaya başarı diledi.', 'At Văn Miếu a student asked a stone turtle for luck.'],
   ],
   isfahan: [
     ['Çarşıda bakır tabaklara kalem vuruluyor: tak, tak, tak.', 'Chisels tap on copper plates in the bazaar: tak, tak, tak.'],
     ['Gül suyu kokusu, taze gaz şekeri: Isfahan’dasın.', 'Rose water and fresh gaz: you are in Isfahan.'],
     ['Zayende’nin üstünde otuz üç kemer ışıldıyor.', 'Thirty-three arches glow above the Zayande.'],
     ['Havuzda yirmi sütun, suda kırk.', 'Twenty columns above, forty in the water.'],
+    ['Menar Jonban’da bir minare titredi, öbürü de başını salladı.', 'At Menar Jonban one minaret trembled and the other nodded back.'],
   ],
   dubai: [
     ['Bastakiya’nın barjeel kulesinden serin bir hava süzüldü.', 'Cool air drifted down from a barjeel tower in Bastakiya.'],

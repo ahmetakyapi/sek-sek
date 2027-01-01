@@ -100,8 +100,8 @@ export const SOLVER_TIME: Record<string, number> = {
   quebec: 104.6, // npx tsx scripts/solver-time.ts quebec
   cartagena: 114.1, // npx tsx scripts/solver-time.ts cartagena
   valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
-  hanoi: 113.1, // npx tsx scripts/solver-time.ts hanoi
-  isfahan: 108.9,
+  hanoi: 101.5,
+  isfahan: 90.4,
   dubai: 109.5,
   floransa: 120.2, // sum of per-part solver replays (whole-map solver-time.ts timed out under machine load)
   salzburg: 123, // npx tsx scripts/solver-time.ts salzburg

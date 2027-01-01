@@ -11170,6 +11170,9 @@ export class Renderer {
     const s = this.bossSay
     // "Öfke Evresi!" ve "Bir tane daha!" okunurken sözü bekler: üst üste binmesinler (elle oynanan Harbin)
     const loud = this.pops.some((q) => q.big && !q.follow)
+    // tepesine zıplayan yolcuyu balon örtmez: söz hemen söner (elle oynanan Hanoi)
+    const hp = this.world?.player
+    if (s && hp && b.state === 'tired' && !hp.grounded && hp.y < b.y && Math.abs(hp.x + hp.w / 2 - b.x - b.w / 2) < 60) s.hold = Math.min(s.hold, this.t - s.at + 0.12)
     if (main && s && !loud && this.t - s.at < s.hold && !b.hidden && b.state !== 'warn' && b.state !== 'attack') {
       const age = this.t - s.at
       const k = Math.min(1, age / 0.12) * Math.min(1, (s.hold - age) / 0.15)

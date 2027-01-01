@@ -1033,6 +1033,8 @@ export interface Projectile extends Box {
   kind?: 'wave' | 'rain' | 'minion' | 'quake' | 'low' | 'high' | 'trap' | 'orb' | 'back' | 'thrown'
   /** kalan ömür (sn): bitince silinir (boss yardımcısı, sarsıntı dikeni) */
   life?: number
+  /** şok dalgası yerde kabarıyor (kalan sn): bu sırada durur ve yakmaz */
+  rise?: number
 }
 
 export interface Pickup extends Box {
@@ -5494,6 +5496,10 @@ export class World {
       }
     }
     this.projectiles = this.projectiles.filter((pr) => {
+      if (pr.rise) {
+        pr.rise = Math.max(0, pr.rise - dt)
+        return true
+      }
       if (pr.life !== undefined) {
         pr.life -= dt
         if (pr.life <= 0) return false
@@ -5605,7 +5611,7 @@ export class World {
     }
 
     for (const pr of this.projectiles) {
-      if (!overlap(shrink(p, 2), pr)) continue
+      if (pr.rise || !overlap(shrink(p, 2), pr)) continue
       // yolunun sonunda sönen ok yakmaz
       if (!pr.kind && pr.life !== undefined && pr.life < ARROW_TRAP.fade) continue
       // boss yardımcısı: üstten basılır ya da dash ile ezilir; yandan değmek yakar

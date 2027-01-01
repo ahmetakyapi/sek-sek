@@ -1204,7 +1204,7 @@ export function drawBossShots(c: Ctx, shots: Projectile[], cx: number, cy: numbe
       // yerden giden dalga: zeminden kabaran, öne kıvrılan tepe; önünde köpük, ardında savrulan toz; gömüldükçe alçalır
       const ground = q.y + q.h + (q.kind === 'wave' ? 0 : 2)
       const fl = Math.round(ground / 16) * 16
-      const hgt = Math.max(1.5, fl - q.y)
+      const hgt = Math.max(1.5, (fl - q.y) * (1 - 0.75 * ((q.rise ?? 0) / BOSS.waveRise)))
       const d = Math.sign(q.vx) || 1
       const base = Y(fl)
       const col = snow ? '#f4f8ff' : '#efe0c4'

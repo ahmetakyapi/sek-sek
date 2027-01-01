@@ -367,8 +367,11 @@ export const BOSS = {
    * düşerken vurulursa düşüş sürer) ve yorulur. Süre sınırı yok; kilitlenme olmaz çünkü plaka hep yerde ve yağmur ona düşmez.
    * Plaka kenardan `plateInset` px içeride; basmak için ayakta durup merkezi `plateReach` px içinde olmak yeter.
    */
-  /** kalkan açıkken boss'un havadaki yüksekliği: zıplayan oyuncu çarpmasın (dalıştan yüksek) */
-  shieldHover: 135,
+  /**
+   * kalkan açıkken boss'un havadaki yüksekliği (gövdesi o sırada yakmaz, `touchBoss`). 135'ti: yatay telefonda boss'u sığdıran kadraj zemini indiriyor,
+   * yanan plaka DASH'in ve yön çubuğunun altında kalıyordu; 98'de boss üst göstergenin ardındaydı (elle oynanan Hanoi, Isfahan; 1 Ocak 2027)
+   */
+  shieldHover: 72,
   /** gölge hamlesinde boss'un yerden yüksekliği: yol açık kalır, telefonda üst göstergenin ardına da girmez */
   shadowHover: 84,
   shieldWarn: 0.9,
@@ -409,7 +412,8 @@ export const BOSS = {
   /** Işınlanma (`teleport`): `tpWarn` sn işaret, `tpGone` sn görünmez, iniş yeri işarette yerde belli; ikinci ışınlanma (kademe 3) aynı işaretle (0,5 sn'ydi: dalgayı atlayan havada yakalanıyordu; Quito, elle oynandı) */
   tpWarn: 0.8,
   tpGone: 0.45,
-  tpHold: 0.35,
+  /** dalga `waveRise` kabardıktan sonra yürür: ikinci halka onu atlayan yolcunun altında açılmasın (elle oynanan Isfahan) */
+  tpHold: 0.6,
   /**
    * Mermisiz hamleler (yalnız kademe 2-3). `lunge`: `lungeWarn` sn işaret (iniş yeri yerde; son `lungeLock` sn kilitli), `lungeLeap` sn'lik
    * alçak (`lungeArc` px) atılış, gövdesi yakar; kademe 3 ikinci kez atılır (`lungeChain` işaret). `pull`: `pullWarn` sn işaret,
@@ -612,6 +616,8 @@ export const BOSS = {
   /** şok dalgası (kademe 3): yerden gider, giderek yere gömülür ve söner (ömrü ~0,6 sn, menzili ~80 px) */
   waveSpeed: 130,
   waveG: 30,
+  /** dalga yola çıkmadan önce boss'un dibinde kabarır (sn): yakında duran oyuncunun görüp zıplayacak payı (elle oynanan Dubai ve Hanoi) */
+  waveRise: 0.2,
   /** alt sınırlar (sn): ilk işaret, zincirin sonraki işareti, yorgunluk (kademe 2-3) */
   warnMin: 0.6,
   /** iki boss'lu arenada öbürü saldırırken en çok bu kadar sıra beklenir (sn) */
@@ -677,7 +683,7 @@ function ahead(b: Boss, host: BossHost, air: number): number {
 
 /** Şok dalgası: inişte iki yana, yerden giden ve kısa sürede sönen mermi; üstünden atlanır ya da uzakta durulur. */
 function shock(b: Boss, host: BossHost) {
-  for (const d of [-1, 1]) host.projectiles.push({ x: d > 0 ? b.x + b.w : b.x - 8, y: b.floor - 9, w: 8, h: 7, vx: d * BOSS.waveSpeed, vy: 0, g: BOSS.waveG })
+  for (const d of [-1, 1]) host.projectiles.push({ x: d > 0 ? b.x + b.w : b.x - 8, y: b.floor - 9, w: 8, h: 7, vx: d * BOSS.waveSpeed, vy: 0, g: BOSS.waveG, rise: BOSS.waveRise })
 }
 
 /** işareti `BOSS.tell` katı süren hamleler (eskilerin ritmi kayıtta ölçüldü, olduğu gibi durur) */
@@ -2121,6 +2127,8 @@ export function touchBoss(b: Boss, host: BossHost): 'hit' | 'kill' | null {
   if (z && p.x + 1 < z.x + z.w && p.x + p.w - 1 > z.x && p.y + 1 < z.y + z.h && p.y + p.h - 1 > z.y) return 'kill'
   // gölge hamlesinde yalnız gölge yakar: boss alçakta asılı durur, altında zıplayıp yukarı dash atan gövdesine değebilir
   if (b.move === 'shadow' && b.state === 'attack') return null
+  // asılı kalkanlı boss da öyle: tehlike yağmurdan gelir, plakaya koşan yolcu altında zıplayıp yukarı dash atabilir
+  if (b.move === 'shield' && b.shield && b.state === 'attack') return null
   // yorgun boss'un başı, kuyruğu kutunun dışına uzanır (kuğunun boynu, Şiraz'ın kuyruğu): tepesinden aşarak oraya inen basış da sayılır
   const drop = b.state === 'tired' && p.vy > 0 && p.y + p.h - (p.vy * p.vy) / (2 * BOSS.stompG * (host.fallK ?? 1)) <= b.y && p.y + p.h > b.y + b.h * 0.4
   const side = drop ? BOSS.stompSide : 0
