@@ -271,3 +271,9 @@ describe('funicular and rope: documented map examples', () => {
     expect(solve(lv, { exitOnly: true, budget: 6000 }).won).toBe(true)
   })
 })
+
+it('no city has a funicular cabin that never leaves (its end `İ` must lie on the diagonal; Valparaíso, played by hand)', () => {
+  const parked = ALL_LEVELS.filter((l) => l.map.some((r) => r.includes('Ç')))
+    .flatMap((l) => new World(l).platforms.filter((p) => p.axis === 'n' && !p.run).map((p) => `${l.id} ${p.x / T},${p.y / T}`))
+  expect(parked).toEqual([])
+})

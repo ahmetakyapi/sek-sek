@@ -3602,7 +3602,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Plaza Sotomayor: board the cabin, it leaves when the count fills. Bounce once the warehouse arrow passes; the Artillería ascensor carries you over the pit to the end of the line.',
       'Cerro Alegre: jump just before a rhythm stone vanishes. The plate on the shelf opens the first gate; the one on the second roof closes it and opens the second.',
       'Cerro Concepción: the valley planks are cracked, so hurry to the next cabin. There is an arrow in the narrow shaft: bounce once it passes.',
-      'Puerto: take the cabin down to the port and cross the wharf’s pit by trolleybus. The key on the container shaft’s roof opens the door after the narrow shaft.',
+      'Puerto: cross the wharf’s pit by trolleybus. The key on the container shaft’s roof opens the door after the narrow shaft.',
       'Playa Ancha: ride the cabin up the slope, catch the rhythm stones over the bay, take the last cabin down. The plate on the last shaft’s roof opens the gate.',
     ],
     npcs: [

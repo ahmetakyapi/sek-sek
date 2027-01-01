@@ -100,7 +100,7 @@ export const SOLVER_TIME: Record<string, number> = {
   krakov: 109.7, // npx tsx scripts/solver-time.ts krakov
   quebec: 110.5, // npx tsx scripts/solver-time.ts quebec
   cartagena: 192.8, // npx tsx scripts/solver-time.ts cartagena
-  valparaiso: 111.0, // npx tsx scripts/solver-time.ts valparaiso
+  valparaiso: 115.1, // npx tsx scripts/solver-time.ts valparaiso
   hanoi: 116.5,
   isfahan: 107.8,
   dubai: 127.6,

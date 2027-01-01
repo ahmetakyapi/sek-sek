@@ -6161,7 +6161,7 @@ export const AMERICA: LevelDef[] = [
     difficulty: 'Çok Zor',
     note: 'Bu sayfanın kenarı mavi boyayla lekelenmiş, köşesine pudra şekerli bir alfajor kırıntısı yapışmış. Kenarına yazılmış: ‘Valparaíso’da tepeler kabinle çıkılır, kabin bir kez kalkınca vazgeçmez: önce bin, sonra düşün. Ritim taşları sırayla belirir, iki plaka birbirinin tersini yapar, anahtar çatıda bekler. Rüzgâr limandan eser; kabinden inerken ayağını yere sağlam bas.’',
     npcs: [
-      { name: 'Alfajorcu Nicanor', look: 'eo3acF', text: '¡Buenos días! Alfajor, iki yumuşak kurabiyenin arasına dulce de leche sürülüp kenarı Hindistan cevizine bulanarak yapılır. Üçünü tepelere dağıttım: biri Artillería’nın yanındaki terasta, küçük kabinle çıkılır; biri Cerro Alegre’de bacanın çatısında; sonuncusu Concepción’un seyir terasında, vadiyi geçince.' },
+      { name: 'Alfajorcu Nicanor', look: 'eo3acF', text: '¡Buenos días! Bizim alfajor iki ince, gevrek kurabiyedir; arasına manjar, yani süt karameli sürülür. Üçünü tepelere dağıttım: biri Artillería’nın yanındaki terasta, küçük kabinle çıkılır; biri Cerro Alegre’de bacanın çatısında; sonuncusu Concepción’un seyir terasında, vadiyi geçince.' },
       { name: 'Muralista Marisol Teyze', look: 'ko3PsL', text: 'Cerro Alegre’nin duvarlarını boyarım; her yağmurdan sonra renk biraz solar, ben yenisini sürerim. Burada ritim taşlarına dikkat: biri belirirken öbürü kaybolur, kaybolmadan hemen önce zıpla. Raftaki plaka birinci kapıyı açar, ikinci bacanın çatısındaki onu geri kapatır: sırayla bas.' },
       { name: 'Rehber Lautaro', look: 'eg3bsE', text: 'Concepción’da kabin seni vadinin dibine indirir, oradaki tahtalar çatlak: durmadan öbür kabine geç. Seyir terasının ilerisinde kısa bir kabin daha var; sütunun tepesine çıkarır. Orada eski bir pul unutulmuş; yalnız kabine binen görür.' },
       { name: 'Liman Bekçisi Ignacio', look: 'ey3cgP', text: 'Rıhtımı gece gündüz gezerim; pelikanlar ağlarımı yoklar. Troleybüs çukuru geçirir, kapıyı açan anahtar konteyner bacasının çatısında. Sonra Playa Ancha: tepeye kabinle çık, körfezin üstünde ritim taşlarına dikkat et. Son bacanın plakası meydan kapısına giden yolu açar.' },
@@ -6180,7 +6180,7 @@ export const AMERICA: LevelDef[] = [
       'Plaza Sotomayor: kabine bin, sayaç dolunca kalkar. Ambar bacasında ok geçince sek; Artillería ascensor’u çukuru geçirir, hattın sonunda in.',
       'Cerro Alegre: ritim taşı kaybolmadan hemen önce zıpla. Raftaki plaka birinci kapıyı açar; ikinci bacanın çatısındaki plaka onu kapatıp ikinci kapıyı açar.',
       'Cerro Concepción: vadinin dibindeki tahtalar çatlak, durmadan öbür kabine geç. Dar bacada ok var, geçince sek.',
-      'Puerto: kabinle limana in, troleybüsle rıhtımın çukurunu geç. Konteyner bacasının çatısındaki anahtar, dar bacadan sonraki kapıyı açar.',
+      'Puerto: troleybüsle rıhtımın çukurunu geç. Konteyner çatısındaki anahtar, dar bacadan sonraki kapıyı açar.',
       'Playa Ancha: yokuşun kabinine bin, körfezde ritim taşlarını yakala, son kabinle rıhtıma in. Son bacanın çatısındaki plaka kapıyı açar.',
     ],
     map: roadMap(valparaisoRoad),
