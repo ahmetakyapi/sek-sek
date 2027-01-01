@@ -967,6 +967,35 @@ export function drawBossCues(c: Ctx, b: Boss, cues: number[], cx: number, cy: nu
       }
     }
   }
+  // toslama yerden koşacağı yana, sıçrayış yukarı ok çıkarır: gövdenin kızarması ikisinde aynı (elle oynanan Kyoto)
+  if (b.move === 'charge' || b.move === 'hop') {
+    const mid = b.x + b.w / 2
+    c.lineCap = 'round'
+    for (const [w, col] of [[2.8, '#3a1a20'], [1.4, '#fff4dc']] as const) {
+      c.lineWidth = Math.max(1, sc * w)
+      for (let i = 0; i < 2; i++) {
+        const u = (t * 1.5 + i / 2) % 1
+        c.strokeStyle = rgba(col, Math.min(1, (1 - u) * 1.8) * (0.6 + 0.4 * k))
+        c.beginPath()
+        if (b.move === 'charge') {
+          const ax = mid + b.dir * (b.w / 2 + 12 + u * 18)
+          c.moveTo(X(ax - b.dir * 3), fy - 10 * sc)
+          c.lineTo(X(ax), fy - 6.5 * sc)
+          c.lineTo(X(ax - b.dir * 3), fy - 3 * sc)
+        } else {
+          // gövdenin iki yanında: üstü canlarla "Uyandı" etiketinin
+          const y = Y(b.y + b.h * 0.6 - u * 14)
+          for (const s of [-1, 1]) {
+            const ax = mid + s * (b.w / 2 + 9)
+            c.moveTo(X(ax - 3.5), y + 3 * sc)
+            c.lineTo(X(ax), y)
+            c.lineTo(X(ax + 3.5), y + 3 * sc)
+          }
+        }
+        c.stroke()
+      }
+    }
+  }
   if (b.move === 'quake' || b.move === 'crush') {
     for (const x of cues) crackZone(c, X(x), fy, (b.move === 'quake' ? BOSS.quakeW : BOSS.crushW) / 2, sc, t, k)
     c.restore()

@@ -286,6 +286,15 @@ function clockFace(c: Ctx, x: number, y: number, left: number, deep: string, alp
   c.globalAlpha = was
 }
 
+/** Gion'un kâğıt feneri (tabela "fener" der): koyu ahşap çerçevede ışıyan washi, tepede ve altta lake başlık */
+function andon(g: Ctx, col: string, deep: string) {
+  box(g, 2.4, 2.8, 11.2, 10.6, 1, mix(deep, '#1c1020', 0.45))
+  box(g, 3.2, 3.6, 9.6, 9, 0.6, mix(col, '#fff4d0', 0.35))
+  oval(g, 8, 8.2, 3.8, 3.8, mix(col, '#fff8dc', 0.7))
+  for (const x of [5.6, 10.4]) line(g, [x, 3.6, x, 12.6], 0.6, mix(deep, '#1c1020', 0.3))
+  for (const y of [6.6, 9.8]) line(g, [3.2, y, 12.8, y], 0.5, mix(deep, '#1c1020', 0.15))
+}
+
 function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number) {
   const a = t === RHYTHM_A
   const col = a ? '#ff9a7a' : '#5ad6c6'
@@ -307,6 +316,7 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
     if (city === 'lapaz') return brocade(g, a, col, deep)
     if (city === 'ulanbator') return fireBowl(g, col, deep)
     if (city === 'manila') return paperLantern(g, a, col, deep)
+    if (city === 'kyoto') return andon(g, col, deep)
     // sunken drum skin: the beat shrinks on it
     oval(g, 8, 8.2, 4.9, 4.9, mix(deep, '#1c1020', 0.2))
     oval(g, 8.2, 8.5, 4.3, 4.3, deep)

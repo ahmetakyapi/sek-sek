@@ -124,6 +124,7 @@ bağlıdır, rastgelelik yoktur: aynı girdi aynı dövüşü verir.
   "Gölgen bir saniye arkandan gelir: durma, dönerken üstünden atla." / "Your shadow follows a second behind: never stop, and jump over it when you turn." ·
   "Kapanın yanında dur, sana sıçrayınca kaç; kapan onu yakalar." / "Stand beside a trap and run when it leaps; the trap will catch it." ·
   "Topunun üstünden atla ya da dash atıp ona geri yolla." / "Jump over its ball, or dash into it to send it back."
+- **Toslama ve sıçrayış oku (1 Ocak 2027, elle oynanan Kyoto).** İkisinde de gövde kızarıp çöker; işarette toslama yerde koşacağı yana, sıçrayış gövdenin iki yanında yukarı ok çıkarır (üstünde canlar ve "Uyandı" etiketi var) (`drawBossCues`, bütün boss'lar). Yeni hamlenin de yönü yazısız okunmalı: hamle kartı bir kez çıkar.
 - **Gövde hissi (21 Aralık 2026, bütün boss'lar, yalnız görünüm).** `paintBoss`: işarette önce toplanma, sonra tutuş (`WINDUP` hamleye göre
   yaslanma), atışta kamçı gibi öne savrulma, inişte ezilip yaylanma (`landT`), yorgunlukta soluk soluğa sallanma, vurulunca titreme ve geri
   tepme, öfkeye geçişte şahlanma ve halka (`rageT`). Bu saatler süre ve teması etkilemez. Yatay ölçek 0,88-1,18, dikey 0,80-1,15 dışına
