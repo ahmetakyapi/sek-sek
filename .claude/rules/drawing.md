@@ -302,7 +302,7 @@ paths:
   Resimsiz şehirde aynı işi `atmosphere.ts` `softenLayer` yapar: katmanın içindeki pencere ve kapılar yumuşar, dış hat keskin kalır.
   Yeni şehrin paletini seçerken taşı manzaranın ortalamasından uzak tut; pus yalnız destekler.
 - **Manzara sahneleri (1 Ocak 2027).** Resimli şehirde her yol parçası (`LevelDef.parts`, meydan yolu ayrı; kaydı yoksa ~72 sütun) resmin kendi kadrajını
-  görür: `paintings.ts` `backdropShot` (ilk parça geniş açı, sonra yakın ve soldan sağa, son parça sağ uç), `render.ts` `drawBackdrop` (0,9 sn geçiş,
+  görür: `paintings.ts` `backdropShot` (ilk parça geniş açı, sonra yakın ve soldan sağa, son parça sağ uç), `render.ts` `drawBackdrop` (2,4 sn'lik kayma, `backdropGlide`; iki kadraj üst üste karıştırılmaz: anıt çift görünür,
   geri dönüşte 5 karo pay). Yeni resimde anıtları enine dağıt: hepsi ortadaysa sahneler birbirine benzer. Resim 1600 piksel enden küçükse az yaklaşılır.
 - **Yol ışığı (27 Aralık 2026).** Resimli manzara yol boyunca ışık değiştirir (`atmosphere.ts` `journeyLight`): başta pus, `NOON`'da resim olduğu gibi,
   sonda çarpan renkle akşam (tepesi koyu şehirde şafak). Yalnız manzaraya biner, zemine ve yolcuya değmez; akşamı koyultursan yolcunun saçı fona karışır.

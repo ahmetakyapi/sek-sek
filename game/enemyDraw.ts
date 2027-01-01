@@ -13823,14 +13823,14 @@ export function drawSwingRope(c: CanvasRenderingContext2D, x: number, y: number,
 }
 
 /**
- * Bangkok'un binilen aracı (tramvayın yerine; kural ve boy aynı). Kısa sokak hattında (Yaowarat) tuk-tuk: üç tekerli, kızıl-
- * mavi gövde, önde şoför kabini ve ön cam, arkada açık yolcu sırası, tepede çizgili tente ve TAXI levhası. Uzun yüksek hatta
+ * Bangkok'un binilen aracı (tramvayın yerine; kural ve boy aynı). Sokak hattında (Yaowarat) tuk-tuk: üç tekerli, kızıl-
+ * mavi gövde, önde şoför kabini ve ön cam, arkada açık yolcu sırası, tepede çizgili tente ve TAXI levhası. Yüksek hatta
  * (Sukhumvit) BTS havarayı vagonu: ak gövde, yeşil ve lacivert şerit, koyu camlar, altta beton kiriş ray. Hangisi olduğu hattın
- * uzunluğundan anlaşılır (sokaktaki tuk-tuk hattı kısa, havaray hattı uzun).
+ * uzunluğundan anlaşılır (havaray 23, tuk-tuk 27 karo; hat değişirse buradaki sınır da değişir).
  */
 function drawBangkokRide(c: Ctx, t: number, w: number, wire: [number, number], busy: boolean, dir: 1 | -1) {
   const span = wire[1] - wire[0]
-  if (span > 448) {
+  if (span < 400) {
     // BTS: hat boyunca beton kiriş (raylı yol) ve vagon
     poly(c, [wire[0] - 2, 7, wire[1] + 2, 7, wire[1] + 2, 13, wire[0] - 2, 13], '#c8c4bc', '#8a8680')
     line(c, [wire[0] - 1, 7.8, wire[1] + 1, 7.8], 0.6, '#ece8e0', false)
@@ -13860,6 +13860,10 @@ function drawBangkokRide(c: Ctx, t: number, w: number, wire: [number, number], b
     c.restore()
     return
   }
+  ropePosts(c, wire)
+  // altında onunla giden sac levha: kazılmış yolun üstünde boşlukta gitmesin
+  line(c, [-4, 11.2, w + 4, 11.2], 2.4, '#3a3e48', false)
+  line(c, [-4, 10.6, w + 4, 10.6], 0.9, '#a8b0bc', false)
   // tuk-tuk: yolda gölge, motor titremesi
   dab(c, w / 2, 9.6, w / 2 + 2, 1, 'rgba(30,20,30,0.3)')
   const shake = busy ? Math.sin(t * 36) * 0.2 : 0
@@ -13874,23 +13878,26 @@ function drawBangkokRide(c: Ctx, t: number, w: number, wire: [number, number], b
     ell(c, wx, 7, r * 0.4, r * 0.4, '#b8bcc4')
   }
   // gövde: alt şasi, arkada yolcu sırası, önde şoför kabini
-  poly(c, [-1, -6, w + 1, -6, w + 0.4, 5, -0.4, 5], B, BD)
+  poly(c, [-1, -10, w + 1, -10, w + 0.4, 5, -0.4, 5], B, BD)
   line(c, [-0.6, -2.6, w + 0.6, -2.6], 1, R, false)
   line(c, [-0.6, 3.6, w + 0.6, 3.6], 0.6, '#d8dce4', false)
   // tente direkleri ve çizgili tente
-  for (const px of [0.6, w * 0.5, w - 0.6]) line(c, [px, -6, px, -25], 0.8, '#c8ccd4', false)
+  for (const px of [0.6, w * 0.5, w - 0.6]) line(c, [px, -6, px, -30], 0.8, '#c8ccd4', false)
+  c.save()
+  c.translate(0, -5)
   poly(c, [-2.6, -28.6, w + 2.6, -28.6, w + 1.6, -24.4, -1.6, -24.4], B, BD)
   for (let i = 0; i < 6; i++) {
     const x0 = -1.6 + i * ((w + 3.2) / 6)
     poly(c, [x0, -27.8, x0 + (w + 3.2) / 12, -27.8, x0 + (w + 3.2) / 12, -24.8, x0, -24.8], i % 2 ? '#f2c232' : R)
   }
+  c.restore()
   // ön cam ve TAXI levhası
   const gx = dir > 0 ? w - 9 : 1
   poly(c, [gx, -22, gx + 8, -22, gx + 8, -13, gx, -13], 'rgba(196,220,234,0.7)', '#5a6474')
   dab(c, gx + 2, -20, 1.4, 1, 'rgba(255,255,255,0.5)')
   const sx = w / 2 - 6
-  poly(c, [sx, -33.6, sx + 12, -33.6, sx + 12, -29, sx, -29], '#f2c232', '#a8780e')
-  line(c, [sx + 2, -31.3, sx + 10, -31.3], 0.8, '#2a2630', false)
+  poly(c, [sx, -38.6, sx + 12, -38.6, sx + 12, -34, sx, -34], '#f2c232', '#a8780e')
+  line(c, [sx + 2, -36.3, sx + 10, -36.3], 0.8, '#2a2630', false)
   // far ve arka stop
   ell(c, dir > 0 ? w + 0.6 : -0.6, -1, 1, 1, '#fff2c0', '#b8901c')
   ell(c, dir > 0 ? -0.6 : w + 0.6, -1, 0.8, 0.8, '#ff6a5a', '#8a1a16')
@@ -13916,19 +13923,23 @@ function longtailTopBangkok(c: Ctx, t: number, w: number, bow: number, stern: nu
   void w
 }
 
-/**
- * Semerkant'ın kervan arabası (tramvayın yerine; kural ve boy aynı): İpek Yolu'nun iki dev tekerlekli ahşap arbası, kasasında
- * halı serili sedir ve arkada denk denk ipek; gidiş yönünde onu çeken iki hörgüçlü Baktriya devesi, boynunda kervan çanı.
- * Havai tel ve ray yok; hat kazıklardır, tahtası arbayla birlikte gider. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
- */
-function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
-  // kervan hattı: seyrek kazıklar, aralarında sarkan ip. Kesintisiz tahta çizilmez: oyuncuyu taşımayan yol köprü sanılırdı
+/** Aracın hattı: seyrek kazıklar, aralarında sarkan ip. Kesintisiz tahta çizilmez: oyuncuyu taşımayan yol köprü sanılırdı. */
+function ropePosts(c: Ctx, wire: [number, number]) {
   for (let x = wire[0] + 8; x < wire[1] - 2; x += 24) {
     line(c, [x, 11.4, x, 25], 1.9, '#4a2e1c', false)
     line(c, [x - 0.4, 11.4, x - 0.4, 25], 0.7, '#8a5c38', false)
     ell(c, x, 11.2, 1.7, 0.8, '#b07c4c', '#4a2e1c')
     if (x + 24 < wire[1] - 2) line(c, [x, 13, x + 6, 15.6, x + 12, 16.6, x + 18, 15.6, x + 24, 13], 0.6, '#c8a878')
   }
+}
+
+/**
+ * Semerkant'ın kervan arabası (tramvayın yerine; kural ve boy aynı): İpek Yolu'nun iki dev tekerlekli ahşap arbası, kasasında
+ * halı serili sedir ve arkada denk denk ipek; gidiş yönünde onu çeken iki hörgüçlü Baktriya devesi, boynunda kervan çanı.
+ * Havai tel ve ray yok; hat kazıklardır, tahtası arbayla birlikte gider. Yürürken tekerlek parmakları döner, devenin bacakları adımlar.
+ */
+function drawSemerkantArba(c: Ctx, t: number, w: number, wire: [number, number], moving: boolean, busy: boolean, dir: 1 | -1) {
+  ropePosts(c, wire)
   dab(c, w / 2, 10.2, w / 2 + 3, 1, 'rgba(30,20,30,0.28)')
   const mx = w / 2
   c.save()

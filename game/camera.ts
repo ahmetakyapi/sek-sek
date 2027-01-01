@@ -153,6 +153,14 @@ export const CAM = {
   /** açılışın ve kapanışın yumuşaklığı (sn başına kalan oran) */
   dropOpen: 0.0005,
   dropShut: 0.1,
+  /** Kadrajın en çok genişlemesi: 9 karo ve derin iniş olağan kadraja sığmaz, kenara yaklaşırken kadraj yumuşakça genişler, inince
+   *  daralır (1 Ocak 2027, kullanıcı: "nereye düşüleceği gözükmüyor bazen"). `wideRoom`: iniş derinliğine eklenen pay (yolcunun üstü ve dip, px) */
+  wideMax: 1.65,
+  wideRoom: 106,
+  wideOpen: 0.002,
+  wideShut: 0.08,
+  /** genişlemenin hız tavanı (kat/sn): kadraj sakin açılır */
+  wideV: 1,
 } as const
 
 /** Kameranın kare arası durumu: konum ve yumuşatılmış takip payları */
@@ -258,6 +266,9 @@ export interface CamState {
   under?: number
   /** önündeki aşağı inişin derinliği (dünya pikseli, yaklaşma payıyla; `descentAhead`), fizik adımında yumuşar */
   descent?: number
+  /** kadrajın genişlemesi (`widen`) ve hızı */
+  wide?: number
+  wideV?: number
   /** iniş derinliğinin ölçüldüğü ayak yüksekliği */
   dropFeet?: number
   /** alttaki yolun en son görüldüğü dünya saati */
@@ -947,7 +958,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   const rel = Math.min(cam?.rel ?? relWant, under > 0 ? Math.max(p.inv ? CAM.invMin : CAM.underMin, CAM.underLine - (under + T * 0.5) / vh) : 1)
   // önünde aşağı inen yol varsa kadraj, iniş yeri ekranın dibinden içeride kalacak kadar iner (tırmanışta kapalı)
   const drop = cam?.descent ?? 0
-  const dive = drop > 0 ? Math.max(0, rel - Math.max(CAM.dropMin, CAM.dropLine - (drop + T * 0.8) / vh)) * vh * Math.min(1, drop / (CAM.dropFrom * T)) * (1 - climb) : 0
+  const dive = drop > 0 ? Math.max(0, rel - Math.max(CAM.dropMin / (cam?.wide ?? 1), CAM.dropLine - (drop + T * 0.8) / vh)) * vh * Math.min(1, drop / (CAM.dropFrom * T)) * (1 - climb) : 0
   const seen = cam?.look ?? look
   let ty = base - p.h / 2 - vh * rel + seen + Math.max(0, dive - Math.max(0, seen))
   // karakter ekranın üst ve alt bandı arasında kalsın; hızlı düşerken alt bant yukarı çekilir (ineceği yer görünsün)
@@ -971,7 +982,7 @@ export function followTarget(w: World, vw: number, vh: number, cam?: CamState, d
   // kısa ekranda gösterge üst %11'i kaplar: gevşeyen iki sınır da onun altında kalır (Oslo'nun çark tepesinde yolcu ve hatıra örtülüyordu)
   const top1 = top0 + (Math.min(top0, 0.2 + 0.16 * shape.short) - top0) * open
   // aşağı inen yolun kenarında yolcu ekranın `dropMin` çizgisine dek çıkabilir: iniş yeri ancak öyle sığar, yerinde zıplayan da göstergenin altında kalır
-  const top = top1 + (Math.min(top1, !p.grounded && (cam?.restLand ?? 0) > anchor + T ? CAM.dropAir : CAM.dropMin) - top1) * Math.min(1, dive / (0.12 * vh))
+  const top = top1 + (Math.min(top1, !p.grounded && (cam?.restLand ?? 0) > anchor + T ? CAM.dropAir : CAM.dropMin / (cam?.wide ?? 1)) - top1) * Math.min(1, dive / (0.12 * vh))
   const maxTy = pc - vh * (top + (0.1 + 0.1 * shape.short - top) * loose)
   const raw = ty
   ty = Math.max(minTy, Math.min(maxTy, ty))
@@ -1248,6 +1259,34 @@ export function cutTarget(w: World, cam: { x: number; y: number }, vw: number, v
   const [tx, ty] = followTarget(w, vw, vh, { x: cam.x, y: cam.y }, 0, calm)
   if (near > 0 && Math.abs(tx - cam.x) <= vw * near && Math.abs(ty - cam.y) <= vh * near) return null
   return clampCam(w, tx, ty, vw, vh)
+}
+
+/**
+ * Derin inişte kadrajın genişlemesi: görüş alanı `vw * wide`, `vh * wide` olur. `stepCamera`dan önce çağrılır; yolcu ekranda durduğu
+ * oranda kalsın diye kadrajın köşesi ve süzgeçleri yeni boya taşınır. `free` false: olağan boya döner. `calm` (azaltılmış hareket): yarı hızda; iniş yeri bilgi olduğu için kapanmaz.
+ */
+export function widen(w: World, cam: CamState, dt: number, vh: number, free = true, calm = false): number {
+  const was = cam.wide ?? 1
+  const want = free && !w.player.dead && !w.player.inv ? Math.max(1, Math.min(CAM.wideMax, ((cam.descent ?? 0) + CAM.wideRoom) / vh)) : 1
+  if (want === 1 && was === 1) return 1
+  let [k, v] = spring(was, cam.wideV ?? 0, want, dt, want > was ? CAM.wideOpen : CAM.wideShut)
+  const pace = CAM.wideV * (calm ? 0.5 : 1)
+  v = Math.max(-pace, Math.min(pace, v))
+  k = Math.max(was - pace * dt, Math.min(was + pace * dt, k))
+  if (want === 1 && k < 1.001) k = 1
+  if (k <= 1 || k >= CAM.wideMax) v = 0
+  k = Math.max(1, Math.min(CAM.wideMax, k))
+  cam.wide = k
+  cam.wideV = v
+  const r = k / was
+  const px = w.player.x + w.player.w / 2
+  const py = w.player.y + w.player.h / 2
+  cam.x = px - (px - cam.x) * r
+  cam.y = py - (py - cam.y) * r
+  if (cam.ftx !== undefined) cam.ftx = px - (px - cam.ftx) * r
+  if (cam.fty !== undefined) cam.fty = py - (py - cam.fty) * r
+  if (cam.lastTx !== undefined) cam.lastTx = px - (px - cam.lastTx) * r
+  return k
 }
 
 /** Bir karelik kamera adımı: hedefi seçer, saate bağlı yay ile yaklaşır, sınıra çeker. `calm`: azaltılmış hareket. */

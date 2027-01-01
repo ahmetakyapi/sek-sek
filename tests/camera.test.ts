@@ -7,9 +7,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { chimney, sceneChimney, sceneDown, scenePit, sceneUp } from '../scripts/camera-scenes'
-import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, descentAhead, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, spring, underPath } from '../game/camera'
+import { CAM, type CamState, approach, bossFrame, camYRange, cutTarget, descentAhead, followTarget, frameShape, hazardAhead, inChimney, kickOffset, kickShift, landingY, layerShift, observe, pixelSnap, poiShift, shakeOffset, startCamera, stepCamera, widen, spring, underPath } from '../game/camera'
 import { drops, summary } from '../scripts/camera-drops'
-import { dropHints, edgeHints, targetHint } from '../game/edgeHints'
+import { DashTrail } from '../game/dashTrail'
+import { drawEdgeHints, drawTargetHint, dropHints, edgeHints, targetHint } from '../game/edgeHints'
 import { Renderer, backingDpr, opaqueRows, sizeExact, tintCss } from '../game/render'
 import { CITY } from '../game/art'
 import { CONTEXTS, SCENARIOS, SCREENS, hzGap, measure, recordScript, recordSolver, replay, reversals, settleWindow, type Frame } from '../scripts/camera-trace'
@@ -1191,7 +1192,7 @@ describe('binilen tahta eski katman sırasında, ekran pikseline oturmuş', () =
     const log: Op[] = []
     const r = Object.create(Renderer.prototype) as Record<string, unknown>
     Object.assign(r, {
-      ctx: recorder('c', log), f: recorder('f', log), fbuf: { width: 200, height: 120 }, viewW: 200, viewH: 120, scale: 4, city: 'istanbul', still: true,
+      ctx: recorder('c', log), f: recorder('f', log), fbuf: { width: 200, height: 120 }, viewW: 200, viewH: 120, baseW: 200, baseH: 120, wide: 1, scale: 4, city: 'istanbul', still: true,
       t: 0, lakeRuns: [], terrain: null, deathMarks: [], flash, cutFade: 0, atmo: null, tier: 0, character: { id: 'uktun' },
     })
     for (const k of ['drawFlagsHD', 'drawExitHD', 'drawUnderground', 'drawGhostRun', 'updateDash', 'drawPartner', 'drawParticles']) r[k] = () => {}
@@ -1277,7 +1278,7 @@ describe('paralaks katmanları ekran pikseliyle kayar (adım hatası ≤ 1 px)',
     const layers = { far, mid, near }
     Object.assign(r, {
       b: recorder('b', log), ctx: recorder('c', log), buf: { width: VW, height: VH }, canvas: { width: VW * SC, height: VH * SC },
-      viewW: VW, viewH: VH, scale: SC, bk: 1, city: 'sevilla', clouds: null, t: 0, layers,
+      viewW: VW, viewH: VH, wide: 1, scale: SC, bk: 1, city: 'sevilla', clouds: null, t: 0, layers,
       strips: {
         of: layers,
         far: { cv: far, top: 150, solid: 300, fill: 'far' },
@@ -1633,6 +1634,41 @@ describe('aşağı atlanacak yer atlamadan önce görünür', () => {
       expect(s.kosarken, screen).toBeLessThan(12)
       expect(s.dururken, screen).toBeLessThan(5)
     }
+  })
+  it('9 karo ve derin inişte kadraj genişler, iniş yeri yatayda ve masaüstünde de görünür (1 Ocak 2027)', () => {
+    const all = ['nevsehir', 'petra'].flatMap((id) => drops(ALL_LEVELS.find((l) => l.id === id)!, ['yatay', 'masaustu'])).filter((d) => d.deep >= 9)
+    const s = summary(all)
+    expect(s.kenar).toBeGreaterThan(8)
+    expect(s.kosarken).toBe(0)
+    expect(s.dururken).toBe(0)
+  })
+  it('uçurum işareti, hedef oku ve dash izi genişleyen kadrajın dönüşümünü bozmaz', () => {
+    const calls: string[] = []
+    const c = new Proxy({}, { get: (_, k) => (k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (..._a: unknown[]) => void calls.push(String(k))), set: () => true }) as CanvasRenderingContext2D
+    drawEdgeHints(c, [{ side: 'down', a: 1, b: 3, danger: true, crack: false }], 0, 4, 900, 1)
+    drawTargetHint(c, { x: 20, y: 40, angle: 0 }, 4, 1)
+    const trail = new DashTrail()
+    for (let i = 0; i < 4; i++) trail.sample({ x: 10 + i * 12, y: 20, w: 10, h: 14, dashTime: 0.1, dashDir: [1, 0] }, i / 60)
+    trail.draw(c, 3 / 60, 0, 0, 4, '#fff')
+    expect(calls.filter((k) => k === 'transform').length).toBe(3)
+    expect(calls).not.toContain('setTransform')
+  })
+  it('genişleme sakin: sığ yolda hiç olmaz, derinde saniyede en çok bir kat, sonra olağan kadraja döner', () => {
+    const w = new World({ ...LEVELS[0], map: map({ 19: '      P', 20: ledge }), wind: 0 })
+    const cam: CamState = { x: 0, y: 0 }
+    expect(widen(w, cam, STEP, 220)).toBe(1)
+    cam.descent = 11 * T
+    let [k, fast] = [1, 0]
+    for (let i = 0; i < 240; i++) {
+      const was = k
+      k = widen(w, cam, STEP, 220)
+      fast = Math.max(fast, (k - was) / STEP)
+    }
+    expect(k).toBeGreaterThan(1.2)
+    expect(k).toBeLessThanOrEqual(CAM.wideMax)
+    expect(fast).toBeLessThanOrEqual(1.001)
+    for (let i = 0; i < 600; i++) k = widen(w, cam, STEP, 220, false)
+    expect(k).toBe(1)
   })
   const map = (rows: Record<number, string>) => Array.from({ length: 30 }, (_, y) => (rows[y] ?? '').padEnd(80, y >= 28 ? '#' : ' '))
   const ahead = (rows: Record<number, string>) => {

@@ -4,6 +4,8 @@
  */
 export const CHANGE_MAX = 110
 export const CITY_CHANGES: Record<string, readonly [string, string]> = {
+  bangkok: ['Nehir ve Skytrain yolculukları kısaldı, kertenkele meydan kapısının önünden çekildi.', 'Shorter river and Skytrain rides, and the lizard no longer waits at the square gate.'],
+  pekin: ['Hendekteki ve Sur’daki uzun uçurtma yolculukları kısaldı.', 'The long kite rides over the moat and the Great Wall are shorter.'],
   bern: ['Yola yeni bir bayrak geldi, iki taş set düşmanı iniş yerinden uzak tutuyor.', 'A new flag on the way, and two stone steps keep the foe off your landing.'],
   brugge: ['Çan kulesinin terazisi alçaldı, bira borusu artık yerin altından geçiyor.', 'The belfry scales sit lower, and the beer pipe now runs truly underground.'],
   pisa: ['Bahçedeki tavan dikenleri azaldı, Vaftizhane’de yankı plakası kapıya yaklaştı, kule katı ferahladı.', 'Fewer ceiling spikes in the garden, the Baptistery echo plate is closer to its gate, a roomier tower floor.'],

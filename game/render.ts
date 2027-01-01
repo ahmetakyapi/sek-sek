@@ -22,7 +22,7 @@ import { BOARD_T, HOOK_ARM, cannonAim, drawHarika, drawHarikaOver, drawTorch, dr
 import { RAIL, RIDE as CARRY, railSlope, twinOf } from './wonders'
 import type { SporTuru } from './sports'
 import { APRICOT, drawSimitCart, drawTree } from './marketArt'
-import { bossArt, keepsakeArt, loadArt, backdropPan, backdropRoom, backdropShot, backdropStarts, paintBackdrop, painting } from './paintings'
+import { bossArt, keepsakeArt, loadArt, backdropGlide, backdropPan, backdropRoom, backdropShot, backdropStarts, paintBackdrop, painting, type Frame as Crop } from './paintings'
 import { CITY, LAYER_H, LAYER_W, buildLayers, disc, enemySpecies, rect, setHiCtx, type Ctx, type Layers } from './art'
 import { BOSS_LINES, memoBadge, memoryLine } from './bossLines'
 import type { BossMemo } from '../lib/bossMemory'
@@ -48,7 +48,7 @@ import { drawPortrait } from './portraitDraw'
 import { Atmosphere, Clouds, journeyLight, paintLayer } from './atmosphere'
 import { cb, cbc, type CbMode } from './colorBlind'
 import { drawEdgeHints, drawTargetHint, dropHints, edgeHints, targetHint, type EdgeRun } from './edgeHints'
-import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, type CamState } from './camera'
+import { CAM, approach, camYRange, clampCam, cutTarget, kickShift, layerShift, observe, pixelSnap, shakeOffset, startCamera, stepCamera, widen, type CamState } from './camera'
 import { DashTrail } from './dashTrail'
 import { GHOST_HZ, type GhostRun } from './ghost'
 import type { CoachCue } from './coach'
@@ -301,6 +301,27 @@ export class Renderer {
   scale = 4
   viewW = 320
   viewH = 180
+  /** derin inişte kadrajın genişlemesi (camera.ts `widen`; 1: olağan kadraj). Tuval ve çizim ölçeği değişmez: dünya çizimleri `view()` ile
+   * küçülerek basılır, manzara ve ışık ekrana bağlı kalır. */
+  private wide = 1
+  /** olağan görüş alanı (dünya pikseli) */
+  private baseW = 320
+  private baseH = 180
+
+  /** dünya çizimlerinin gördüğü tuval boyu (genişleyen kadrajda tuvalden büyük) */
+  private get W() {
+    return this.canvas.width * this.wide
+  }
+
+  private get H() {
+    return this.canvas.height * this.wide
+  }
+
+  /** ana tuvalin dönüşümü: `setTransform` yerine bu çağrılır, genişleyen kadraj payı içindedir */
+  private view(a: number, b: number, c: number, d: number, e: number, f: number) {
+    const k = 1 / this.wide
+    this.ctx.setTransform(a * k, b * k, c * k, d * k, e * k, f * k)
+  }
   camX = 0
   camY = 0
   /** kadraj dışındaki karşı yüzeyin işaretleri ve görünürlüğü (edgeHints.ts) */
@@ -461,7 +482,7 @@ export class Renderer {
     dropHarikaCache()
     dropBossLight()
     this.skyCache = null
-    this.lit = []
+    this.lit = null
     this.layers = null
     this.layerFor = ''
     this.props = new WeakMap()
@@ -499,7 +520,7 @@ export class Renderer {
     this.dpr = width / cssW
     const scaleChanged = this.scale !== scale
     if (!scaleChanged && this.canvas.width === width && this.canvas.height === height &&
-      this.viewW === Math.ceil(w / base) + 1 && this.viewH === Math.ceil(h / base) + 1) return
+      this.baseW === Math.ceil(w / base) + 1 && this.baseH === Math.ceil(h / base) + 1) return
     const oldW = this.viewW
     const oldH = this.viewH
     // Pırıltının çıkışı dünyada, varışı HUD üzerindedir. Yalnız varış noktası piksel ölçeğiyle taşınır.
@@ -512,8 +533,10 @@ export class Renderer {
     this.canvas.height = height
     this.scale = scale
     // Ölçek değişse de kesirli kamera ve görüş alanı aynı kalsın.
-    this.viewW = Math.ceil(w / base) + 1
-    this.viewH = Math.ceil(h / base) + 1
+    this.viewW = this.baseW = Math.ceil(w / base) + 1
+    this.viewH = this.baseH = Math.ceil(h / base) + 1
+    this.wide = 1
+    this.cam.wide = this.cam.wideV = undefined
     this.fitBack()
     this.fbuf.width = this.viewW
     this.fbuf.height = this.viewH
@@ -532,13 +555,23 @@ export class Renderer {
     }
   }
 
+  /** kadraj kesilince olağan boydan başlar */
+  private narrow() {
+    this.wide = 1
+    this.viewW = this.baseW
+    this.viewH = this.baseH
+  }
+
   /** Far respawn or portal: the camera cuts to the player (short fade in), nearby targets glide on the spring instead. */
   private cutCamera(w: World, near: number) {
-    const to = this.withCamPlayer(w, () => cutTarget(w, this.cam, this.viewW, this.viewH, near, this.still))
+    const to = this.withCamPlayer(w, () => cutTarget(w, this.cam, this.baseW, this.baseH, near, this.still))
     if (!to) return
+    this.narrow()
     ;[this.camX, this.camY] = to
     this.cam = { x: this.camX, y: this.camY }
     this.cutFade = 1
+    // manzara da keser: yolcu yeni yerdeyken arkada kaymaz
+    this.scenes = null
   }
 
   /** Her fizik adımından ÖNCE çağrılır: hareketli her şeyin konumunu saklar. */
@@ -665,6 +698,7 @@ export class Renderer {
     this.nitroAt = null
     this.initAmbient()
     // bölüm takip kadrajıyla açılır: ilk saniyede kadraj ortadan yerine kaymaz (camera.ts startCamera)
+    this.narrow()
     ;[this.camX, this.camY] = this.withCamPlayer(world, () => startCamera(world, this.viewW, this.viewH, this.still))
     this.cam = { x: this.camX, y: this.camY }
     this.cutFade = 0
@@ -675,8 +709,8 @@ export class Renderer {
 
   private art: ReturnType<typeof painting> = null
   private skyCache: { key: string; cv: HTMLCanvasElement } | null = null
-  /** manzaranın yol ışığı vurmuş kadrajı (`litSky`) ve solan önceki kadraj */
-  private lit: ({ cv: HTMLCanvasElement; from: HTMLCanvasElement | null; key: string } | undefined)[] = []
+  /** manzaranın yol ışığı vurmuş kadrajı (`litSky`) */
+  private lit: { cv: HTMLCanvasElement; from: HTMLCanvasElement | null; key: string } | null = null
 
   /**
    * Arka tampon `bk` katı çözünürlükte tutulur: katmanlar o katta çizilir (`buildLayers(city, k)`), ekrana basarken bulanmaz.
@@ -686,13 +720,15 @@ export class Renderer {
    */
   private fitBack() {
     const bk = Math.min(this.tier === 2 ? 3 : 2, this.scale)
-    if (bk === this.bk && this.buf.width === this.viewW * bk && this.buf.height === this.viewH * bk) return
+    // genişleyen kadrajda tampon bir kez en geniş boya çıkar, her karede yeniden kurulmaz
+    if (bk === this.bk && this.buf.width >= this.viewW * bk && this.buf.height >= this.viewH * bk) return
+    const room = this.wide > 1 ? CAM.wideMax : 1
     if (bk !== this.bk) {
       this.bk = bk
       this.props = new WeakMap()
     }
-    this.buf.width = this.viewW * bk
-    this.buf.height = this.viewH * bk
+    this.buf.width = Math.ceil(this.baseW * room) * bk
+    this.buf.height = Math.ceil(this.baseH * room) * bk
   }
 
   /** kurulmuş ama henüz boyanmamış katmanlar (`ensureLayers`) */
@@ -797,8 +833,8 @@ export class Renderer {
     const b = this.b
     const c = this.ctx
     const sc = this.scale
-    const W = this.canvas.width
-    const H = this.canvas.height
+    const W = this.W
+    const H = this.H
     const fx = offX / sc
     const layerY = (fy: number, dy: number) => GROUND_Y - camRef - (hdY - camRef) * fy - LAYER_H + 22 + dy
     const nearY = Math.round(layerY(0.32, 0) * sc)
@@ -811,28 +847,29 @@ export class Renderer {
       b.fillStyle = hexA(s.sky[2], a)
       b.fillRect(0, 0, this.viewW, this.viewH)
     }
-    c.setTransform(1, 0, 0, 1, 0, 0)
+    this.view(1, 0, 0, 1, 0, 0)
     c.imageSmoothingEnabled = true
     const rows = Math.min(this.viewH, Math.ceil((farCut + offY) / sc))
-    if (rows > 0) c.drawImage(this.buf, 0, 0, this.buf.width, rows * this.bk, -offX, -offY, this.viewW * sc, rows * sc)
+    if (rows > 0) c.drawImage(this.buf, 0, 0, this.viewW * this.bk, rows * this.bk, -offX, -offY, this.viewW * sc, rows * sc)
     const sky = s.sky[2]
     if (this.clouds && !w0Indoor(w)) {
-      c.setTransform(sc, 0, 0, sc, 0, 0)
-      this.clouds.draw(c, this.viewW, this.viewH, this.t, hdX, (cv) => this.tintedCloud(cv, sky))
+      const k = sc * this.wide
+      this.view(k, 0, 0, k, 0, 0)
+      this.clouds.draw(c, this.baseW, this.baseH, this.t, hdX, (cv) => this.tintedCloud(cv, sky))
     }
     if (s.sun) {
       const sunX = this.viewW * s.sun.x
       const sunY = layerY(0.05, 0) + LAYER_H * 0.2 + s.sun.y * 60
       const r = Math.round(s.sun.r * 0.6)
       // disk dünya pikseline yuvarlanır; öteleme onu ekran pikseline taşır
-      c.setTransform(sc, 0, 0, sc, Math.round(sunX * sc) - Math.round(sunX) * sc, Math.round(sunY * sc) - Math.round(sunY) * sc)
+      this.view(sc, 0, 0, sc, Math.round(sunX * sc) - Math.round(sunX) * sc, Math.round(sunY * sc) - Math.round(sunY) * sc)
       const tint = (col: string) => AERIAL.reduce((q, a) => tintCss(q, sky, a), col)
       disc(c, sunX, sunY, r + 7, tint(s.sun.glow))
       disc(c, sunX, sunY, r + 3, tint(s.sun.glow))
       disc(c, sunX, sunY, r, tint(s.sun.color))
       if (this.city === 'bayburt') disc(c, sunX + 3, sunY - 2, r - 1, tint(s.sky[0]))
     }
-    c.setTransform(1, 0, 0, 1, 0, 0)
+    this.view(1, 0, 0, 1, 0, 0)
     c.imageSmoothingEnabled = true
     const LW = LAYER_W * sc
     const put = (strip: Strip, f: number, fy: number, dy: number, clip: number) => {
@@ -915,73 +952,80 @@ export class Renderer {
     return (this.terrain = new TerrainHD(w, this.city, this.scale, this.hiddenSpikes, this.tier === 2))
   }
 
-  /** sahne başlangıçları (sütun), yaşayan sahne ve solan önceki sahne (`drawBackdrop`) */
-  private scenes: { of: World; starts: number[]; i: number; was: number; fade: number; old: [number, number]; key: string; shot: [number, number, number, number] } | null = null
+  /** sahne başlangıçları (sütun), yaşayan sahne, kaymanın çıktığı kadraj ve kalan payı (`drawBackdrop`) */
+  private scenes: { of: World; starts: number[]; i: number; from: Crop | null; seen: Crop; left: number } | null = null
 
   /**
-   * Resimli manzara: her yol parçası resmin kendi kadrajını görür (`backdropShot`); parça değişince eski kadraj 0,9 saniyede
-   * söner. Sınırda ileri geri yürüyünce kadraj gidip gelmesin diye geri dönüşte 5 karo pay vardır.
+   * Resimli manzara: her yol parçası resmin kendi kadrajını görür (`backdropShot`); parça değişince kadraj 2,4 saniyede yenisine
+   * kayar. (İlk sürüm iki kadrajı üst üste karıştırıyordu: aynı anıt bir an çift görünüyordu; elle oynanan Bangkok.)
+   * Sınırda ileri geri yürüyünce kadraj gidip gelmesin diye geri dönüşte 5 karo pay vardır. Hareketi azalt'ta tek kadraj kalır.
    */
   private drawBackdrop(w: World, backdrop: HTMLCanvasElement, skyTop: string, hdX: number, hdY: number, dt: number) {
+    const { width: W, height: H } = this.canvas
     const col = (hdX + this.viewW / 2) / T
     const at = (starts: number[], x: number) => starts.filter((a) => a <= x).length
     let sc = this.scenes
     if (sc?.of !== w) {
       // kısa parkur haritası şehrin `parts` kaydını miras alır ama sütunları ona uymaz: orada yedek sınırlar
-      const starts = backdropStarts(w.cols, w.arrival ? w.level.parts : undefined, w.arrival ? Math.floor(w.arrival.x / T) - 8 : null)
-      sc = this.scenes = { of: w, starts, i: at(starts, col), was: -1, fade: 0, old: [0, 0], key: '', shot: [0, 0, 1, 1] }
+      const starts = this.still ? [] : backdropStarts(w.cols, w.arrival ? w.level.parts : undefined, w.arrival ? Math.floor(w.arrival.x / T) - 8 : null)
+      sc = this.scenes = { of: w, starts, i: at(starts, col), from: null, seen: [0, 0, 1, 1], left: 0 }
     }
     const { starts } = sc
-    const room = backdropRoom(this.canvas.width, this.canvas.height)
-    const slack = [room[0] - this.canvas.width, room[1] - this.canvas.height] as const
-    const low = camYRange(w.rows * T, this.viewW, this.viewH)[1]
-    const pan = (i: number): [number, number] => {
-      const a = i ? starts[i - 1] : 0
-      const len = ((starts[i] ?? w.cols) - a) * T
-      // hareketi azalt: manzara ortasında durur
-      const p = this.still ? ([slack[0] / 2, slack[1]] as const) : backdropPan((col - a) * T, low - hdY, len, slack, this.scale)
-      // zengin kademede kesirli kayar: manzara koşuda saniyede birkaç tam piksel ilerler, yuvarlanınca bütün arka plan
-      // o sıklıkta "tık tık" atlıyordu (26 Aralık 2026)
-      return this.tier === 2 ? [p[0], p[1]] : [Math.round(p[0]), Math.round(p[1])]
-    }
+    const room = backdropRoom(W, H)
+    const slack = [room[0] - W, room[1] - H] as const
     const next = at(starts, col)
-    if (next > sc.i || (next < sc.i && at(starts, col + 5) < sc.i)) {
-      sc.old = pan(sc.i)
-      // solan kadraja geri dönülüyorsa karışım kaldığı yerden tersine işler: fon sıçramaz
-      sc.fade = next === sc.was ? 1 - sc.fade : 1
-      sc.was = sc.i
-      sc.i = next
-      this.lit = [this.lit[1], this.lit[0]]
-    }
-    sc.fade = Math.max(0, sc.fade - dt / 0.9)
-    const was = this.lit[1]
-    // biten geçişin kadrajı eski manzara tuvalini bellekte tutmasın
-    if (was && (!sc.fade || was.from !== backdrop)) was.from = null
+    if (next > sc.i || (next < sc.i && at(starts, col + 5) < sc.i)) Object.assign(sc, { i: next, from: sc.seen, left: 1 })
+    const a = sc.i ? starts[sc.i - 1] : 0
+    const len = ((starts[sc.i] ?? w.cols) - a) * T
+    // hareketi azalt: manzara ortasında durur
+    const pan = this.still ? ([slack[0] / 2, slack[1]] as const) : backdropPan((col - a) * T, camYRange(w.rows * T, this.viewW, this.viewH)[1] - hdY, len, slack, this.scale)
+    // zengin kademede kesirli kayar: manzara koşuda saniyede birkaç tam piksel ilerler, yuvarlanınca bütün arka plan
+    // o sıklıkta "tık tık" atlıyordu (26 Aralık 2026)
+    const [x, y] = this.tier === 2 ? pan : [Math.round(pan[0]), Math.round(pan[1])]
     const way = Math.max(0, Math.min(1, hdX / Math.max(1, w.cols * T - this.viewW)))
-    const [x, y] = pan(sc.i)
     // manzara tuvalinin eni kaç ekran (boyu kadrajın boyudur)
-    const span = (backdrop.width / backdrop.height) * (room[1] / this.canvas.width)
-    const key = `${sc.i}:${span}`
-    if (sc.key !== key) Object.assign(sc, { key, shot: backdropShot(sc.i, starts.length + 1, this.art?.image.naturalWidth, span) })
-    this.ctx.drawImage(this.litSky(backdrop, skyTop, way, sc.shot, room), -x, -y)
-    if (was?.from) {
-      this.ctx.globalAlpha = sc.fade * sc.fade * (3 - 2 * sc.fade)
-      this.ctx.drawImage(was.cv, -sc.old[0], -sc.old[1])
-      this.ctx.globalAlpha = 1
+    const shot = backdropShot(sc.i, starts.length + 1, this.art?.image.naturalWidth, (backdrop.width / backdrop.height) * (room[1] / W))
+    const goal: Crop = [shot[0] + (x / room[0]) * shot[2], shot[1] + (y / room[1]) * shot[3], (shot[2] * W) / room[0], (shot[3] * H) / room[1]]
+    sc.left = Math.max(0, sc.left - dt / 2.4)
+    if (!sc.left || !sc.from) {
+      sc.from = null
+      sc.seen = goal
+      this.ctx.drawImage(this.litSky(backdrop, skyTop, way, shot, room), -x, -y)
+      return
     }
+    // kayarken kadraj doğrudan resimden kesilir, ışığı üstüne sürülür
+    sc.seen = backdropGlide(sc.from, goal, 1 - sc.left)
+    const [sx, sy, sw, sh] = sc.seen
+    const c = this.ctx
+    c.drawImage(backdrop, sx * backdrop.width, sy * backdrop.height, sw * backdrop.width, sh * backdrop.height, 0, 0, W, H)
+    c.save()
+    c.translate(0, -y)
+    this.wayLight(c, skyTop, Math.round(way * LIGHT_STEPS), W, room[1])
+    c.restore()
+  }
+
+  /** yol ışığı (atmosphere.ts `journeyLight`): yukarıdan aşağı renk geçişi, manzaranın üstüne */
+  private wayLight(c: CanvasRenderingContext2D, skyTop: string, step: number, w: number, h: number) {
+    if (!this.atmo) return
+    const { op, stops } = journeyLight(this.atmo.mood, skyTop, step / LIGHT_STEPS)
+    const g = c.createLinearGradient(0, 0, 0, h)
+    g.addColorStop(0, stops[0])
+    g.addColorStop(0.62, stops[1])
+    g.addColorStop(1, stops[2])
+    c.globalCompositeOperation = op
+    c.fillStyle = g
+    c.fillRect(0, 0, w, h)
   }
 
   /**
-   * Yol ışığı (atmosphere.ts `journeyLight`) manzaranın kesilmiş kadrajına boyanır, yolun her 1/48'inde bir kez yenilenir: kare
-   * başına tam ekran karışım sayısı üçte kalır. Basamak renkte bir iki birimdir, görünmez. Hareketi azalt'ta da var, çünkü yolcuyla yürür.
+   * Işığı sürülmüş kadraj yolun her 1/48'inde bir kez yenilenir: kare başına tam ekran karışım sayısı üçte kalır. Basamak renkte
+   * bir iki birimdir, görünmez. Hareketi azalt'ta da var, çünkü yolcuyla yürür.
    */
   private litSky(backdrop: HTMLCanvasElement, skyTop: string, way: number, shot: readonly [number, number, number, number], room: readonly [number, number]) {
     const step = Math.round(way * LIGHT_STEPS)
-    const scene = `:${shot[0]}:${shot[2]}`
-    const key = step + scene
-    const lit = (this.lit[0] ??= { cv: document.createElement('canvas'), from: null, key: '' })
-    // geçiş sürerken ışık basamağı yenilenmez: iki tam ekran kopyanın üstüne bir de boyama binmesin
-    if (lit.from === backdrop && (lit.key === key || (this.lit[1]?.from && lit.key.endsWith(scene)))) return lit.cv
+    const key = `${step}:${shot[0]}:${shot[2]}`
+    const lit = (this.lit ??= { cv: document.createElement('canvas'), from: null, key: '' })
+    if (lit.from === backdrop && lit.key === key) return lit.cv
     if (lit.cv.width !== room[0] || lit.cv.height !== room[1]) Object.assign(lit.cv, { width: room[0], height: room[1] })
     const c = lit.cv.getContext('2d', { alpha: false })
     if (!c) return backdrop
@@ -992,15 +1036,7 @@ export class Renderer {
     // yalnız büyütür: 'high' süzgeç burada yavaş cihazda 50 ms'lik tek kareler çıkarıyordu, farkı görünmez
     c.imageSmoothingQuality = 'low'
     c.drawImage(backdrop, shot[0] * backdrop.width, shot[1] * backdrop.height, shot[2] * backdrop.width, shot[3] * backdrop.height, 0, 0, room[0], room[1])
-    if (!this.atmo) return lit.cv
-    const { op, stops } = journeyLight(this.atmo.mood, skyTop, step / LIGHT_STEPS)
-    const g = c.createLinearGradient(0, 0, 0, lit.cv.height)
-    g.addColorStop(0, stops[0])
-    g.addColorStop(0.62, stops[1])
-    g.addColorStop(1, stops[2])
-    c.globalCompositeOperation = op
-    c.fillStyle = g
-    c.fillRect(0, 0, lit.cv.width, lit.cv.height)
+    this.wayLight(c, skyTop, step, lit.cv.width, lit.cv.height)
     return lit.cv
   }
 
@@ -1952,13 +1988,14 @@ export class Renderer {
       }
       const sx = (q.x - cx) * sc
       const sy = (q.y - cy) * sc
+      const [tx, ty] = [q.tx * this.wide, q.ty * this.wide]
       // yay: önce hafif yana ve yukarı kalkar, sonra hedefe kıvrılır; ekranın üstünden taşmaz (HUD kartının altında söner)
-      const kx = sx + (q.tx - sx) * 0.45 + q.dir * 26 * sc
-      const ky = Math.max(q.ty + 14 * sc, sy - 30 * sc)
+      const kx = sx + (tx - sx) * 0.45 + q.dir * 26 * sc
+      const ky = Math.max(ty + 14 * sc, sy - 30 * sc)
       const at = (u: number): [number, number] => {
         const e = u * u * (3 - 2 * u)
         const m = 1 - e
-        return [m * m * sx + 2 * m * e * kx + e * e * q.tx, m * m * sy + 2 * m * e * ky + e * e * q.ty]
+        return [m * m * sx + 2 * m * e * kx + e * e * tx, m * m * sy + 2 * m * e * ky + e * e * ty]
       }
       {
         const k = age / q.life
@@ -2131,7 +2168,14 @@ export class Renderer {
       this.cam.x = this.camX
       this.cam.y = this.camY
       this.cam.pads = this.pads
-      this.withCamPlayer(w, () => stepCamera(w, this.cam, dt, this.viewW, this.viewH, this.still))
+      // iki ekranda, eşle, Dar Kadraj'da, karanlıkta ve konuşurken kadraj olağan boyunda kalır
+      const free = !this.split && !w.partner && this.zoom === 1 && !this.dark && !this.dialogUp
+      this.withCamPlayer(w, () => {
+        this.wide = widen(w, this.cam, dt, this.baseH, free, this.still)
+        stepCamera(w, this.cam, dt, this.baseW * this.wide, this.baseH * this.wide, this.still)
+      })
+      this.viewW = Math.ceil(this.baseW * this.wide)
+      this.viewH = Math.ceil(this.baseH * this.wide)
       this.camX = this.cam.x
       this.camY = this.cam.y
     }
@@ -2165,7 +2209,7 @@ export class Renderer {
     // Akıcı kademede resimsiz şehirde güneş, bulut ve paralaks katmanları ana tuvale ekran pikseline oturarak basılır
     // (`drawParallax`); İstanbul'un Boğaz şeridi uzak ile orta katman arasında tampona çizildiği için eski yolda kalır
     const hdSky = this.tier < 2 && !painted && this.city !== 'istanbul' && !!this.layers
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0)
+    this.view(1, 0, 0, 1, 0, 0)
     this.ctx.globalAlpha = 1
     this.ctx.globalCompositeOperation = 'source-over'
     // Manzara ya da gök tuvali boş kalsa bile ekran her karede temizlenir: önceki kare asla üst üste binmez. Ana tuvale
@@ -2174,7 +2218,10 @@ export class Renderer {
     if (!hdSky) this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
     if (painted) {
       this.ctx.imageSmoothingEnabled = true
+      // manzara genişleyen kadrajda da yerinde durur
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0)
       this.drawBackdrop(w, backdrop, s.sky[0], hdX, hdY, dt)
+      this.view(1, 0, 0, 1, 0, 0)
       b.clearRect(0, 0, this.viewW, this.viewH)
     } else {
       if (hdSky) {
@@ -2208,7 +2255,8 @@ export class Renderer {
       if (!hdSky) {
         b.save()
         b.translate(fx, fyOff)
-        this.clouds.draw(b, this.viewW, this.viewH, this.t, hdX)
+        b.scale(this.wide, this.wide)
+        this.clouds.draw(b, this.baseW, this.baseH, this.t, hdX)
         b.restore()
       }
     }
@@ -2276,7 +2324,8 @@ export class Renderer {
         if (this.city === 'istanbul') {
           b.save()
           b.translate(fx, fyOff)
-          this.drawBosphorus(b, layerY(0.13) + drop + LAYER_H - 70, hdX)
+          b.scale(this.wide, this.wide)
+          this.drawBosphorus(b, (layerY(0.13) + drop + LAYER_H - 70) / this.wide, hdX)
           b.restore()
         }
         drawLayer(this.layers.mid, 0.25, 0.18, Math.round(drop * 0.6))
@@ -2294,6 +2343,9 @@ export class Renderer {
     if (!painted && !hdSky) back.all()
     b.save()
     b.translate(fx, fyOff)
+    // hava ekrana bağlıdır: genişleyen kadrajda yer değiştirmez
+    if (this.wide > 1) back.all()
+    b.scale(this.wide, this.wide)
     this.drawAmbient(b, dt, hdX, hdY, w)
     b.restore()
 
@@ -2325,6 +2377,7 @@ export class Renderer {
       // no sun disc or stars on an indoor wall
       b.save()
       this.walls.clipOutside(b, w, this.city, cx, cy, 1, this.viewW, this.viewH)
+      b.scale(this.wide, this.wide)
       this.drawVakitSky(b)
       b.restore()
     }
@@ -2333,7 +2386,7 @@ export class Renderer {
       b.fillStyle = `rgba(16,20,56,${(0.55 * this.nightK).toFixed(3)})`
       b.fillRect(0, 0, this.viewW, this.viewH)
       b.fillStyle = `rgba(255,255,240,${(0.9 * this.nightK).toFixed(3)})`
-      for (let i = 0; i < 40; i++) b.fillRect((i * 97 + 13) % this.viewW, (i * 53 + 7) % Math.round(this.viewH * 0.55), 1, 1)
+      for (let i = 0; i < 40; i++) b.fillRect(((i * 97 + 13) % this.baseW) * this.wide, ((i * 53 + 7) % Math.round(this.baseH * 0.55)) * this.wide, 1, 1)
     }
 
     const c = this.ctx
@@ -2347,8 +2400,8 @@ export class Renderer {
     // zemin ve duvarlar: ekran çözünürlüğünde, elle çizilmiş
     const fresh = !this.terrain || this.world !== w
     const ground = this.ensureTerrain(w)
-    if (fresh) ground.prime(hdX, hdY, this.canvas.width, this.canvas.height)
-    ground.draw(c, hdX, hdY, this.canvas.width, this.canvas.height, this.still)
+    if (fresh) ground.prime(hdX, hdY, this.W, this.H)
+    ground.draw(c, hdX, hdY, this.W, this.H, this.still)
     if (this.ghostGround) this.drawFog(w, hdX, hdY)
 
     this.drawFront(w, dt, cx, cy, hdX, hdY, offX, offY)
@@ -2396,6 +2449,7 @@ export class Renderer {
     for (const p of [w.player, w.partner]) if (p?.small && !p.dead) drawSmallLight(this.ctx, (p.x + p.w / 2 - hdX) * this.scale, (p.y + p.h / 2 - hdY) * this.scale, this.scale)
     this.drawHeld(w, hdX, hdY)
     this.drawHeroes(hdX, hdY)
+    if (w.hasVehicle) this.drawRideFront(w, hdX, hdY)
     for (const say of this.bossTalk.splice(0)) say()
     this.drawDiscoHD(hdX, hdY, true)
     if (w.realmGates.length) this.drawRealmGatesHD(w, hdX, hdY)
@@ -2410,14 +2464,16 @@ export class Renderer {
     this.drawFx(hdX, hdY, false)
     // ışık, renk tonu, süzülenler ve vinyet: dünyanın üstünde, yazıların altında
     if (this.atmo) {
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0)
       if (this.tier === 2) this.atmo.overlay(this.ctx, this.canvas.width, this.canvas.height)
       // it does not snow indoors
       const shelter = CITY[this.city].weather === 'snow' && this.walls.runsOf(w, this.city).length ? (x: number, y: number) => this.walls.shelter(w, this.city, x, y) : undefined
-      this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
+      this.atmo.front(this.ctx, this.canvas.width, this.canvas.height, this.t, hdX, hdY, this.scale, this.wide, this.dpr, Math.max(this.nightK, this.nightV), this.tier === 2, shelter)
+      this.view(1, 0, 0, 1, 0, 0)
     }
     // önüne bilerek bir şey çizilen yolcu ikinci kez basılmaz: suda, topun namlusunda, baloncukta, kancada, balonda, Gölge Evreni'nde
     const p = w.player
-    const covered = p.swim || p.ride !== 0 || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
+    const covered = this.seated(p) || p.swim || p.ride !== 0 || w.hasRealm || w.tile(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h - 1) / T)) === SWIM
     if (this.clearHero && this.atmo && this.tier === 2 && !covered) {
       this.ctx.globalAlpha = HERO_CLEAR
       this.ctx.drawImage(this.clearHero.cv, this.clearHero.x, this.clearHero.y)
@@ -2432,7 +2488,7 @@ export class Renderer {
       const hints = flips.length ? flips : dropHints(w, hdY, this.viewH, this.cam.feet, this.cam.descent)
       if (hints.length) this.edgeRuns = hints
       this.edgeK = approach(this.edgeK, hints.length ? 1 : 0, dt, 0.0005)
-      if (this.edgeK > 0.02) drawEdgeHints(this.ctx, this.edgeRuns, hdX, this.scale, this.canvas.height, this.edgeK)
+      if (this.edgeK > 0.02) drawEdgeHints(this.ctx, this.edgeRuns, hdX, this.scale, this.H, this.edgeK)
     }
     if (w.spor) {
       const h = targetHint(w, hdX, hdY, this.viewW, this.viewH)
@@ -2523,16 +2579,16 @@ export class Renderer {
 
   private drawBosphorus(b: Ctx, y: number, cx: number) {
     const s = CITY.istanbul
-    rect(b, 0, y, this.viewW, this.viewH, s.water[1])
+    rect(b, 0, y, this.baseW, this.baseH, s.water[1])
     for (let i = 0; i < 40; i++) {
-      const wx = ((i * 53 - cx * 0.2 + Math.sin(this.t * 0.8 + i) * 6) % this.viewW + this.viewW) % this.viewW
+      const wx = ((i * 53 - cx * 0.2 + Math.sin(this.t * 0.8 + i) * 6) % this.baseW + this.baseW) % this.baseW
       rect(b, wx, y + 4 + ((i * 7) % 40), 6 + (i % 4) * 3, 1, 'rgba(255,200,150,0.35)')
     }
     // İki katlı vapur ve geride açılan dümen suyu. Kıyıyla aynı paralaks hızında kayar.
     const t = this.still ? 0 : this.t
-    const period = this.viewW + 170
+    const period = this.baseW + 170
     const fx = ((t * 9 - cx * 0.2 + 140) % period + period) % period - 70
-    if (fx < -38 || fx > this.viewW + 50) return
+    if (fx < -38 || fx > this.baseW + 50) return
     b.save()
     b.translate(fx, y + 14 + Math.sin(t * 1.7) * .62)
     b.fillStyle = 'rgba(255,237,188,.48)'
@@ -2580,8 +2636,8 @@ export class Renderer {
 
   private drawAmbient(b: Ctx, dt: number, cx: number, cy: number, w: World) {
     const s = CITY[this.city]
-    const W = this.viewW
-    const Hh = this.viewH
+    const W = this.baseW
+    const Hh = this.baseH
     const wind = w.windNow
     const t = this.still ? 0 : this.t
     if (this.city === 'mardin') {
@@ -2639,8 +2695,8 @@ export class Renderer {
     b.beginPath()
     for (let i = 0; i < 14; i++) {
       const len = 10 + (i % 4) * 8
-      const x = ((((i * 131 - this.t * (220 + i * 10)) % (this.viewW + 60)) + this.viewW + 60) % (this.viewW + 60)) - 30
-      const y = (i * 53) % this.viewH
+      const x = ((((i * 131 - this.t * (220 + i * 10)) % (this.baseW + 60)) + this.baseW + 60) % (this.baseW + 60)) - 30
+      const y = (i * 53) % this.baseH
       const reach = len * (0.4 + strength)
       b.moveTo(x, y)
       b.quadraticCurveTo(x + reach * 0.5, y - 1.4, x + reach, y)
@@ -8387,8 +8443,8 @@ export class Renderer {
 
   /** vakit göğü (arka tampon, düşük çözünürlük): gün batımında ufukta alçak güneş, gecede ay ve göz kırpan yıldızlar */
   private drawVakitSky(b: Ctx) {
-    const W = this.viewW
-    const H = this.viewH
+    const W = this.baseW
+    const H = this.baseH
     const d = this.duskV
     const n = this.nightV
     if (d > 0.01) {
@@ -8445,8 +8501,8 @@ export class Renderer {
   /** vakit örtüsü (ana tuval): gece mavi-mor çarpma, gün batımında sıcak çarpma ve ufukta hafif parıltı */
   private drawVakitTint() {
     const c = this.ctx
-    const W = this.canvas.width
-    const H = this.canvas.height
+    const W = this.W
+    const H = this.H
     c.save()
     c.globalCompositeOperation = 'multiply'
     if (this.nightV > 0.01) {
@@ -8494,7 +8550,7 @@ export class Renderer {
       if (tips <= cy || depth <= 0) continue
       const width = (p.b - p.a + 1) * T
       c.save()
-      c.setTransform(sc, 0, 0, sc, (x - cx) * sc, (top - cy) * sc)
+      this.view(sc, 0, 0, sc, (x - cx) * sc, (top - cy) * sc)
       c.save()
       c.scale(width, depth)
       c.fillStyle = this.pitHaze
@@ -8619,7 +8675,7 @@ export class Renderer {
         g.any = true
         const top = lid ? start * T - (w.isSolid(tx, start - 1) ? 4 : T - 6) : start * T + (surface ? 6 : 0)
         const bot = ty * T
-        if (Y(bot) < 0 || Y(top) > this.canvas.height) continue
+        if (Y(bot) < 0 || Y(top) > this.H) continue
         const xl = X(tx * T)
         const xr = X(tx * T + T) + 0.6
         const yb = Y(bot) + 0.6
@@ -8808,7 +8864,7 @@ export class Renderer {
       c.clip(g.body)
       c.fillStyle = 'rgba(255,236,190,0.3)'
       const left = Math.floor(cx / 4) * 4 + 1
-      for (let x = left; x < cx + this.viewW + 4; x += 4) c.fillRect(X(x), 0, sc, this.canvas.height)
+      for (let x = left; x < cx + this.viewW + 4; x += 4) c.fillRect(X(x), 0, sc, this.H)
       c.restore()
     }
     c.restore()
@@ -8838,7 +8894,7 @@ export class Renderer {
     const v: View = { x: hdX, y: hdY, w: this.viewW, h: this.viewH, sc, t: this.still ? 0 : this.t, still: this.still }
     c.save()
     // hdX * sc tam sayıdır: dünya koordinatı zeminle aynı ekran ızgarasına oturur
-    c.setTransform(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
+    this.view(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
     this.drawUnderground(c, w, cx, cy)
     drawSignposts(c, v, w)
     w.npcs.forEach((n, i) => {
@@ -8863,7 +8919,7 @@ export class Renderer {
     this.drawPlayer(w, dt, hdX, hdY)
     this.drawPartner(w)
     c.save()
-    c.setTransform(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
+    this.view(sc, 0, 0, sc, -Math.round(hdX * sc), -Math.round(hdY * sc))
     this.drawParticles(c, dt)
     if (this.deathMarks.length) {
       c.beginPath()
@@ -8883,7 +8939,8 @@ export class Renderer {
     }
     // fırtına / rüzgâr çizgileri önde
     if (this.city === 'bayburt' || w.level.wind) {
-      c.setTransform(sc, 0, 0, sc, 0, 0)
+      const k = sc * this.wide
+      this.view(k, 0, 0, k, 0, 0)
       this.drawWind(c, w)
     }
     c.restore()
@@ -8919,7 +8976,8 @@ export class Renderer {
     // tampona biner (ek tam ekran karışım yok), zengin kademede karakterlerin de üstüne tam çözünürlükte basılır
     if (this.atmo) {
       const me = w.player
-      this.atmo.light(this.viewW, this.viewH, this.t, Math.max(this.nightK, this.nightV), this.lamps, me.x + me.w / 2 - hdX, me.y - hdY, this.tier === 2)
+      const z = this.wide
+      this.atmo.light(this.baseW, this.baseH, this.t, Math.max(this.nightK, this.nightV), z > 1 ? this.lamps.map((q) => q / z) : this.lamps, (me.x + me.w / 2 - hdX) / z, (me.y - hdY) / z, this.tier === 2)
       if (this.tier < 2) {
         // örtü yoksa ön tampona uğramaz, harita doğrudan büyütülür (aynı pikseller, bir geçiş eksik)
         if (used) f.drawImage(this.atmo.map, 0, 0)
@@ -8929,7 +8987,7 @@ export class Renderer {
     if (used) veils = this.fbuf
     if (!veils) return
     c.imageSmoothingEnabled = false
-    c.drawImage(veils, 0, 0, this.viewW, this.viewH, -offX, -offY, this.viewW * sc, this.viewH * sc)
+    c.drawImage(veils, 0, 0, this.baseW, this.baseH, -offX, -offY, this.viewW * sc, this.viewH * sc)
   }
 
   /**
@@ -9822,7 +9880,7 @@ export class Renderer {
     const bottom = cy + this.viewH
     const danger = cbc('#ff4a3a')
     c.save()
-    c.setTransform(sc, 0, 0, sc, -cx * sc, -cy * sc)
+    this.view(sc, 0, 0, sc, -cx * sc, -cy * sc)
     c.lineJoin = 'round'
     c.lineCap = 'round'
     for (const h of w.hammers) {
@@ -10163,18 +10221,42 @@ export class Renderer {
     }
   }
 
+  /** şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir */
+  private paintVehicle(pl: World['platforms'][number], cx: number, cy: number) {
+    const sc = this.scale
+    const moving = pl.vs === 2 || pl.vs === 4
+    drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1 || ((pl.vs === 2 || pl.vs === 3) && pl.vl! > VEHICLE.lonely - VEHICLE.ring), dir: pl.dir, city: this.city })
+  }
+
+  /** yolcu Bangkok'un kapalı aracının içinde mi */
+  private seated(p: Player) {
+    return this.city === 'bangkok' && p.onPlatform?.axis === 'v' && p.onPlatform.look === 'tram'
+  }
+
+  /** Kapalı aracın alt yarısı yolcunun önüne yeniden basılır: yolcu içinde oturur (Bangkok'un tuk-tuk'u ve havarayı, elle oynandı) */
+  private drawRideFront(w: World, cx: number, cy: number) {
+    const c = this.ctx
+    for (const p of [w.player, w.partner]) {
+      if (!p || !this.seated(p)) continue
+      const pl = p.onPlatform!
+      c.save()
+      c.beginPath()
+      c.rect((pl.x - 4 - cx) * this.scale, (pl.y - 13 - cy) * this.scale, (pl.w + 8) * this.scale, 18 * this.scale)
+      c.clip()
+      this.paintVehicle(pl, cx, cy)
+      c.restore()
+    }
+  }
+
   /**
    * Binilen araçlar (sim VEHICLE): kanal teknesi ya da tramvay, ekran çözünürlüğünde vektör (enemyDraw drawVehicle). Konum
    * blend() ile ara değerli; tekne çizimde saatle sallanır (fizik sabit). Tramvayın hattı boyunca havai tel çizilir.
    */
   private drawVehiclesHD(w: World, cx: number, cy: number) {
-    const sc = this.scale
     for (const pl of w.platforms) {
       if (pl.axis !== 'v') continue
       if (pl.max + pl.w < cx - 3 * T || pl.min > cx + this.viewW + 3 * T || pl.y < cy - 4 * T || pl.y > cy + this.viewH + 4 * T) continue
-      const moving = pl.vs === 2 || pl.vs === 4
-      // şehir kılığı seçer (Londra otobüsü telsiz, Lizbon 28, nehir tekneleri); tel ve ray drawVehicle içinde çizilir
-      drawVehicle(this.ctx, pl.look ?? 'boat', (pl.x - cx) * sc, (pl.y - cy) * sc, sc, this.t, pl.w, { wire: [pl.min - pl.x, pl.max + pl.w - pl.x], moving, ready: pl.vs === 1 || ((pl.vs === 2 || pl.vs === 3) && pl.vl! > VEHICLE.lonely - VEHICLE.ring), dir: pl.dir, city: this.city })
+      this.paintVehicle(pl, cx, cy)
       this.drawBoardCue(w, pl, cx, cy)
     }
   }
@@ -10357,7 +10439,32 @@ export class Renderer {
       const warn = k.s === 2 ? Math.max(0, (k.lonely - (KITE.lonely - 0.6)) / 0.6) : 0
       drawKite(c, (k.x - cx) * sc, (k.y - cy) * sc, sc, this.t, { dir: k.dir, ride, v: k.v, back: k.s === 3, warn, look: this.city === 'lapaz' ? 'kestrel' : this.city === 'ulanbator' ? 'eagle' : undefined })
       if (!ride) this.drawKiteCue(w, k, cx, cy)
+      else if (Math.abs(k.end - k.x) < 1) this.drawLetGo((k.x - cx) * sc, (k.y + 15 - cy) * sc, k.dir)
     }
+  }
+
+  /** duran uçurtmada bırakma yönü: yönsüz zıplayan yolcu aynı tutamağa geri düşüyordu (elle oynanan Beijing) */
+  private drawLetGo(x: number, y: number, dir: 1 | -1) {
+    const c = this.ctx
+    const sc = this.scale
+    c.save()
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    for (let i = 0; i < 2; i++) {
+      const a = this.still ? 0.85 : 0.45 + 0.45 * Math.sin(this.t * 5 - i * 1.1)
+      const px = x + dir * sc * (13 + i * 6)
+      c.beginPath()
+      c.moveTo(px, y - sc * 3.6)
+      c.lineTo(px + dir * sc * 3.4, y)
+      c.lineTo(px, y + sc * 3.6)
+      c.strokeStyle = `rgba(40,28,20,${a * 0.6})`
+      c.lineWidth = sc * 2.8
+      c.stroke()
+      c.strokeStyle = `rgba(255,240,170,${a})`
+      c.lineWidth = sc * 1.4
+      c.stroke()
+    }
+    c.restore()
   }
 
   /**
@@ -10634,7 +10741,7 @@ export class Renderer {
     const c = this.ctx
     const sc = this.scale
     c.save()
-    c.setTransform(sc, 0, 0, sc, -Math.round(cx * sc), -Math.round(cy * sc))
+    this.view(sc, 0, 0, sc, -Math.round(cx * sc), -Math.round(cy * sc))
     draw(c, { x: cx, y: cy, w: this.viewW, h: this.viewH, t: this.still ? 0 : this.t, lag: this.tideT - w.clock })
     c.restore()
   }
@@ -10943,7 +11050,7 @@ export class Renderer {
       if (k.sunk > 0 || k.ice) continue
       const x = (k.x - cx) * sc
       const y = (k.y - cy) * sc
-      if (x < -T * sc || x > this.canvas.width) continue
+      if (x < -T * sc || x > this.W) continue
       const s = T * sc
       c.save()
       c.translate(x, y)
@@ -10987,7 +11094,7 @@ export class Renderer {
 
   /** Boss'un adı, sayacı ve sözü için ölçek: dikey telefonda dünya küçülünce yazı 9 px'e iniyor, satırları iç içe geçiyordu */
   private labelScale() {
-    return Math.max(this.scale, 2.4 * this.dpr)
+    return Math.max(this.scale, 2.4 * this.dpr * this.wide)
   }
 
   /** Konuşma balonu: beyaz kâğıt, mürekkep hat, alt ucunda kuyruk; (x, y) kuyruğun ucu. */
@@ -10996,10 +11103,10 @@ export class Renderer {
     const sc = this.labelScale()
     const size = Math.round(sc * 5.2)
     c.font = `700 ${size}px ${this.popFont()}`
-    const w = Math.min(this.canvas.width - sc * 4, c.measureText(text).width + sc * 7)
+    const w = Math.min(this.W - sc * 4, c.measureText(text).width + sc * 7)
     const h = size + sc * 5
     // ekrandan taşmasın
-    const bx = Math.min(this.canvas.width - w - sc * 2, Math.max(sc * 2, x - w * 0.3))
+    const bx = Math.min(this.W - w - sc * 2, Math.max(sc * 2, x - w * 0.3))
     const by = y - sc * 5 - h
     if (by < 0) return
     c.save()
@@ -11033,7 +11140,7 @@ export class Renderer {
     const sc = this.scale
     const sx = (x - cx) * sc
     const sy = (y - cy) * sc
-    const W = this.canvas.width
+    const W = this.W
     if (sx > -40 * sc && sx < W + 40 * sc) drawChaseDog(this.ctx, sx, sy, sc, this.t, d.facing < 0, d.state)
     // ekran dışındaysa kenarda işaret: yaklaştıkça kırmızılaşır ve atar (saate bağlı)
     if ((sx < 0 || sx > W) && d.state !== 'wait') {
@@ -11042,7 +11149,7 @@ export class Renderer {
       const near = Math.max(0, Math.min(1, 1 - (d.gap - 0.4) / 2.6))
       const r = (6 + near * 3 + (near > 0.6 ? Math.sin(this.t * 14) * 1.2 : 0)) * sc
       const ex = left ? r + 4 * sc : W - r - 4 * sc
-      const ey = Math.max(r + 40 * sc, Math.min(this.canvas.height - r - 8 * sc, sy - 8 * sc))
+      const ey = Math.max(r + 40 * sc, Math.min(this.H - r - 8 * sc, sy - 8 * sc))
       c.save()
       c.fillStyle = near > 0.6 ? cbc('#e5534b') : near > 0.3 ? cbc('#e8a33d') : '#f4f0e6'
       c.strokeStyle = '#1b1530'
@@ -11085,7 +11192,7 @@ export class Renderer {
     const bodyX = (b.x + b.w / 2 - cx) * sc
     const x = b.twinFrom && b.twinTo ? ((b.min + b.max + b.w) / 2 - cx) * sc : bodyX
     const y = (b.y + b.h - cy) * sc
-    if (x < -200 * sc || x > this.canvas.width + 200 * sc) return
+    if (x < -200 * sc || x > this.W + 200 * sc) return
     const f = this.still || b.state === 'down' ? undefined : facingOf(b, b.dir > 0 ? 1 : -1, this.t, TURN_SEC.boss)
     for (const q of twins) drawTwin(c, city, b, (q.x + b.w / 2 - cx) * sc, y, sc, this.t, !this.light, this.still)
     drawBoss(c, city, b, bodyX, y, sc, this.t, !this.light, this.still, f)
@@ -11137,7 +11244,7 @@ export class Renderer {
     // "Uyandı, Çekil!" kaçma anıdır: vuruşun kutlaması altında kalmaz (elle oynanan Agra)
     if (rising && this.pops.length) this.pops = this.pops.filter((q) => !q.big || q.follow)
     let up = sc * 6
-    if ((waking || tired || guard || rising || port) && x >= 0 && x <= this.canvas.width) {
+    if ((waking || tired || guard || rising || port) && x >= 0 && x <= this.W) {
       const en = this.lang === 'en'
       const left = Math.max(0, b.timer)
       // inişin dalgası daha yoldayken "Şimdi Bas!" demek oyuncuyu dalganın üstüne yolluyordu (26 Aralık 2026, elle oynanan Atina)
@@ -11158,14 +11265,14 @@ export class Renderer {
         c.font = small
         textWidth = Math.max(textWidth, c.measureText(badge).width)
       }
-      const width = Math.min(this.canvas.width - 6 * ls, textWidth + 7 * ls + face)
+      const width = Math.min(this.W - 6 * ls, textWidth + 7 * ls + face)
       const height = (tired ? 13 : portrait || badge ? 16 : 10) * ls
-      const bx = Math.max(ls * 3, Math.min(x - width / 2, this.canvas.width - width - 3 * ls))
+      const bx = Math.max(ls * 3, Math.min(x - width / 2, this.W - width - 3 * ls))
       const above = top - ls * 5 - height
       // uçan boss tepedeyken ad etiketi üstteki "İşareti Gör" kartlarının altında kalmaz: boss'un altına iner
-      const cards = waking && this.coachBottom ? this.coachBottom * this.canvas.height + 2 * ls : 0
+      const cards = waking && this.coachBottom ? this.coachBottom * this.H + 2 * ls : 0
       // boss tepedeyken (kalkanla asılı, yorgun, ayılırken) söz üst göstergenin altında kaybolmaz: o da boss'un altına iner
-      const bar = !waking && above < 64 * (this.canvas.height / Math.max(1, this.surface?.[1] ?? this.canvas.height))
+      const bar = !waking && above < 64 * this.wide * (this.canvas.height / Math.max(1, this.surface?.[1] ?? this.canvas.height))
       const low = bar || (cards > 0 && above < cards + 14 * ls)
       const by = low ? Math.max(cards, top + b.h * sc + 14 * ls) : above
       if (by >= 0) {
@@ -11248,7 +11355,7 @@ export class Renderer {
     const zs = sc * 1.6
     for (const [i, r] of this.lakeRuns.entries()) {
       const span = r.x1 - r.x0
-      if ((r.x1 - cx) * sc < -40 * sc || (r.x0 - cx) * sc > this.canvas.width + 40 * sc) continue
+      if ((r.x1 - cx) * sc < -40 * sc || (r.x0 - cx) * sc > this.W + 40 * sc) continue
       const period = 11
       const u = ((this.t + i * 3.7) % period) / period
       // yükselip batma: turun ortasında tam yüzeyde, uçlarda su altında
@@ -11476,8 +11583,8 @@ export class Renderer {
       // ekranın kenarı: nefes azaldıkça koyulaşan, nabız gibi atan mavi (yalnız 1. oyuncu; dört ince şerit, tam ekran katman değil)
       if (warn && p === w.player) {
         const a = (0.25 + (1 - p.air / AIR.warn) * 0.45) * (0.7 + 0.3 * Math.sin(this.t * 7)) + this.breathPulse * 0.15
-        const W = this.canvas.width
-        const H = this.canvas.height
+        const W = this.W
+        const H = this.H
         const d = Math.min(W, H) * 0.16
         const edge = (x: number, y: number, ww: number, hh: number, gx0: number, gy0: number, gx1: number, gy1: number) => {
           const g = c.createLinearGradient(gx0, gy0, gx1, gy1)
@@ -11487,7 +11594,7 @@ export class Renderer {
           c.fillRect(x, y, ww, hh)
         }
         c.save()
-        c.setTransform(1, 0, 0, 1, 0, 0)
+        this.view(1, 0, 0, 1, 0, 0)
         edge(0, 0, W, d, 0, 0, 0, d)
         edge(0, H - d, W, d, 0, H, 0, H - d)
         edge(0, 0, d, H, 0, 0, d, 0)
@@ -11503,7 +11610,7 @@ export class Renderer {
     if (d.k <= 0) return
     const c = this.ctx
     c.save()
-    c.setTransform(this.scale, 0, 0, this.scale, -Math.round(hdX * this.scale), -Math.round(hdY * this.scale))
+    this.view(this.scale, 0, 0, this.scale, -Math.round(hdX * this.scale), -Math.round(hdY * this.scale))
     drawDisco(c, d.x, d.y, HERO_SIZE, d.t, (d.t * BPM) / 60, smooth01(d.k), front, this.tier > 0)
     c.restore()
   }
@@ -11562,8 +11669,8 @@ export class Renderer {
     this.npcFresh.length = 0
     // Kadrajın dışındaki şehir insanı ne boyanır ne basılır: eskiden bölümdeki herkes her kare işleniyordu
     const half = NPC_SIZE
-    const right = cx + this.canvas.width / this.scale + half
-    const low = cy + this.canvas.height / this.scale + half * 1.4
+    const right = cx + this.W / this.scale + half
+    const low = cy + this.H / this.scale + half * 1.4
     let kept = 0
     for (const h of this.heroes) if (h.cache === undefined || (h.x > cx - half && h.x < right && h.y > cy - half && h.y < low)) this.heroes[kept++] = h
     this.heroes.length = kept
@@ -13465,8 +13572,8 @@ export class Renderer {
     this.coachKey = cue.id
     this.coachIn = Math.min(1, this.coachIn + dt * 6)
     const c = this.ctx
-    const u = Math.max(0.75, this.dpr)
-    const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
+    const u = Math.max(0.75, this.dpr) * this.wide
+    const small = this.H / u < 520 || this.W / u < 500
     const size = Math.round((small ? 13 : 15) * u)
     const box = Math.round((small ? 24 : 28) * u)
     const pad = 8 * u
@@ -13489,12 +13596,12 @@ export class Renderer {
     const p = w.player
     const px = (p.x + p.w / 2 - cx) * this.scale
     const top = (p.y + p.h - HERO_SIZE - 6 - cy) * this.scale
-    const x = Math.round(Math.max(8 * u, Math.min(this.canvas.width - W - 8 * u, px - W / 2)))
+    const x = Math.round(Math.max(8 * u, Math.min(this.W - W - 8 * u, px - W / 2)))
     // kısa ekranda ipucu kartı yolcunun başına dek iner; ekranın tepesindeki yolcunun üstünde de yer yoktur: işaret o sırada ayağının altında durur
     // (yer değiştirmesi için 24 px pay: üst üste zıplarken bir üste bir alta atlamaz)
     this.coachUnder = (small && k.card) || top - H - 4 * u < (this.coachUnder && this.coachIn > 0.2 ? 88 : 64) * u
     const under = this.coachUnder
-    const y0 = under ? Math.min(this.canvas.height - H - 8 * u, (p.y + p.h - cy) * this.scale + 6 * u) : Math.max(64 * u, top - H - 4 * u)
+    const y0 = under ? Math.min(this.H - H - 8 * u, (p.y + p.h - cy) * this.scale + 6 * u) : Math.max(64 * u, top - H - 4 * u)
     const y = Math.round(y0 + (1 - this.coachIn) * 6 * u)
     c.globalAlpha = this.coachIn
     c.fillStyle = 'rgba(16,18,46,0.9)'
@@ -13633,8 +13740,8 @@ export class Renderer {
     const k = this.dlgKeyBox
     if (!k || !this.dialogUp || !p.grounded || Math.abs(p.vx) >= SIGN_GATE.still) return false
     const r = this.canvas.getBoundingClientRect()
-    const x = ((px - r.left) / r.width) * this.canvas.width
-    const y = ((py - r.top) / r.height) * this.canvas.height
+    const x = ((px - r.left) / r.width) * this.W
+    const y = ((py - r.top) / r.height) * this.H
     const m = 14 * Math.max(0.75, this.dpr)
     if (x < k[0] - m || x > k[0] + k[2] + m || y < k[1] - m || y > k[1] + k[3] + m) return false
     return (this.dlgTap = true)
@@ -13670,7 +13777,7 @@ export class Renderer {
     ay -= lift
     const c = this.ctx
     const u = Math.max(0.75, this.dpr)
-    const W = this.canvas.width
+    const W = this.W
     const small = this.canvas.height / u < 520 || this.canvas.width / u < 500
     // okunaklı: gövde 13/15 px, satır aralığı geniş, satır en çok ~42 harf
     // Uzun tabela kısa ekrana sığmazsa önce genişler, sonra yazısı bir basamak iner (alt satırlar ekranın dışında kalıyordu)
@@ -13689,10 +13796,10 @@ export class Renderer {
     // Satır düzeni ve her kelimenin genişliği söz ile yazı ölçüsü değişmedikçe aynıdır: bir kez ölçülür. Her karede kelime kelime
     // `measureText` (yazı tipi değiştirip) yüzlerce çağrı yapıyordu, balon açıkken kare başına 5-14 ms (18 Aralık 2026 profili).
     // Yazı tipi yüklenirken ölçü değişir: anahtara `document.fonts.status` girer, yüklenince bir kez yeniden ölçülür.
-    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${big}|${W}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
+    const lkey = `${d.kind}|${d.text}|${d.name ?? ''}|${pw}|${small}|${u}|${big}|${this.canvas.width}x${this.canvas.height}|${this.pads}|${loc}|${this.textFont()}|${this.popFont()}|${document.fonts?.status ?? ''}`
     let L = this.dlgLayout
     // dokunmatikte sağ alttaki düğmeler yazıyı örtmesin
-    const floorY = this.canvas.height - (this.pads && small ? 86 * u : 0)
+    const floorY = this.H - (this.pads && small ? 86 * u : 0)
     const stale = L?.key !== lkey
     for (let fit = 0; stale && fit < 5 && (!fit || L!.bh > floorY - 76 * u); fit++) {
       const { size, lh, maxW } = dims(fit)
@@ -13995,7 +14102,7 @@ export class Renderer {
 
   /** Yol levhası: emaye boyalı, köşeleri yuvarlak, ince krem çerçeveli; yazı oyunun başlık yazısıyla. */
   private sign(c: Ctx, x: number, y: number, sc: number, label: string, color: string) {
-    if (x < -200 || x > this.canvas.width + 200) return
+    if (x < -200 || x > this.W + 200) return
     c.save()
     c.font = `700 ${(sc * 5.4).toFixed(1)}px ${this.popFont()}`
     const w = c.measureText(label).width + sc * 9

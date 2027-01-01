@@ -3051,7 +3051,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
     facts: [
       { title: 'Tanghulu', text: 'Beijing’s winter street sweet: hawthorn fruits are threaded on bamboo skewers and dipped in boiling sugar syrup, which sets as hard as glass when it cools. Sellers stick the skewers into a bundle of straw and carry it on their shoulders.' },
       { title: 'The Forbidden City', text: 'Completed in 1420, this palace city was home to the Ming and Qing emperors for five hundred years; it holds about 980 buildings. Folk tales say it has nine thousand nine hundred and ninety-nine and a half rooms. It has been a museum since 1925.' },
-      { title: 'The Great Wall', text: 'The wall is not a single wall but sections built over many centuries; all its branches together run for more than twenty thousand kilometres. The Mutianyu section north of Beijing was rebuilt in granite during the Ming era and has more than twenty watchtowers along the mountain ridge.' },
+      { title: 'The Temple of Heaven', text: 'Here the emperors prayed for a good harvest. The temple was completed in 1420; the great hall of today was rebuilt after lightning burnt it down in 1889. Twenty-eight wooden pillars carry its three-tiered blue roof, without a single nail.' },
     ],
     secret: { title: 'The Swallow Kite', text: 'The kite was invented in China more than two thousand years ago. Beijing’s traditional sha yan kite looks like a swallow with its wings spread; it is made of bamboo sticks and paper. When the spring wind rises, the sky over Beijing fills with kites.' },
     hints: [
@@ -3065,8 +3065,8 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Master Baoshan the Tanghulu Maker', text: 'Ni hao! Tanghulu is the sweet of a Beijing winter: I thread bright red hawthorns on bamboo skewers and dip them in boiling sugar; when the sugar cools it crackles like glass. The wind snatched three of them: one is on the roof of the Drum Tower, one on the roof of the great hall in the Forbidden City, and the last at the very top of the Temple of Heaven.' },
       { name: 'Auntie Lanfang the Cat Keeper', text: 'I have swept the courtyards of the Forbidden City for thirty years; the palace cats are my guests, and they chase the mice away. When you come down from the roof of the great hall, turn around: there is a dark doorway at the foot of the hall’s back wall, and someone left an old stamp inside.' },
       { name: 'Xiaoyu the Kite Flyer', text: 'In spring the wind blows from the northwest and the square fills with kites! Jump under the handle and hold on; the wind carries you to the right, and you rise a little in the middle of the ride. Let go at the end of the ditch. The real long flight is over the gate: don’t look at the thorns below, the kite drops you on the other side.' },
-      { name: 'Dehai the Erhu Player', text: 'My erhu has only two strings, but it plays a thousand songs. In this temple the emperors prayed for a good harvest; the three tiers of the altar are steps up to heaven. Use the two kites over the thorns one after the other: when the first one stops, hold right and jump, and the second waits for you. You reach the roofs of the hall with the wing rings.' },
-      { name: 'Uncle Guofeng the Wall Keeper', text: 'I have kept watch on the towers of Mutianyu for forty years. The wall follows the mountain ridge and its steps are steep; ride the cable car up and catch your breath in the tower. From tower to tower you cross on a kite; clear the ruined gap with a jump and a dash. The square gate is down below, at the end of the road.' },
+      { name: 'Dehai the Erhu Player', text: 'My erhu has only two strings, but it plays a thousand songs. In this temple the emperors prayed for a good harvest; the three tiers of the altar are steps up to heaven. I whisper at the echo wall and my erhu answers from the far end. Take a look at the roof of the hall: the wind blew something sugary up there.' },
+      { name: 'Uncle Guofeng the Wall Keeper', text: 'I have kept watch on the towers of Mutianyu for forty years. The wall is not one wall: it was built over centuries, and all its branches run past twenty thousand kilometres. Once, when smoke rose from one tower, the next lit its own fire; the news outran a horse.' },
     ],
     quips: ['The wind turns, and so can you: once more!', 'Have a bite of tanghulu and try again.', 'Even a kite doesn’t take off the first time.', 'The wall is ten thousand li long; take one more step.'],
   },
@@ -3086,7 +3086,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       'Damnoen Saduak: jump onto the sampan to cross the canal. The floating rafts sink under you: keep moving from one to the next, and swim if you fall in.',
       'Chao Phraya: the pier’s rotten planks break, so keep running. The boat to the other bank stops three tiles short of the shore: take a run and jump.',
       'Wat Arun: go through the passage under the guardian pillar. Wall jump between the pillar and the prang to the top, then climb down the other side.',
-      'Yaowarat: ride the tuk-tuk over the dug-up road. A flashing neon sign disappears, so jump onto the other as it appears; going down, wait for the stone below to light.',
+      'Yaowarat: jump into the tuk-tuk and ride it over the dug-up road. A flashing neon sign disappears, so jump onto the other as it appears.',
       'Sukhumvit: climb the station stairs and jump onto the BTS Skytrain; it carries you over the canal to the next station. Go down the stairs; the square gate is at the end of the avenue.',
     ],
     npcs: [
@@ -3095,7 +3095,7 @@ export const LEVELS_EN: Record<string, LevelEn> = {
       { name: 'Captain Prasert', text: 'Our orange-flag express boats race from pier to pier on the Chao Phraya. My boat waits at the stop: jump on, then jump onto the far pier. The little boat that crosses to the other bank stops before it reaches the shore; the current is strong, so when the boat stops, take a run and jump.' },
       { name: 'Nok the Ticket Clerk', text: 'The BTS Skytrain has run above the city since 1999, and it never gets stuck in the traffic below. Climb the station stairs, jump onto the car and don’t get off until the canal ends; the water below is dark and deep. Get off at the other station; the square gate is at the end of Sukhumvit.' },
     ],
-    quips: ['Mai pen rai: never mind, try again.', 'The Chao Phraya carries everything, it will carry you too.', 'The tuk-tuk will wait for you; take a breath.', 'When one neon goes dark, the other lights up. No rush.'],
+    quips: ['Mai pen rai: never mind, try again.', 'The Chao Phraya carries everything, it will carry you too.', 'The tuk-tuk will wait for you; take a breath.', 'Have some coconut water and try again.'],
   },
   semerkant: {
     name: 'Samarkand',

@@ -55,7 +55,7 @@ export class DashTrail {
     const sign = dx < 0 ? -1 : 1
     const r = Math.min(4.8, l * 0.26)
     c.save()
-    c.setTransform(cos, sin, -sign * sin, sign * cos, (this.toX - cx) * scale, (this.toY - cy) * scale)
+    c.transform(cos, sin, -sign * sin, sign * cos, (this.toX - cx) * scale, (this.toY - cy) * scale)
     c.globalAlpha = 0.73 * fade
     c.fillStyle = color
     c.beginPath()

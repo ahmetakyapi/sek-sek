@@ -102,6 +102,10 @@ Oyun her tazeleme hızında (60, 90, 120, 144, 240 Hz) ve her çözünürlükte 
   dikenli çukurda, `x` ekseninde gidip gelen tahtada ve duvar dibinde kadraj oynamaz; hafıza taşının sahtesi de basılacak yer sayılır. Yolcu en çok `dropMin` çizgisine çıkar
   (yerinde zıplayan göstergenin altına girmesin), o yüzden yatay ekrana en çok 8 karo sığar; 9 ve derininde `dropHints` işareti koşarken ve havada da çıkar.
   Ölçüm bütün gerçek haritalarda: `node scripts/run.mjs scripts/camera-drops.ts [şehir…] [--her 8] [--ayrinti --derin 8]`; kamera sabiti değişince koş (8 karoya dek koşarken görünmez ≤ %5 kalmalı).
+- **Derin inişte kadraj genişler (1 Ocak 2027, kullanıcı: "atlarken nereye düşüleceği gözükmüyor bazen").** 9 karo ve derin iniş yatay telefonda ve masaüstünde olağan kadraja
+  sığmaz. `widen` (`game/camera.ts`) kadrajı derinliğe göre en çok `CAM.wideMax` katına, saniyede en çok `CAM.wideV` kat hızla açar; inince kapanır. 8 karoya dek sığ inişte ve dikeyde
+  kadraj hemen hiç değişmez; co-op, Dar Kadraj, karanlık ve konuşmada kapalı. Tuval ve çizim ölçeği sabit kalır: **ana tuvalde `setTransform` yerine `this.view(...)`, tuval boyu
+  yerine `this.W` / `this.H` yazılır**; manzara ve ışık örtüsü ekrana bağlıdır (birim dönüşüm), hava (yağmur, rüzgâr, yıldız) `baseW` uzayında çizilip `wide` ile büyütülür; yardımcı çizimler `c.transform` kullanır. Yeni dünya çizimi bu kurala uymazsa derin inişte yerinden kayar.
 - **Kare içinde kayan hedef (21 Aralık 2026, baca fiziği turu).** Kadraj yayı ve yatay yaklaşım hedefi kare boyunca doğrusal ilerler sayar
   (`springRamp`, `approachRamp`; sabit hedefte `spring`/`approach` ile aynı). Eskiden hedef kare sonundaki değerde sabit sayılıyor, kenardan
   derin düşüşte 30 Hz kadraj 960 Hz'den bir kare önde gidiyordu (Şırnak masaüstü 17 px; şimdi 14 / 7,7 / 4,2, telefon 8,7 / 5,2 / 3,1). Ön süzgeç

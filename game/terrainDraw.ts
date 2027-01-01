@@ -5649,7 +5649,7 @@ export class TerrainHD {
     const x1 = Math.min(this.crumbleRows.length - 1, Math.floor((camX + devW / sc) / T))
     const bottom = camY + devH / sc
     c.save()
-    c.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc)
+    c.transform(sc, 0, 0, sc, -camX * sc, -camY * sc)
     c.lineJoin = 'round'
     c.lineCap = 'round'
     for (let tx = x0; tx <= x1; tx++) {

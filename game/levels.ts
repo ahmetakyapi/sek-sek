@@ -7095,7 +7095,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'pekin',
-    parts: [105, 205, 317, 429],
+    parts: partStarts(pekinRoad),
     city: 'pekin',
     book: 'asya',
     country: 'Çin',
@@ -7110,8 +7110,8 @@ export const ASIA: LevelDef[] = [
       { name: 'Tanghulucu Baoshan Usta', look: 'eo2wsG', text: 'Ni hao! Tanghulu Beijing kışının şekeridir: kıpkırmızı alıçları bambu şişlere dizer, kaynar şekere batırırım; şeker soğuyunca cam gibi çıtırdar. Üçünü rüzgâra kaptırdım: biri Davul Kulesi’nin damında, biri Yasak Şehir’in büyük salonunun damında, sonuncusu Cennet Tapınağı’nın en tepesinde.' },
       { name: 'Kedici Lanfang Teyze', look: 'ky2bgK', text: 'Otuz yıldır Yasak Şehir’in avlularını süpürürüm; saray kedileri de benim misafirim, fareleri onlar kovalar. Büyük salonun damından inince arkana dön: salonun arka yüzünün dibinde karanlık bir kapı var, içinde biri eski bir pul unutmuş.' },
       { name: 'Uçurtmacı Xiaoyu', look: 'kg2bsQ', text: 'Baharda kuzeybatıdan rüzgâr eser, meydan uçurtmayla dolar! Tutamağın altında zıpla, tutun; rüzgâr seni sağa taşır, yolun ortasında biraz yükselirsin. Hendeğin sonunda bırak. Asıl uzun uçuş kapının üstünden: aşağıdaki dikenlere bakma, uçurtma seni öbür yana bırakır.' },
-      { name: 'Erhucu Dehai', look: 'ey2VwPu', text: 'Erhumun iki teli var ama bin türkü çalar. Bu tapınakta imparatorlar iyi hasat için dua ederdi; sunağın üç katı göğe çıkan basamaktır. Dikenlerin üstündeki iki uçurtmayı art arda kullan: birincisi durunca sağa basıp zıpla, ikincisi seni bekler. Salonun damlarına kanat halkasıyla çıkılır.' },
-      { name: 'Sur Bekçisi Guofeng Amca', look: 'eo3ksD', text: 'Kırk yıldır Mutianyu’nun burçlarında bekçilik ederim. Sur dağın sırtını izler, basamakları diktir; teleferikle çık, soluğunu burçta topla. Burçtan burca uçurtmayla geçilir; yıkık gediği zıpla + dash ile aş. Meydan kapısı aşağıda, yolun sonunda.' },
+      { name: 'Erhucu Dehai', look: 'ey2VwPu', text: 'Erhumun iki teli var ama bin türkü çalar. Bu tapınakta imparatorlar iyi hasat için dua ederdi; sunağın üç katı göğe çıkan basamaktır. Yankı duvarında fısıldarım, erhunun sesi öbür uçtan döner. Salonun damına bir bak: rüzgâr oraya şekerli bir şey uçurmuş.' },
+      { name: 'Sur Bekçisi Guofeng Amca', look: 'ey3ksD', text: 'Kırk yıldır Mutianyu’nun burçlarında bekçilik ederim. Sur tek bir duvar değildir: yüzyıllar boyunca örülmüş, bütün kolları yirmi bin kilometreyi aşar. Eskiden bir burçta duman yükseldi mi öbürü de ateş yakardı; haber at koşusunu geçerdi.' },
     ],
     medals: [180, 245, 330],
     quips: ['Rüzgâr döner, sen de dön: bir daha!', 'Bir tanghulu ısır, yeniden dene.', 'Uçurtma da ilk seferde havalanmaz.', 'Sur on bin li uzunluğunda; bir adım daha at.'],
@@ -7120,7 +7120,7 @@ export const ASIA: LevelDef[] = [
     facts: [
       { title: 'Tanghulu', text: 'Beijing’in kış sokak tatlısıdır: alıç meyveleri bambu şişlere dizilip kaynar şeker şurubuna batırılır, şeker soğuyunca cam gibi sertleşir. Satıcılar şişleri saman demetine saplayıp omuzlarında taşır.' },
       { title: 'Yasak Şehir', text: '1420’de tamamlanan saray kenti beş yüz yıl boyunca Ming ve Qing imparatorlarının evi oldu; içinde yaklaşık 980 yapı vardır. Halk arasında 9.999 buçuk odası olduğu anlatılır. 1925’ten beri müzedir.' },
-      { title: 'Çin Seddi', text: 'Sur tek bir duvar değil, yüzyıllar boyunca örülmüş kesimlerden oluşur; bütün kolları yirmi bin kilometreyi aşar. Beijing’in kuzeyindeki Mutianyu kesimi Ming döneminde granitten yeniden örüldü, dağın sırtında yirmiden fazla burcu vardır.' },
+      { title: 'Cennet Tapınağı', text: 'İmparatorlar burada iyi hasat için dua ederdi. Tapınak 1420’de tamamlandı; bugünkü büyük salon 1889’daki yıldırım yangınından sonra yeniden yapıldı. Üç katlı mavi damı yirmi sekiz ahşap direk taşır, çatısında tek çivi yoktur.' },
     ],
     secret: { title: 'Kırlangıç Uçurtma', text: 'Uçurtma Çin’de iki bin yılı aşkın süre önce icat edildi. Beijing’in geleneksel sha yan uçurtması kanatlarını açmış bir kırlangıca benzer; bambu çubuk ve kâğıttan yapılır. Baharda rüzgâr çıkınca Beijing göğü uçurtmayla dolar.' },
     hints: [
@@ -7134,7 +7134,7 @@ export const ASIA: LevelDef[] = [
   },
   {
     id: 'bangkok',
-    parts: [99, 202, 295, 395],
+    parts: partStarts(bangkokRoad),
     city: 'bangkok',
     book: 'asya',
     country: 'Tayland',
@@ -7151,7 +7151,7 @@ export const ASIA: LevelDef[] = [
       { name: 'Bilet Görevlisi Nok', look: 'kg3bsR', text: 'BTS havarayı 1999’dan beri şehrin üstünden geçer, aşağıdaki trafiğe hiç takılmaz. İstasyonun merdivenlerinden çık, vagona zıpla, kanal bitene dek inme; altındaki su kara ve derindir. Öbür istasyondan in, meydan kapısı Sukhumvit’in sonunda.' },
     ],
     medals: [150, 210, 290],
-    quips: ['Mai pen rai: dert etme, bir daha dene.', 'Chao Phraya her şeyi taşır, seni de taşır.', 'Tuk-tuk seni bekler; bir nefes al.', 'Neon söndü mü, öbürü yanar. Acele etme.'],
+    quips: ['Mai pen rai: dert etme, bir daha dene.', 'Chao Phraya her şeyi taşır, seni de taşır.', 'Tuk-tuk seni bekler; bir nefes al.', 'Bir hindistancevizi suyu iç, yeniden dene.'],
     item: 'Mangolu Pirinç',
     intro: 'Damnoen Saduak’ın yüzen pazarında sampana bin, batan salların üstünden geç. Chao Phraya’da çürük iskele tahtalarından ekspres tekneye atla, karşı yakaya akıntının üstünden zıpla. Wat Arun’un dik basamaklarından prangın tepesine çık, Yaowarat’ta kazılmış yolu tuk-tukla aş ve neon tabelaların ritmini yakala. Sukhumvit’te BTS havarayıyla kara kanalın üstünden süzül. Meydan yolunda Büyük Saray’ın gongları altın ve kırmızı kapıların yerini değiştirir.',
     facts: [
@@ -7164,7 +7164,7 @@ export const ASIA: LevelDef[] = [
       'Damnoen Saduak: kıyıdaki sampana zıpla, seni karşıya götürür. Yüzen sallar basınca batar: durmadan birinden öbürüne geç, düşersen yüz.',
       'Chao Phraya: iskelenin çürük tahtaları kırılır, durmadan koş. Öbür yakaya geçen tekne kıyıya üç karo kala durur: koşup zıpla.',
       'Wat Arun: bekçi sütununun altındaki geçitten gir. Sütunla prang arasında duvardan duvara sekerek tepeye çık, öbür yandan in.',
-      'Yaowarat: kazılmış yolu tuk-tukla geç. Yanıp sönen neon tabela kaybolur, öbürü belirirken üstüne zıpla; inerken aşağıdaki taşın yanmasını bekle.',
+      'Yaowarat: tuk-tukun içine zıpla, kazılmış yolu onunla geç. Yanıp sönen neon tabela kaybolur: öbürü belirirken üstüne zıpla.',
       'Sukhumvit: istasyonun merdivenlerinden çık, BTS havarayına zıpla; kanalın üstünden öbür istasyona götürür. Merdivenlerden in; meydan kapısı caddenin sonunda.',
     ],
     map: roadMap(bangkokRoad),

@@ -626,7 +626,7 @@ export const FLAG_MOMENTS: Record<CityKey, [string, string][]> = {
   bangkok: [
     ['Bir sampandan ‘Mamuang, mamuang!’ diye seslendiler; taze mango satılıyor.', 'Someone called out ‘Mamuang, mamuang!’ from a sampan; fresh mangoes are for sale.'],
     ['Bir tapınağın saçağındaki küçük çanlar tınladı.', 'The little bells on a temple’s eaves chimed.'],
-    ['Turuncu cüppeli bir keşiş sessizce önünden geçti.', 'A monk in an orange robe walked quietly past.'],
+    ['Bir tapınaktan keşişlerin sabah duası duyuldu.', 'The monks’ morning chant drifted out of a temple.'],
     ['Bir tuk-tuk şoförü korna çalıp el salladı.', 'A tuk-tuk driver honked and waved.'],
   ],
   semerkant: [

@@ -131,6 +131,15 @@ export function backdropPan(x: number, y: number, range: number, slack: readonly
   return [way * Math.min(slack[0], range * DRIFT * scale), slack[1] - Math.max(0, Math.min(slack[1], y * DRIFT * scale))]
 }
 
+/** ekranda görünen kadraj, manzara tuvalinin oranı: [x, y, en, boy] */
+export type Frame = [number, number, number, number]
+
+/** Parça değişirken kadrajın yolu (`k` 0..1): yumuşak kalkar, yumuşak durur; iki ucu da resmin içinde olduğundan yol da içindedir. */
+export function backdropGlide(from: Frame, to: Frame, k: number): Frame {
+  const e = k * k * k * (k * (6 * k - 15) + 10)
+  return from.map((v, i) => v + (to[i] - v) * e) as Frame
+}
+
 /** Kadraj tuvalinin boyu (cihaz pikseli) */
 export const backdropRoom = (w: number, h: number): [number, number] => [Math.round(w * ROOM[0]), Math.round(h * ROOM[1])]
 

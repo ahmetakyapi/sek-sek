@@ -440,9 +440,9 @@ export class Atmosphere {
   /**
    * Önde süzülenler (ana tuval, cihaz pikseli; temel kademede yalnız orta derinlik); zengin kademede (`rich`) ek olarak en uzak ve en yakın katman, ışık zerrelerinin
    * parlayan (`lighter`) karışımı. (Alt kenardaki koyu ön plan otları 26 Kasım 2026'da kaldırıldı: taşın üstünde gereksiz
-   * leke gibi duruyordu.) `shelter`: dünya noktasının en yakın kapalı odaya uzaklığı; süzülen, duvara değmeden söner.
+   * leke gibi duruyordu.) `wide`: kadrajın genişlemesi, süzülenler ona uymaz (savrulmasın). `shelter`: dünya noktasının en yakın kapalı odaya uzaklığı; süzülen, duvara değmeden söner.
    */
-  front(c: Ctx, W: number, H: number, t: number, camX: number, camY: number, scale: number, dpr: number, night: number, rich: boolean, shelter?: (x: number, y: number) => number) {
+  front(c: Ctx, W: number, H: number, t: number, camX: number, camY: number, scale: number, wide: number, dpr: number, night: number, rich: boolean, shelter?: (x: number, y: number) => number) {
     // süzülenler: üç derinlik; ekranın etrafında sarılır, kamerayla derinliğine göre kayar
     const css = dpr
     // kameradan hızlı kayan şey göz ucunda baş döndürür: en yakın katman bile dünyadan hızlı değil
@@ -461,7 +461,7 @@ export class Atmosphere {
       const px = (((ox % span) + span) % span) - 40 * css
       const py = (((oy % spanY) + spanY) % spanY) - 40 * css
       const size = Math.round(sizes[mt.z] * css * (mt.kind === 'mote' ? 1.4 : 1))
-      const open = shelter ? Math.min(1, (shelter(px / scale + camX, py / scale + camY) - size / scale) / FADE) : 1
+      const open = shelter ? Math.min(1, (shelter((px * wide) / scale + camX, (py * wide) / scale + camY) - (size * wide) / scale) / FADE) : 1
       if (open <= 0) continue
       const img = this.sprite(mt.kind, mt.hue, size, Math.round(blurs[mt.z] * css))
       const twinkle = mt.kind === 'mote' ? 0.55 + 0.45 * Math.sin(t * 1.3 + mt.phase * 3) : 1

@@ -8,7 +8,7 @@
  *
  *   npx tsx scripts/camera-drops.ts [şehir…] [--her 6] [--ayrinti] [--derin 8]     (--her n: her n'inci şehir; harita değişmez, bölüm oynanmaz)
  */
-import { observe, stepCamera, type CamState } from '../game/camera'
+import { observe, stepCamera, widen, type CamState } from '../game/camera'
 import { ALL_LEVELS } from '../game/levels'
 import { ONEWAY, World, restore, snapshot } from '../game/sim'
 import { T, emptyInput, type LevelDef } from '../game/types'
@@ -65,15 +65,22 @@ export function drops(level: LevelDef, screens: (keyof typeof SCREENS)[] = ['dik
     if (!p.grounded || p.dead) continue
     const from = snapshot(w)
     for (const screen of screens) {
-      const { vw, vh } = SCREENS[screen]
+      const base = SCREENS[screen]
       const shot = (still: boolean) => {
         restore(w, from)
+        let { vw, vh } = base
+        const frame = () => {
+          const k = widen(w, cam, 1 / 60, base.vh)
+          vw = base.vw * k
+          vh = base.vh * k
+          stepCamera(w, cam, 1 / 60, vw, vh)
+        }
         const cam: CamState = { x: p.x - vw / 2, y: p.y - vh / 2, pads: screen !== 'masaustu' }
         // kadraj oturur: dünya donukken (saat ilerlemez, aşağı bakış açılmaz), sonra inişin ardından 0,3 sn'lik duruş
         for (let i = 0; i < 126; i++) {
           observe(w, cam, vw)
           if (i >= 90) w.step(STEP, emptyInput())
-          if (i < 90 || i % 2) stepCamera(w, cam, 1 / 60, vw, vh)
+          if (i < 90 || i % 2) frame()
         }
         w.events.length = 0
         const feet = p.y + p.h
@@ -87,7 +94,7 @@ export function drops(level: LevelDef, screens: (keyof typeof SCREENS)[] = ['dik
           observe(w, cam, vw)
           w.step(STEP, { ...emptyInput(), right: dir > 0 && !stop, left: dir < 0 && !stop, jump: jump || off >= 0, jumpPressed: jump })
           w.events.length = 0
-          if (i % 2) stepCamera(w, cam, 1 / 60, vw, vh)
+          if (i % 2) frame()
           if (off < 0 && !p.grounded) {
             if (p.y + p.h > feet + T || p.dead || p.hang || p.ride) return null
             off = i

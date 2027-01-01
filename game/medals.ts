@@ -80,8 +80,8 @@ export const SOLVER_TIME: Record<string, number> = {
   tokyo: 115.7,
   kyoto: 109.4,
   seul: 104.3,
-  pekin: 124.7,
-  bangkok: 104.5,
+  pekin: 124.7, // 1 Ocak 2027: harita kısaldı, ölçülen 117.4; eski değer durur (semerkant gibi)
+  bangkok: 104.5, // 1 Ocak 2027: harita kısaldı, ölçülen 102.9; eski değer durur
   semerkant: 106.2, // 1 Ocak 2027: harita kısaldı, ölçülen 99.7 (meydan yolu dahil); kazanılmış madalya düşmesin diye eski değer durur
   sanfrancisco: 88.4,
   jaipur: 90.6,

@@ -107,18 +107,17 @@ function beyond(w: World, tx: number, row: number, edge: number, step: number): 
   return { danger: true, crack: false }
 }
 
-/** İşaretleri ekran çözünürlüğünde çizer: `alpha` yumuşak giriş ve çıkış */
+/** İşaretleri ekran çözünürlüğünde çizer: `alpha` yumuşak giriş ve çıkış. Çağıranın dönüşümü korunur (genişleyen kadraj, render.ts `view`) */
 export function drawEdgeHints(c: CanvasRenderingContext2D, runs: EdgeRun[], camX: number, scale: number, height: number, alpha: number) {
   const u = scale
   c.save()
-  c.setTransform(1, 0, 0, 1, 0, 0)
   c.globalAlpha = alpha
   c.lineJoin = c.lineCap = 'round'
   for (const r of runs) {
     c.save()
     // yukarı kenar aynı çizimin aynası; üst göstergenin altında kalmasın diye biraz içeride
     if (r.side === 'up') c.translate(0, 1 * u)
-    else c.setTransform(1, 0, 0, -1, 0, height - 1 * u)
+    else c.transform(1, 0, 0, -1, 0, height - 1 * u)
     const x0 = (r.a * T - camX) * u
     const x1 = ((r.b + 1) * T - camX) * u
     if (r.danger) {
@@ -181,7 +180,7 @@ export function targetHint(w: World, camX: number, camY: number, vw: number, vh:
 
 export function drawTargetHint(c: CanvasRenderingContext2D, h: { x: number; y: number; angle: number }, scale: number, alpha: number) {
   c.save()
-  c.setTransform(scale, 0, 0, scale, h.x * scale, h.y * scale)
+  c.transform(scale, 0, 0, scale, h.x * scale, h.y * scale)
   c.globalAlpha = alpha
   c.lineJoin = c.lineCap = 'round'
   c.fillStyle = 'rgba(28,20,44,0.82)'

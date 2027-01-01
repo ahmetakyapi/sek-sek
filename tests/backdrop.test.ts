@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backdropHaze, backdropPan, backdropShot, backdropStarts } from '@/game/paintings'
+import { backdropHaze, backdropGlide, backdropPan, backdropShot, backdropStarts } from '@/game/paintings'
 import { CITY } from '@/game/art'
 import { calmLayer, journeyLight, moodOf } from '@/game/atmosphere'
 
@@ -80,6 +80,20 @@ describe('manzaranın sahneleri', () => {
         for (let i = 1; i < n; i++) expect(Math.abs(shots[i][0] - shots[i - 1][0]) + Math.abs(shots[i][2] - shots[i - 1][2])).toBeGreaterThan(0.05)
         if (n > 1) expect(shots[n - 1][0] + shots[n - 1][2]).toBeCloseTo(1)
       }
+  })
+  it('kadraj yenisine kayar: uçlar tam, arası resmin içinde ve tek yönde, başı sonu yavaş', () => {
+    const a = backdropShot(0, 5), b = backdropShot(1, 5)
+    const at = (k: number) => backdropGlide(a, b, k)
+    expect(at(0)).toEqual(a)
+    at(1).forEach((v, i) => expect(v).toBeCloseTo(b[i], 6))
+    let last = a[0]
+    for (let k = 0.05; k <= 1; k += 0.05) {
+      const [x, y, w, h] = at(k)
+      expect(Math.min(x, y) >= 0 && x + w <= 1.0001 && y + h <= 1.0001).toBe(true)
+      expect(x).toBeGreaterThanOrEqual(last)
+      last = x
+    }
+    expect(at(0.1)[0] - a[0]).toBeLessThan((b[0] - a[0]) * 0.02)
   })
   it('sahne yol parçasında değişir, meydan yolu kendi sahnesidir; kaydı olmayan haritada da sınırlar vardır', () => {
     expect(backdropStarts(600, [90, 180], 480)).toEqual([90, 180, 480])

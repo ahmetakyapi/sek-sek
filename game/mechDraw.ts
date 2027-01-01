@@ -322,15 +322,26 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
   c.globalAlpha = 1
 }
 
+/** düğmeli blokların iki rengi [yüz, koyu]; şehrin kendi çifti renk görme kipinde devreye girmez */
+const BLOCK_COLORS: Partial<Record<string, [[string, string], [string, string]]>> = {
+  bangkok: [['#eebc3e', '#b07a1a'], ['#d8443c', '#8a1e22']],
+  pekin: [['#d8443c', '#8a1e22'], ['#eebc3e', '#b07a1a']],
+}
+function blockColor(city: string, a: boolean): [string, string] {
+  const own = cb.mode === 'yok' ? BLOCK_COLORS[city]?.[a ? 0 : 1] : undefined
+  return own ?? [cbc(a ? '#e8794a' : '#4aa8e0'), cbc(a ? '#c8582a' : '#2a7ab0')]
+}
+
 export type BlockSkin = 'shadow' | 'daynight' | undefined
 
 function switchBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number, skin: BlockSkin) {
   const a = t === BLOCK_A
   const solid = a ? !w.switchOn : w.switchOn
   // shadow play: curtain and silhouette; day and night: sun stone and moon stone
-  const col = skin === 'shadow' ? (a ? '#f0dca8' : '#3a2a44') : skin === 'daynight' ? (a ? '#f2c14e' : '#8ab4e8') : cbc(a ? '#e8794a' : '#4aa8e0')
-  const deep = skin === 'shadow' ? (a ? '#c8ac6c' : '#1e1426') : skin === 'daynight' ? (a ? '#c8922a' : '#4a6ea8') : cbc(a ? '#c8582a' : '#2a7ab0')
-  stamp(c, v, `sw${a}${solid}${skin}${col}${cb.mode !== 'yok'}`, x, y, T, T, 1, (g) => {
+  const own = blockColor(w.level.city, a)
+  const col = skin === 'shadow' ? (a ? '#f0dca8' : '#3a2a44') : skin === 'daynight' ? (a ? '#f2c14e' : '#8ab4e8') : own[0]
+  const deep = skin === 'shadow' ? (a ? '#c8ac6c' : '#1e1426') : skin === 'daynight' ? (a ? '#c8922a' : '#4a6ea8') : own[1]
+  stamp(c, v, `sw${w.level.city === 'pekin'}${a}${solid}${skin}${col}${cb.mode !== 'yok'}`, x, y, T, T, 1, (g) => {
     if (!solid) ghost(g, skin === 'shadow' && !a ? '#8a72a0' : col, false)
     else {
       slab(g, col, deep)
@@ -339,6 +350,21 @@ function switchBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number,
       box(g, 3.9, 4, 8.8, 8.7, 1.5, mix(col, deep, 0.28))
       line(g, [4.6, 4.7, 11.4, 4.7], 0.7, 'rgba(255,250,225,0.38)')
       if (skin === 'shadow') box(g, 5.4, 5.4, 5.4, 5.4, 1, deep)
+      // Beijing'in kâğıt feneri (tabela "fener" der): taşın ortasında yanan fener, altın kapaklar
+      if (w.level.city === 'pekin') {
+        box(g, 3.1, 3.1, 9.9, 9.8, 1.6, mix(deep, '#1c1020', 0.35))
+        oval(g, 8.1, 8.1, 4.5, 3.4, mix(col, '#fff4d0', 0.25))
+        oval(g, 8.1, 8.1, 2.2, 2.9, mix(col, '#fff4d0', 0.65))
+        for (const q of [1.2, 3]) {
+          g.beginPath()
+          g.ellipse(8.1, 8.1, q, 3.4, 0, 0, TAU)
+          g.lineWidth = 0.5
+          g.strokeStyle = deep
+          g.stroke()
+        }
+        for (const q of [3.9, 11]) box(g, 6.2, q, 3.8, 1.2, 0.3, '#ffe9a8')
+        line(g, [8.1, 12.2, 8.1, 12.9], 0.7, '#ffe9a8')
+      }
       if (skin === 'daynight') {
         oval(g, 8.2, 8.4, 3.1, 3.1, a ? '#fff4c8' : '#e8f0ff')
         if (!a) oval(g, 9.8, 7.4, 2.7, 2.7, mix(col, deep, 0.28))
@@ -446,11 +472,28 @@ export function drawSwitchTiles(c: Ctx, v: View, w: World, skin: BlockSkin) {
     }
 }
 
+/** Bangkok'un gongu: plakanın ardında ahşap askı ve pirinç disk; çalınca disk yana savrulur */
+function gongStand(c: Ctx, v: View, x: number, y: number, col: string, down: boolean) {
+  stamp(c, v, `gong${col}${down}`, x, y, 24, 28, 1, (g) => {
+    for (const px of [2.6, 19.8]) box(g, px, 3, 1.8, 24, 0.6, '#8a4a2c', '#4a2418', 0.5)
+    box(g, 0.6, 1.4, 22.8, 2.4, 1, '#a85c34', '#4a2418', 0.5)
+    const dx = down ? 1.6 : 0
+    line(g, [9 , 3.8, 9 + dx, 7], 0.5, '#e8d8b0')
+    line(g, [15, 3.8, 15 + dx, 7], 0.5, '#e8d8b0')
+    oval(g, 12 + dx, 13.4, 7.2, 7.2, '#6a4210')
+    oval(g, 12 + dx, 13.2, 6.5, 6.5, '#d8a038')
+    oval(g, 11.6 + dx, 12.8, 5, 5, '#f0c860')
+    oval(g, 12 + dx, 13.2, 2.4, 2.4, col)
+  })
+}
+
 export function drawPlates(c: Ctx, v: View, w: World) {
-  const col = cbc(w.switchOn ? '#4aa8e0' : '#e8794a')
+  const col = blockColor(w.level.city, !w.switchOn)[0]
+  const gong = w.level.city === 'bangkok'
   for (const p of w.plates) {
     if (p.x + 16 < v.x || p.x - 2 > v.x + v.w || p.y + 6 < v.y || p.y - 2 > v.y + v.h) continue
     const down = p.pressed
+    if (gong) gongStand(c, v, p.x - 5, p.y - 24, col, down)
     stamp(c, v, `pl${col}${down}`, p.x - 1, p.y, 16, 4, 1, (g) => {
       box(g, 0.3, 2.5, 15.4, 1.6, 0.7, '#4a4258', '#241c30', 0.5)
       const top = down ? 1.9 : 0

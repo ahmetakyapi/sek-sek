@@ -18,7 +18,7 @@ export const TIP_SHORT: Readonly<Record<string, readonly [tr: string, en: string
   dashRing: ['İçinden dash ile geç: havada bir dash daha kazanırsın.', 'Dash through it to earn another dash in mid-air.'],
   switch: ['Basınca renkli taşlar yer değiştirir.', 'Step on it and the coloured blocks swap.'],
   key: ['Kapı kilitli: önce anahtarı bul.', 'The door is locked: find the key first.'],
-  swim: ['Turkuaz suda zıplama kulaçtır. Dişli lacivert suya değme.', 'Swim in turquoise water. Never touch dark, jagged water.'],
+  swim: ['Turkuaz suda zıplama kulaçtır. Dişli köpüklü suya değme.', 'Swim in turquoise water. Never touch water with jagged foam.'],
   rope: ['Zıplayıp değ, tutunursun. Uzaksa dash at: biterken tutunursun.', 'Jump and touch it to grab on. If it is far, dash: you grab as it ends.'],
   cable: ['Altından zıpla, tutun. Zıplayınca bırakırsın.', 'Jump up to hang on. Jump again to let go.'],
   rhythm: ['Yanıp sönen taş kaybolur: öbürüne zıpla.', 'A blinking block is about to vanish: jump to the other.'],
