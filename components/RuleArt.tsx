@@ -219,29 +219,30 @@ function glyph(rule: DailyRule) {
         </>
       )
     case 'kanatli':
-      // açık kanat ve havadaki ikinci sıçrayışın oku
+      // açık kanat ve havadaki ikinci sıçrayışın çift oku
       return (
         <>
-          <path d="M3.5 16.5c1.5-6 6-9.5 12.5-10-1.2 1.6-2.6 2.6-4.2 3.2 1.8.1 3.2.6 4.2 1.4-1.8.8-3.6 1.1-5.4 1 1.2.8 1.9 1.7 2.3 2.7-3.2.9-6.3 1.4-9.4 1.7z" fill="currentColor" fillOpacity=".25" />
-          <path d="M19 21v-7M16.5 16.5 19 14l2.5 2.5" />
+          <path d="M1.500 15.500c1.500-6 6-9.500 12.500-10-1.200 1.600-2.600 2.600-4.200 3.200 1.800.1 3.200.6 4.200 1.400-1.800.8-3.600 1.100-5.400 1 1.200.8 1.900 1.700 2.300 2.700-3.200.9-6.300 1.400-9.400 1.700z" fill="currentColor" fillOpacity=".3" />
+          <path d="M14.800 16l3.200-3.200 3.200 3.200M14.800 21l3.200-3.200 3.200 3.200" strokeWidth="2.200" />
         </>
       )
     case 'hizlikosu':
-      // hız çizgileri ve koşan ayak
+      // kanatlı koşu ayakkabısı ve arkasında hız çizgileri
       return (
         <>
-          <path d="M2.5 8h5M2 12h4M2.5 16h3.5" />
-          <path d="M9 18h11a1.5 1.5 0 0 0 .2-3l-4.2-1-2.6-5.5H10.2z" fill="currentColor" fillOpacity=".25" />
-          <path d="M12.5 11.5h2M13.6 13.6h2" />
+          <path d="M8 17.500V8.500l4.500-.5 2.700 4 5 1.700c1.200.5 1.800 1.600 1.800 2.800v1z" fill="currentColor" fillOpacity=".3" />
+          <path d="M8 20.500h14" strokeWidth="2.400" />
+          <path d="M13 11l-2 1M15 13.200l-2 1" />
+          <path d="M5 8.500H1.800M5 12.800H3M5 17H1.800" strokeWidth="2.200" />
         </>
       )
     case 'suzulus':
-      // tüy ve süzülen iz
+      // rüzgârın taşıdığı tüy: altında iki hava akımı
       return (
         <>
-          <path d="M7 15C9 8.5 13.5 4.5 20 3.5c-1 6.5-5.4 10.8-13 11.5z" fill="currentColor" fillOpacity=".25" />
-          <path d="M7 15l7.5-7.5" />
-          <path d="M3 13.5q1.5 4 5 5.5t9 1" strokeDasharray="1.8 2.2" />
+          <path d="M5.500 14C6 7.500 11.500 3 20.500 2.500c.300 3.400-.7 6.200-2.700 8.200l-2.300-.2 1 1.400C13.500 14 9.500 14.800 5.500 14z" fill="currentColor" fillOpacity=".3" />
+          <path d="M2.500 17C6 11.500 10 8.300 15 6.300" />
+          <path d="M7 18.500c3-1.500 5.500 1.300 8.500 0 1.800-.8 3.300-1 5-.3M10 21.800c2.400-1 4.300.8 7-.1" />
         </>
       )
     case 'ceza':

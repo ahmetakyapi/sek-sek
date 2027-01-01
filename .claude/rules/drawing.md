@@ -81,6 +81,11 @@ paths:
   gerçeğinin yanında dekor olarak çizilmez, hedef sanılır (Los Angeles, elle oynandı).
 - Birimler: karakterler 100 birim boyunda (ayak tabanı orta noktası 0,0); boss’lar dünya pikselinde
   (gövde kutusunun taban ortası 0,0; `setInkWidth` dış hattı ona göre inceltir); zemin dünya pikselinde, parça parça önbellekte.
+- **Boss malzemesi dokudan gelir (1 Ocak 2027).** Ortak ışık (`bossLight`) malzeme başına bir kez boyanır: `STUFF` şehrin boss'unu metal, taş, ahşap, kürk, tüy, sır
+  ya da hamur sayar, `surface` o malzemenin izini (cila şeridi, taş oyuğu, damar, kıl, tüy sırası) ışığa katar. Yeni boss'un belirgin bir malzemesi varsa `STUFF`a yazılır (kar, kumaş, sis: yazılmaz, düz fırça izi alır). Doku `warmStep`te önceden boyanır, `recover`da bırakılır.
+  Kenar ışığı iki yandadır (sol üst ılık, sağ alt serin: koyu boss koyu arkadan ayrılır). Çok sayıda ince çizgi `marks`, benek `dots` ile tek boyamada konur.
+- **Yetenek nesneleri tek dil (1 Ocak 2027).** `drawThing` halkaları `hoop`, dolum göstergesi `refill` ile çizilir (dolarken içinde yeteneğin soluk simgesi durur). Çizim
+  değişince `scripts/art/glossary.cjs` ile sözlük şeridi yeniden basılır.
 - **Boss hacmi ortak fırçadan gelir (5 Aralık 2026, görsel revizyon).** `bossDraw.ts` içindeki yerel `blob` gölgeyi iki
   kademede (geniş serin-mor + dar koyu çekirdek) ve ışık yanında kenar ışığıyla verir: tek kırpma, üç düz bant (dördüncü
   ılık bant pahalı ve az görünür, eklenmedi). Işık ekranda hep sol üstte: aynalanan çizimde yön `LIT` ile düzeltilir, elle
@@ -165,6 +170,8 @@ paths:
   dikişinde iki kat koyulaşmaz; yarı saydam yeni öğe de bu kurala uyar). Kar kapaklı şehirde eşya üstüne kar kapağı alır. Zengin kademede (`TerrainHD` 5. parametre `rich`, render `tier === 2`)
   temas gölgesi iki katmanlı, parıltı ve fener ışığı var; temel kademede yalnız şekil. Yeni eşya: `PropKind`a ekle, `drawProp`ta çiz (≤ 24 px, tek karo, ~100 çağrı altı), `PROP_KINDS`a yaz; test sınırları kendiliğinden denetler.
   Föy: `node scripts/art/props.cjs out.png [--snow] [--basic]` bütün eşyaları tek PNG'de gösterir. Ölçüm (`terrain.cjs --olc`, 8 şehir, eski/yeni yan yana 3 tur): 0,869 -> 0,861 ms/hücre (gürültü içinde).
+- **Zemin eşyası hacimlidir (1 Ocak 2027, kullanıcı: "eşya çizimleri çok iyi olsun").** `terrainProps.ts` ortak fırçaları: `body` ve `round` (ılık yüz, iki kademe gölge, yansıyan gök ışığı), `marks`, `dots`. Hacim ve malzeme
+  (damar, perçin, dokuma, sır) yalnız zengin kademede çizilir, temel kademe şekli ve ayırt edici izi verir. Kum, kanyon ve tüf tabakalarında derinliği şerit dolgu verir; uzun dikiş hattı çizmek pahalıdır (2,8 → 2,4 ms/hücre).
 - **Parça dikişi (18 Aralık 2026).** İki parça katı taşın içinde buluşunca tırtıllı geçiş artık usta dikişi gibi okunur (`joinSeams`: ince koyu derz, alt-sağ bloğa ortam gölgesi, üst-sol bloğa ışık kenarı;
   opak taş üstünde çizildiği için iki hücrenin örtüştüğü payda iki kat olmaz). `pflaster` (Berlin kaldırımı) kenarları tam cihaz pikseline oturur (adım, derz ve sıralar `scale`e göre yuvarlanır): 1,25 px adım
   2-4x ölçekte piksel altı aralıklar bırakıp moiré ağı yapıyordu. Arka plan `paintLayer` uzak ve orta katmana hava perspektifi katar (tabana doğru ışığın rengine çalan pus, yakın katmana yalnız hafif, eşit bir pus (`softenLayer`; renkli evleri sık dizilen Porto, Valparaíso gibi katman `busyness` ölçüsüyle biraz daha); katman başına bir kez, kare maliyeti sıfır).

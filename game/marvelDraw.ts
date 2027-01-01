@@ -50,6 +50,24 @@ function umbrella(c: C, x: number, y: number, k: number, len: number) {
   }
   c.closePath()
   fill(c, CLOTH.base, CLOTH.deep, 1.1)
+  // ak dilimler (yaz şemsiyesi), sağ yanda serin gölge
+  c.beginPath()
+  c.moveTo(x, y - 0.6)
+  c.quadraticCurveTo(x - w * 0.42, y + 1.6, x - w * 0.5, y + h - 0.4)
+  c.quadraticCurveTo(x - w * 0.25, y + h - 3.2 * k, x, y + h - 0.4)
+  c.moveTo(x, y - 0.6)
+  c.quadraticCurveTo(x + w * 0.42, y + 1.6, x + w * 0.5, y + h - 0.4)
+  c.quadraticCurveTo(x + w * 0.75, y + h - 3.2 * k, x + w * 0.96, y + h - 0.6)
+  c.quadraticCurveTo(x + w * 0.82, y + 0.4, x, y - 0.6)
+  c.fillStyle = '#f8e6cc'
+  c.fill()
+  c.beginPath()
+  c.moveTo(x + w * 0.2, y)
+  c.quadraticCurveTo(x + w * 0.7, y + 2, x + w * 0.5, y + h - 0.6)
+  c.quadraticCurveTo(x + w * 0.75, y + h - 3.2 * k, x + w * 0.96, y + h - 0.6)
+  c.quadraticCurveTo(x + w * 0.82, y + 0.4, x + w * 0.2, y)
+  c.fillStyle = 'rgba(92,40,96,0.24)'
+  c.fill()
   // dilimler ve sol üstten ışık
   c.beginPath()
   c.moveTo(x, y - 0.6)

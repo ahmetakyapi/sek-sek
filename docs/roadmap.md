@@ -30,6 +30,9 @@ onu sersemletir. Savurma hep oyuncuya döner, vuruşun yayı çizilir (`.claude/
 
 **31 Aralık 2026:** Valencia, Dublin, Napoli, Kanazawa, Dunhuang, Şian, Bakü, Uyuni, Nazca, Houston, Cenevre, Nürnberg, Pisa, Siem Reap, Manila, Ulaanbaatar, Osaka, La Paz, Toronto, Quito, Zürich, Brussels, Stockholm, Taipei ve Varanasi elle oynandı ve düzeltildi; sırada Shanghai ve Dubai.
 
+**1 Ocak 2027: görsel tur.** Bütün boss'lara malzeme dokusu, iki yanlı kenar ışığı ve yeni gözler; en zayıf 12 boss yeniden çizildi. Zemin eşyaları ve duvar öğeleri (19 çeşit), kum, kanyon ve tüf zeminleri, dash, kanat, tüy ve nitro halkaları, kural simgeleri yenilendi.
+Açık: sıradaki boss adayları Kum Akrebi, Ada Karabatağı, Tüylü Yılan; kaya zeminli şehirlerin kartları ve vektörden basılan boss portreleri eski çizimle; gerçek telefonda bakılmadı.
+
 **30 Aralık 2026, ikinci iş: menüler ve kullanıcı deneyimi.** Taze oyuncu turunun bulguları kapandı (kural: `.claude/rules/interface.md` "Dokununca cevap"): Geri geldiğin satıra döner, görev satırı doğru ekranı açar,
 kilitli şehir ve yetmeyen parça neden olduğunu söyler, yarım koşu listede görünür, dokunmatik düğmeler taşınır ve büyür. Açık: ilk açılışta hikâye görünmez, konuşma balonu yolcu yürüyünce okunacak süre kadar kalır (bilerek).
 

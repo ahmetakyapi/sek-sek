@@ -40,6 +40,7 @@ const out = process.argv[2] || path.join(root, 'public', 'images', 'glossary.web
     for (const [i, term] of S.TERMS.entries()) {
       const w = new S.World(S.termLevel(term))
       w.player.x -= 8 * T // yolcu kadrajda durmaz
+      w.player.canDash = false // dash halkası canlı hâliyle görünsün (hak eldeyken soluktur)
       const cv = document.createElement('canvas')
       const r = new S.Renderer(cv, 'rich')
       r.resize(960, 640, 1)

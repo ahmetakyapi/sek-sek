@@ -32,7 +32,7 @@ import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
 import { PAZ_CABLE, QUITO_CABLE, SANDIA_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawMillSails, drawWaterWheel, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
-import { drawBoss, drawTwin } from './bossDraw'
+import { drawBoss, drawTwin, dropBossLight, warmBossLight } from './bossDraw'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, DANGLE, STUCK, basketInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
@@ -459,6 +459,7 @@ export class Renderer {
     dropMechCache()
     dropSpaCache()
     dropHarikaCache()
+    dropBossLight()
     this.skyCache = null
     this.lit = null
     this.layers = null
@@ -878,7 +879,7 @@ export class Renderer {
     if (this.warmStage === 4) {
       // pictures of the road parts further on: painted here, a few per call, instead of in the frame that first shows them
       const t0 = performance.now()
-      this.warmList ??= [...new Set(w.decor.map((d) => this.sceneAt(w, d.ch, d.tx)))].flatMap((p) => (p ? [() => void this.sceneShot(p)] : [])).concat(this.light ? [] : [() => void warmCaustics()], this.walls.warmers(w, this.city), w.tidePools.length ? [() => void this.tideBedsOf(w)] : [])
+      this.warmList ??= [...new Set(w.decor.map((d) => this.sceneAt(w, d.ch, d.tx)))].flatMap((p) => (p ? [() => void this.sceneShot(p)] : [])).concat(this.light ? [] : [() => void warmCaustics(), () => void warmBossLight(this.city)], this.walls.warmers(w, this.city), w.tidePools.length ? [() => void this.tideBedsOf(w)] : [])
       while (this.warmList.length && performance.now() - t0 < 8) this.warmList.pop()!()
       if (this.warmList.length) return false
       this.warmList = null
@@ -10772,13 +10773,26 @@ export class Renderer {
       // Süzülüş kuralı: havada güç harcandıkça yalnız kalan gücün yayı (açık yeşil, yerde dolunca kaybolur)
       if (p.fly <= 0 && w.level.glide && !p.grounded && p.glide < GLIDE.time) {
         const r = 13 * this.scale
+        const gx = (p.x + p.w / 2 - cx) * this.scale
+        const gy = (p.y + p.h / 2 - 5 - cy) * this.scale
+        const end = (p.glide / GLIDE.time) * Math.PI * 2
         c.save()
-        c.globalAlpha = 0.75
+        c.lineCap = 'round'
+        // altta boşalan gücün koyu yatağı, üstte kalan güç ve ucunda parlak nokta: ne kadar kaldığı açık zeminde de okunur
         c.beginPath()
-        c.ellipse((p.x + p.w / 2 - cx) * this.scale, (p.y + p.h / 2 - 5 - cy) * this.scale, r * 0.9, r, 0, 0, (p.glide / GLIDE.time) * Math.PI * 2)
-        c.strokeStyle = '#bff0c8'
+        c.ellipse(gx, gy, r * 0.9, r, 0, 0, Math.PI * 2)
+        c.strokeStyle = 'rgba(24,52,44,0.32)'
+        c.lineWidth = Math.max(2.5, this.scale * 1.7)
+        c.stroke()
+        c.beginPath()
+        c.ellipse(gx, gy, r * 0.9, r, 0, 0, end)
+        c.strokeStyle = '#a6efb6'
         c.lineWidth = Math.max(1.5, this.scale)
         c.stroke()
+        c.beginPath()
+        c.arc(gx + Math.cos(end) * r * 0.9, gy + Math.sin(end) * r, Math.max(1.8, this.scale * 1.1), 0, Math.PI * 2)
+        c.fillStyle = '#f4fff0'
+        c.fill()
         c.restore()
       }
       if (p.fly <= 0) continue

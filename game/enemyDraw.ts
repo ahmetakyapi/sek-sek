@@ -12721,6 +12721,130 @@ function drawChannel(c: Ctx, t: number, dir: 1 | -1, left: boolean, right: boole
   line(c, [x0 + 0.4, -1, x1 - 0.4, -1], 0.4, '#fff0c8', false)
 }
 
+/** kalın halka: koyu hat, çember rengi, altında serin gölge ve üstte ışık yayı; içi koyu cam (içinden geçilen yetenek halkaları) */
+function hoop(c: Ctx, r: number, w: number, color: string, deep: string, light: string, glass: string) {
+  dab(c, 0, 0, r, r, glass)
+  dab(c, -r * 0.22, -r * 0.3, r * 0.62, r * 0.5, 'rgba(255,255,255,0.1)')
+  ring(c, 0, 0, r, w, color)
+  c.lineWidth = w * 0.5
+  c.strokeStyle = deep
+  c.beginPath()
+  c.arc(0, 0, r + w * 0.22, -0.35, Math.PI * 0.78)
+  c.stroke()
+  c.lineWidth = w * 0.3
+  c.strokeStyle = light
+  c.beginPath()
+  c.arc(0, 0, r + w * 0.14, Math.PI * 1.02, Math.PI * 1.62)
+  c.stroke()
+  // camdaki parlama: çemberin iç kenarında ince yay
+  c.lineWidth = 0.4
+  c.strokeStyle = 'rgba(255,255,255,0.4)'
+  c.beginPath()
+  c.arc(0, 0, r - w * 0.8, Math.PI * 1.08, Math.PI * 1.5)
+  c.stroke()
+}
+
+/** dolan yetenek: soluk kesik halka ve saat gibi dolan, ucu parlak yay (bütün yeteneklerde aynı dil, renk yeteneğin) */
+function refill(c: Ctx, r: number, color: string, charge = 0) {
+  const k = Math.max(0, Math.min(1, charge))
+  dab(c, 0, 0, r, r, 'rgba(34,22,44,0.24)')
+  c.strokeStyle = color
+  c.globalAlpha = 0.5
+  c.setLineDash([1.4, 1.2])
+  c.beginPath()
+  c.arc(0, 0, r, 0, TAU)
+  c.lineWidth = 0.6
+  c.stroke()
+  c.setLineDash([])
+  c.globalAlpha = 0.95
+  c.beginPath()
+  c.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + k * TAU)
+  c.lineWidth = 1.2
+  c.stroke()
+  const a = -Math.PI / 2 + k * TAU
+  dab(c, Math.cos(a) * r, Math.sin(a) * r, 0.95, 0.95, '#fffaf0')
+  c.globalAlpha = 1
+}
+
+/** » : dash okları, altlarında ince koyu gölge */
+function chevrons(c: Ctx, x: number, y: number, dx: number, color: string, a: number) {
+  const was = c.globalAlpha
+  c.globalAlpha = was * a
+  for (const [ox, oy, col] of [[0.3, 0.35, 'rgba(20,6,26,0.55)'], [0, 0, color]] as const)
+    for (const k of [-1.25, 1.25]) line(c, [x + k - 0.8 + dx + ox, y - 2.1 + oy, x + k + 0.9 + dx + ox, y + oy, x + k - 0.8 + dx + ox, y + 2.1 + oy], 1.15, col, false)
+  c.globalAlpha = was
+}
+
+/** şimşek: nitronun amblemi */
+function boltMark(c: Ctx, k: number, color: string, edge?: string) {
+  const pts = [0.7, -1.6, -1.6, 1, -0.2, 1, -0.9, 3.2, 1.7, 0.1, 0.3, 0.1, 1.1, -1.6]
+  if (edge) {
+    poly(c, pts.map((v) => v * k), color, edge)
+    return
+  }
+  c.fillStyle = color
+  c.beginPath()
+  for (let i = 0; i < pts.length; i += 2) c.lineTo(pts[i] * k, pts[i + 1] * k)
+  c.fill()
+}
+
+/** uçuş tüyü: kıvrık altın sap, iki yanda yumuşak yelek (sol ak, sağ gök mavisi), kenarda iki yarık; `ghost`: yalnız soluk siluet */
+function plume(c: Ctx, k: number, ghost: boolean) {
+  c.scale(k, k)
+  const left = () => {
+    c.moveTo(0.4, 5)
+    c.bezierCurveTo(-3, 4.4, -4.2, 2, -3.9, 0)
+    c.lineTo(-2.5, 0.4)
+    c.lineTo(-3.8, -1.2)
+    c.bezierCurveTo(-3.8, -4.4, -2, -7.2, 1.6, -8.6)
+    c.bezierCurveTo(0.2, -4, -0.4, 0, 0.4, 5)
+  }
+  const right = () => {
+    c.moveTo(0.4, 5)
+    c.bezierCurveTo(2.6, 4, 3.6, 2.4, 3.6, 0.8)
+    c.lineTo(2.2, 1)
+    c.lineTo(3.7, -0.6)
+    c.bezierCurveTo(4, -3.6, 3.4, -6.6, 1.6, -8.6)
+    c.bezierCurveTo(0.2, -4, -0.4, 0, 0.4, 5)
+  }
+  if (ghost) {
+    c.fillStyle = '#bfe2f8'
+    c.beginPath()
+    left()
+    right()
+    c.fill()
+    return
+  }
+  shape(c, left, '#fbfdff')
+  shape(c, right, '#7cc4f6')
+  // yelek telleri: solda serin gölge, sağda koyu mavi; üstte ışık
+  c.lineWidth = 0.35
+  c.strokeStyle = 'rgba(92,140,190,0.6)'
+  c.beginPath()
+  for (const y of [-5.6, -3.8, -2, 1.4, 3]) {
+    c.moveTo(0.1, y + 1)
+    c.quadraticCurveTo(-1.2, y + 0.6, -2.6, y - 0.4)
+  }
+  c.stroke()
+  c.strokeStyle = 'rgba(28,92,156,0.6)'
+  c.beginPath()
+  for (const y of [-5.6, -3.8, -2, 1.6, 3]) {
+    c.moveTo(0.4, y + 1)
+    c.quadraticCurveTo(1.4, y + 0.6, 2.8, y - 0.2)
+  }
+  c.stroke()
+  dab(c, -1.9, -4.4, 0.6, 2, 'rgba(255,255,255,0.9)', 0.4)
+  c.lineWidth = 0.85
+  c.strokeStyle = '#8a6424'
+  c.beginPath()
+  c.moveTo(1.5, 8.6)
+  c.bezierCurveTo(0, 4, -0.5, -2, 1.5, -8)
+  c.stroke()
+  c.lineWidth = 0.5
+  c.strokeStyle = '#ffdc84'
+  c.stroke()
+}
+
 /**
  * Ortak nesneler: anahtar, gizli pul, dash halkası (active; ready: oyuncunun dash'i harcanmış, charge: dolum 0..1),
  * nazar boncuğu, yay (squash 0..1).
@@ -12801,25 +12925,12 @@ export function drawThing(
         break
       }
       case 'crystal': {
-        // Dash halkası: toplanmaz, içinden geçilir. Dokunmatik DASH tuşunun aynısı (koyu disk, kırmızı halka, » okları),
-        // oyuncu "bu bir dash" diye okusun, hatıra ya da mücevher sanmasın.
+        // Dash halkası: toplanmaz, içinden geçilir. Dokunmatik DASH tuşunun aynısı (koyu cam, kırmızı çember, » okları),
+        // arkasında hız çizgileri: oyuncu "bu bir dash" diye okusun, hatıra ya da mücevher sanmasın.
         const RED = '#e5484d'
         if (opt?.active === false) {
-          // harcandı: soluk kesik halka, saat gibi dolan yay; dolunca geri gelir
-          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
-          c.globalAlpha = 0.45
-          c.setLineDash([1.4, 1.2])
-          c.beginPath()
-          c.arc(0, 0, 4.3, 0, TAU)
-          c.strokeStyle = RED
-          c.lineWidth = 0.6
-          c.stroke()
-          c.setLineDash([])
-          c.globalAlpha = 0.85
-          c.beginPath()
-          c.arc(0, 0, 4.3, -Math.PI / 2, -Math.PI / 2 + k * TAU)
-          c.lineWidth = 1.1
-          c.stroke()
+          refill(c, 4.3, RED, opt?.charge)
+          chevrons(c, -0.6, 0, 0, '#ffb4a8', 0.5)
           break
         }
         // dash hakkın varken soluk durur (o an işe yaramaz); dash'i harcayınca parlar ve dalga yayar
@@ -12835,89 +12946,95 @@ export function drawThing(
             c.stroke()
           }
           c.globalAlpha = 1
-          glow(c, 8 + Math.sin(t * 4) * 0.6, 'rgba(255,110,90,0.22)')
-        } else c.globalAlpha = 0.6
-        ell(c, 0, 0, 5.2, 5.2, '#2a2038', '#1a1426')
-        ring(c, 0, 0, 4.1, 1.05, RED, INK)
+          glow(c, 8.4 + Math.sin(t * 4) * 0.6, 'rgba(255,110,90,0.26)')
+          // arkada sola kayan üç hız çizgisi
+          const sh = (t * 9) % 3
+          line(c, [-6.8 - sh * 0.5, -2.6, -9.2 - sh, -2.6], 0.75, 'rgba(255,214,196,0.85)', false)
+          line(c, [-7.2 - sh * 0.5, 0, -11 - sh, 0], 0.95, 'rgba(255,236,224,0.95)', false)
+          line(c, [-6.8 - sh * 0.5, 2.6, -9.2 - sh, 2.6], 0.75, 'rgba(255,214,196,0.85)', false)
+        } else c.globalAlpha = 0.68
+        hoop(c, 4.3, 1.5, RED, '#8e1f34', '#ffb09c', '#2a2038')
         // » : ileri doğru hafifçe kayan iki ok
-        const dx = ready ? Math.sin(t * 6) * 0.35 : 0
-        const ch = ready ? '#ffffff' : '#cfc6dc'
-        line(c, [-2.5 + dx, -2, -0.9 + dx, 0, -2.5 + dx, 2], 0.95, ch, false)
-        line(c, [-0.1 + dx, -2, 1.5 + dx, 0, -0.1 + dx, 2], 0.95, ch, false)
-        dab(c, -2.6, -3.2, 1.1, 0.5, 'rgba(255,255,255,0.35)', -0.6)
+        chevrons(c, -0.55, 0, ready ? Math.sin(t * 6) * 0.35 : 0, ready ? '#ffffff' : '#e0d8ea', 1)
+        c.globalAlpha = 1
         break
       }
       case 'nitro': {
-        // Nitro tüpü: kırmızı gövdeli çelik tüp, ağzında turuncu alev; oyunun dash kırmızısından ayrı (sıcak turuncu)
+        // Nitro tüpü: yuvarlak omuzlu kırmızı çelik tüp, ağzından geriye savrulan alev; oyunun dash kırmızısından ayrı (sıcak turuncu)
         if (opt?.active === false) {
-          // harcandı: soluk dış hat ve saat gibi dolan yay
-          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
-          c.globalAlpha = 0.4
-          c.setLineDash([1.2, 1])
-          c.strokeStyle = '#ff9a3c'
-          c.lineWidth = 0.6
-          c.strokeRect(-3, -5, 6, 10)
-          c.setLineDash([])
-          c.globalAlpha = 0.85
-          c.beginPath()
-          c.arc(0, 0, 6.2, -Math.PI / 2, -Math.PI / 2 + k * TAU)
-          c.lineWidth = 0.9
-          c.stroke()
+          refill(c, 6.2, '#ff9a3c', opt?.charge)
+          c.globalAlpha = 0.5
+          boltMark(c, 1.25, '#ffb454')
           c.globalAlpha = 1
           break
         }
         c.translate(0, Math.sin(t * 3) * 0.6)
-        glow(c, 8.5 + Math.sin(t * 5) * 0.5, 'rgba(255,150,60,0.2)')
-        // alev: üç dilli, saatle titrer
-        const f = Math.sin(t * 18) * 0.6
-        poly(c, [-2.2, -5.6, -1.2, -9.4 - f, 0, -7.2, 1.2, -10 + f, 2.2, -5.6], '#ff9a3c', '#d8641e')
-        dab(c, 0, -6.6, 0.9, 1.5, '#ffe27a')
+        glow(c, 8.8 + Math.sin(t * 5) * 0.5, 'rgba(255,150,60,0.24)')
         // arkasında hız okları: "hızlandırır" diye okunsun (saatle kayar)
-        {
-          const sh = (t * 6) % 2
-          c.globalAlpha = 0.75
-          for (const [dx, a] of [[-7.5, 0.5], [-5.6, 0.9]] as const) {
-            c.globalAlpha = a * 0.8
-            line(c, [dx - sh, -2.4, dx + 1.6 - sh, 0, dx - sh, 2.4], 0.7, '#ffcf5a', false)
-          }
-          c.globalAlpha = 1
-        }
-        // gövde, beyaz bant üstünde şimşek amblemi, kapak
-        poly(c, [-3.2, -4.6, 3.2, -4.6, 3.2, 5, -3.2, 5], '#d6403a', '#9a2a26')
-        poly(c, [-3.2, -2.2, 3.2, -2.2, 3.2, 3, -3.2, 3], '#f2f0f4')
-        poly(c, [0.6, -1.9, -1.4, 0.7, -0.1, 0.7, -0.7, 2.7, 1.5, -0.1, 0.2, -0.1, 0.9, -1.9], '#ffb52e', '#c87610')
-        poly(c, [-2, -6, 2, -6, 2, -4.6, -2, -4.6], '#8f96a3', '#5a5f6a')
-        dab(c, -2.3, -3.4, 0.5, 0.9, 'rgba(255,255,255,0.55)')
+        const sh = (t * 6) % 2
+        for (const [dx, a] of [[-7.7, 0.45], [-5.7, 0.85]] as const) line(c, [dx - sh, -2.6, dx + 1.7 - sh, 0, dx - sh, 2.6], 0.95, `rgba(255,214,110,${a})`, false)
+        // alev: dışta turuncu dil, içte sarı çekirdek, dipte mavi
+        const f = Math.sin(t * 18) * 0.7
+        shape(
+          c,
+          () => {
+            c.moveTo(-1.5, -6.2)
+            c.bezierCurveTo(-3, -8, -2.2, -9.6, -1.2, -10.4 - f)
+            c.quadraticCurveTo(-0.8, -9.2, -0.2, -9)
+            c.quadraticCurveTo(0, -11, 1.4, -12 + f)
+            c.bezierCurveTo(1.2, -10, 3.2, -8.6, 1.5, -6.2)
+          },
+          '#ff8a2c',
+          '#c84a16',
+        )
+        dab(c, 0.1, -7.6, 1, 1.7 + f * 0.3, '#ffe27a')
+        dab(c, 0, -6.6, 0.8, 0.6, '#bfeaff')
+        // gövde: yuvarlak omuz ve dip, solda parlak şerit, sağda serin gölge
+        shape(
+          c,
+          () => {
+            c.moveTo(-3.4, -2.4)
+            c.quadraticCurveTo(-3.3, -4.8, -1.4, -5)
+            c.lineTo(1.4, -5)
+            c.quadraticCurveTo(3.3, -4.8, 3.4, -2.4)
+            c.lineTo(3.4, 4)
+            c.quadraticCurveTo(3.4, 5.4, 2.2, 5.4)
+            c.lineTo(-2.2, 5.4)
+            c.quadraticCurveTo(-3.4, 5.4, -3.4, 4)
+          },
+          '#e04a3e',
+        )
+        c.fillStyle = '#fbf6ec'
+        c.fillRect(-3.3, -2, 6.6, 5.4)
+        c.fillStyle = 'rgba(70,20,60,0.28)'
+        c.fillRect(1.6, -4.2, 1.7, 9)
+        c.fillStyle = 'rgba(70,20,60,0.16)'
+        c.fillRect(0.5, -4.6, 1.1, 9.8)
+        c.fillStyle = 'rgba(255,255,255,0.6)'
+        c.fillRect(-2.7, -3.9, 0.8, 8.4)
+        boltMark(c, 1, '#ff9f1e', '#9a4c0a')
+        // ağız: çelik meme ve halkası
+        poly(c, [-1.7, -6.4, 1.7, -6.4, 2, -4.9, -2, -4.9], '#a9b2c2', '#5a6076')
+        line(c, [-1.2, -6, 0, -6], 0.45, '#ffffff', false)
         break
       }
       case 'wing': {
-        // Kanat halkası: içinden geçilir, havada bir zıplama verir. Açık altın halka, iki yanında küçük ak kanat, ortada
+        // Kanat halkası: içinden geçilir, havada bir zıplama verir. Altın halka, iki yanında üç katlı tüylü altın kanat, ortada
         // yukarı bakan "^" (zıplama). Harcanınca soluk kesik halka ve dolan yay (dash halkasıyla aynı dil, başka renk)
-        const GOLD = '#f0c04a'
+        const GOLD = '#f5c44e'
         if (opt?.active === false) {
-          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
-          c.globalAlpha = 0.45
-          c.setLineDash([1.4, 1.2])
-          c.beginPath()
-          c.arc(0, 0, 4.6, 0, TAU)
-          c.strokeStyle = GOLD
-          c.lineWidth = 0.6
-          c.stroke()
-          c.setLineDash([])
-          c.globalAlpha = 0.85
-          c.beginPath()
-          c.arc(0, 0, 4.6, -Math.PI / 2, -Math.PI / 2 + k * TAU)
-          c.lineWidth = 1.1
-          c.stroke()
+          refill(c, 4.6, GOLD, opt?.charge)
+          c.globalAlpha = 0.6
+          line(c, [-1.8, 0.7, 0, -1.1, 1.8, 0.7], 0.8, '#ffe7a0', false)
           c.globalAlpha = 1
           break
         }
         // hak eldeyken (ready false) soluk durur: o an işe yaramaz
         const live = opt?.ready !== false
-        c.globalAlpha = live ? 1 : 0.55
+        c.globalAlpha = live ? 1 : 0.62
         c.translate(0, Math.sin(t * 2.6) * 0.8)
-        if (live) glow(c, 11 + Math.sin(t * 4) * 0.6, 'rgba(255,190,70,0.34)')
-        // kanatlar altın-turuncu, iki kat tüylü ve geniş (uçuş tüyünün yuvarlak mavi kabarcığından tek bakışta ayrılsın;
+        if (live) glow(c, 11 + Math.sin(t * 4) * 0.6, 'rgba(255,190,70,0.3)')
+        // kanatlar altın-turuncu ve geniş (uçuş tüyünün yuvarlak mavi kabarcığından tek bakışta ayrılsın;
         // 11 Aralık 2026, kullanıcı); saatle çırpar
         const flap = Math.sin(t * 5) * 1.1
         if (opt?.parol) {
@@ -12933,88 +13050,81 @@ export function drawThing(
           }
           star(11.6 + flap * 0.3, '#f0506a', '#6a1a34')
           star(9.4 + flap * 0.3, '#ffd46a')
-        } else for (const d of [-1, 1]) {
-          const X = (x: number) => x * d
-          poly(c, [X(4.2), -0.8, X(11), -5.2 - flap, X(10.2), -2.4 - flap * 0.6, X(11.6), -0.6 - flap * 0.5, X(9.6), 1, X(10.6), 2.4 - flap * 0.3, X(7.4), 2.6, X(4.4), 1.8], d < 0 ? '#ffd27a' : '#f0a848', d < 0 ? '#c8781e' : '#a85a14')
-          line(c, [X(5.4), 0, X(9.4), -2.6 - flap * 0.7], 0.45, d < 0 ? '#fff0c0' : '#ffd27a', false)
-        }
-        ell(c, 0, 0, 5.4, 5.4, '#4a2a10', '#2a1606')
-        ring(c, 0, 0, 4.4, 1.3, GOLD)
+        } else
+          for (const d of [-1, 1]) {
+            // üç uçuş tüyü alttan üste biner; uçları yuvarlak, çırpınca uçtakiler daha çok oynar
+            const quill = (len: number, y: number, lift: number, wide: number, col: string, dark: string) => {
+              const tx = d * (4 + len)
+              const ty = y - lift - flap * (len / 8)
+              shape(
+                c,
+                () => {
+                  c.moveTo(d * 3.6, y - wide * 0.5)
+                  c.bezierCurveTo(d * (4 + len * 0.4), y - lift * 0.5 - wide - flap * 0.3, d * (4 + len * 0.8), ty - wide * 0.7, tx, ty)
+                  c.bezierCurveTo(d * (4 + len * 0.95), ty + wide * 1.1, d * (4 + len * 0.45), y + wide * 0.9 - lift * 0.1, d * 3.6, y + wide * 0.8)
+                },
+                col,
+              )
+              line(c, [d * 4.8, y, d * (4 + len * 0.55), y - lift * 0.42 - flap * 0.25, tx - d * 0.9, ty + 0.3], 0.4, dark, false)
+            }
+            quill(5, 2.6, 0.2, 1.3, d < 0 ? '#f0a440' : '#d98a30', 'rgba(140,70,14,0.6)')
+            quill(7.2, 0.8, 1.8, 1.5, d < 0 ? '#ffbf58' : '#eda23e', 'rgba(150,80,16,0.55)')
+            quill(8.6, -1.2, 4.4, 1.7, d < 0 ? '#ffe09a' : '#ffc968', 'rgba(170,96,20,0.5)')
+            dab(c, d * 8.2, -4.1 - flap * 0.6, 1.7, 0.4, 'rgba(255,255,240,0.75)', d * -0.5)
+          }
+        hoop(c, 4.5, 1.6, GOLD, '#a8641a', '#fff6cc', '#54300f')
         // çift yukarı ok ("havada bir zıplama daha"): hafifçe yükselir (saatle)
         const up = Math.sin(t * 6) * 0.35
-        line(c, [-2, 0.6 - up, 0, -1.4 - up, 2, 0.6 - up], 0.85, '#fff0c0', false)
-        line(c, [-2, 2.8 - up, 0, 0.8 - up, 2, 2.8 - up], 0.85, '#ffd27a', false)
-        dab(c, -2.4, -2.6, 1, 0.6, 'rgba(255,255,255,0.5)')
+        line(c, [-2, 2.5 - up, 0, 0.5 - up, 2, 2.5 - up], 0.95, '#ffcf6a', false)
+        line(c, [-2, 0.2 - up, 0, -1.8 - up, 2, 0.2 - up], 1.05, '#fffbe6', false)
         c.globalAlpha = 1
         break
       }
       case 'feather': {
-        // Uçuş tüyü: havada süzülen ak tüy, uçları gök mavisi; nitro gibi alınınca soluk hat ve dolan yayla bekler
+        // Uçuş tüyü: kabarcığın içinde süzülen ak-mavi tüy; nitro gibi alınınca soluk hat ve dolan yayla bekler
         if (opt?.active === false) {
-          const k = Math.max(0, Math.min(1, opt?.charge ?? 0))
-          c.globalAlpha = 0.4
-          c.setLineDash([1.2, 1])
-          c.strokeStyle = '#8fc4ea'
-          c.lineWidth = 0.6
-          c.beginPath()
-          c.moveTo(-3, 5)
-          c.quadraticCurveTo(-3.5, -3, 2.5, -6)
-          c.quadraticCurveTo(3.5, 1, -3, 5)
-          c.stroke()
-          c.setLineDash([])
-          c.globalAlpha = 0.85
-          c.beginPath()
-          c.arc(0, 0, 6.2, -Math.PI / 2, -Math.PI / 2 + k * TAU)
-          c.lineWidth = 0.9
-          c.stroke()
+          refill(c, 6.2, '#8fc4ea', opt?.charge)
+          c.globalAlpha = 0.5
+          c.rotate(0.55)
+          plume(c, 0.62, true)
           c.globalAlpha = 1
           break
         }
         // süzülür: yavaşça iner kalkar (saatle)
         c.translate(0, Math.sin(t * 2.2) * 1.1)
-        glow(c, 11 + Math.sin(t * 3) * 0.6, 'rgba(90,190,255,0.34)')
+        glow(c, 11 + Math.sin(t * 3) * 0.6, 'rgba(90,190,255,0.3)')
         // gök mavisi kabarcık ve çevresinde dönen iki rüzgâr yayı: yuvarlak mavi siluet, kanat halkasının altın kanatlı
         // genişliğinden tek bakışta ayrılır (11 Aralık 2026, kullanıcı: uçuş ve çift zıplama simgeleri çok daha belirgin olsun)
+        dab(c, 0, 0, 8.6, 8.6, 'rgba(96,178,232,0.34)')
+        dab(c, 1.3, 1.5, 7, 6.8, 'rgba(40,104,176,0.16)')
         c.beginPath()
         c.arc(0, 0, 8.6, 0, TAU)
-        c.fillStyle = 'rgba(143,212,255,0.22)'
-        c.fill()
-        c.lineWidth = 0.8
-        c.strokeStyle = 'rgba(191,230,255,0.9)'
+        c.lineWidth = 0.9
+        c.strokeStyle = 'rgba(206,238,255,0.95)'
         c.stroke()
         c.beginPath()
-        c.arc(0, 0, 7.2, Math.PI * 1.05, Math.PI * 1.45)
-        c.lineWidth = 0.9
-        c.strokeStyle = 'rgba(255,255,255,0.75)'
+        c.arc(0, 0, 7.1, Math.PI * 1.04, Math.PI * 1.42)
+        c.lineWidth = 1.1
+        c.strokeStyle = 'rgba(255,255,255,0.9)'
+        c.stroke()
+        c.beginPath()
+        c.arc(0, 0, 7.3, 0.3, 0.95)
+        c.lineWidth = 0.6
+        c.strokeStyle = 'rgba(255,255,255,0.5)'
         c.stroke()
         for (let k = 0; k < 2; k++) {
           const a0 = t * 2.4 + k * Math.PI
           c.beginPath()
           c.arc(0, 0, 10.4, a0, a0 + 0.9)
-          c.lineWidth = 0.8
-          c.lineCap = 'round'
+          c.lineWidth = 0.9
           c.strokeStyle = 'rgba(159,216,255,0.85)'
           c.stroke()
-          c.lineCap = 'butt'
         }
-        c.rotate(0.35 + Math.sin(t * 1.7) * 0.12)
-        c.scale(1.08, 1.08)
-        // kıvrık sap, iki yanda kertikli yelek: düz kenarlı iki yarım kristal taş gibi okunuyordu (elle oynanan La Paz)
-        poly(c, [-1, 5, -3.2, 4.2, -2.6, 3, -4.2, 2.2, -3.4, 1, -4.6, -0.4, -3.6, -1.4, -4.2, -3.2, -2.4, -5.6, 1.6, -8, 0.6, -3, -0.4, 1], '#eef8ff', '#3b82b8')
-        poly(c, [-1, 5, 1.2, 4, 0.9, 2.8, 2.6, 1.6, 2, 0.4, 3.6, -1.2, 2.8, -2.4, 3.6, -4.6, 1.6, -8, 0.6, -3, -0.4, 1], '#8fd0fa', '#2a6ca0')
-        for (const yy of [-4.4, -2, 0.4]) line(c, [-3.2, yy + 0.6, 0.1, yy + 1.8], 0.35, '#a9cfe8', false)
-        for (const yy of [-4.4, -2, 0.4]) line(c, [2.6, yy + 0.2, 0.2, yy + 1.8], 0.35, '#4a94c8', false)
-        // sap: ince altın, yeleğin altından çıplak uzar
-        line(c, [-2.2, 8.6, -1, 5, -0.2, 1, 0.6, -3, 1.5, -7.2], 0.6, '#c9a24a', false)
         // havada yukarı kayan iki küçük ok: "yükseltir" diye okunsun (saatle)
-        {
-          const sh = (t * 3) % 2
-          for (const [dx, a] of [[-6, 0.5], [5.4, 0.8]] as const) {
-            c.globalAlpha = a * 0.7
-            line(c, [dx - 1.4, 1 - sh, dx, -0.6 - sh, dx + 1.4, 1 - sh], 0.6, '#9fd8ff', false)
-          }
-          c.globalAlpha = 1
-        }
+        const sh = (t * 3) % 2
+        for (const [dx, y0, a] of [[-4.9, 2.4, 0.75], [4.9, 4, 0.95]] as const) line(c, [dx - 1.3, y0 - sh, dx, y0 - 1.5 - sh, dx + 1.3, y0 - sh], 0.8, `rgba(255,255,255,${a})`, false)
+        c.rotate(0.55 + Math.sin(t * 1.7) * 0.12)
+        plume(c, 1, false)
         break
       }
       case 'chest': {

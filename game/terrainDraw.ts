@@ -4229,16 +4229,34 @@ export class TerrainHD {
     const glow = new Path2D()
     const bed = new Path2D()
     const seams: number[] = []
+    // rocky beds (sandstone, tuff, canyon) get carved depth: an undercut of changing height, a worn lit lip, a darker foot
+    const rocky = mat === 'sand' || mat === 'canyon' || mat === 'strata'
+    const under = new Path2D()
+    const foot = new Path2D()
+    const lip = new Path2D()
+    // each seam's height at the lattice nodes, worked out once: neighbouring beds and the ribbons read it again
+    const nodes = Math.round((xb - xa) / STEP) + 1
+    const heights = (k: number) => {
+      const row = new Float64Array(nodes)
+      for (let i = 0; i < nodes; i++) row[i] = lineY(k, xa + i * STEP)
+      return row
+    }
+    let next = heights(Math.floor(y0 / band) - 2)
     for (let k = Math.floor(y0 / band) - 2; (k - 1) * band < y1; k++) {
+      const row = next
+      next = heights(k + 1)
       const seamBand = mat === 'coal' && hash(k, 5, 31) < 0.34
       if (seamBand) seams.push(k)
       c.fillStyle = seamBand ? mix(s.tileDark, '#0e0e12', 0.55) : tones[Math.floor(hash(k, 5, 27) * tones.length)]
       c.beginPath()
       c.moveTo(xa, y1 + 8)
-      for (let x = xa; x <= xb; x += STEP) {
-        const y = lineY(k, x)
+      for (let i = 0; i < nodes; i++) {
+        const x = xa + i * STEP
+        const y = row[i]
         c.lineTo(x, y)
-        if (x === xa) {
+        if (rocky) {
+          // the ribbons below draw this seam
+        } else if (x === xa) {
           seam.moveTo(x, y)
           glow.moveTo(x, y + 0.75)
         } else {
@@ -4247,45 +4265,135 @@ export class TerrainHD {
         }
         // tabakanın içinde yer yer ince yatak çizgisi
         const cell = Math.floor(x / 30)
-        if (hash(cell, k, 28) < 0.45 && x % 30 !== 0 && Math.floor((x - STEP) / 30) === cell) {
+        if (i > 0 && hash(cell, k, 28) < 0.45 && x % 30 !== 0 && Math.floor((x - STEP) / 30) === cell) {
           const f = 0.4 + hash(cell, k, 29) * 0.3
-          bed.moveTo(x - STEP, lineY(k, x - STEP) * (1 - f) + lineY(k + 1, x - STEP) * f)
-          bed.lineTo(x, y * (1 - f) + lineY(k + 1, x) * f)
+          bed.moveTo(x - STEP, row[i - 1] * (1 - f) + next[i - 1] * f)
+          bed.lineTo(x, y * (1 - f) + next[i] * f)
         }
       }
       c.lineTo(xb, y1 + 8)
       c.closePath()
       c.fill()
+      if (!rocky) continue
+      // three ribbons hang on the same seam; their other edge is angular, so the stone looks broken instead of poured
+      for (let i = 0; i < nodes; i++) {
+        const x = xa + i * STEP
+        const y = row[i]
+        if (x === xa) {
+          under.moveTo(x, y - 0.2)
+          foot.moveTo(x, y)
+          lip.moveTo(x, y + 0.5)
+        } else {
+          under.lineTo(x, y - 0.2)
+          foot.lineTo(x, y)
+          lip.lineTo(x, y + 0.5)
+        }
+      }
+      for (let j = nodes - 1; j >= 0; j--) {
+        const x = xa + j * STEP
+        const y = row[j]
+        const i = x / STEP
+        const wear = lnoise(x / 21, k, 310)
+        under.lineTo(x, y + 0.45 + Math.max(0, wear - 0.38) * 2.6 + hash(i, k, 311) * 0.35)
+        foot.lineTo(x, y - 1.2 - (1 - wear) * 2.6 - hash(i, k, 312) * 1.5)
+        lip.lineTo(x, y + 1.3 + wear * 2 + hash(i, k, 313) * 0.9)
+      }
+      under.closePath()
+      foot.closePath()
+      lip.closePath()
     }
-    // tabakanın hacmi: altı (bir alttakinin üstüne bindiği yer) serin gölgede, üstü ılık ışıkta; iki soluk, geniş darbe
-    c.save()
-    c.translate(0, -1.6)
-    c.lineWidth = 3.2
-    c.strokeStyle = 'rgba(34,28,58,0.12)'
-    c.stroke(seam)
-    c.restore()
-    c.save()
-    c.translate(0, 1.8)
-    c.lineWidth = 2.6
-    c.strokeStyle = 'rgba(255,226,180,0.1)'
-    c.stroke(seam)
-    c.restore()
-    c.lineWidth = 0.6
-    c.strokeStyle = 'rgba(40,22,26,0.3)'
-    c.stroke(seam)
-    c.strokeStyle = 'rgba(255,240,212,0.17)'
-    c.stroke(glow)
+    if (rocky) {
+      c.fillStyle = 'rgba(34,24,54,0.15)'
+      c.fill(foot)
+      c.fillStyle = 'rgba(255,230,184,0.2)'
+      c.fill(lip)
+      c.fillStyle = 'rgba(40,20,32,0.54)'
+      c.fill(under)
+    } else {
+      // tabakanın hacmi: altı (bir alttakinin üstüne bindiği yer) serin gölgede, üstü ılık ışıkta; iki soluk, geniş darbe
+      c.save()
+      c.translate(0, -1.6)
+      c.lineWidth = 3.2
+      c.strokeStyle = 'rgba(34,28,58,0.12)'
+      c.stroke(seam)
+      c.restore()
+      c.save()
+      c.translate(0, 1.8)
+      c.lineWidth = 2.6
+      c.strokeStyle = 'rgba(255,226,180,0.1)'
+      c.stroke(seam)
+      c.restore()
+    }
+    // the rocky ribbons already carry the seam's dark line and its lit edge
+    if (!rocky) {
+      c.lineWidth = 0.6
+      c.strokeStyle = 'rgba(40,22,26,0.3)'
+      c.stroke(seam)
+      c.strokeStyle = 'rgba(255,240,212,0.17)'
+      c.stroke(glow)
+    }
     c.lineWidth = 0.5
     c.strokeStyle = 'rgba(40,22,26,0.12)'
     c.stroke(bed)
-    // kanyon: tabakayı dikine kesen kırık çatlaklar; çatlağın solu (ışığa bakan kırık yüz) açık, sağı gölgede
-    if (mat === 'canyon') {
+    // kaya tabakaları: kırık yüzler, sekide birikmiş moloz ve tabakayı dikine kesen çatlaklar (kanyonda sık); çatlağın solu (ışığa bakan kırık yüz) açık, sağı gölgede
+    if (rocky) {
+      const often = mat === 'canyon' ? 0.42 : 0.24
       const crack = new Path2D()
       const face = new Path2D()
       const shadow = new Path2D()
+      const planeL = new Path2D()
+      const planeD = new Path2D()
+      const edge = new Path2D()
+      const stone = new Path2D()
+      const stoneLit = new Path2D()
+      const stoneShade = new Path2D()
       for (let k = Math.floor(y0 / band) - 2; (k - 1) * band < y1; k++)
         for (let gx = Math.floor(x0 / 17) - 1; gx * 17 < x1; gx++) {
-          if (hash(gx, k, 120) > 0.42) continue
+          // split planes between the joints: one leaf turns to the light, another away from it
+          const t = hash(gx, k, 314)
+          if (t < 0.44) {
+            const px = gx * 17 + hash(gx, k, 315) * 9
+            const wd = 7 + hash(gx, k, 316) * 11
+            const pa = lineY(k, px) + 1.4
+            const pb = lineY(k + 1, px) - 1
+            const h = (pb - pa) * (0.34 + hash(gx, k, 317) * 0.36)
+            if (h > 1.5) {
+              const q = t < 0.24 ? planeL : planeD
+              const at = t < 0.24 ? pa : pb - h
+              q.moveTo(px, at + h * 0.25)
+              q.lineTo(px + wd * 0.3, at)
+              q.lineTo(px + wd, at + h * 0.16)
+              q.lineTo(px + wd * 0.86, at + h * 0.72)
+              q.lineTo(px + wd * 0.4, at + h)
+              q.lineTo(px + wd * 0.12, at + h * 0.8)
+              q.closePath()
+              edge.moveTo(px + wd * 0.12, at + h * 0.8)
+              edge.lineTo(px + wd * 0.4, at + h)
+              edge.lineTo(px + wd * 0.86, at + h * 0.72)
+            }
+          } else if (t > 0.84) {
+            // rubble caught on the ledge: a few small stones that share one shadow
+            const n = 1 + Math.floor(t * 97) % 4
+            let px = gx * 17 + hash(gx, k, 318) * 10
+            for (let m = 0; m < n; m++) {
+              const size = hash(gx * 5 + m, k, 319)
+              const rx = 0.55 + size * size * 2.3
+              const ry = rx * (0.56 + hash(gx * 5 + m, k, 321) * 0.26)
+              const py = lineY(k + 1, px) - ry * 0.7
+              stoneShade.rect(px - rx, py + ry * 0.35, rx * 2.5, ry * 0.85)
+              stone.moveTo(px - rx, py + ry * 0.5)
+              stone.lineTo(px - rx * 0.6, py - ry * 0.7)
+              stone.lineTo(px + rx * 0.35, py - ry)
+              stone.lineTo(px + rx, py + ry * 0.1)
+              stone.lineTo(px + rx * 0.7, py + ry * 0.9)
+              stone.closePath()
+              stoneLit.moveTo(px - rx * 0.7, py - ry * 0.25)
+              stoneLit.lineTo(px - rx * 0.45, py - ry * 0.6)
+              stoneLit.lineTo(px + rx * 0.3, py - ry * 0.8)
+              px += rx * 1.9 + hash(gx * 5 + m, k, 320) * 1.6
+            }
+          }
+          if (hash(gx, k, 120) > often) continue
           const cx = gx * 17 + hash(gx, k, 121) * 12
           const ya = lineY(k, cx) + 0.6
           const yb = lineY(k + 1, cx) - 0.4
@@ -4307,8 +4415,24 @@ export class TerrainHD {
           shadow.lineTo(cx + sw + 0.4, ym)
           shadow.closePath()
         }
+      c.fillStyle = 'rgba(255,230,186,0.19)'
+      c.fill(planeL)
+      c.fillStyle = 'rgba(44,26,50,0.17)'
+      c.fill(planeD)
+      c.lineWidth = 0.4
+      c.strokeStyle = 'rgba(48,24,34,0.22)'
+      c.stroke(edge)
       c.fillStyle = 'rgba(46,24,40,0.14)'
       c.fill(shadow)
+      c.fillStyle = 'rgba(36,18,34,0.3)'
+      c.fill(stoneShade)
+      c.fillStyle = mix(s.tile, s.tileLight, 0.14)
+      c.fill(stone)
+      c.lineWidth = 0.35
+      c.strokeStyle = 'rgba(40,20,32,0.5)'
+      c.stroke(stone)
+      c.strokeStyle = 'rgba(255,238,204,0.42)'
+      c.stroke(stoneLit)
       c.lineWidth = 0.6
       c.strokeStyle = 'rgba(40,18,20,0.42)'
       c.stroke(crack)

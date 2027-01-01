@@ -9,7 +9,8 @@
  *  - low: ground props stay under 24 px (1.5 tiles), most under 12; nothing reads as a platform or a hazard;
  *  - inside the tile: a prop spills at most `SPILL` px sideways. The ground cell that owns the tile draws it, no neighbour does,
  *    so translucent shadows and glows never double-darken at a cell seam;
- *  - cheap: a handful of path calls per prop; the rich tier (`o.rich`) adds contact-shadow layers, glints and glows only.
+ *  - cheap: a handful of path calls per prop; the rich tier (`o.rich`) adds volume (lit flank, core shadow, bounce),
+ *    material (grain, nails, weave, glaze, rivets), contact-shadow layers and glows; the basic tier keeps the shape and its identifying marks.
  */
 
 export type PropKind = 'planter' | 'pot' | 'crate' | 'sack' | 'barrel' | 'lantern' | 'paperLamp' | 'bollard' | 'railing' | 'bench' | 'cairn' | 'reeds' | 'bale' | 'mound'
@@ -806,7 +807,7 @@ export function wallAt(kit: PartProps, seed: number, tx: number, ty: number): Wa
 // ───────────────────────────── drawing ─────────────────────────────
 
 export interface Ink {
-  /** rich tier: soft shadow layers, glints, glows */
+  /** rich tier: volume, material marks, soft shadow layers, glows */
   rich: boolean
   hue: string
   hue2: string
@@ -850,15 +851,6 @@ function paint(c: CanvasRenderingContext2D, fill: string, line = outline(fill)) 
   c.stroke()
 }
 
-function glint(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, a = 0.4) {
-  c.strokeStyle = `rgba(255,238,200,${a})`
-  c.lineWidth = 0.6
-  c.beginPath()
-  c.moveTo(x0, y0)
-  c.lineTo(x1, y1)
-  c.stroke()
-}
-
 function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   // three flat translucent rings: a soft falloff without a gradient
   for (const [k, a] of [[1, 0.06], [0.72, 0.08], [0.46, 0.12]] as const) {
@@ -887,120 +879,262 @@ const GREEN = '#4f8a4c'
 const WOOD = '#a8764a'
 const CLAY = '#b9704a'
 
+// Shared light: warm from the upper left, a cool core shadow on the right, a thin bounce from the sky on the far edge.
+const warm = (a: number) => `rgba(255,232,188,${a})`
+const cool = (a: number) => `rgba(38,20,54,${a})`
+const bounce = (a: number) => `rgba(176,194,238,${a})`
+
+/** one or more ellipses [x, y, rx, ry, tilt?] in a single fill */
+function dots(c: CanvasRenderingContext2D, fill: string, list: readonly (readonly number[])[]) {
+  c.fillStyle = fill
+  c.beginPath()
+  for (const [x, y, rx, ry, a = 0] of list) {
+    c.moveTo(x + rx * Math.cos(a), y + rx * Math.sin(a))
+    c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2)
+  }
+  c.fill()
+}
+
+/** straight [x0, y0, x1, y1] or bent [x0, y0, cx, cy, x1, y1] marks in a single stroke */
+function marks(c: CanvasRenderingContext2D, color: string, width: number, list: readonly (readonly number[])[]) {
+  c.strokeStyle = color
+  c.lineWidth = width
+  c.beginPath()
+  for (const m of list) {
+    c.moveTo(m[0], m[1])
+    if (m.length > 4) c.quadraticCurveTo(m[2], m[3], m[4], m[5])
+    else c.lineTo(m[2], m[3])
+  }
+  c.stroke()
+}
+
+/** fills the current path, rims it in its own dark and (rich) keeps drawing inside it until `c.restore()` */
+function body(c: CanvasRenderingContext2D, fill: string, rich: boolean) {
+  c.fillStyle = fill
+  c.fill()
+  c.strokeStyle = mixHex(fill, LINE, 0.62)
+  c.lineWidth = rich ? 0.7 : 0.6
+  c.stroke()
+  if (!rich) return
+  // the clip hides the outer half of later layers, so the lit side's line softens and the shaded side's stays heavy
+  c.save()
+  c.clip()
+}
+
+/** roundness of an upright form between top and bot: lit flank, two-step core shadow, bounced light, grounded foot */
+function round(c: CanvasRenderingContext2D, x: number, hw: number, top: number, bot: number, k = 1) {
+  const mid = (top + bot) / 2
+  c.fillStyle = warm(0.19 * k)
+  c.beginPath()
+  c.ellipse(x - hw * 0.5, mid - (bot - top) * 0.08, hw * 0.46, (bot - top) * 0.46, 0, 0, Math.PI * 2)
+  c.fill()
+  for (const [from, bend, a] of [[0.16, 0.62, 0.17], [0.56, 0.94, 0.2]] as const) {
+    c.fillStyle = cool(a * k)
+    c.beginPath()
+    c.moveTo(x + hw * from, top)
+    c.quadraticCurveTo(x + hw * bend, mid, x + hw * (from - 0.16), bot)
+    c.lineTo(x + hw, bot)
+    c.lineTo(x + hw, top)
+    c.fill()
+  }
+  marks(c, bounce(0.34 * k), 0.5, [[x + hw * 0.88, top + (bot - top) * 0.3, x + hw * 1, mid, x + hw * 0.86, bot - (bot - top) * 0.16]])
+  c.fillStyle = cool(0.14 * k)
+  c.fillRect(x - hw, bot - (bot - top) * 0.13, hw * 2, (bot - top) * 0.13)
+}
+
 /**
  * Draws one ground prop standing on the walked edge: x = tile centre, y = the walked line, v = a 0..1 draw for small variation.
  * `role` is the railing's slot (L, M, R) or 'solo'. Everything stays within `hw` (<= 6.5) of x and `MAX_PROP_H` above y.
+ * The basic tier keeps silhouette, local colour and one or two identifying marks; volume and material belong to the rich tier.
  */
 export function drawProp(c: CanvasRenderingContext2D, kind: PropKind, x: number, y: number, v: number, role: Site['role'], o: Ink) {
   const dk = o.tileDark
+  const rich = o.rich
   switch (kind) {
     case 'planter': {
-      contact(c, x, y, 5, o.rich)
+      contact(c, x, y, 5, rich)
       const clay = mixHex(o.hue2 || CLAY, dk, 0.12)
       c.beginPath()
-      c.moveTo(x - 4.8, y - 5)
-      c.lineTo(x + 4.8, y - 5)
-      c.lineTo(x + 3.8, y)
-      c.lineTo(x - 3.8, y)
+      c.moveTo(x - 4.7, y - 5)
+      c.lineTo(x + 4.7, y - 5)
+      c.lineTo(x + 3.7, y)
+      c.lineTo(x - 3.7, y)
       c.closePath()
-      paint(c, clay)
-      c.fillStyle = mixHex(clay, '#fff0d0', 0.28)
-      c.fillRect(x - 5.3, y - 5.9, 10.6, 1.5)
-      const g = mixHex(GREEN, dk, 0.18)
-      for (const [dx, dy, r] of [[-3, -7.4, 2.7], [0.2, -8.8, 3], [3.1, -7.5, 2.6]] as const) {
-        c.beginPath()
-        c.arc(x + dx, y + dy, r, 0, Math.PI * 2)
-        paint(c, g)
+      body(c, clay, rich)
+      if (rich) {
+        // pressed garland under the rim
+        marks(c, cool(0.3), 0.5, [[x - 4, y - 3.3, x - 2.6, y - 1.5, x - 1.2, y - 3.3], [x - 1.2, y - 3.3, x + 0.2, y - 1.5, x + 1.6, y - 3.3], [x + 1.6, y - 3.3, x + 2.8, y - 1.6, x + 4, y - 3.3]])
+        round(c, x, 4.8, y - 5, y)
+        c.fillStyle = cool(0.3)
+        c.fillRect(x - 5, y - 5, 10, 0.9)
+        c.restore()
       }
-      c.fillStyle = mixHex(GREEN, '#e8f4b0', 0.45)
+      // foliage: one rim round the whole crown, then leaf light over leaf shade
+      const g = mixHex(GREEN, dk, 0.24)
+      const crown = [[x - 3, y - 7.6, 2.7, 2.4], [x + 0.2, y - 9, 3, 2.7], [x + 3.1, y - 7.7, 2.6, 2.3]]
+      const rim = mixHex(g, LINE, 0.55)
+      dots(c, rim, crown.map(([a, b, rx, ry]) => [a, b, rx + 0.4, ry + 0.4]))
+      dots(c, g, crown)
+      const leaf = mixHex(GREEN, '#dcec9c', 0.3)
+      if (rich) {
+        dots(c, cool(0.24), [[x + 3.4, y - 7, 2, 1.5]])
+        dots(c, leaf, [[x - 3.4, y - 8.9, 1.25, 0.6, -0.5], [x - 1.4, y - 10.4, 1.3, 0.6, -0.6], [x + 0.9, y - 10.7, 1.2, 0.55, 0.4]])
+      } else dots(c, leaf, [[x - 0.6, y - 9.9, 1.5, 0.9]])
+      const fl = [[x - 2 - v * 0.8, y - 9], [x + 2.5, y - 8.2 - v * 0.6]]
+      if (rich) {
+        dots(c, o.hue, fl.flatMap(([a, b]) => [[a, b, 1.1, 0.5, 0.5], [a, b, 1.1, 0.5, 2.1]]))
+        dots(c, mixHex(o.hue, '#fff4d0', 0.65), fl.map(([a, b]) => [a - 0.1, b - 0.1, 0.32, 0.3]))
+      } else dots(c, o.hue, fl.map(([a, b]) => [a, b, 0.95, 0.95]))
+      // the rolled rim lies over the lowest leaves
       c.beginPath()
-      c.arc(x - 0.6, y - 9.6, 1.2, 0, Math.PI * 2)
+      c.roundRect(x - 5.3, y - 6.1, 10.6, 1.6, 0.7)
+      c.fillStyle = mixHex(clay, '#ffe8c4', 0.2)
       c.fill()
-      c.fillStyle = o.hue
-      for (const dx of [-2, 2.4]) {
-        c.beginPath()
-        c.arc(x + dx, y - 9 - (dx > 0 ? -0.8 : 0.4), 0.95, 0, Math.PI * 2)
-        c.fill()
+      if (rich) {
+        c.strokeStyle = outline(clay)
+        c.lineWidth = 0.4
+        c.stroke()
+        marks(c, warm(0.55), 0.45, [[x - 4.7, y - 5.6, x + 1.6, y - 5.6]])
       }
-      if (o.snow) snowCap(c, x, y - 10.8, 3.4)
+      if (o.snow) snowCap(c, x, y - 10.9, 3.4)
       return
     }
     case 'pot': {
-      contact(c, x, y, 3.6, o.rich)
+      contact(c, x, y, 3.6, rich)
       const clay = mixHex(o.hue2 || CLAY, dk, 0.1)
+      // stems first: they rise out of the mouth, behind the lip
+      const lx = x - 3 + v * 2
+      marks(c, mixHex(GREEN, dk, 0.35), 0.7, [[x - 0.3, y - 7, x - 1.6 + v, y - 9.6, lx, y - 11.8], [x + 0.2, y - 7, x + 1.6, y - 9.8, x + 3, y - 11], [x, y - 7, x + 0.2, y - 10, x + 0.6 - v, y - 13]])
+      const leaves = [[lx, y - 11.8, 1.8, 0.85, 0.7], [x + 3, y - 11, 1.8, 0.85, -0.6], [x + 0.6 - v, y - 13, 0.9, 1.8, 0.1], [x + 1.6, y - 8.9, 1.5, 0.7, -0.4]].slice(0, rich ? 4 : 3)
+      if (rich) dots(c, mixHex(GREEN, LINE, 0.4), leaves.map(([a, b, rx, ry, t]) => [a + 0.15, b + 0.2, rx + 0.25, ry + 0.25, t]))
+      dots(c, mixHex(GREEN, '#dcec9c', 0.18), leaves)
+      if (rich) marks(c, mixHex(GREEN, '#e8f4b0', 0.55), 0.35, [[lx - 1, y - 12.5, lx + 0.9, y - 11.1], [x + 0.5 - v, y - 14.3, x + 0.5 - v, y - 11.9]])
       c.beginPath()
       c.moveTo(x - 2.2, y)
-      c.bezierCurveTo(x - 4.4, y - 2, x - 4.2, y - 5, x - 2.4, y - 6.4)
-      c.lineTo(x - 2.8, y - 7.4)
-      c.lineTo(x + 2.8, y - 7.4)
-      c.lineTo(x + 2.4, y - 6.4)
-      c.bezierCurveTo(x + 4.2, y - 5, x + 4.4, y - 2, x + 2.2, y)
+      c.bezierCurveTo(x - 4.6, y - 2, x - 4.3, y - 5, x - 2.2, y - 6.4)
+      c.lineTo(x + 2.2, y - 6.4)
+      c.bezierCurveTo(x + 4.3, y - 5, x + 4.6, y - 2, x + 2.2, y)
       c.closePath()
-      paint(c, clay)
-      c.fillStyle = o.hue
-      c.fillRect(x - 3.6, y - 4.2, 7.2, 0.9)
-      if (o.rich) glint(c, x - 2.7, y - 5.8, x - 3, y - 3.2)
-      c.strokeStyle = mixHex(GREEN, dk, 0.3)
-      c.lineWidth = 0.8
+      body(c, clay, rich)
+      if (rich) {
+        // glaze runs over the shoulder in an uneven hem; bare clay below carries the wheel's rings
+        c.fillStyle = mixHex(o.hue, dk, 0.1)
+        c.beginPath()
+        c.moveTo(x - 4.4, y - 6.6)
+        c.lineTo(x + 4.4, y - 6.6)
+        c.lineTo(x + 4.4, y - 4)
+        c.quadraticCurveTo(x + 3, y - 2.5, x + 1.9, y - 3.7)
+        c.quadraticCurveTo(x + 1, y - 2, x - 0.2, y - 3.5)
+        c.quadraticCurveTo(x - 2.2, y - 2.2, x - 4.4, y - 3.9)
+        c.fill()
+        marks(c, cool(0.22), 0.35, [[x - 3.4, y - 1.9, x, y - 1.3, x + 3.4, y - 1.9]])
+        marks(c, cool(0.42), 0.35, [[x + 1, y - 3.1, x + 0.5, y - 2]])
+        round(c, x, 4, y - 6.4, y)
+        dots(c, 'rgba(255,248,226,0.62)', [[x - 2.3, y - 4.7, 0.42, 0.95, 0.35]])
+        c.restore()
+      } else {
+        c.fillStyle = o.hue
+        c.fillRect(x - 3.5, y - 4.4, 7, 1)
+      }
+      // lip
+      c.fillStyle = mixHex(clay, LINE, 0.55)
       c.beginPath()
-      c.moveTo(x, y - 7.4)
-      c.quadraticCurveTo(x - 2 + v * 2, y - 10, x - 3 + v * 3, y - 12)
-      c.moveTo(x, y - 7.4)
-      c.quadraticCurveTo(x + 2, y - 10, x + 3.2, y - 11)
-      c.stroke()
-      c.fillStyle = mixHex(GREEN, '#e8f4b0', 0.3)
-      c.beginPath()
-      c.ellipse(x - 2.6 + v * 2.6, y - 11.8, 1.6, 0.9, -0.5, 0, Math.PI * 2)
-      c.ellipse(x + 3.2, y - 11, 1.5, 0.85, 0.5, 0, Math.PI * 2)
+      c.roundRect(x - 3.1, y - 7.7, 6.2, 1.7, 0.7)
       c.fill()
-      if (o.snow) snowCap(c, x, y - 7.6, 2.9)
+      c.fillStyle = mixHex(clay, '#ffe8c4', 0.18)
+      c.beginPath()
+      c.roundRect(x - 2.8, y - 7.4, 5.6, 1.1, 0.5)
+      c.fill()
+      if (o.snow) snowCap(c, x, y - 7.8, 2.9)
       return
     }
     case 'crate': {
-      contact(c, x, y, 4.8, o.rich)
-      const wood = mixHex(WOOD, o.hue, 0.1)
+      contact(c, x, y, 4.8, rich)
+      const wood = mixHex(mixHex(WOOD, o.hue, 0.1), dk, 0.08)
+      const inner = mixHex(wood, LINE, 0.26)
       c.beginPath()
-      c.rect(x - 4.5, y - 8.6, 9, 8.6)
-      paint(c, wood)
-      c.strokeStyle = outline(wood)
-      c.lineWidth = 0.6
-      c.beginPath()
-      c.moveTo(x - 4.5, y - 4.3)
-      c.lineTo(x + 4.5, y - 4.3)
-      c.moveTo(x - 3.6, y - 7.8)
-      c.lineTo(x + 3.6, y - 0.8)
-      c.stroke()
-      c.fillStyle = 'rgba(255,238,200,0.32)'
-      c.fillRect(x - 4.2, y - 8.3, 8.4, 0.8)
-      c.fillStyle = 'rgba(30,16,30,0.22)'
-      c.fillRect(x - 4.2, y - 1.6, 8.4, 1.2)
-      if (o.snow) snowCap(c, x, y - 8.9, 4.4)
+      c.roundRect(x - 4.5, y - 8.8, 9, 8.8, 0.4)
+      body(c, rich ? inner : wood, rich)
+      if (!rich) {
+        marks(c, outline(wood), 0.6, [[x - 4.5, y - 4.3, x + 4.5, y - 4.3], [x - 3.6, y - 7.8, x + 3.6, y - 0.8]])
+        c.fillStyle = warm(0.3)
+        c.fillRect(x - 4.2, y - 8.4, 8.4, 0.8)
+        if (o.snow) snowCap(c, x, y - 9, 4.4)
+        return
+      }
+      // recessed boards, each its own tone, with grain and dark gaps
+      c.fillStyle = mixHex(wood, LINE, 0.16)
+      c.fillRect(x - 3.2, y - 7.3, 6.4, 1.8)
+      c.fillStyle = mixHex(wood, LINE, 0.34)
+      c.fillRect(x - 3.2, y - 3.3, 6.4, 1.9)
+      marks(c, cool(0.45), 0.35, [[x - 3.2, y - 5.45, x + 3.2, y - 5.45], [x - 3.2, y - 3.35, x + 3.2, y - 3.35]])
+      marks(c, cool(0.24), 0.3, [[x - 2.8, y - 6.5, x, y - 6.9, x + 2.6, y - 6.4], [x - 1.4, y - 4.2, x + 1, y - 4.8, x + 3, y - 4.3], [x - 3, y - 2.2, x, y - 2.7, x + 1.6, y - 2.2]])
+      // the brace throws its shadow on the boards
+      marks(c, cool(0.34), 1.7, [[x - 2.7, y - 6.6, x + 3.5, y - 1.1]])
+      marks(c, mixHex(wood, LINE, 0.55), 1.7, [[x - 3.2, y - 7.3, x + 3.2, y - 1.4]])
+      marks(c, mixHex(wood, '#ffe8c4', 0.06), 1.2, [[x - 3.2, y - 7.3, x + 3.2, y - 1.4]])
+      marks(c, warm(0.3), 0.3, [[x - 2.8, y - 7.4, x + 3.1, y - 1.9]])
+      // frame: lit rail and stile, shaded rail and stile
+      c.fillStyle = cool(0.3)
+      c.fillRect(x - 3.1, y - 7.2, 6.3, 0.6)
+      c.fillRect(x - 3.1, y - 7.2, 0.5, 5.8)
+      c.fillStyle = mixHex(wood, '#ffe0ac', 0.26)
+      c.fillRect(x - 4.5, y - 8.8, 9, 1.5)
+      c.fillStyle = mixHex(wood, '#ffe0ac', 0.1)
+      c.fillRect(x - 4.5, y - 7.3, 1.3, 7.3)
+      c.fillStyle = mixHex(wood, LINE, 0.14)
+      c.fillRect(x - 4.5, y - 1.4, 9, 1.4)
+      c.fillStyle = mixHex(wood, LINE, 0.24)
+      c.fillRect(x + 3.2, y - 7.3, 1.3, 7.3)
+      marks(c, cool(0.5), 0.3, [[x - 4.5, y - 7.3, x + 4.5, y - 7.3], [x - 3.2, y - 1.4, x + 3.2, y - 1.4], [x - 3.2, y - 7.3, x - 3.2, y], [x + 3.2, y - 7.3, x + 3.2, y]])
+      marks(c, cool(0.2), 0.3, [[x - 2.4, y - 8, x + 1.4, y - 7.9], [x - 3.9, y - 5.6, x - 3.8, y - 2.8], [x - 1, y - 0.6, x + 2.2, y - 0.7]])
+      marks(c, warm(0.5), 0.35, [[x - 4.1, y - 8.45, x + 3, y - 8.45]])
+      const nails = [[-3.85, -8], [3.85, -8], [-3.85, -0.75], [3.85, -0.75]]
+      dots(c, '#33242c', nails.map(([a, b]) => [x + a, y + b, 0.34, 0.34]))
+      dots(c, warm(0.65), nails.slice(0, 3).map(([a, b]) => [x + a - 0.1, y + b - 0.12, 0.13, 0.13]))
+      c.restore()
+      if (o.snow) snowCap(c, x, y - 9, 4.4)
       return
     }
     case 'sack': {
-      contact(c, x, y, 4.3, o.rich)
-      const cloth = mixHex('#c8b48a', o.hue, 0.12)
+      contact(c, x, y, 4.3, rich)
+      const cloth = mixHex(mixHex('#c0a87c', o.hue, 0.1), dk, 0.08)
+      // gathered ears above the cord
       c.beginPath()
-      c.moveTo(x - 3.6, y)
-      c.bezierCurveTo(x - 5.2, y - 2.4, x - 4.2, y - 5.2, x - 1.8, y - 6.2)
-      c.lineTo(x - 1.2, y - 7.6)
-      c.lineTo(x + 1.2, y - 7.6)
-      c.lineTo(x + 1.8, y - 6.2)
-      c.bezierCurveTo(x + 4.2, y - 5.2, x + 5.2, y - 2.4, x + 3.6, y)
+      c.moveTo(x - 0.9, y - 6.3)
+      c.quadraticCurveTo(x - 2.5, y - 7.6, x - 2, y - 8.5)
+      c.quadraticCurveTo(x - 0.9, y - 7.7, x + 0.2, y - 8.4)
+      c.quadraticCurveTo(x + 1.3, y - 7.6, x + 2.2, y - 8.1)
+      c.quadraticCurveTo(x + 2.2, y - 7.2, x + 0.9, y - 6.3)
       c.closePath()
-      paint(c, cloth)
-      c.strokeStyle = outline(cloth)
-      c.lineWidth = 0.8
+      paint(c, mixHex(cloth, LINE, 0.12))
+      // slumped body, heavier on the right
       c.beginPath()
-      c.moveTo(x - 1.5, y - 6.1)
-      c.lineTo(x + 1.5, y - 6.1)
-      c.stroke()
-      if (o.rich) glint(c, x - 2.6, y - 4.8, x - 3.3, y - 2.2, 0.3)
-      if (o.snow) snowCap(c, x, y - 7.7, 2.2)
+      c.moveTo(x - 3.7, y)
+      c.bezierCurveTo(x - 5.4, y - 1.8, x - 4, y - 5, x - 1.1, y - 6.3)
+      c.lineTo(x + 1.1, y - 6.3)
+      c.bezierCurveTo(x + 4, y - 5.3, x + 5.6, y - 2, x + 3.9, y)
+      c.closePath()
+      body(c, cloth, rich)
+      if (rich) {
+        // coarse weave, then the folds that fall from the cord
+        marks(c, cool(0.13), 0.28, [[x - 4.6, y - 1.5, x, y - 0.8, x + 4.8, y - 1.5], [x - 4.7, y - 2.6, x, y - 2, x + 4.9, y - 2.6], [x - 4.3, y - 3.7, x, y - 3.2, x + 4.5, y - 3.7], [x - 3.1, y, x - 3.4, y - 3, x - 1.4, y - 6], [x - 0.9, y, x - 1, y - 3, x - 0.4, y - 6], [x + 1.3, y, x + 1.4, y - 3, x + 0.5, y - 6], [x + 3.2, y, x + 3.6, y - 3, x + 1.3, y - 6]])
+        round(c, x, 4.6, y - 6.3, y, 0.95)
+        marks(c, cool(0.3), 0.6, [[x - 0.7, y - 6, x - 1.6, y - 4.8, x - 2.5, y - 3.8], [x + 0.2, y - 6, x + 0.3, y - 4.6, x - 0.1, y - 3.6], [x + 0.9, y - 6, x + 2, y - 4.9, x + 2.6, y - 3.4]])
+        marks(c, warm(0.45), 0.45, [[x - 1, y - 5.8, x - 2.1, y - 4.8, x - 3, y - 3.6], [x - 0.2, y - 5.8, x - 0.3, y - 4.6, x - 0.6, y - 3.6]])
+        // sewn patch in the part's colour
+        c.fillStyle = mixHex(o.hue, cloth, 0.35)
+        c.fillRect(x + 0.1, y - 3.1, 2.3, 1.9)
+        marks(c, warm(0.6), 0.28, [[x + 0.4, y - 3.3, x + 0.4, y - 2.8], [x + 2.1, y - 3.3, x + 2.1, y - 2.8], [x + 0.4, y - 1.4, x + 0.4, y - 1], [x + 2.1, y - 1.4, x + 2.1, y - 1]])
+        c.restore()
+      }
+      marks(c, outline(cloth), 1, [[x - 1.3, y - 6.3, x, y - 5.9, x + 1.3, y - 6.3]])
+      if (rich) marks(c, mixHex('#8c6438', dk, 0.1), 0.55, [[x - 1.2, y - 6.4, x, y - 6, x + 1.2, y - 6.4], [x + 1.1, y - 6.3, x + 2.2, y - 5.6, x + 1.9, y - 4.6]])
+      if (o.snow) snowCap(c, x, y - 8, 2.2)
       return
     }
     case 'barrel': {
-      contact(c, x, y, 4.4, o.rich)
+      contact(c, x, y, 4.4, rich)
       const wood = mixHex('#8c5c38', o.hue, 0.08)
       c.beginPath()
       c.moveTo(x - 3.3, y)
@@ -1008,223 +1142,425 @@ export function drawProp(c: CanvasRenderingContext2D, kind: PropKind, x: number,
       c.lineTo(x + 3.3, y - 10)
       c.bezierCurveTo(x + 5, y - 7, x + 5, y - 3, x + 3.3, y)
       c.closePath()
-      paint(c, wood)
-      c.strokeStyle = '#3a2a30'
-      c.lineWidth = 0.9
+      body(c, wood, rich)
+      const iron = '#43343e'
+      if (!rich) {
+        marks(c, iron, 1, [[x - 4.2, y - 2.6, x + 4.2, y - 2.6], [x - 4.2, y - 7.4, x + 4.2, y - 7.4]])
+        if (o.snow) snowCap(c, x, y - 10, 3.6)
+        return
+      }
+      // staves: two odd boards, seams that bow with the belly, grain and a knot
+      c.fillStyle = mixHex(wood, '#ffd8a0', 0.16)
       c.beginPath()
-      c.moveTo(x - 4.3, y - 2.6)
-      c.lineTo(x + 4.3, y - 2.6)
-      c.moveTo(x - 4.3, y - 7.4)
-      c.lineTo(x + 4.3, y - 7.4)
-      c.stroke()
-      if (o.rich) glint(c, x - 3.2, y - 8.6, x - 3.7, y - 3.4, 0.34)
+      c.moveTo(x - 1.3, y - 10)
+      c.quadraticCurveTo(x - 1.8, y - 5, x - 1.3, y)
+      c.lineTo(x + 0.5, y)
+      c.quadraticCurveTo(x + 0.6, y - 5, x + 0.5, y - 10)
+      c.fill()
+      marks(c, cool(0.5), 0.35, [[x - 2.6, y - 10, x - 3.8, y - 5, x - 2.6, y], [x - 1.3, y - 10, x - 1.8, y - 5, x - 1.3, y], [x + 0.5, y - 10, x + 0.6, y - 5, x + 0.5, y], [x + 2.1, y - 10, x + 3, y - 5, x + 2.1, y]])
+      marks(c, cool(0.2), 0.28, [[x - 0.7, y - 6.6, x - 0.9, y - 5, x - 0.6, y - 3.4], [x - 2.5, y - 6.2, x - 2.9, y - 5, x - 2.4, y - 3.6], [x + 1.4, y - 6.4, x + 1.8, y - 5, x + 1.3, y - 3.8]])
+      dots(c, cool(0.32), [[x + 1.5, y - 5, 0.4, 0.6]])
+      // hoops wrap the belly: shadow under, iron, lit upper edge, rivets
+      for (const [hy, hw] of [[-2.4, 4.4], [-7.7, 4.4]] as const) {
+        marks(c, cool(0.34), 0.7, [[x - hw, y + hy + 0.8, x, y + hy + 1.7, x + hw, y + hy + 0.8]])
+        marks(c, iron, 1.15, [[x - hw, y + hy, x, y + hy + 0.9, x + hw, y + hy]])
+        marks(c, 'rgba(214,206,214,0.5)', 0.3, [[x - hw + 0.4, y + hy - 0.35, x - 1.6, y + hy + 0.15, x + 0.4, y + hy + 0.1]])
+      }
+      dots(c, 'rgba(226,214,214,0.7)', [[x + 1.3, y - 1.9, 0.24, 0.24], [x + 1.3, y - 7.2, 0.24, 0.24]])
+      // head rim
+      c.fillStyle = mixHex(wood, '#ffe0ac', 0.22)
+      c.fillRect(x - 3.6, y - 10, 7.2, 0.8)
+      marks(c, cool(0.42), 0.35, [[x - 3.6, y - 9.1, x + 3.6, y - 9.1]])
+      round(c, x, 4.5, y - 10, y, 1.05)
+      c.restore()
       if (o.snow) snowCap(c, x, y - 10, 3.6)
       return
     }
     case 'lantern': {
-      contact(c, x, y, 2.6, o.rich)
-      const iron = mixHex('#3a3040', dk, 0.2)
+      contact(c, x, y, 2.6, rich)
+      const iron = mixHex('#433848', dk, 0.2)
+      const rim = mixHex(iron, LINE, 0.6)
+      // stepped foot and post
       c.fillStyle = iron
-      c.fillRect(x - 1.7, y - 2, 3.4, 2)
-      c.fillRect(x - 0.6, y - 12, 1.2, 10.2)
+      if (!rich) {
+        c.fillRect(x - 1.9, y - 1.6, 3.8, 1.6)
+        c.fillRect(x - 0.6, y - 12, 1.2, 10.6)
+      } else {
+        c.beginPath()
+        c.moveTo(x - 2.1, y)
+        c.lineTo(x - 1.9, y - 1)
+        c.lineTo(x - 1.1, y - 1.2)
+        c.lineTo(x - 0.6, y - 2.6)
+        c.lineTo(x - 0.5, y - 12)
+        c.lineTo(x + 0.5, y - 12)
+        c.lineTo(x + 0.6, y - 2.6)
+        c.lineTo(x + 1.1, y - 1.2)
+        c.lineTo(x + 1.9, y - 1)
+        c.lineTo(x + 2.1, y)
+        c.fill()
+        c.strokeStyle = rim
+        c.lineWidth = 0.35
+        c.stroke()
+        marks(c, bounce(0.5), 0.3, [[x - 0.2, y - 11, x - 0.25, y - 2.6], [x - 1.7, y - 0.8, x - 0.6, y - 1]])
+        marks(c, iron, 0.75, [[x - 1, y - 7.4, x + 1, y - 7.4], [x - 1.1, y - 11.6, x + 1.1, y - 11.6]])
+        marks(c, 'rgba(255,214,150,0.6)', 0.3, [[x - 0.7, y - 7.7, x + 0.5, y - 7.7], [x - 1, y - 11.2, x + 1, y - 11.2]])
+      }
+      // glass: wider at the top, warm with a hot core, held by iron bars
       c.beginPath()
-      c.rect(x - 2.4, y - 17.2, 4.8, 5.4)
-      paint(c, iron, outline(iron))
-      c.fillStyle = '#ffd98a'
-      c.fillRect(x - 1.6, y - 16.4, 3.2, 3.8)
-      c.fillStyle = 'rgba(255,255,236,0.7)'
-      c.fillRect(x - 0.8, y - 15.6, 1.4, 2)
-      c.beginPath()
-      c.moveTo(x - 3, y - 17.2)
-      c.lineTo(x + 3, y - 17.2)
-      c.lineTo(x, y - 19.4)
+      c.moveTo(x - 2.4, y - 17)
+      c.lineTo(x + 2.4, y - 17)
+      c.lineTo(x + 1.7, y - 12)
+      c.lineTo(x - 1.7, y - 12)
       c.closePath()
-      paint(c, iron, outline(iron))
-      if (o.rich) glow(c, x, y - 14.4, 6.4)
+      paint(c, '#f4b85c', rim)
+      dots(c, '#ffe2a0', [[x, y - 14.2, 1.3, 2.1]])
+      if (rich) {
+        dots(c, '#fff6d8', [[x, y - 13.9, 0.55, 1.1]])
+        marks(c, iron, 0.4, [[x - 0.9, y - 17, x - 0.7, y - 12], [x + 0.9, y - 17, x + 0.7, y - 12]])
+        marks(c, 'rgba(255,252,232,0.7)', 0.3, [[x - 1.8, y - 16.2, x - 1.5, y - 13.6]])
+      }
+      // roof and finial
+      c.beginPath()
+      c.moveTo(x - 3.1, y - 16.8)
+      c.quadraticCurveTo(x - 1.2, y - 17.5, x - 0.6, y - 19.2)
+      c.lineTo(x + 0.6, y - 19.2)
+      c.quadraticCurveTo(x + 1.2, y - 17.5, x + 3.1, y - 16.8)
+      c.closePath()
+      paint(c, iron, rim)
+      if (rich) {
+        dots(c, iron, [[x, y - 19.7, 0.55, 0.55]])
+        marks(c, bounce(0.55), 0.35, [[x - 2.3, y - 17.3, x - 1, y - 17.8, x - 0.5, y - 19]])
+        marks(c, 'rgba(255,206,130,0.7)', 0.3, [[x - 2.3, y - 16.75, x + 2.3, y - 16.75]])
+        glow(c, x, y - 14.4, 6.4)
+      }
       if (o.snow) snowCap(c, x, y - 19.3, 2.2)
       return
     }
     case 'paperLamp': {
-      contact(c, x, y, 2.2, o.rich)
-      c.strokeStyle = mixHex('#5a3a2a', dk, 0.2)
-      c.lineWidth = 1.1
+      contact(c, x, y, 2.2, rich)
+      const pole = mixHex('#7a5a3a', dk, 0.2)
+      const poleLine = [[x - 1.4, y, x - 1.4, y - 14.2], [x - 1.4, y - 14.2, x - 1.1, y - 16.6, x + 1.6, y - 16.2]]
+      if (rich) marks(c, mixHex(pole, LINE, 0.6), 1.4, poleLine)
+      marks(c, pole, rich ? 0.85 : 1.1, poleLine)
+      if (rich) {
+        // bamboo: lit flank and a node
+        marks(c, warm(0.45), 0.28, [[x - 1.65, y - 0.6, x - 1.65, y - 14]])
+        marks(c, mixHex(pole, LINE, 0.55), 0.45, [[x - 1.9, y - 5, x - 0.9, y - 5]])
+      }
+      const red = mixHex(mixHex('#d04a3c', o.hue, 0.2), dk, 0.06)
+      const lx = x + 1.6
       c.beginPath()
-      c.moveTo(x - 1, y)
-      c.lineTo(x - 1, y - 14.4)
-      c.quadraticCurveTo(x - 0.8, y - 15.8, x + 1.6, y - 15.6)
-      c.stroke()
-      const red = mixHex('#d8483e', o.hue, 0.2)
-      c.beginPath()
-      c.ellipse(x + 1.6, y - 12.2, 3.1, 3.5, 0, 0, Math.PI * 2)
-      paint(c, red)
-      c.strokeStyle = 'rgba(255,200,140,0.5)'
-      c.lineWidth = 0.5
-      c.beginPath()
-      c.ellipse(x + 1.6, y - 12.2, 1.4, 3.4, 0, 0, Math.PI * 2)
-      c.moveTo(x - 1.2, y - 12.2)
-      c.lineTo(x + 4.4, y - 12.2)
-      c.stroke()
-      c.fillStyle = '#e0b04a'
-      c.fillRect(x + 0.6, y - 16, 2, 0.9)
-      c.fillRect(x + 0.6, y - 8.6, 2, 0.9)
-      c.fillStyle = '#e0b04a'
-      c.fillRect(x + 1.3, y - 7.8, 0.6, 2.4)
-      if (o.rich) glow(c, x + 1.6, y - 12.2, 6)
+      c.moveTo(lx - 1.2, y - 15.3)
+      c.bezierCurveTo(lx - 4.1, y - 14.4, lx - 4.1, y - 10, lx - 1.2, y - 9.1)
+      c.lineTo(lx + 1.2, y - 9.1)
+      c.bezierCurveTo(lx + 4.1, y - 10, lx + 4.1, y - 14.4, lx + 1.2, y - 15.3)
+      c.closePath()
+      body(c, red, rich)
+      if (rich) {
+        // the flame behind the paper, then the bamboo hoops that crease it
+        dots(c, 'rgba(255,170,84,0.4)', [[lx - 0.2, y - 12, 2.3, 2.5]])
+        dots(c, 'rgba(255,226,150,0.55)', [[lx - 0.2, y - 11.8, 1.1, 1.5]])
+        const ribs = [-14, -12.5, -11]
+        marks(c, cool(0.3), 0.3, ribs.map((r) => [lx - 3.2, y + r, lx, y + r + 0.8, lx + 3.2, y + r]))
+        marks(c, warm(0.34), 0.28, ribs.map((r) => [lx - 3, y + r + 0.35, lx - 0.6, y + r + 1.1, lx + 1.4, y + r + 0.9]))
+        round(c, lx, 3.3, y - 15.3, y - 9.1, 0.7)
+        c.restore()
+      } else marks(c, warm(0.5), 0.45, [[lx - 2.9, y - 13, lx + 2.9, y - 13], [lx - 2.9, y - 11.2, lx + 2.9, y - 11.2]])
+      c.fillStyle = '#4a3030'
+      c.fillRect(lx - 1.4, y - 15.9, 2.8, 0.9)
+      c.fillRect(lx - 1.4, y - 9.4, 2.8, 0.9)
+      if (rich) {
+        marks(c, '#d8a850', 0.35, [[lx - 1.2, y - 15.7, lx + 1, y - 15.7], [lx - 1.2, y - 9.2, lx + 1, y - 9.2]])
+        marks(c, '#a87838', 0.3, [[lx - 0.35, y - 7.8, lx - 0.5, y - 5.8], [lx + 0.35, y - 7.8, lx + 0.5, y - 5.8]])
+        dots(c, '#d8a850', [[lx, y - 7.9, 0.5, 0.45]])
+        glow(c, lx, y - 12.2, 5.6)
+      } else marks(c, '#d0a048', 0.6, [[lx, y - 8.4, lx, y - 5.8]])
       return
     }
     case 'bollard': {
-      contact(c, x, y, 2.9, o.rich)
-      const body = mixHex('#8a8f9c', dk, 0.18)
+      contact(c, x, y, 2.9, rich)
+      const metal = mixHex('#7c8290', dk, 0.22)
       c.beginPath()
-      c.moveTo(x - 2.3, y)
-      c.lineTo(x - 2.3, y - 5.6)
-      c.quadraticCurveTo(x - 2.3, y - 7.6, x, y - 7.6)
-      c.quadraticCurveTo(x + 2.3, y - 7.6, x + 2.3, y - 5.6)
-      c.lineTo(x + 2.3, y)
+      c.moveTo(x - 2.7, y)
+      c.lineTo(x - 2.6, y - 1)
+      c.lineTo(x - 2, y - 1.6)
+      c.lineTo(x - 2, y - 5.9)
+      c.lineTo(x - 2.5, y - 6.4)
+      c.quadraticCurveTo(x - 2.3, y - 8.3, x, y - 8.3)
+      c.quadraticCurveTo(x + 2.3, y - 8.3, x + 2.5, y - 6.4)
+      c.lineTo(x + 2, y - 5.9)
+      c.lineTo(x + 2, y - 1.6)
+      c.lineTo(x + 2.6, y - 1)
+      c.lineTo(x + 2.7, y)
       c.closePath()
-      paint(c, body)
-      c.fillStyle = o.hue
-      c.fillRect(x - 2.3, y - 4.6, 4.6, 1.2)
-      if (o.rich) glint(c, x - 1.5, y - 6.6, x - 1.6, y - 1, 0.34)
-      if (o.snow) snowCap(c, x, y - 7.6, 2)
+      body(c, metal, rich)
+      c.fillStyle = mixHex(o.hue, metal, 0.15)
+      c.fillRect(x - 2, y - 4.7, 4, 1.4)
+      if (rich) {
+        // paint worn to the metal, cast collar and foot, rust in the joint
+        c.fillStyle = metal
+        c.fillRect(x - 0.9, y - 4.7, 0.7, 0.5)
+        c.fillRect(x + 0.7, y - 3.7, 0.9, 0.4)
+        marks(c, cool(0.46), 0.4, [[x - 2.5, y - 6.1, x, y - 5.6, x + 2.5, y - 6.1], [x - 2.5, y - 1.3, x, y - 0.9, x + 2.5, y - 1.3]])
+        marks(c, warm(0.5), 0.35, [[x - 2.4, y - 6.6, x - 1, y - 6.3, x + 0.4, y - 6.3], [x - 2, y - 4.75, x + 0.8, y - 4.75]])
+        dots(c, 'rgba(164,92,52,0.42)', [[x + 0.5, y - 1.7, 0.9, 0.45], [x + 1.2, y - 2.5, 0.25, 0.8]])
+        round(c, x, 2.5, y - 8.3, y, 1.05)
+        dots(c, 'rgba(255,246,226,0.55)', [[x - 1, y - 7.4, 0.7, 0.35, -0.4], [x - 1.2, y - 2.9, 0.2, 0.9]])
+        c.restore()
+      }
+      if (o.snow) snowCap(c, x, y - 8.2, 2)
       return
     }
     case 'railing': {
-      // one tile of a three-tile railing: rails run edge to edge so the slots join, posts stand at the slot ends
+      // one tile of a three-tile railing: rails run edge to edge so the slots join (opaque bands, no seam), posts stand at the slot ends
       const x0 = x - 8
-      const wood = mixHex('#7a5a44', dk, 0.18)
-      c.strokeStyle = outline(wood)
-      c.lineWidth = 1.7
-      c.beginPath()
-      c.moveTo(x0, y - 7.4)
-      c.lineTo(x0 + 16, y - 7.4)
-      c.moveTo(x0, y - 4.2)
-      c.lineTo(x0 + 16, y - 4.2)
-      c.stroke()
-      c.strokeStyle = wood
-      c.lineWidth = 1
-      c.beginPath()
-      c.moveTo(x0, y - 7.4)
-      c.lineTo(x0 + 16, y - 7.4)
-      c.moveTo(x0, y - 4.2)
-      c.lineTo(x0 + 16, y - 4.2)
-      c.stroke()
+      const wood = mixHex('#7e5e46', dk, 0.18)
+      const rim = mixHex(wood, LINE, 0.6)
+      for (const [ry, h] of [[-8.1, 1.7], [-4.7, 1.5]] as const) {
+        c.fillStyle = rim
+        c.fillRect(x0, y + ry, 16, h)
+        c.fillStyle = wood
+        c.fillRect(x0, y + ry + 0.3, 16, h - 0.65)
+        if (!rich) continue
+        c.fillStyle = mixHex(wood, '#ffe0ac', 0.34)
+        c.fillRect(x0, y + ry + 0.25, 16, 0.35)
+        c.fillStyle = mixHex(wood, LINE, 0.24)
+        c.fillRect(x0, y + ry + h - 0.62, 16, 0.3)
+        marks(c, rim, 0.22, [[x0 + 3 + v * 2, y + ry + 0.75, x0 + 6 + v * 2, y + ry + 0.85], [x0 + 9 + v * 2, y + ry + 0.9, x0 + 11.4 + v * 2, y + ry + 0.75]])
+      }
       const posts = role === 'L' ? [x0 + 1.4] : role === 'R' ? [x0 + 14.6] : role === 'M' ? [x] : [x0 + 1.4, x0 + 14.6]
       for (const px of posts) {
-        c.fillStyle = mixHex(wood, '#fff0d0', 0.12)
-        c.fillRect(px - 0.8, y - 8.6, 1.6, 8.6)
-        c.strokeStyle = outline(wood)
-        c.lineWidth = 0.5
-        c.strokeRect(px - 0.8, y - 8.6, 1.6, 8.6)
-        c.fillStyle = 'rgba(22,12,32,0.26)'
-        c.fillRect(px - 1.3, y - 0.2, 2.6, 1)
+        dots(c, 'rgba(22,12,32,0.26)', [[px + 0.2, y + 0.6, 1.9, 0.7]])
+        // the post shades the rails to its right
+        if (rich) {
+          c.fillStyle = cool(0.3)
+          c.fillRect(px + 1, y - 7.8, 0.6, 1.1)
+          c.fillRect(px + 1, y - 4.4, 0.6, 0.9)
+        }
+        c.beginPath()
+        c.moveTo(px - 1, y + 0.1)
+        c.lineTo(px - 1, y - 8.8)
+        c.lineTo(px, y - 9.5)
+        c.lineTo(px + 1, y - 8.8)
+        c.lineTo(px + 1, y + 0.1)
+        c.closePath()
+        paint(c, mixHex(wood, '#ffe0ac', 0.08), rim)
+        if (!rich) continue
+        c.fillStyle = cool(0.28)
+        c.fillRect(px + 0.25, y - 8.6, 0.7, 8.6)
+        marks(c, warm(0.5), 0.35, [[px - 0.6, y - 8.7, px - 0.6, y - 0.8], [px - 0.6, y - 8.8, px, y - 9.2]])
+        dots(c, '#33242c', [[px - 0.05, y - 7.2, 0.34, 0.34], [px - 0.05, y - 3.9, 0.34, 0.34]])
+        dots(c, warm(0.7), [[px - 0.15, y - 7.3, 0.13, 0.13], [px - 0.15, y - 4, 0.13, 0.13]])
       }
-      if (o.rich) glint(c, x0, y - 7.9, x0 + 16, y - 7.9, 0.28)
       if (o.snow) {
         c.fillStyle = '#eef5ff'
-        c.fillRect(x0, y - 8.3, 16, 1)
+        c.fillRect(x0, y - 8.5, 16, 0.9)
       }
       return
     }
     case 'bench': {
-      contact(c, x, y, 6, o.rich)
+      contact(c, x, y, 6, rich)
       const wood = mixHex('#9a6a44', o.hue, 0.1)
-      const iron = mixHex('#3a3040', dk, 0.2)
-      c.fillStyle = iron
-      c.fillRect(x - 5.4, y - 8, 1, 8)
-      c.fillRect(x + 4.4, y - 8, 1, 8)
-      c.beginPath()
-      c.rect(x - 6, y - 4.6, 12, 1.6)
-      paint(c, wood)
-      c.beginPath()
-      c.rect(x - 6, y - 8.2, 12, 1.5)
-      paint(c, wood)
-      c.fillStyle = 'rgba(255,238,200,0.3)'
-      c.fillRect(x - 5.6, y - 8, 11.2, 0.5)
+      const iron = mixHex('#433848', dk, 0.2)
+      const rim = mixHex(wood, LINE, 0.6)
+      if (rich) {
+        // dim air under the seat, then cast legs with splayed feet and an arm scroll
+        c.fillStyle = cool(0.16)
+        c.fillRect(x - 4.4, y - 3, 8.8, 3)
+        for (const s of [-1, 1]) {
+          const lx = x + s * 4.7
+          marks(c, mixHex(iron, LINE, 0.5), 1.15, [[lx, y - 8.6, lx - s * 0.5, y - 4, lx + s * 0.1, y - 0.3]])
+          marks(c, mixHex(iron, LINE, 0.5), 0.9, [[lx - 0.9, y - 0.3, lx + 0.9, y - 0.3]])
+          marks(c, bounce(0.45), 0.3, [[lx - 0.3, y - 3, lx - 0.2, y - 0.8]])
+        }
+      } else {
+        c.fillStyle = iron
+        c.fillRect(x - 5.2, y - 8.4, 1, 8.4)
+        c.fillRect(x + 4.2, y - 8.4, 1, 8.4)
+      }
+      // slats: two in the back, a deep seat with a lit top and a shaded nose
+      for (const [sy, h, t] of [[-9, 1.35, 0.06], [-7, 1.35, 0], [-4.5, 1.7, 0.1]] as const) {
+        c.beginPath()
+        c.roundRect(x - 6, y + sy, 12, h, 0.35)
+        paint(c, mixHex(wood, '#ffe0ac', t), rim)
+        c.fillStyle = warm(rich ? 0.42 : 0.3)
+        c.fillRect(x - 5.7, y + sy + 0.15, 11.4, 0.4)
+        if (!rich) continue
+        c.fillStyle = cool(0.26)
+        c.fillRect(x - 5.8, y + sy + h - 0.5, 11.6, 0.4)
+        c.fillRect(x + 3.6, y + sy + 0.1, 2.2, h - 0.2)
+        marks(c, cool(0.28), 0.25, [[x - 3.4 + t * 20, y + sy + 0.8, x - 0.6 + t * 10, y + sy + 0.7], [x + 1, y + sy + 0.75, x + 3, y + sy + 0.85]])
+      }
+      if (rich) dots(c, '#33242c', [[x - 4.7, y - 8.35, 0.3, 0.3], [x + 4.7, y - 8.35, 0.3, 0.3], [x - 4.7, y - 6.35, 0.3, 0.3], [x + 4.7, y - 6.35, 0.3, 0.3]])
       if (o.snow) {
-        snowCap(c, x, y - 8.3, 5.8)
+        snowCap(c, x, y - 9.1, 5.8)
         snowCap(c, x, y - 4.7, 5.8)
       }
       return
     }
     case 'cairn': {
-      contact(c, x, y, 4.2, o.rich)
+      contact(c, x, y, 4.4, rich)
       const st = mixHex('#8a8680', dk, 0.15)
-      let top = y
-      for (const [w, h, dx] of [[4.2, 2.5, 0], [3.2, 2.2, 0.5 - v], [2.1, 1.9, v - 0.4]] as const) {
+      // three split stones, each with its own tilt and tone; the upper one shades the one below
+      let top = y + 0.1
+      let i = 0
+      for (const [w, h, dx, t] of [[4.5, 4, 0, 0], [3.3, 3.3, 0.6 - v, 0.12], [2.1, 2.8, v - 0.4, 0.04]] as const) {
+        const cx = x + dx
+        const sk = (i % 2 ? -1 : 1) * 0.5
+        const fill = mixHex(st, i === 1 ? '#f4dcb8' : '#b8bccc', t + 0.06)
+        if (!rich) {
+          c.beginPath()
+          c.ellipse(cx, top - h / 2, w, h / 2, 0, 0, Math.PI * 2)
+          paint(c, fill)
+          top -= h * 0.93
+          i++
+          continue
+        }
         c.beginPath()
-        c.ellipse(x + dx, top - h, w, h, 0, 0, Math.PI * 2)
-        paint(c, mixHex(st, '#fff0d0', 0.08 * (top === y ? 0 : 1)))
-        top -= h * 1.7
+        c.moveTo(cx - w, top - h * 0.38)
+        c.quadraticCurveTo(cx - w * 0.92, top - h * 0.92 - sk * 0.4, cx - w * 0.35, top - h)
+        c.lineTo(cx + w * 0.42, top - h + sk * 0.5)
+        c.quadraticCurveTo(cx + w * 0.98, top - h * 0.8, cx + w, top - h * 0.34)
+        c.quadraticCurveTo(cx + w * 0.86, top, cx + w * 0.4, top)
+        c.lineTo(cx - w * 0.55, top)
+        c.quadraticCurveTo(cx - w, top, cx - w, top - h * 0.38)
+        c.closePath()
+        body(c, fill, true)
+        // lit crown plane, broken face turned away from the light, shade where it sits
+        c.fillStyle = warm(0.34)
+        c.beginPath()
+        c.moveTo(cx - w, top - h * 0.5)
+        c.lineTo(cx - w * 0.5, top - h * 0.66)
+        c.lineTo(cx + w * 0.5, top - h * 0.7)
+        c.lineTo(cx + w * 0.4, top - h)
+        c.lineTo(cx - w, top - h)
+        c.fill()
+        c.fillStyle = cool(0.22)
+        c.beginPath()
+        c.moveTo(cx + w * 0.5, top - h * 0.72)
+        c.lineTo(cx + w * 0.2, top)
+        c.lineTo(cx + w, top)
+        c.lineTo(cx + w, top - h * 0.7)
+        c.fill()
+        c.fillStyle = cool(0.24)
+        c.fillRect(cx - w, top - h * 0.2, w * 2, h * 0.2)
+        c.restore()
+        top -= h * 0.93
+        i++
       }
-      if (o.rich) glint(c, x - 2.4, y - 3.4, x - 1.2, y - 4.8, 0.32)
-      if (o.snow) snowCap(c, x, top + 1.2, 1.9)
+      if (rich) dots(c, mixHex(GREEN, '#dcec9c', 0.25), [[x - 3.1, y - 3, 0.8, 0.32, -0.5], [x - 2.3, y - 3.5, 0.5, 0.25]])
+      if (o.snow) snowCap(c, x + v - 0.4, top + 0.3, 1.9)
       return
     }
     case 'reeds': {
-      // soft curved blades, never a pale spike: dark green with a lighter edge
-      const base = mixHex(GREEN, dk, 0.35)
-      const n = 5
+      // tapered blades, never a pale spike: a dark back row, a leaf-green front row lit on the left edge
+      const base = mixHex(GREEN, dk, 0.4)
+      const n = rich ? 7 : 5
+      if (rich) dots(c, 'rgba(22,12,32,0.22)', [[x + 0.3, y + 0.5, 4.8, 0.9]])
+      const tips: number[][] = []
       for (let i = 0; i < n; i++) {
-        const bx = x - 3.4 + i * 1.7
-        const h = 5.5 + hash01(i, Math.floor(v * 977), 55) * 4
-        const lean = (i - 2) * 0.9 + (v - 0.5) * 2
-        c.strokeStyle = i % 2 ? base : mixHex(base, '#a8c870', 0.3)
-        c.lineWidth = 1
+        const u = i / (n - 1)
+        const bx = x - 3.2 + u * 6.4
+        const h = 5.6 + hash01(i, Math.floor(v * 977), 55) * 4.2
+        const lean = (u - 0.5) * 4 + (v - 0.5) * 1.6
+        const back = i % 2 === 1
+        c.fillStyle = back ? base : mixHex(base, '#90b45c', 0.42)
         c.beginPath()
-        c.moveTo(bx, y + 0.2)
-        c.quadraticCurveTo(bx + lean * 0.4, y - h * 0.6, bx + lean, y - h)
-        c.stroke()
-      }
-      c.fillStyle = '#7a5036'
-      for (const dx of [-0.9, 1.9]) {
-        c.beginPath()
-        c.ellipse(x + dx, y - 8.6 + dx * 0.2, 0.9, 2, 0, 0, Math.PI * 2)
+        c.moveTo(bx - 0.65, y + 0.3)
+        c.quadraticCurveTo(bx - 0.5 + lean * 0.25, y - h * 0.6, bx + lean, y - h)
+        c.quadraticCurveTo(bx + 0.75 + lean * 0.3, y - h * 0.5, bx + 0.65, y + 0.3)
         c.fill()
+        if (!back) tips.push([bx - 0.2, y - 0.4, bx - 0.1 + lean * 0.3, y - h * 0.55, bx + lean * 0.85, y - h * 0.88])
+      }
+      if (rich) marks(c, 'rgba(206,222,134,0.5)', 0.28, tips)
+      // cattails on their own stalks
+      marks(c, mixHex('#7a8444', dk, 0.3), 0.45, [[x - 0.6, y, x - 1, y - 5, x - 0.9, y - 11.2], [x + 1.4, y, x + 1.7, y - 5, x + 2.2, y - 10.4]])
+      const heads = [[x - 0.95, y - 8.5, 0.85, 1.9, 0], [x + 2.05, y - 7.8, 0.8, 1.8, 0.08]]
+      dots(c, '#5c3826', heads)
+      if (rich) {
+        dots(c, '#8c5c3c', heads.map(([a, b, , ry, t]) => [a - 0.22, b - 0.1, 0.42, ry - 0.4, t]))
+        c.fillStyle = cool(0.2)
+        c.fillRect(x - 3.9, y - 1, 7.8, 1.1)
       }
       return
     }
     case 'bale': {
-      contact(c, x, y, 5.4, o.rich)
-      const straw = mixHex('#d8b860', o.hue, 0.06)
+      contact(c, x, y, 5.4, rich)
+      const straw = mixHex(mixHex('#cca850', o.hue, 0.06), dk, 0.06)
+      // loose ends first, so the block sits over them
+      if (rich) marks(c, mixHex(straw, LINE, 0.28), 0.4, [[x - 5, y - 1, x - 6.3, y - 0.2], [x - 5, y - 5.2, x - 6.1, y - 6], [x + 5, y - 2, x + 6.2, y - 2.6], [x + 4.6, y - 0.6, x + 6.3, y + 0.1], [x - 2.6, y - 7.3, x - 3.4, y - 8.3], [x + 3.4, y - 7.3, x + 4.4, y - 8.1]])
       c.beginPath()
-      c.roundRect(x - 5.2, y - 7.4, 10.4, 7.4, 1.6)
-      paint(c, straw)
-      c.strokeStyle = mixHex('#8a6a32', dk, 0.2)
-      c.lineWidth = 0.7
-      c.beginPath()
-      c.moveTo(x - 1.6, y - 7.4)
-      c.lineTo(x - 1.6, y)
-      c.moveTo(x + 2.2, y - 7.4)
-      c.lineTo(x + 2.2, y)
-      c.stroke()
-      c.strokeStyle = 'rgba(255,238,170,0.5)'
-      c.lineWidth = 0.5
-      c.beginPath()
-      for (let i = 0; i < 4; i++) {
-        const sx = x - 4.4 + i * 2.8
-        c.moveTo(sx, y - 6.4 + (i % 2))
-        c.lineTo(sx + 1, y - 5 + (i % 2))
+      c.roundRect(x - 5.2, y - 7.5, 10.4, 7.5, 1.5)
+      body(c, straw, rich)
+      const cord = mixHex('#7c5428', dk, 0.2)
+      if (!rich) {
+        marks(c, cord, 0.7, [[x - 1.8, y - 7.4, x - 1.8, y], [x + 2, y - 7.4, x + 2, y]])
+        marks(c, 'rgba(255,238,170,0.5)', 0.5, [0, 1, 2, 3].map((i) => [x - 4.4 + i * 2.8, y - 6.4 + (i % 2), x - 3.4 + i * 2.8, y - 5 + (i % 2)]))
+        if (o.snow) snowCap(c, x, y - 7.6, 5)
+        return
       }
-      c.stroke()
-      if (o.snow) snowCap(c, x, y - 7.5, 5)
+      // packed straw: short stalks in two tones
+      const dark: number[][] = []
+      const light: number[][] = []
+      for (let i = 0; i < 14; i++) {
+        const sx = x - 5 + (i % 4) * 2.6 + hash01(i, 3, 61)
+        const sy = y - 6.5 + Math.floor(i / 4) * 1.8 + hash01(i, 5, 62) * 0.7
+        ;(i % 2 ? light : dark).push([sx, sy, sx + 1.7, sy + (hash01(i, 7, 63) - 0.5) * 1.1])
+      }
+      marks(c, cool(0.26), 0.35, dark)
+      marks(c, 'rgba(255,242,184,0.6)', 0.35, light)
+      c.fillStyle = warm(0.28)
+      c.fillRect(x - 5.2, y - 7.5, 10.4, 1.3)
+      round(c, x, 5.2, y - 7.5, y, 0.85)
+      // cords bite into the block
+      marks(c, cool(0.3), 1.2, [[x - 1.5, y - 7.5, x - 1, y - 3.8, x - 1.5, y], [x + 2.3, y - 7.5, x + 2.8, y - 3.8, x + 2.3, y]])
+      marks(c, cord, 0.6, [[x - 1.9, y - 7.5, x - 1.4, y - 3.8, x - 1.9, y], [x + 1.9, y - 7.5, x + 2.4, y - 3.8, x + 1.9, y]])
+      marks(c, warm(0.45), 0.25, [[x - 2.1, y - 7.2, x - 1.6, y - 3.8, x - 2.1, y - 1.4], [x + 1.7, y - 7.2, x + 2.2, y - 3.8, x + 1.7, y - 1.4]])
+      c.restore()
+      if (o.snow) snowCap(c, x, y - 7.6, 5)
       return
     }
     case 'mound': {
       // snow or sand drift against the edge
       const snowy = o.snow
-      const col = snowy ? '#eef5ff' : mixHex(o.tileLight, '#e8d098', 0.5)
-      c.fillStyle = snowy ? 'rgba(86,106,158,0.3)' : 'rgba(40,24,30,0.22)'
+      const col = snowy ? '#e6effb' : mixHex(mixHex(o.tileLight, '#e0c488', 0.5), dk, 0.06)
+      dots(c, snowy ? 'rgba(86,106,158,0.3)' : 'rgba(40,24,30,0.22)', [[x, y + 0.6, 6, 1.2]])
       c.beginPath()
-      c.ellipse(x, y + 0.6, 6, 1.2, 0, 0, Math.PI * 2)
-      c.fill()
-      c.beginPath()
-      c.moveTo(x - 6, y)
-      c.bezierCurveTo(x - 4, y - 3.6, x - 1, y - 4.6, x + 1, y - 4.2)
-      c.bezierCurveTo(x + 3.4, y - 3.8, x + 5, y - 2, x + 6, y)
+      c.moveTo(x - 6.2, y + 0.2)
+      c.bezierCurveTo(x - 4.2, y - 0.8, x - 3, y - 4.4, x - 0.4, y - 4.4)
+      c.bezierCurveTo(x + 2, y - 4.4, x + 2.8, y - 1, x + 6.2, y + 0.2)
       c.closePath()
-      paint(c, col, snowy ? '#9aaed0' : outline(col))
-      if (o.rich) glint(c, x - 3.4, y - 3, x - 1, y - 4.1, 0.5)
+      if (!rich) {
+        paint(c, col, snowy ? '#9aaed0' : outline(col))
+        return
+      }
+      const shade = snowy ? 'rgba(84,104,164,' : 'rgba(58,28,48,'
+      c.fillStyle = col
+      c.fill()
+      c.strokeStyle = snowy ? '#8ea2c8' : mixHex(col, LINE, 0.5)
+      c.lineWidth = 0.7
+      c.stroke()
+      c.save()
+      c.clip()
+      // slip face falls away from a soft crest; wind ripples follow the slope
+      for (const [k, a] of [[0, 0.16], [1.5, 0.16]] as const) {
+        c.fillStyle = `${shade}${a})`
+        c.beginPath()
+        c.moveTo(x - 0.2 + k * 0.8, y - 4.6)
+        c.bezierCurveTo(x + 1.8 + k * 0.4, y - 3, x - 0.4 + k, y - 1.6, x + 1.4 + k, y + 0.3)
+        c.lineTo(x + 6.2, y + 0.3)
+        c.lineTo(x + 2, y - 4.6)
+        c.fill()
+      }
+      marks(c, `${shade}0.3)`, 0.35, [[x - 4, y - 1.2, x - 2, y - 0.5, x + 0.6, y - 1.3], [x - 3.2, y - 2.4, x - 1.6, y - 1.8, x + 0.3, y - 2.6], [x - 5, y - 0.2, x - 2, y + 0.2, x + 1, y - 0.3]])
+      marks(c, 'rgba(255,248,222,0.7)', 0.45, [[x - 3.6, y - 2.1, x - 2.4, y - 4, x - 0.5, y - 4.1], [x - 3.2, y - 1.3, x - 1.8, y - 0.8, x - 0.2, y - 1.4]])
+      if (snowy) dots(c, '#ffffff', [[x - 2.2, y - 2.7, 0.25, 0.25], [x - 0.9, y - 1.9, 0.2, 0.2], [x + 1.4, y - 2.5, 0.2, 0.2]])
+      c.restore()
+      if (!snowy) {
+        const peb = [[x + 3.5, y - 0.3, 0.8, 0.55], [x + 4.7, y, 0.5, 0.4], [x - 4.2, y - 0.1, 0.6, 0.4]]
+        dots(c, mixHex(col, LINE, 0.5), peb)
+        dots(c, mixHex(col, LINE, 0.18), peb.map(([a, b, rx, ry]) => [a - 0.12, b - 0.14, rx * 0.7, ry * 0.6]))
+      }
       return
     }
   }
@@ -1302,85 +1638,209 @@ export function drawAccent(c: CanvasRenderingContext2D, accent: Accent, x0: numb
  */
 export function drawWall(c: CanvasRenderingContext2D, kind: WallKind, x0: number, y0: number, v: number, o: Ink) {
   const cx = x0 + 8
+  const rich = o.rich
   switch (kind) {
     case 'poster': {
       c.save()
       c.translate(cx, y0 + 8)
       c.rotate((v - 0.5) * 0.14)
+      if (rich) {
+        c.fillStyle = cool(0.26)
+        c.fillRect(-2.8, -3.8, 6.7, 8.8)
+      }
+      // paper, its lower right corner peeled up
       c.beginPath()
-      c.rect(-3.2, -4.4, 6.4, 8.8)
-      paint(c, '#eee4cc', '#6a5a48')
-      c.fillStyle = o.hue
-      c.fillRect(-2.5, -3.7, 5, 3.2)
+      c.moveTo(-3.2, -4.4)
+      c.lineTo(3.2, -4.4)
+      c.lineTo(3.2, 2.6)
+      c.lineTo(1.5, 4.4)
+      c.lineTo(-3.2, 4.4)
+      c.closePath()
+      paint(c, '#e6dabe', '#6a5a48')
+      c.fillStyle = mixHex(o.hue, '#3a2434', 0.12)
+      c.fillRect(-2.5, -3.7, 5, 3.9)
       c.fillStyle = 'rgba(60,44,40,0.55)'
-      c.fillRect(-2.5, 0.2, 5, 0.6)
-      c.fillRect(-2.5, 1.6, 3.4, 0.6)
-      c.fillStyle = 'rgba(255,248,214,0.55)'
-      c.fillRect(-3.6, -4.8, 1.8, 1)
-      c.fillRect(1.8, -4.8, 1.8, 1)
+      c.fillRect(-2.5, 0.9, 5, 0.6)
+      c.fillRect(-2.5, 2.2, 3.2, 0.5)
+      if (rich) {
+        // printed sun over two ridges
+        dots(c, mixHex(o.hue, '#fff0c8', 0.72), [[0.9, -2.5, 0.8, 0.8]])
+        c.fillStyle = mixHex(o.hue, '#2c1c38', 0.5)
+        c.beginPath()
+        c.moveTo(-2.5, 0.2)
+        c.lineTo(-2.5, -0.9)
+        c.lineTo(-1.1, -2.2)
+        c.lineTo(0.2, -0.9)
+        c.lineTo(1.2, -1.5)
+        c.lineTo(2.5, -0.5)
+        c.lineTo(2.5, 0.2)
+        c.fill()
+        // fold lines: a dark valley with a lit shoulder; the right half turns from the light
+        marks(c, cool(0.2), 0.3, [[0, -4.3, 0, 4.3], [-3.1, 0.5, 3.1, 0.5]])
+        marks(c, 'rgba(255,252,236,0.3)', 0.28, [[-0.3, -4.1, -0.3, 4.1], [-2.9, 0.2, 2.9, 0.2]])
+        c.fillStyle = cool(0.09)
+        c.fillRect(0, -4.3, 3.1, 6.9)
+        c.fillStyle = '#b8a684'
+        c.beginPath()
+        c.moveTo(3.2, 2.6)
+        c.quadraticCurveTo(1.7, 2.5, 1.5, 4.4)
+        c.lineTo(1.1, 3)
+        c.fill()
+        dots(c, '#4a3a3c', [[-2.7, -4, 0.32, 0.32], [2.7, -4, 0.32, 0.32], [-2.7, 3.9, 0.32, 0.32]])
+      } else {
+        c.fillStyle = 'rgba(255,248,214,0.55)'
+        c.fillRect(-3.6, -4.8, 1.8, 1)
+        c.fillRect(1.8, -4.8, 1.8, 1)
+      }
       c.restore()
       return
     }
     case 'banner': {
-      c.fillStyle = '#5a3a2a'
-      c.fillRect(cx - 4.6, y0 + 2, 9.2, 1)
+      const cloth = mixHex(o.hue, '#3a2434', 0.06)
+      if (rich) {
+        c.fillStyle = cool(0.24)
+        c.fillRect(cx - 2.8, y0 + 3, 7.3, 8.6)
+      }
       c.beginPath()
-      c.moveTo(cx - 3.6, y0 + 3)
-      c.lineTo(cx + 3.6, y0 + 3)
-      c.lineTo(cx + 3.6, y0 + 12.6)
-      c.lineTo(cx, y0 + 10.6)
-      c.lineTo(cx - 3.6, y0 + 12.6)
+      c.moveTo(cx - 3.6, y0 + 2.8)
+      c.lineTo(cx + 3.6, y0 + 2.8)
+      c.quadraticCurveTo(cx + 3.3, y0 + 8, cx + 3.6, y0 + 12.8)
+      c.lineTo(cx, y0 + 10.7)
+      c.lineTo(cx - 3.6, y0 + 12.8)
+      c.quadraticCurveTo(cx - 3.8, y0 + 8, cx - 3.6, y0 + 2.8)
       c.closePath()
-      paint(c, o.hue)
-      c.fillStyle = 'rgba(255,238,200,0.4)'
-      c.fillRect(cx - 3.6, y0 + 3, 7.2, 1)
-      c.fillRect(cx - 0.5, y0 + 4.4, 1, 4.4)
+      body(c, cloth, rich)
+      // woven border and a lozenge
+      const pale = mixHex(o.hue, '#ffeecb', 0.6)
+      marks(c, pale, 0.5, [[cx - 3, y0 + 11.3, cx, y0 + 9.6], [cx, y0 + 9.6, cx + 3, y0 + 11.3]])
+      c.fillStyle = pale
+      c.beginPath()
+      c.moveTo(cx, y0 + 4.6)
+      c.lineTo(cx + 1.4, y0 + 6.6)
+      c.lineTo(cx, y0 + 8.6)
+      c.lineTo(cx - 1.4, y0 + 6.6)
+      c.fill()
+      if (rich) {
+        dots(c, cloth, [[cx, y0 + 6.6, 0.5, 0.75]])
+        // cloth falls in folds from the rod
+        marks(c, cool(0.2), 1, [[cx - 1.9, y0 + 3, cx - 2.3, y0 + 7, cx - 1.8, y0 + 12], [cx + 1.1, y0 + 3, cx + 0.8, y0 + 7, cx + 1.3, y0 + 11.4], [cx + 3.3, y0 + 3, cx + 2.9, y0 + 8, cx + 3.4, y0 + 12.6]])
+        marks(c, warm(0.3), 0.7, [[cx - 2.9, y0 + 3.4, cx - 3.1, y0 + 7, cx - 2.9, y0 + 11.6], [cx - 0.3, y0 + 3.4, cx - 0.6, y0 + 6, cx - 0.3, y0 + 9.6]])
+        c.fillStyle = cool(0.26)
+        c.fillRect(cx - 3.7, y0 + 2.8, 7.4, 0.8)
+        c.restore()
+      }
+      c.fillStyle = '#4c3226'
+      c.beginPath()
+      c.roundRect(cx - 4.6, y0 + 1.9, 9.2, 1.1, 0.5)
+      c.fill()
+      if (rich) {
+        marks(c, warm(0.42), 0.3, [[cx - 4, y0 + 2.2, cx + 3.6, y0 + 2.2]])
+        dots(c, '#b88a48', [[cx - 4.7, y0 + 2.45, 0.75, 0.75], [cx + 4.7, y0 + 2.45, 0.75, 0.75]])
+      }
       return
     }
     case 'plaque': {
-      const stone = mixHex(o.tileLight, o.tileDark, 0.25)
+      const stone = mixHex(o.tileLight, o.tileDark, 0.3)
+      if (rich) {
+        c.fillStyle = cool(0.3)
+        c.beginPath()
+        c.roundRect(cx - 4.1, y0 + 6.1, 8.9, 5.6, 0.9)
+        c.fill()
+      }
       c.beginPath()
-      c.roundRect(cx - 4, y0 + 5.6, 8, 5, 0.8)
-      paint(c, stone, outline(o.tileDark))
-      c.fillStyle = 'rgba(30,20,34,0.45)'
-      c.fillRect(cx - 2.8, y0 + 7, 5.6, 0.55)
-      c.fillRect(cx - 2.8, y0 + 8.6, 3.6, 0.55)
-      c.fillStyle = 'rgba(255,240,208,0.4)'
-      c.fillRect(cx - 3.8, y0 + 5.8, 7.6, 0.5)
+      c.roundRect(cx - 4.3, y0 + 5.2, 8.6, 5.8, 0.8)
+      paint(c, stone, mixHex(stone, LINE, 0.62))
+      if (rich) {
+        // bevel: lit top and left, shaded bottom and right, a sunk field
+        marks(c, warm(0.55), 0.5, [[cx - 3.8, y0 + 5.7, cx + 3.7, y0 + 5.7], [cx - 3.8, y0 + 5.9, cx - 3.8, y0 + 10.3]])
+        marks(c, cool(0.34), 0.5, [[cx - 3.5, y0 + 10.5, cx + 3.8, y0 + 10.5], [cx + 3.8, y0 + 6, cx + 3.8, y0 + 10.3]])
+        c.fillStyle = cool(0.13)
+        c.fillRect(cx - 3.1, y0 + 6.4, 6.2, 3.4)
+        marks(c, warm(0.4), 0.28, [[cx - 2.2, y0 + 7.65, cx + 2.2, y0 + 7.65], [cx - 2.2, y0 + 9.25, cx + 0.8, y0 + 9.25]])
+        c.fillStyle = warm(0.1)
+        c.beginPath()
+        c.moveTo(cx - 2.4, y0 + 6.4)
+        c.lineTo(cx - 0.6, y0 + 6.4)
+        c.lineTo(cx - 2.2, y0 + 9.8)
+        c.lineTo(cx - 3.1, y0 + 9.8)
+        c.fill()
+      }
+      c.fillStyle = cool(0.55)
+      c.fillRect(cx - 2.3, y0 + 7, 4.6, 0.5)
+      c.fillRect(cx - 2.3, y0 + 8.6, 3.1, 0.5)
+      if (rich) {
+        const pins = [[cx - 3.6, y0 + 5.95], [cx + 3.6, y0 + 5.95], [cx - 3.6, y0 + 10.25], [cx + 3.6, y0 + 10.25]]
+        dots(c, '#3a2c34', pins.map(([a, b]) => [a, b, 0.36, 0.36]))
+        dots(c, warm(0.7), pins.map(([a, b]) => [a - 0.1, b - 0.12, 0.14, 0.14]))
+      }
       return
     }
     case 'bracket': {
-      const iron = '#3a3040'
-      c.strokeStyle = iron
-      c.lineWidth = 1
+      const iron = '#43363f'
+      const edge = '#1f1622'
+      if (rich) {
+        // wall plate with two bolts
+        c.fillStyle = edge
+        c.fillRect(cx - 6, y0 + 3.6, 1.5, 7)
+        c.fillStyle = iron
+        c.fillRect(cx - 5.8, y0 + 3.9, 1, 6.4)
+        dots(c, 'rgba(220,206,206,0.65)', [[cx - 5.35, y0 + 4.7, 0.28, 0.28], [cx - 5.35, y0 + 9.4, 0.28, 0.28]])
+      }
+      const arm = [[cx - 5, y0 + 4.9, cx + 1.2, y0 + 4.9], [cx - 4.8, y0 + 9.2, cx - 3.6, y0 + 7.6, cx - 1.4, y0 + 5]]
+      marks(c, edge, 1.1, arm)
+      if (rich) {
+        marks(c, iron, 0.6, arm)
+        marks(c, warm(0.45), 0.25, [[cx - 4.6, y0 + 4.65, cx + 0.8, y0 + 4.65]])
+        marks(c, edge, 0.5, [[cx + 1, y0 + 4.9, cx + 2, y0 + 4.2, cx + 1.3, y0 + 3.7], [cx, y0 + 4.9, cx, y0 + 6]])
+      }
+      // lamp: roof, tapered glass, foot
       c.beginPath()
-      c.moveTo(cx - 5, y0 + 5.4)
-      c.lineTo(cx, y0 + 5.4)
-      c.moveTo(cx - 4, y0 + 8.4)
-      c.lineTo(cx - 1, y0 + 5.4)
-      c.stroke()
+      c.moveTo(cx - 1.9, y0 + 7.1)
+      c.lineTo(cx + 1.9, y0 + 7.1)
+      c.lineTo(cx + 1.3, y0 + 11)
+      c.lineTo(cx - 1.3, y0 + 11)
+      c.closePath()
+      paint(c, '#f4b85c', edge)
+      dots(c, '#ffe6a8', [[cx, y0 + 9.2, 0.8, 1.3]])
+      c.fillStyle = edge
       c.beginPath()
-      c.rect(cx - 1.6, y0 + 5.4, 3.2, 4.4)
-      paint(c, iron)
-      c.fillStyle = '#ffd98a'
-      c.fillRect(cx - 0.9, y0 + 6.2, 1.8, 2.8)
-      if (o.rich) glow(c, cx, y0 + 7.6, 5.6)
+      c.moveTo(cx - 2.4, y0 + 7.3)
+      c.lineTo(cx - 0.5, y0 + 5.7)
+      c.lineTo(cx + 0.5, y0 + 5.7)
+      c.lineTo(cx + 2.4, y0 + 7.3)
+      c.fill()
+      if (rich) {
+        c.fillStyle = edge
+        c.fillRect(cx - 1.5, y0 + 10.8, 3, 0.6)
+        glow(c, cx, y0 + 9, 5.6)
+      }
       return
     }
     case 'vine': {
-      const col = mixHex(GREEN, o.tileDark, 0.3)
-      c.strokeStyle = col
-      c.lineWidth = 0.7
-      c.beginPath()
-      c.moveTo(cx - 3 + v * 3, y0)
-      c.bezierCurveTo(cx - 5 + v * 4, y0 + 4, cx + 2, y0 + 7, cx - 1 + v * 2, y0 + 12.5)
-      c.stroke()
-      c.fillStyle = mixHex(GREEN, '#c8e08a', 0.3)
-      for (let i = 0; i < 5; i++) {
-        const t = i / 4
-        c.beginPath()
-        c.ellipse(cx - 2 + v * 2 + Math.sin(t * 3.4) * 2.4 + (i % 2 ? 1.6 : -1.6), y0 + 1.5 + t * 10.5, 1.5, 0.9, i % 2 ? 0.6 : -0.6, 0, Math.PI * 2)
-        c.fill()
+      const stem = mixHex(mixHex('#6a7a44', o.tileDark, 0.4), LINE, 0.1)
+      const sx = (t: number) => cx - 1.6 + v * 2 + Math.sin(t * 4.2 + v) * 2
+      const run = [[sx(0), y0, sx(0.14), y0 + 2, sx(0.3), y0 + 4], [sx(0.3), y0 + 4, sx(0.45), y0 + 6, sx(0.62), y0 + 8.2], [sx(0.62), y0 + 8.2, sx(0.8), y0 + 10.6, sx(0.96), y0 + 12.8]]
+      marks(c, stem, 0.75, run)
+      const n = rich ? 7 : 5
+      const deep: number[][] = []
+      const fill: number[][] = []
+      const lit: number[][] = []
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.4) / n
+        const s = i % 2 ? 1 : -1
+        const r = 1.75 - t * 0.5
+        const lx = sx(t) + s * 1.6
+        const ly = y0 + 1.5 + t * 11
+        deep.push([lx + 0.35, ly + 0.45, r + 0.2, r * 0.62 + 0.2, s * 0.55])
+        fill.push([lx, ly, r, r * 0.62, s * 0.55])
+        lit.push([lx - s * r * 0.55, ly - s * r * 0.3, lx + s * r * 0.75, ly + s * r * 0.42])
+      }
+      if (rich) dots(c, mixHex(mixHex(GREEN, o.tileDark, 0.5), LINE, 0.3), deep)
+      dots(c, mixHex(mixHex(GREEN, '#c8e08a', 0.16), o.tileDark, 0.1), rich ? fill.filter((_, i) => i % 3 !== 0) : fill)
+      if (rich) {
+        // every third leaf catches the sun; a pale midrib on each
+        dots(c, mixHex(GREEN, '#d8ec94', 0.42), fill.filter((_, i) => i % 3 === 0))
+        marks(c, 'rgba(226,240,170,0.5)', 0.28, lit)
       }
       return
     }
