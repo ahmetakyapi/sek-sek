@@ -56,7 +56,7 @@ paths:
   derinlik `DEPTH_BANDS` beş ince yarı saydam bant (gradyan yok), yüzey altında gök yansıması (`sky[2]`), kayan pırıltı, derinde
   ışık ağı, kıyı köpüğü. Yüzülen su dalgalı ve yuvarlak köpüklü; öldüren su düz, koyu, ucu öne kıvrılan sivri köpük dişli (diken
   gibi düz üçgen değil, yine de yüzülen sudan tek bakışta ayrılır); renk körü çizgileri gövdeye kırpılır. Zehirli su `mechDraw.ts`'te
-  kaldı (`drawPoison`). Bayrak (`drawFlagsHD`): bez dalgası tepe/etek eğrisi, kıvrımın ışıklı/koyu yüzü iki yarı saydam katman,
+  kaldı (`drawPoisonWater`). Bayrak (`drawFlagsHD`): bez dalgası tepe/etek eğrisi, kıvrımın ışıklı/koyu yüzü iki yarı saydam katman,
   ay ve yıldız kıvrımla oynar. Kapı (`drawExitHD`): şehrin taşından basık kemer, kemer taşları, kilit taşı, sol söve ılık sağ
   serin, nabızlı sıcak iç ışık, hale üç halkada (tek daire sert kenar bırakır). Ölçüm: su ~0,1-0,2 ms/kare (kayıt süresi).
 - **Keskin arka plan (5 Aralık 2026, kullanıcı: görsel bir üst seviyeye geçsin, performans düşmesin).** Arka tampon dünya
