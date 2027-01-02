@@ -147,15 +147,15 @@ yol uzayınca son şehri bitirmiş oyuncu yeni şehre geçer. Yeni defter ekleni
   (Orta/Zor; dash'e pencere geniş). Dibine genellikle havuz (`W`): içine düşen yüzer, havuzun içinde şelale itmez ama yüzeyde
   sıçrayan şelaleye girip geri düşer; havuz şelalenin en az bir yanında 2+ karo taşsın, kıyıya şelalenin dışından çıkılsın.
   Hatıra, pul, nazarı şelalenin içine koyma (girince geri itilir). Çözücü dinlenme durumundan dallanır (şelale dinlenme değil,
-  anahtar değişmez); köpek şelalenin çevresinde oturur. Çizimi `render.ts` `drawFalls` (ara değerli saatle aşağı akan şeritler,
+  anahtar değişmez); köpek şelalenin çevresinde oturur. Çizimi `mechDraw.ts` `drawWaterfall` (ara değerli saatle aşağı akan şeritler,
   sol kenar parıltısı, tepede dudak, dipte köpük ve sis).
 - `V` yükselen hava (Balıkesir; `sim.ts` LIFT, THERMAL): fizikte boşluk; gövdesinin ortası içinde olan oyuncu yerçekimi yerine
   yukarı itilir (en çok 170 px/sn), sütunun tepesinde asılı kalır, oradan yana atlar; aşağı basan iner (çözücü aşağı basmaz:
   yana çıkar). Termalin en üst `V` satırı, inilecek taşın üstündeki yürüme satırından en az bir satır yukarıda olsun
   (`tests/mechanics*.test.ts` "yükselen hava"). Termalde dash yenilenmez. Çözücü termalin içinde de dallanır (`p.lift`);
-  köpek termalin çevresinde oturur. Çizimi `render.ts` `drawLift` (yukarı akan çizgiler, tüy ve yaprak, dalgalı tepe).
+  köpek termalin çevresinde oturur. Çizimi `mechDraw.ts` `drawUpdraft` (yukarı akan çizgiler, tüy ve yaprak, dalgalı tepe).
 - `Z` donan su (Elazığ; `sim.ts` FROST, FROST_CYCLE): saate bağlı, saat 0'da buz; 2,4 sn buz (ICE: katı, kaygan), 2,4 sn derin su
-  (yüzülür, nefes kuralı). Bütün `Z` aynı anda döner; değişmeden 0,7 sn önce buz çatlar, su kırağılanır (`drawFrost`), yakındaki
+  (yüzülür, nefes kuralı). Bütün `Z` aynı anda döner; değişmeden 0,7 sn önce buz çatlar, su kırağılanır (`drawFrostWater`), yakındaki
   oyuncuya ses (`freeze` / `thaw`). Donma anında oyuncunun içindeki karo çıkana dek su kalır (`frostHold`);
   yüzeyde yüzen ise buzun üstüne kaldırılır (`liftOnIce`). Buz altında en çok
   2,4 sn beklenir (nefesten kısa). `tile()` karonun o anki hâlini verir, ham hâli `isFrost()`; zemin önbelleğine girmez

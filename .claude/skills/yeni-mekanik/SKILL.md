@@ -48,7 +48,7 @@ Bir dalgada birden çok mekanik varsa ortak dosyaları (`sim.ts`, `solver.ts`, `
 | `tests/customLevel.test.ts` | kod gidip gelir, eski simgelerin sırası değişmez |
 | `lib/ui.en.ts` | palet karosunun adı ve açıklamasının İngilizcesi (düzenleyici `t()` ile çevirir) |
 | `scripts/check-text.ts` `MECHS` | mekaniğin sözcükleri (TR, küçük harf) → karosu: metin "şelaleye girme" diyorsa haritada `;` aranır. Testi `tests/checkText.test.ts` |
-| `.claude/rules/levels.md` "Tasarım tuzakları" + lejant · `CLAUDE.md` kısa harita (`sim.ts` satırı) | kural, sabitler, tasarım ölçüsü (ör. "termalin en üst V satırı, inilecek taşın yürüme satırından en az bir satır yukarıda") |
+| `.claude/rules/levels.md` "Tasarım tuzakları" + lejant · `.claude/project-map.md` (`sim.ts` satırı) | kural, sabitler, tasarım ölçüsü (ör. "termalin en üst V satırı, inilecek taşın yürüme satırından en az bir satır yukarıda") |
 
 ## Hız (29 Aralık 2026'da ölçüldü; çözücü ve testler bu iki yerde yavaşlar)
 
