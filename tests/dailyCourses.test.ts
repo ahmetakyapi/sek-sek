@@ -62,6 +62,21 @@ describe('Günün Parkurları', () => {
       }
   })
 
+  it('uçurtma başka parçaların ardında da ileri uçar (9 Ocak 2027 gecesi geriye uçuyor, parkur bitmiyordu)', () => {
+    let kites = 0
+    for (let d = 0; d < 60; d++) {
+      const day = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10)
+      for (const k of PARKUR_KINDS) {
+        const c = gunlukParkur(k, day)
+        if (!c.map!.some((r) => r.includes('ü'))) continue
+        for (const q of new World(challengeLevel(c)).kites) {
+          kites++
+          expect(q.dir, `${day} ${k}`).toBe(1)
+        }
+      }
+    }
+    expect(kites).toBeGreaterThan(5)
+  })
   it('geçmiş gün kaymaz: ilk günün parçaları sabit (havuza ekleme yaparken PARCA_POOL satırı yaz)', () => {
     expect(PARKUR_KINDS.map((k) => parkurParcalari(FROM)[k].map((p) => p.id).join())).toMatchInlineSnapshot(`
       [

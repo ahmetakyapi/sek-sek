@@ -108,7 +108,8 @@ export function dik(parts: readonly Parca[]): string[] {
       if (src < 0) rows[r] += p.rows[0].replace(/[^#{}]/g, ' ')
       else if (src >= p.rows.length) rows[r] += under
       else {
-        const row = p.rows[src]
+        // uçurtma uzun yana uçar: önüne parça eklenince geriye dönüyordu, solundaki hat sonu onu parçanın içinde ileri uçurur
+        const row = p.rows[src].replace(/ ü/g, '|ü')
         rows[r] += i > 0 && src === p.a ? `F${row.slice(1)}` : row
       }
     }

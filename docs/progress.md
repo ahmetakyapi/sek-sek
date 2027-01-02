@@ -293,13 +293,27 @@ Jaipur: uçurtma artık ilk damın ardında öğretiliyor, güneş saatinin merd
 Altın süre: 25 dünya şehrinde `SOLVER_TIME` meydan yolunu saymıyor ya da kısa kalıyordu; 105 şehir yeniden ölçüldü, kısa olanlar toplama çekildi (madalya yalnız bollaştı); Samarkand eski, uzun süresini korur. Hile sınırı Cartagena, Oaxaca ve Porto'da eski süreden hesaplanır (`FLOOR_TIME`). Beş boss'un sözü yapmadığı dönüşü ya da dalgayı anlatıyordu (Adıyaman, Athens, Amsterdam, Barcelona, Bangkok), düzeldi. Kanıt: iki şehirde `verify-all` TEMİZ, düşmanlı parçalarda ölüm 0.
 Açık: Jaipur'da kahraman konuştuğu kişiyi örtüyor, kuyu derin durmuyor. Samarkand'da plaka bulmacası düz, üst şerit iki ödülü örtebiliyor.
 
+**Québec (2 Ocak 2027):** boss dahil bitti: 8:35, 15 ölüm, 3/3 ve nazar, pul kaçtı (yön 9, okunurluk 7, çeşit 6, söz 8, işçilik 8, adillik 7, "anladım" 8, boss 9, tekrar 7). Düzeltilmiş hâli yeniden oynanmadı.
+- Surlarda üç dakikalık bayraksız yol vardı: kulenin ve açılır köprünün ardına bayrak geldi, arka arkaya duran üç bayraktan biri kalktı.
+- Kano zıplayanı taşımaz; tabela artık kanonun gittiği yöne zıplamayı söylüyor.
+- Ritim taşının kısa sözü duvar gibi duran ritim kapısına da uyuyor; yardımcıların kısa sözü dash'i de söylüyor (bütün şehirler).
+- Açık: aynı "asılı duvar + tek ok" bacası beş kez; arenada sol lambanın dışına boss gelemiyor; ok ipucu kutusu ve sayaç bacanın okunu örtebiliyor.
+
 **Cartagena (1 Ocak 2027):** ana yol ve meydan yolu bitti (18 ölüm), boss 5 canın sonuncusunda 20. ölümle kaldı; 3/3, pul ve nazar (yön 8, okunurluk 7, çeşit 9, söz 7, işçilik 7, adillik 7, "anladım" 8, boss 9, tekrar 8). Düzeltilmiş hâli yeniden oynanmadı.
 - San Felipe girişi 6 ölüm aldı: ritim taşlarının önündeki diken kalktı.
 - Limanın ikinci halatının önünden geçen ok bir satır yükseldi, artık yalnız bacayı tarıyor.
 - Dövüşte boss ya da kalkanın plakası düğmenin veya joystick'in altında kalınca düğme saydamlaşır (bütün şehirler, `game/touchCover.ts`).
 - Söz: Kaptan limanı geçtikten sonra limanı anlatmıyor, "fayton" çizimdeki elektrikli araca döndü, Yolanda'nın tası çizilmediği için söz ona uydu.
 - Test seçici: şehir verisi değişince sürüm notu, şehir bilgisi, bayrak ve boss sözü, madalya testleri de koşar (`DATA_TESTS`; fazla uzun bir not canlıya çıkmıştı).
-- Açık: eş yükseklikteki baca ağzında son sekme oyuncuyu geri düşürebiliyor (en az 11 kez; son sekmeden sonra dash çözüyor, söyleyen yok).
+- **Yeniden oynandı (2 Ocak 2027): boss dahil bitti, 5:24, 13 ölüm, gümüş; 3/3, pul ve nazar** (yön 8, okunurluk 6, çeşit 7, söz 9, işçilik 8, adillik 6, "anladım" 7, boss 9, tekrar 7). Ölümlerin 7'si ritim taşlarında. Aşağıdakiler bu turdan sonra düzeldi, yeniden oynanmadı:
+- Baca ağzı (bütün şehirler, `CHIMNEY.lip`): yön bir duvara basılıyken ağızdaki sekme o duvarın üstüne taşır. Eskiden karşıya itiyordu; ölçüm (yön basılı, 0,2 sn basış, 104 deneme): geri düşme 3 karoda 10'dan 0'a, 4 karoda 30'dan 0'a, 2 karoda 4'ten 2'ye indi. Çok kısa basışta (0,08 sn) geri düşme sürüyor.
+- Ritim taşı (bütün şehirler): değişimden hemen önce sönen ve gelen taş aynı yarı dolulukta çiziliyordu; gelen artık çerçeve kalır, sönen dolu görünür.
+- San Felipe: kuyu bacasının oku taşların üstünden geçmiyor, taşların ardında bayrak var. Limanın son vincinin üstünden kestirme kapandı, son halatın inişindeki kurbağa kabin çukurunun ardına geçti.
+- "Üst Üste Zıpla" balonu üçüncü sekmeden sonra susar (bacanın ağzındaki ok tuzağını örtüyordu).
+- Altın yüklüyken ağız kuralı kapalıdır (Bogotá): alçalan sekme üste yetmiyordu.
+- Günün Parkurları: uçurtmalı beş parça başka parçaların ardına gelince uçurtma geriye uçuyor, parkur bitmiyordu (9 Ocak gecesi kesin; eski günleri taramadım). `dik` artık uçurtmanın soluna hat sonu koyar, testi `tests/dailyCourses.test.ts`.
+- Açık (Kanazawa): gizli pul zayıf oyuncu botuyla alınamıyor (516,10); eski motorda da öyle.
+- Açık: Çöken Zemin üç kez art arda gelebiliyor ve sahanlık tam güvenli; anahtarın açtığı kapı soluk; bitiş ekranında fotoğraf "Sıralama" sekmesini örtüyor.
 
 **Valparaíso (1 Ocak 2027):** boss dahil bitti: 6:52, 16 ölüm, 3/3, pul ve nazar (yön 8, okunurluk 6, çeşit 6, söz 7, işçilik 8, adillik 6, "anladım" 7, boss 9, tekrar 7). Düzeltilmiş hâli yeniden oynandı: 4:42, 7 ölüm, bronz; meydan yolunda ve boss'ta ölüm yok (yön 8, okunurluk 7, çeşit 7, söz 8, işçilik 8, adillik 7, "anladım" 7, boss 9, tekrar 8).
 - Limana inen kabin hiç kalkmıyordu: hattın sonu (`İ`) köşegende değildi, istasyonun altı da taştı. Bütün şehirlerde tarandı, başka duran kabin yok; `tests/mechanicsRope.test.ts` artık duran kabini düşürür.
@@ -524,8 +538,8 @@ olumsuz deneme: Rahat Mod'da başlayıp ayarı kapatarak bitirilen yarım koşu 
 | 69 | Oaxaca (Amerika, Çok Zor) `oaxaca` | - | gözle oynandı (1 Ocak 2027) | - | 713 sütun · bayrak 24 (en uzun ara 52) · düz 16 · düşman 3, ok 0 · zamanlama 108/11 tür · çözücü 172.2 sn · boss 25 sn |
 | 70 | Montevideo (Amerika, Çok Zor) `montevideo` | - | gözle oynandı (1 Ocak 2027) | - | 749 sütun · bayrak 27 (en uzun ara 55) · düz 16 · düşman 4, ok 0 · zamanlama 157/12 tür · çözücü 127 sn · boss 20 sn |
 | 71 | Valparaíso (Amerika, Çok Zor) `valparaiso` | - | gözle oynandı (1 Ocak 2027) | - | 572 sütun · bayrak 18 (en uzun ara 42) · düz 16 · düşman 4, ok 7 · zamanlama 126/10 tür · çözücü 115 sn · boss 27 sn |
-| 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | gözle oynandı, boss bitmedi (1 Ocak 2027) | - | 635 sütun · bayrak 19 (en uzun ara 64) · düz 16 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 192.8 sn · boss 41 sn |
-| 73 | Québec (Amerika, Çok Zor) `quebec` | - | - | - | 586 sütun · bayrak 17 (en uzun ara 75) · düz 15 · düşman 4, ok 7 · zamanlama 83/11 tür · çözücü 104.6 sn · boss 29 sn |
+| 72 | Cartagena (Amerika, Çok Zor) `cartagena` | - | gözle oynandı, boss bitti (2 Ocak 2027) | - | 635 sütun · bayrak 20 (en uzun ara 64) · düz 16 · düşman 4, ok 14 · zamanlama 131/10 tür · çözücü 192.8 sn · boss 41 sn |
+| 73 | Québec (Amerika, Çok Zor) `quebec` | - | gözle oynandı, boss bitti (2 Ocak 2027) | - | 586 sütun · bayrak 18 (en uzun ara 56) · düz 16 · düşman 4, ok 7 · zamanlama 83/11 tür · çözücü 104.6 sn · boss 29 sn |
 | 74 | Honolulu (Amerika, Çok Zor) `honolulu` | - | - | - | 989 sütun · bayrak 22 (en uzun ara 72) · düz 14 · düşman 13, ok 7 · zamanlama 119/12 tür · çözücü 167.6 sn · boss 33 sn |
 | 75 | New Orleans (Amerika, Çok Zor) `neworleans` | - | - | - | 575 sütun · bayrak 15 (en uzun ara 56) · düz 13 · düşman 3, ok 8 · zamanlama 212/12 tür · çözücü 108.5 sn · boss 54 sn · **uzun boss** |
 | 76 | Chicago (Amerika, Zor) `chicago` | - | - | - | 557 sütun · bayrak 13 (en uzun ara 64) · düz 21 · düşman 6, ok 6 · zamanlama 77/6 tür · çözücü 104.8 sn · boss 54 sn · **uzun boss** |

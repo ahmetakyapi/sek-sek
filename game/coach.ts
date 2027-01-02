@@ -282,7 +282,8 @@ export class Coach {
     if (chim && p.grounded && w.tile(cx, Math.floor((p.y + p.h + 2) / T)) === CRUMBLE) return null
     // dibinde ışınlanma kapısı olan kuyunun yolu kapıdır (elle oynanan Toronto)
     if (chim && portalBelow(w, cx, cy)) return null
-    if (chim) return knows('chimney') ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
+    // üç kez sekene aynı söz söylenmez: balon bacanın ağzındaki ok tuzağını örtüyordu (elle oynanan Cartagena, Valparaíso)
+    if (chim) return knows('chimney') || (!p.grounded && p.hop - this.hop0 >= 3) ? null : { id: 'chimney', act: 'mash', text: 'Üst Üste Zıpla, Tırman', textEn: 'Keep Jumping to Climb' }
     if (p.wing && !p.grounded) return knows('wing') ? null : { id: 'wing', act: 'jump', text: 'Havada Bir Daha Zıpla', textEn: 'Jump Again in the Air' }
 
     // halat önündeyken asılınacak şey odur: halka etiketi onun ucunu örtüyor, yanlış hamleyi söylüyordu (Varanasi, elle oynandı)

@@ -1670,6 +1670,33 @@ describe('baca sekmesi (yan yana duvarlar)', () => {
     expect(r.rise).toBeLessThan(4)
     expect(r.hops).toBe(0)
   })
+  it('ağızda yön basılıyken son sekme o duvarın üstüne taşır, geri düşürmez', () => {
+    for (const gap of [3, 4]) for (const dir of [1, -1]) for (const every of [0.26, 0.32, 0.38, 0.44]) for (const high of [6, 7, 8, 9]) {
+      const wall = '#'.repeat(10)
+      const w = mk(Array.from({ length: 16 }, (_, y) => (y === 15 ? '#'.repeat(20 + gap) : y < 15 - high ? ' '.repeat(20 + gap) : wall + (y === 14 ? 'P' : ' ').padEnd(gap) + wall)))
+      const top = (15 - high) * T
+      const n = Math.round(every * 120)
+      let out = false
+      let fell = false
+      for (let i = 0; i < 1000 && !(w.player.grounded && out); i++) {
+        w.step(1 / 120, { ...emptyInput(), right: dir > 0, left: dir < 0, jumpPressed: i % n === 20, jump: (i + n - 20) % n < 24 })
+        const feet = w.player.y + w.player.h
+        if (feet < top) out = true
+        if (out && feet > top + 8) fell = true
+      }
+      expect({ out, fell, side: w.player.x > 10 * T ? 1 : -1 }, `boşluk ${gap} yön ${dir} aralık ${every} boy ${high}`).toEqual({ out: true, fell: false, side: dir })
+    }
+  })
+  it('altın yüklüyken ağızda da karşıya sekilir: alçalan sekme o duvarın üstüne yetmez (Bogotá)', () => {
+    const vx = (load: boolean) => {
+      const w = mk(['          ', '          ', '          ', '          ', '###   ####', '###   ####', '###   ####', '###   ####', '###P  ####', '##########'])
+      step(w, 0.1)
+      Object.assign(w.player, { x: 6 * T - w.player.w - 1, y: 4 * T + 4, vx: 0, vy: 0, grounded: false, coyote: 0, load })
+      step(w, 1 / 120, { right: true, jump: true }, true)
+      return w.player.vx
+    }
+    expect(vx(true)).toBeLessThan(vx(false) - 30)
+  })
   it('bacanın genişliği ve uzanma payı fizik sınırları içinde', () => {
     expect(CHIMNEY.gap).toBeLessThanOrEqual(4 * T)
   })

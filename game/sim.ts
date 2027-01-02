@@ -178,8 +178,10 @@ export const NO_MERCY = { coyote: 0, buffer: 0.02 }
  * İki duvarın arası en çok `gap` px olan dar geçitte havadayken zıplama basılırsa duvara değmeden de yakın duvardan
  * sekilir; yalnız o duvar `reach` px içindeyse. Zamanlama budur: karşı duvara yaklaşırken bas (tampon tuşu tutar).
  * Yön tuşu gerekmez, her sekme karşı duvara gider. Değen duvar sekmesi de bacada parkur sayılır (`Player.hop`).
+ * Ağızda (duvarın üstü ayaktan en çok `lip` px yukarıda, yön o duvara basılı) sekme karşıya değil o duvarın üstüne taşır:
+ * elle oynanan Cartagena'da son sekme gidilmek istenen kenardan uzaklaştırıp geri düşürüyordu.
  */
-export const CHIMNEY = { gap: 4 * 16, vy: 300 }
+export const CHIMNEY = { gap: 4 * 16, vy: 300, lip: 32 }
 /**
  * Flow chain (parkour combo, 18 Dec 2026): every airborne move (wall jump, chimney hop, dash, swing or kite release,
  * funicular jump, bounce, wing jump) adds one link; standing on ground or in water for more than `grace` seconds ends
@@ -3271,6 +3273,16 @@ export class World {
     return dl >= 0 && dr >= 0 && dl + dr <= room ? [dl, dr] : null
   }
 
+  /** Bacanın ağzı: `side` yanındaki duvarın üstü ayaktan en çok CHIMNEY.lip yukarıda ve oraya çıkan yol boş */
+  private chimneyLip(p: Player, side: number): boolean {
+    const d = this.chimneyWalls(p)
+    // altın yükü sekmeyi alçaltır: ağızda üste taşımaya yetmez, hep karşıya sekilir (Bogotá)
+    if (!d || p.load) return false
+    const { lip } = CHIMNEY
+    const reach = d[side > 0 ? 1 : 0] + T
+    return !this.boxHitsWall(p.x, p.y - lip, p.w, lip) && !this.boxHitsWall(side > 0 ? p.x + p.w : p.x - reach, p.y - lip, reach, p.h)
+  }
+
   /** Bacada sekilecek yön: yakın duvarın ters yönü (-1 yakın duvar solda, 1 sağda); baca değilse 0. Aralıkta her yerde çalışır:
    * ortadayken de basış karşıya sektirir, hiçbir basış yutulmaz. Tam ortada gidiş yönünün ters yanı yakın sayılır. */
   private chimneySide(p: Player): -1 | 0 | 1 {
@@ -4381,9 +4393,9 @@ export class World {
           this.guardFlip()
           this.events.push({ type: 'jump' })
         } else if (p.wallDir !== 0) {
-          // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner (bacada yok: baca hep karşıya sektirir)
+          // duvara doğru basılıyken "tırmanma sekmesi": daha dik, aynı duvara geri döner (bacada yalnız ağızda: baca karşıya sektirir)
           const inChimney = this.chimneyWalls(p) !== null
-          const climb = ix === p.wallDir && !inChimney
+          const climb = ix === p.wallDir && (!inChimney || this.chimneyLip(p, p.wallDir))
           p.vx = -p.wallDir * (climb ? PHYS.wallJumpVX * 0.62 : PHYS.wallJumpVX)
           // bacada duvara değerken de baca sekmesiyle aynı itiş (21 Aralık 2026, kullanıcı: "sağ solda üst üste zıplama daha akıcı
           // olsun, bazen saçmalıyor"): eskiden değen sekme 292, değmeyen 300 px/sn yükseliyordu; sekişler 2,4 ve 2,5 karo arasında
@@ -4400,10 +4412,11 @@ export class World {
           this.events.push({ type: 'walljump' })
         } else if (chim !== 0) {
           // baca sekmesi: yakın duvardan karşı duvara (bkz. CHIMNEY)
-          p.vx = -chim * PHYS.wallJumpVX
+          const out = ix === chim && this.chimneyLip(p, chim)
+          p.vx = -chim * PHYS.wallJumpVX * (out ? 0.62 : 1)
           p.vy = -CHIMNEY.vy * jumpMul
           p.facing = chim > 0 ? -1 : 1
-          p.wallLock = PHYS.wallLock
+          p.wallLock = PHYS.wallLock * (out ? 0.7 : 1)
           p.buffer = 0
           p.hop++
           if (this.level.wingAlways) p.airJump = true

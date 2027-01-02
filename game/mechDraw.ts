@@ -129,7 +129,7 @@ function span(v: View, w: World, margin = 1): [number, number, number, number] {
 function ghost(g: Ctx, col: string, soon: boolean) {
   g.beginPath()
   g.roundRect(1, 1, 14, 14, 2.6)
-  g.globalAlpha = soon ? 0.42 : 0.14
+  g.globalAlpha = soon ? 0.26 : 0.14
   g.fillStyle = col
   g.fill()
   g.globalAlpha = 0.55
@@ -306,9 +306,9 @@ function rhythmBlock(c: Ctx, v: View, w: World, t: number, x: number, y: number)
     if (w.level.city === 'bern' || w.level.city === 'jaipur') clockFace(c, x + 8, y + 8, left / RHYTHM.half, deep, 0.6)
     return
   }
-  // about to go: it blinks (steady and pale when motion is reduced)
+  // about to go: it blinks but stays readable as solid ground until the very end (the coming team is only an outline)
   const fade = left < RHYTHM.warn && (v.still || Math.floor(left * 12) % 2 === 0)
-  c.globalAlpha = fade ? (v.still ? 0.62 : 0.5) : 1
+  c.globalAlpha = fade ? (v.still ? 0.62 : 0.72) : 1
   const city = w.level.city
   stamp(c, v, `rb${a}${city}`, x, y, T, T, 1, (g) => {
     if (city === 'oslo') return velvet(g, a)
