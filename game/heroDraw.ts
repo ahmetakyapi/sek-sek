@@ -40,6 +40,8 @@ export interface Pose {
   tilt?: number
   /** atkı ucunun ve saç uçlarının dikey savrulması (-1 aşağı çekilir: yükseliş · 1 yukarı kalkar: düşüş) */
   lift?: number
+  /** turns the flying end of the scarf about the neck (radians, in the body's own frame): a swimmer's scarf streams behind */
+  trail?: number
   blink?: boolean
   /** Uzak ve yakın kolun uzunluk çarpanı. Asılma ve dash sırasında her kol bağımsız esner. */
   reach?: [number, number]
@@ -1841,13 +1843,13 @@ const WRAP_TOP: Morph = {
 }
 const SCARF_END: Morph = { ops: 'MLLLL', side: [2.5, -24, 6.5, -24, 6.2, -12.6, 4, -14.6, 2, -12.4], front: [-2.5, -22.6, 2.5, -22.6, 3.2, -9.6, 0.2, -11.6, -2.7, -9.2], lift: [0, 0, 0, 0, -1, 0, -1, 0, -1, 0] }
 
-function drawScarf(c: CanvasRenderingContext2D, flat: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number, yaw: number, tail: boolean, over: boolean) {
-  if (tail) scarfTail(c, s, x, y, t, flow, lift)
+function drawScarf(c: CanvasRenderingContext2D, flat: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number, yaw: number, tail: boolean, over: boolean, trail: number) {
+  if (tail) scarfTail(c, s, x, y, t, flow, lift, trail)
   else scarfWrap(flat, s, x, y, t, flow, yaw, over)
 }
 
 /** ensedeki düğümden arkaya uçan uç */
-function scarfTail(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number) {
+function scarfTail(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t: number, flow: number, lift: number, trail: number) {
   const ox = x - 6
   const oy = y - 24.5
   // flow: 0 sarkık .. 1 koşu .. 1,4 dash; ara değerler sürekli (oyunda gecikmeli izler: render.ts heroAnim)
@@ -1857,8 +1859,12 @@ function scarfTail(c: CanvasRenderingContext2D, s: Skin, x: number, y: number, t
   // Rüzgâr dururken de rengi görünür kılar. Sıçrayışta atkı arkada kalır, hareket yönünü kapatmaz.
   const long = s.back === 'long' || s.back === 'tail' || s.back === 'braid' || s.back === 'pigtails'
   const breeze = Math.sin(t * 2.6)
-  const ex = (-(long ? 20 : 14) - Math.abs(lift) * 6 + 1.8 * breeze) * (1 - f) - (long ? 37 : 30) * f * (1 + over * 0.32)
-  const ey = (12 - lift * 18 + 2.3 * breeze) * (1 - f) + (1 - lift * 13) * f + Math.max(0, over - 0.22) * 178 * (1 - Math.max(0, Math.min(1, lift)))
+  const ex0 = (-(long ? 20 : 14) - Math.abs(lift) * 6 + 1.8 * breeze) * (1 - f) - (long ? 37 : 30) * f * (1 + over * 0.32)
+  const ey0 = (12 - lift * 18 + 2.3 * breeze) * (1 - f) + (1 - lift * 13) * f + Math.max(0, over - 0.22) * 178 * (1 - Math.max(0, Math.min(1, lift)))
+  const ct = Math.cos(trail)
+  const st = Math.sin(trail)
+  const ex = ex0 * ct - ey0 * st
+  const ey = ex0 * st + ey0 * ct
   const len = Math.hypot(ex, ey)
   const nx = -ey / len
   const ny = ex / len
@@ -2086,10 +2092,12 @@ function drawBackHair(c: CanvasRenderingContext2D, s: Skin, hx: number, hy: numb
   if (s.back === 'long') {
     // Karışım gecikmeli saç hızından gelir. Hız eşiğinde iki ayrı saatin evresi birden atlamaz.
     const fl = clamp01(hair)
-    const sw = hair * 4.3 + Math.sin(t * 11) * 0.66 * fl + Math.sin(t * 1.7) * 0.24 * (1 - fl)
+    // falling lifts the whole fall of hair off the back and spreads it; rising pulls it down along the spine
+    const air = Math.max(0, lift)
+    const sw = hair * 4.3 + air * 2.6 + Math.sin(t * 11) * 0.66 * fl + Math.sin(t * 1.7) * 0.24 * (1 - fl)
     // uçların gecikmeli salınımı ve düşerken yukarı kalkışı
     const tp = Math.sin(t * 11 - 1.4) * 1.9 * fl + Math.sin(t * 1.7 - 1.4) * 0.45 * (1 - fl)
-    const up = lift * 7 + tp * 0.45
+    const up = lift * 7 + air * 6 + tp * 0.45
     const locks = () => {
       c.moveTo(hx - 5, hy - 20)
       c.bezierCurveTo(hx - 21.6, hy - 20, hx - 25.4 - sw * 0.4, hy - 2, hx - 22.6 - sw, hy + 14 - up * 0.3)
@@ -5198,7 +5206,7 @@ export function drawHero(c: CanvasRenderingContext2D, look: Look, pose: Pose, x:
   const nearUp = fw > 0.5 ? fr!.arms[1][3] < -3 : raised(na, armReach(pose, 1)) || (pose.hands === 'chin' && armYaw > 0.6)
   /** atkı: arkaya uçan uç (`tail`) önden kolun ardında, sargı ve göğse inen uç kolun önündedir */
   const scarf = (tail: boolean, over = false) => {
-    if (!s.bare && (!tail || yaw < 0.9)) drawScarf(yaw > 0.02 ? scarfYaw.begin(c, SCARF_SHAPE, tx + 0.4, ty, 11.2, yaw) : c, c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift, yaw, tail, over)
+    if (!s.bare && (!tail || yaw < 0.9)) drawScarf(yaw > 0.02 ? scarfYaw.begin(c, SCARF_SHAPE, tx + 0.4, ty, 11.2, yaw) : c, c, s, tx, ty + breath, t, opts.flow ?? (moving ? 1 : 0), lift, yaw, tail, over, pose.trail ?? 0)
   }
   if (fore) scarf(true)
   if (!farUp && !farUnder) farOver()
@@ -5691,6 +5699,7 @@ export function copyPose(out: Pose, src: Pose): Pose {
   out.lean = src.lean ?? 0
   out.bend = src.bend
   out.hem = src.hem
+  out.trail = src.trail
   out.tilt = src.tilt ?? 0
   out.bob = src.bob ?? 0
   out.hair = src.hair ?? 0

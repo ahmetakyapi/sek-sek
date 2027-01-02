@@ -14,7 +14,8 @@
  *   yenilmiş çarpı göz + sallanan beyaz bayrak
  *   uyku     kapalı göz + burun balonu + Zzz
  */
-import { BOSS, type Boss } from './boss'
+import { BOSS, BOSSES, makeBoss, type Boss } from './boss'
+import { mainTones, type Stuff } from './debris'
 import type { Facing } from './facing'
 import { INK, blob as inkBlob, setInkWidth, setSoft, stroke } from './heroDraw'
 import type { CityKey } from './types'
@@ -25065,7 +25066,6 @@ function turnBody(src: HTMLCanvasElement, w: number, h: number, ox: number, r: n
 }
 
 /** gövdenin ana malzemesi: ışık dokusunun fırça izi ve parıltısı buna göre boyanır (yazılmayan şehir `paint`: düz fırça izi) */
-type Stuff = 'paint' | 'metal' | 'stone' | 'wood' | 'fur' | 'feather' | 'glaze' | 'bake'
 const STUFF: Partial<Record<CityKey, Stuff>> = {}
 for (const [stuff, keys] of [
   ['metal', 'rize isparta corum karabuk amasya manisa gumushane kirikkale roma sanfrancisco chicago neworleans edinburgh taipei bruksel pisa houston uyuni kanazawa newyork panama paro chongqing mumbai'],
@@ -25171,7 +25171,29 @@ function bossLight(stuff: Stuff): HTMLCanvasElement {
 }
 
 /** şehrin boss dokusunu önceden boyar (`warmStep`): boss'un kadraja girdiği kare bu işi beklemesin */
-export const warmBossLight = (city: CityKey): void => void bossLight(STUFF[city] ?? 'paint')
+export const warmBossLight = (city: CityKey): void => void (bossLight(STUFF[city] ?? 'paint'), bossTones(city))
+
+/** what breaks off this city's boss */
+export const bossStuff = (city: CityKey): Stuff => STUFF[city] ?? 'paint'
+
+const tonesOf = new Map<CityKey, readonly (readonly [string, string])[]>()
+/** the boss's own main colours, read once from a thumbnail of its drawing (warmed up before play, so a hit never reads pixels back) */
+export function bossTones(city: CityKey): readonly (readonly [string, string])[] {
+  let tones = tonesOf.get(city)
+  if (!tones) {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 40
+    const c = cv.getContext('2d', { willReadFrequently: true })
+    if (c) {
+      const b = makeBoss(BOSSES[city], 0, 0, 0, 100)
+      Object.assign(b, { state: 'move', hidden: false })
+      drawBoss(c, city, b, 20, 38, 34 / Math.max(b.w, b.h), 0, false, true)
+    }
+    const found = c ? mainTones(c.getImageData(0, 0, 40, 40).data) : []
+    tonesOf.set(city, (tones = found.length ? found : [['#d8b48a', '#6a4a34']]))
+  }
+  return tones
+}
 
 /** tarayıcı tuval belleğini boşaltınca (`recover`) dokular bırakılır, ilk gerekende yeniden boyanır */
 export const dropBossLight = (): void => lightCvs.clear()

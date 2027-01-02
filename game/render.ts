@@ -32,7 +32,8 @@ import { drawPortal, drawSquareArrival, drawSquareGate } from './portalDraw'
 import { PAZ_CABLE, QUITO_CABLE, SANDIA_CABLE, REALM_COLORS, drawBamboo, drawBelt, drawBeltCar, drawKite, drawFuniRail, drawFuniCabin, drawSwingRope, drawFireLadder, drawGear, drawMillSails, drawWaterWheel, drawPrayerWheel, drawStoneWheel, drawWaltz, drawRealmGate, drawRealmStone, drawRealmGateTokyo, drawRealmStoneTokyo, drawBridgeStone, drawDrawbridge, drawVehicle, drawChaseDog, drawEnemy, drawFriend, drawKeepsake, drawThing } from './enemyDraw'
 import { CHARACTERS, isCharacterId, type CharacterDef } from './characters'
 import { BOSS, BOSSES, bossCues, bossTwins, type Boss } from './boss'
-import { drawBoss, drawTwin, dropBossLight, warmBossLight } from './bossDraw'
+import { bossStuff, bossTones, drawBoss, drawTwin, dropBossLight, warmBossLight } from './bossDraw'
+import { drawChips, edgeTone, stepChips, throwChips, type Chip } from './debris'
 import { drawBossAura, drawBossCues, drawBossShots } from './bossFx'
 import { TURN_SEC, facingOf } from './facing'
 import { BACA_KICK, BACA_LEAN, BACA_PLANT, BACA_T, barPoseInto, DANGLE, STUCK, basketInto, bubbleInto, CORK_WIN, FLIP_T, GLIDE_DASH, KONG, LOADED, PARKOUR_WIN, PUSH, RAM_DASH, RIDE, SHOT, SHOULDER_DASH, TUCK, VAULT, WIND_DASH, bacaAt, chainMoveInto, flipAt, hopAt, mirrorPose, moveStyle, newChainFx, skiInto, teeterInto, wallRunInto, wantsFlip, type MoveStyle } from './heroMoves'
@@ -282,6 +283,8 @@ export class Renderer {
   private backY = 0
   private city: CityKey = 'istanbul'
   private particles: Particle[] = []
+  /** tumbling pieces: boss material, ground thrown up by a hard landing (debris.ts) */
+  private chips: Chip[] = []
   private readonly dashTrail = new DashTrail()
   private readonly partnerTrail = new DashTrail()
   /** Her kapı kendi geçişini tutar. İki oyuncunun aynı karede ayrı çiftleri kullanması mümkündür. */
@@ -1135,6 +1138,7 @@ export class Renderer {
           }
         }
         if (!this.still && this.airVy > 160 && !p.swim) this.trailLand(p)
+        if (hard && !this.still && !p.swim) this.kickGround(p)
         this.airVy = 0
         this.stompChain = 0
         this.wallChain = 0
@@ -1215,7 +1219,8 @@ export class Renderer {
         this.say('ouch', 1.5)
         this.shake = Math.max(this.shake, 4)
         this.flash = 0.08
-        this.burst(e.x, e.y, 20, '#ffd36a', 110, 2)
+        this.burst(e.x, e.y, 10, '#ffd36a', 110, 2)
+        this.breakOff(e.x, e.y, 14, 150)
         this.pop(e.x, e.y - 10, e.hp === 1 ? (this.lang === 'en' ? 'One more!' : 'Bir tane daha!') : this.lang === 'en' ? 'Got it!' : 'Tam isabet!', '#ffd36a', true)
         break
       case 'bossRage':
@@ -1272,8 +1277,9 @@ export class Renderer {
       case 'bossDown':
         this.shake = 6
         this.flash = 0.14
-        this.burst(e.x, e.y, 34, '#ffd36a', 150, 2)
-        this.burst(e.x, e.y, 24, s.accent, 120, 2)
+        this.burst(e.x, e.y, 20, '#ffd36a', 150, 2)
+        this.burst(e.x, e.y, 12, s.accent, 120, 2)
+        this.breakOff(e.x, e.y, 34, 210)
         this.burst(e.x, e.y, 16, '#f4ead8', 90, 1)
         this.pop(e.x, e.y - 14, this.lang === 'en' ? 'The square is yours!' : 'Meydan senin!', '#ffd36a', true)
         break
@@ -1766,6 +1772,27 @@ export class Renderer {
       const v = speed * (0.3 + Math.random() * 0.7)
       this.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, life: 0.5 + Math.random() * 0.4, max: 0.9, color, size, grav: 260 })
     }
+  }
+
+  /** pieces of the boss's own material and colours fly off and land in the arena; reduced motion keeps only the sparks */
+  private breakOff(x: number, y: number, n: number, speed: number) {
+    if (this.still) return
+    throwChips(this.chips, bossStuff(this.city), x, y, this.light ? n >> 1 : n, speed, this.world?.boss?.floor ?? y + 20, bossTones(this.city))
+  }
+
+  /** a landing from high up throws the ground itself to both sides: grass blades, straw, snow clods or stone crumbs */
+  private kickGround(p: Player) {
+    if (p.inv || p.onWet || p.onPlatform) return
+    const s = CITY[this.city]
+    const cap = groundCap(this.city)
+    const snow = s.weather === 'snow' || cap === 'snow'
+    const stuff = snow ? 'snow' : cap === 'grass' || cap === 'dry' ? 'blade' : 'stone'
+    const tones: [string, string][] = snow ? [['#f6faff', '#a9bcd6'], ['#dfe9f8', '#a9bcd6']]
+      : cap === 'grass' ? [['#7fb04e', '#3c6430'], ['#a2c860', '#4c7434']]
+        : cap === 'dry' ? [['#d8b868', '#8a6a34'], ['#c29a4c', '#7a5a2c']] : [[s.tileLight, edgeTone(70, 56, 48, 1)], [s.tile, edgeTone(70, 56, 48, 1)]]
+    const x = p.x + p.w / 2
+    const k = Math.min(1, (this.airVy - 260) / 160)
+    for (const d of [-1, 1]) throwChips(this.chips, stuff, x + d * 4, p.y + p.h - 2, (this.light ? 2 : 3) + Math.round(k * 2), 60 + 45 * k, p.y + p.h, tones, -Math.PI / 2 + d * 0.85, 0.9, 0.62)
   }
 
   /** oyuncunun yolcusunun izi (heroMoves.ts `trail`) */
@@ -12270,7 +12297,7 @@ export class Renderer {
     let a = this.anims.get(p)
     if (!a) {
       a = {
-        flow: 0, lift: 0, hair: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, crouch: 0, held: 0, rode: 0, boardT: 1, boardX: 0, boardY: 0, boardRot: 0, bodyX: p.x, bodyY: p.y, bodyRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
+        flow: 0, lift: 0, hair: 0, liftV: 0, hairV: 0, ang: 0, angV: 0, cvx: 0, holdDx: 0, holdDy: 0, holdRot: 0, holdPivot: 0, carry: 0, crouch: 0, held: 0, rode: 0, boardT: 1, boardX: 0, boardY: 0, boardRot: 0, bodyX: p.x, bodyY: p.y, bodyRot: 0, rec: 0, recPose: newPose(), recRot: 0, recK: [1, 1], airMax: 0, hard: 0.5, grounded: p.grounded,
         out: newPose(), tmp: newPose(), from: newPose(), prev: newPose(), idleT: 0, landT: 9, ph: 0, mode: 'idle', xf: 1, xfDur: 0, airT: 0, jumped: false, wall: 0, pvy: 0,
         wjT: 9, wjN: 0, wjDir: 0, hopN: p.hop, hopT: 9, hopX: 0, hopD: 0, hopYaw: 0, hopRot: 0, dashT: 0, vflip: p.facing < 0, turnT: 9, acc: 0, lvx: p.vx, stopT: 9, stopV: 0, wingPh: 0, fly: 0, swimRot: 0, soar: 0, skid: 0,
         jv: 0, flipT0: -9, flipped: false, brk: 0, brakeT: 9, wig: 0, tsp: 0, tsv: 0, rest: 0, spd: 0, accS: 0, sc: 0, scv: 0, sh: 0, shv: 0, chain: newChain(), hem: 0, hemV: 0, bendK: 0, size: p.small ? SMALL_K : 1, sizeV: 0, inv: p.inv ? 1 : 0, invDir: 0, fit: false, low: 0, plant: { flip: p.facing < 0, base: null, on: [false, false], at: [0, 0], off: [0, 0] },
@@ -13072,8 +13099,18 @@ export class Renderer {
     // gecikmeli izleme: atkı hızla açılır, yavaş söner; saç ve savrulma kısa gecikmeyle
     flowT *= mv.flow ?? 1
     a.flow += (flowT - a.flow) * ease(flowT > a.flow ? 0.05 : 0.22)
-    a.lift += ((pose.lift ?? 0) - a.lift) * ease(0.09)
-    a.hair += ((pose.hair ?? 0) - a.hair) * ease(0.07)
+    // scarf and hair hang on loose springs: they overshoot on landing, on a stop and at the top of a jump, then settle
+    if (this.still) {
+      a.lift += ((pose.lift ?? 0) - a.lift) * ease(0.09)
+      a.hair += ((pose.hair ?? 0) - a.hair) * ease(0.07)
+      a.liftV = a.hairV = 0
+    } else
+      for (let n = 0, h = dt / 4; n < 4; n++) {
+        a.liftV += (TAIL_W * TAIL_W * ((pose.lift ?? 0) - a.lift) - 2 * TAIL_Z * TAIL_W * a.liftV) * h
+        a.lift = Math.max(-1.25, Math.min(1.25, a.lift + a.liftV * h))
+        a.hairV += (TAIL_W * TAIL_W * ((pose.hair ?? 0) - a.hair) - 2 * TAIL_Z * TAIL_W * a.hairV) * h
+        a.hair = Math.max(-0.5, Math.min(1.45, a.hair + a.hairV * h))
+      }
     // sonuç, bu oyuncuya ait tampona yazılır (kare başına nesne ayrılmaz)
     if (pose !== a.out) copyPose(a.out, pose)
     a.out.lift = a.lift
@@ -13113,6 +13150,8 @@ export class Renderer {
     a.bendK = hold ? 0 : a.bendK + (1 - a.bendK) * ease(0.1)
     a.out.bend = Math.max(-3.4, Math.min(2.6, 0.6 - a.sc * 13 - (a.out.legs[0][0] + a.out.legs[1][0]) * 0.0225)) * a.bendK
     a.out.hem = a.hem
+    // a lying swimmer's scarf streams back along the body, a little above it, instead of standing on the neck like a flag
+    a.out.trail = a.swimRot > SCARF_FLOAT ? SCARF_FLOAT - a.swimRot : 0
     a.out.front = undefined
     if (a.dnK > 0) {
       const k = smooth01(a.dnK)
@@ -13484,6 +13523,8 @@ export class Renderer {
   private readonly flapAt = new WeakMap<Player, number>()
   private petTimer = 0
   private drawParticles(b: Ctx, dt: number) {
+    stepChips(this.chips, dt)
+    drawChips(b, this.chips)
     // Canlı parçaları sırayı koruyarak aynı diziye sıkıştır. Boş sahnede dizi ayrılmaz.
     let live = 0
     for (const pt of this.particles) {
@@ -14352,6 +14393,11 @@ interface HeroDraw {
   tint?: string
 }
 
+/** scarf and hair spring: natural frequency (rad/s) and damping; and how far a swimmer's scarf floats above the body line (radians) */
+const TAIL_W = 17
+const TAIL_Z = 0.46
+const SCARF_FLOAT = 0.55
+
 /** oyuncu başına çizim durumu (render.ts heroAnim): gecikmeler, sarkaç, dash toparlanması, iniş sertliği */
 interface HeroAnim {
   /** progress (0..1 of the first turn phase) of the early turn while braking against the old direction */
@@ -14372,6 +14418,9 @@ interface HeroAnim {
   skid: number
   lift: number
   hair: number
+  /** speeds of the two springs above */
+  liftV: number
+  hairV: number
   /** teleferikte sarkaç açısı (dünya, saat yönü +) ve açısal hızı */
   ang: number
   angV: number

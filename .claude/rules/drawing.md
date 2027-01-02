@@ -504,3 +504,9 @@ betiksiz çalışsın diye hazır dosyaya gider: `public/portraits/large/<yolcu>
   (şemsiye, meşale, altın). Yeni taşınan eşya aynı yoldan geçer; `tests/heroMoves.test.ts` "elde taşınan eşya".
 - **Akışın yönünü kocaman ok değil akışın kendisi söyler** ("oklar çok kocaman"): ince ışık çizgileri ve gidiş yönüne kavisli küçük dalga yayları
   (`mechDraw.ts` `flow`: şelale, hava akımı). Yön duran karede de okunur.
+
+## Kopan Parçalar ve Yaylı Saç (2 Ocak 2027, kullanıcı: "görsel ve karakter animasyonlarını iyileştirecek detaylar")
+
+- Boss'a vurunca kendi malzemesinden ve kendi renklerinden parçalar kopar (`game/debris.ts`): malzeme `STUFF`tan, renk boss çiziminin küçük kopyasından bir kez okunur
+  (`bossTones`, `warmStep`te ısınır). Yeni boss'a ayrıca renk yazılmaz. Yüksekten inişte zemin sıçrar (ot, saman, kar, taş; `kickGround`). "Hareketi azalt"ta kapalı.
+- Atkı ve saç yaylıdır (`render.ts` `TAIL_W`, `TAIL_Z`): inişte, duruşta ve zıplamanın tepesinde hafifçe aşıp oturur. Yatay yüzerken atkı gövde boyunca geriye akar (`Pose.trail`).
