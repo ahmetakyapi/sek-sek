@@ -3,10 +3,12 @@
  * Vercel'de her dağıtımda derlemeden önce de çalışır (`vercel-build`, `--derleme`): DATABASE_URL Vercel'de "sensitive"
  * olduğu için dışarıdan okunamaz, derleme ortamında vardır. Derlemede bir hata dağıtımı durdurmaz, yalnız uyarır
  * (kod tablo yokken sessizce yerel kayda düşer); elle koşuda hata hata olarak kalır.
+ * Derlemede yalnız ekleyen ifadeler koşar (`migrate-guard.ts`); silen ve değiştirenler atlanır, onayla elle koşulur.
  */
 import { neon } from '@neondatabase/serverless'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { isAdditive } from './migrate-guard'
 
 const build = process.argv.includes('--derleme')
 
@@ -17,8 +19,12 @@ async function main() {
   const dir = join(process.cwd(), 'drizzle')
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
     const text = readFileSync(join(dir, f), 'utf8')
-    for (const stmt of text.split(';').map((s) => s.trim()).filter(Boolean)) await sql.query(stmt)
-    console.log('uygulandı:', f)
+    let skipped = 0
+    for (const stmt of text.split(';').map((s) => s.trim()).filter(Boolean)) {
+      if (build && !isAdditive(stmt)) skipped++
+      else await sql.query(stmt)
+    }
+    console.log('uygulandı:', f, skipped ? `(${skipped} silen ya da değiştiren ifade atlandı; elle: npm run db:migrate)` : '')
   }
 }
 

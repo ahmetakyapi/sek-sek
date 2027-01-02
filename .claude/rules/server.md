@@ -143,8 +143,9 @@ yalnız Türkiye) skor tablosunun Şehirler sekmesinde ve şehir kartında açı
 
 **Veritabanı değişikliği.** Yeni tablo ya da sütun `drizzle/NNNN_*.sql` (idempotent: `IF NOT EXISTS`) + `lib/schema.ts`;
 canlıya her dağıtımda kendiliğinden uygulanır (`vercel-build`: `scripts/migrate.ts --derleme`; DATABASE_URL Vercel'de
-"sensitive", dışarıdan okunamaz, derleme ortamında vardır). Göç için kullanıcıya sorma (kullanıcı kararı, 15 Kasım 2026);
-derleme günlüğünde `uygulandı:` satırlarına bak. Elle: `npm run db:migrate` (DATABASE_URL gerekir). Kod, tablo henüz yokken sessizce yerel kayda düşmeli.
+"sensitive", dışarıdan okunamaz, derleme ortamında vardır). Yalnız ekleyen göç için kullanıcıya sorma (kullanıcı kararı, 15 Kasım 2026);
+derleme günlüğünde `uygulandı:` satırlarına bak. Silen ya da değiştiren ifade (DROP, DELETE, UPDATE, INSERT) derlemede atlanır;
+kullanıcının onayıyla elle koşulur (kullanıcı kararı, 2 Ocak 2027). Elle: `npm run db:migrate` (DATABASE_URL gerekir; bütün dosyaları koşar). Kod, tablo henüz yokken sessizce yerel kayda düşmeli.
 
 **Haftanın Etkinliği ve Sezon Sıralaması (3 Aralık 2026).** `etkinlik:<hafta>:<şehir>`: POST `{ level: 'etkinlik', week, city }` (hafta bu hafta, şehir `eventOfWeek(hafta)`
 içinde; alt sınır `minScoreMs` şehrin kendi yolu, Turbo da oyun saatiyle ölçülür), yanıt turnuva gibi `week: { total, rank }`; GET `level=etkinlik&week=` turnuva sorgusunu paylaşır.
